@@ -2,7 +2,7 @@ package remex.server.interpreter
 
 import kotlinx.coroutines.Job
 import remex.internal.session.Leaf
-import remex.server.adapter.ResourceArgumentReader
+import remex.adapter.LeafReader
 import remex.server.composite.CompositeOrder
 import remex.server.fault.BoundFaults
 import remex.server.fault.RegisteredFault
@@ -46,6 +46,12 @@ internal interface InvocationHost {
      */
     fun import(index: Short): RuntimeValue
 
+    /**
+     * The arguments of the function of a direct call, read straight from the message of the
+     * invocation, which decoded no input.
+     */
+    fun arguments(unknownInputs: Int): LeafReader
+
     suspend fun echo(message: String)
 
     fun function(namespace: Short, identifier: Short): ServerFunction
@@ -55,7 +61,7 @@ internal interface InvocationHost {
     /**
      * The text of a composite one of the services declares, read from its transfer.
      */
-    fun compositeText(key: Long): (ResourceArgumentReader) -> String
+    fun compositeText(key: Long): (LeafReader) -> String
 
     /**
      * The order of a composite of a comparable type one of the services declares.
@@ -64,8 +70,15 @@ internal interface InvocationHost {
 
     /**
      * The most specific fault that fits, among those of the namespace and of the stdlib service.
+     * Those of every service are tried for [EVERY_SERVICE], in the order of the environment.
      */
     fun match(throwable: Throwable, namespace: Short?): FaultMatch
+
+    /**
+     * The stdlib fault of the model, for a failure that an instruction raises as a fault of its
+     * own, since no Kotlin throwable stands for it on every platform.
+     */
+    fun match(model: Any): FaultMatch
 
     /**
      * The nearest concrete fault the client knows, from the matched one up, with its leaves.
@@ -73,9 +86,14 @@ internal interface InvocationHost {
     fun encode(writer: Writer, match: FaultMatch, invocation: Invocation)
 
     /**
-     * A flow of the client, whose elements the collection reads.
+     * A flow of the client, whose elements the collection reads. A function reads them
+     * [straight] from what came, when their layout allows, see [ClientElements.kept].
      */
-    suspend fun open(collection: Long, source: FlowSource.Client): ClientElements
+    suspend fun open(
+        collection: Long,
+        source: FlowSource.Client,
+        straight: Boolean
+    ): ClientElements
 
     suspend fun close(collection: Long)
 
@@ -86,14 +104,20 @@ internal interface InvocationHost {
     suspend fun emit(collector: Short, leaves: List<RuntimeValue>)
 
     /**
-     * The value of a leaf the client sent, a resource by its id included.
+     * Emits the element at once when the collector has room for it, like [emit], or gives false.
+     */
+    fun tryEmit(collector: Short, leaves: List<RuntimeValue>): Boolean
+
+    /**
+     * The value of a leaf that the client sent with its type, a resource by its id included.
      */
     fun value(leaf: Leaf?): RuntimeValue
 
     /**
-     * A resource closed by the program, which the session may keep.
+     * Closes a resource for the program, which the session may keep. Throws the failure of the
+     * close. The session then tries again later, like for any resource that refused.
      */
-    fun forget(resource: AutoCloseable)
+    suspend fun close(resource: Any)
 
     /**
      * Sends a call of a callback of the client with its values, then waits for its reply.
@@ -103,5 +127,5 @@ internal interface InvocationHost {
     /**
      * Closes the resources an event created and nothing kept.
      */
-    fun closeUnkept(resources: List<AutoCloseable>)
+    suspend fun closeUnkept(resources: List<Any>)
 }

@@ -83,8 +83,9 @@ internal sealed class RuntimeThrowable {
     }
 
     /**
-     * A Kotlin throwable, from a service function or an instruction. Cancellation is no fault.
-     * The faults of the called service are tried with the stdlib ones, once.
+     * A Kotlin throwable, from a service function, an instruction or the close of a resource.
+     * Cancellation is no fault. The faults of the called service are tried with the stdlib ones,
+     * once. The close of a resource names [EVERY_SERVICE].
      */
     class Kotlin(
         override val throwable: Throwable,
@@ -108,6 +109,13 @@ internal sealed class RuntimeThrowable {
 ///////////////////////////////////////////////////////////////////////////
 // Faults
 ///////////////////////////////////////////////////////////////////////////
+
+/**
+ * The namespace of a throwable that no service function raised, but that a service may declare
+ * as a fault: the failure of the close of a resource. A resource names no service, so the faults
+ * of every service are tried, in the order of the environment, before the stdlib ones.
+ */
+internal const val EVERY_SERVICE: Short = -1
 
 /**
  * The fault of a throwable, with its model, and the faults its session bound.

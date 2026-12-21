@@ -3,14 +3,22 @@ package remex.server.adapter
 import kotlin.reflect.KClass
 import remex.annotation.RemexGeneratedApi
 import remex.handle.ResourceHandle
+import remex.server.SuspendCloseable
+import remex.server.resource.checkResource
+import remex.server.resource.closeResource
 
 /**
  * Returns the handle of a resource in a model on the server, like a field of an output or a
  * nested input. The client receives a handle of its own connection in its place.
+ *
+ * @param resource an [AutoCloseable] or a [SuspendCloseable]
+ * @throws IllegalArgumentException if the resource is neither
  */
 @RemexGeneratedApi
-public fun <T> resourceHandle(resource: AutoCloseable): ResourceHandle<T> =
-    ServerResourceHandle(resource)
+public fun <T> resourceHandle(resource: Any): ResourceHandle<T> {
+    checkResource(resource)
+    return ServerResourceHandle(resource)
+}
 
 /**
  * Returns the resource of a handle that the server holds.
@@ -19,7 +27,7 @@ public fun <T> resourceHandle(resource: AutoCloseable): ResourceHandle<T> =
  * of the handle
  */
 @RemexGeneratedApi
-public fun <R : AutoCloseable> resource(handle: ResourceHandle<*>, type: KClass<R>): R {
+public fun <R : Any> resource(handle: ResourceHandle<*>, type: KClass<R>): R {
     val resource = when (handle) {
         is ServerResourceHandle<*> -> handle.resource
         else -> error("The handle belongs to a client, the server only holds its own")
@@ -32,7 +40,7 @@ public fun <R : AutoCloseable> resource(handle: ResourceHandle<*>, type: KClass<
 }
 
 // Closing it closes the resource. Remex closes it again quietly, at most.
-private class ServerResourceHandle<T>(val resource: AutoCloseable) : ResourceHandle<T> {
+private class ServerResourceHandle<T>(val resource: Any) : ResourceHandle<T> {
 
-    override suspend fun close() = resource.close()
+    override suspend fun close() = closeResource(resource)
 }

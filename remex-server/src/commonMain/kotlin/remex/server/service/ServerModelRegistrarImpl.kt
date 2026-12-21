@@ -1,6 +1,7 @@
 package remex.server.service
 
 import remex.utils.closeable.CloseableScope
+import kotlin.reflect.KClass
 
 internal class ServerModelRegistrarImpl(
     private val serviceId: String,
@@ -8,10 +9,15 @@ internal class ServerModelRegistrarImpl(
     private val scope: CloseableScope
 ) : ServerModelRegistrar {
 
-    override fun register(key: Long, name: String, fields: List<Long>, names: List<String>) =
-        scope.notClosed({ "Registrar is closed" }) {
-            require(models.put(key, RegisteredModel(name, fields, names)) == null) {
-                "Service $serviceId declares the model $name twice"
-            }
+    override fun register(
+        key: Long,
+        type: KClass<*>,
+        name: String,
+        fields: List<Long>,
+        names: List<String>
+    ) = scope.notClosed({ "Registrar is closed" }) {
+        require(models.put(key, RegisteredModel(type, name, fields, names)) == null) {
+            "Service $serviceId declares the model $name twice"
         }
+    }
 }

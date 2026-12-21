@@ -1,10 +1,14 @@
 package remex.server.service
 
+import kotlin.reflect.KClass
+
 /**
  * The cases of an enum or a sealed hierarchy that a service crosses, by position, with the keys
- * that the handshake matches them by.
+ * that the handshake matches them by. The generated code names the hierarchy by its [type], the
+ * enum or its root.
  */
 internal class RegisteredCases(
+    val type: KClass<*>,
     val name: String,
     private val keys: List<Long>,
     private val names: List<String>
@@ -96,4 +100,4 @@ internal class UnknownCaseException(message: String) : IllegalStateException(mes
 private const val NONE = -1
 
 private fun List<Long>.positions(): Map<Long, Int> =
-    withIndex().associate { (position, key) -> key to position }
+    withIndex().associate { [position, key] -> key to position }

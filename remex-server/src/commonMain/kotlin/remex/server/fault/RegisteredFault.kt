@@ -1,10 +1,10 @@
 package remex.server.fault
 
-import remex.server.adapter.ResourceArgumentReader
-import remex.server.adapter.FunctionResultWriter
+import remex.adapter.LeafReader
+import remex.adapter.LeafWriter
 import remex.server.interpreter.RuntimeValue
 import remex.server.interpreter.Invocation
-import remex.server.interpreter.StackFunctionResultWriter
+import remex.server.interpreter.StackLeafWriter
 import kotlin.reflect.KClass
 
 /**
@@ -19,7 +19,7 @@ internal sealed class RegisteredFault<Model : Any>(
     val model: KClass<Model>,
     // The model of the parent fault, in the same service or in the stdlib service.
     val parentModel: KClass<*>?,
-    val write: (model: Model, results: FunctionResultWriter) -> Unit
+    val write: (model: Model, results: LeafWriter) -> Unit
 ) {
 
     // Resolved once the service and the stdlib service are registered.
@@ -40,7 +40,7 @@ internal sealed class RegisteredFault<Model : Any>(
     @Suppress("UNCHECKED_CAST")
     fun leaves(model: Any, invocation: Invocation): List<RuntimeValue> {
         val leaves = mutableListOf<RuntimeValue>()
-        write(model as Model, StackFunctionResultWriter(leaves, invocation))
+        write(model as Model, StackLeafWriter(leaves, invocation))
         return leaves
     }
 
@@ -58,9 +58,9 @@ internal sealed class RegisteredFault<Model : Any>(
         signature: Long,
         model: KClass<Model>,
         parentModel: KClass<*>?,
-        write: (model: Model, results: FunctionResultWriter) -> Unit,
+        write: (model: Model, results: LeafWriter) -> Unit,
         // Builds the model from the leaves a program pops.
-        val read: (arguments: ResourceArgumentReader) -> Model
+        val read: (arguments: LeafReader) -> Model
     ) : RegisteredFault<Model>(service, name, signature, model, parentModel, write)
 
     /**
@@ -72,6 +72,6 @@ internal sealed class RegisteredFault<Model : Any>(
         signature: Long,
         model: KClass<Model>,
         parentModel: KClass<*>?,
-        write: (model: Model, results: FunctionResultWriter) -> Unit
+        write: (model: Model, results: LeafWriter) -> Unit
     ) : RegisteredFault<Model>(service, name, signature, model, parentModel, write)
 }

@@ -3,23 +3,15 @@ package remex.server.interpreter
 import remex.internal.session.Layout
 import remex.internal.session.Leaf
 import remex.internal.value.ValueType
+import remex.server.SuspendCloseable
 import remex.server.resource.ResourceKey
 import remex.server.resource.SessionResources
+import remex.server.resource.isResource
 
 /**
  * A pushed export, encoded by the layout of its local.
  */
-internal class Export(val layout: Layout, val value: RuntimeValue) {
-
-    val isFlow: Boolean
-        get() = layout is Layout.Flow
-
-    /**
-     * A resource leaves the invocation by the id the session keeps it under, a collection as the
-     * leaves of its elements, a flow as its closure or the collection it reads.
-     */
-    fun leaf(resources: SessionResources): Leaf? = value.leaf(resources)
-}
+internal class Export(val layout: Layout, val value: RuntimeValue)
 
 /**
  * The leaf of a value a fault holds, which is never a resource, a handle nor a flow, since a fault
@@ -52,6 +44,26 @@ internal fun RuntimeValue.leaf(resources: SessionResources): Leaf? {
     return if (held.isEmpty()) leafOf(emptyMap()) else keptLeaf(held, resources)
 }
 
+/**
+ * Keeps the resources that the value holds, in its elements too, so the session keeps them before
+ * the value is encoded. A flow of the value then finds the resources that it reads kept. The
+ * output of an invocation names it as [reply], see [SessionResources.grant].
+ */
+internal fun RuntimeValue.keepResources(resources: SessionResources, reply: Long? = null) {
+    if (this !is RuntimeValue.OfHandle) {
+        return
+    }
+
+    val held = mutableListOf<Any>()
+    collectHeld(held)
+
+    held.forEach { value ->
+        if (value.isResource()) {
+            val _ = resources.grant(value, reply)
+        }
+    }
+}
+
 // The resources a handle holds are kept first, then its flows closed over, so a flow finds the
 // resources it reads kept. The leaves are built after, without suspending for each of them.
 private fun RuntimeValue.OfHandle.keptLeaf(
@@ -61,14 +73,15 @@ private fun RuntimeValue.OfHandle.keptLeaf(
     val kept = HashMap<Any, Leaf>()
 
     held.forEach { value ->
-        if (value is AutoCloseable) {
-            kept[ResourceKey(value)] = Leaf.OfResource(resources.keep(value))
+        if (value.isResource()) {
+            kept[ResourceKey(value)] = Leaf.OfResource(resources.grant(value))
         }
     }
 
     held.forEach { value ->
-        if (value is FlowSource.Produced) {
-            kept[value] = Leaf.OfFlow(value.closure(resources))
+        when (value) {
+            is FlowSource.Produced -> kept[value] = Leaf.OfFlow(value.closure(resources))
+            is FlowSource.Widened -> kept[value] = Leaf.OfFlow(value.closure(resources))
         }
     }
 
@@ -86,10 +99,11 @@ private fun RuntimeValue.collectHeld(held: MutableList<Any>) {
 
     when (val handle = value) {
         is HeldObject -> invalid("A handle never leaves the server")
-        is FlowSource.Produced -> held += handle
+        is FlowSource.Produced, is FlowSource.Widened -> held += handle
         is SealedValue -> handle.fields.collectHeld(held)
         is FlowSource.Client -> invalid("A flow of the client cannot leave the server")
-        is AutoCloseable -> held += handle
+        is FlowSource.Listed -> handle.elements.forEach { it.collectHeld(held) }
+        is AutoCloseable, is SuspendCloseable -> held += handle
 
         is Map<*, *> -> (handle as Map<Element, Element>).forEach { (key, value) ->
             key.collectHeld(held)
@@ -107,9 +121,10 @@ private fun Element.collectHeld(held: MutableList<Any>) = leaves.forEach { it.co
 @Suppress("UNCHECKED_CAST")
 private fun RuntimeValue.leafOf(kept: Map<Any, Leaf>): Leaf? = when (this) {
     is RuntimeValue.OfHandle -> when (val handle = value) {
-        is FlowSource.Produced -> kept.getValue(handle)
+        is FlowSource.Produced, is FlowSource.Widened -> kept.getValue(handle)
         is SealedValue -> Leaf.OfSealed(handle.case, handle.fields.leafOf(kept))
-        is AutoCloseable -> kept.getValue(ResourceKey(handle))
+        is FlowSource.Listed -> Leaf.OfList(handle.elements.map { it.leafOf(kept) })
+        is AutoCloseable, is SuspendCloseable -> kept.getValue(ResourceKey(handle))
         is Set<*> -> Leaf.OfSet((handle as Elements).map { it.leafOf(kept) })
 
         is Map<*, *> -> Leaf.OfMap(
@@ -147,7 +162,7 @@ internal fun collectionHandle(
 internal fun mapHandle(
     entries: List<Pair<List<RuntimeValue>, List<RuntimeValue>>>
 ): RuntimeValue = RuntimeValue.OfHandle(
-    entries.associateTo(LinkedHashMap(entries.size)) { (key, value) ->
+    entries.associateTo(LinkedHashMap(entries.size)) { [key, value] ->
         Element(key) to Element(value)
     }
 )

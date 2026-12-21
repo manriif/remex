@@ -13,7 +13,7 @@ internal class SessionOptions(
     val dispatcher: CoroutineDispatcher,
     val blockingDispatcher: CoroutineDispatcher,
     val programs: ProgramCache,
-    val onCloseFailure: ((resource: AutoCloseable, cause: Throwable) -> Unit)?,
+    val onCloseFailure: ((resource: Any, cause: Throwable) -> Unit)?,
     val events: SessionEvents?
 )
 

@@ -1,8 +1,8 @@
 package remex.server.interpreter
 
-import remex.server.adapter.CallArgumentReader
 import remex.server.service.CaseTable
 import remex.server.service.RegisteredModel
+import kotlin.reflect.KClass
 
 /**
  * The tables of a session for what its client declares otherwise than the server: the positions
@@ -10,8 +10,8 @@ import remex.server.service.RegisteredModel
  * declares every one of them like the server, values cross as they are, without a lookup.
  */
 internal class SessionTables(
-    private val cases: Map<Long, CaseTable>,
-    private val models: Map<Long, KnownFields>
+    private val cases: Map<KClass<*>, CaseTable>,
+    private val models: Map<KClass<*>, KnownFields>
 ) {
 
     private val identical = cases.values.all { it.identity } && models.values.all { it.identity }
@@ -20,46 +20,42 @@ internal class SessionTables(
     private val all = BooleanArray(models.values.maxOfOrNull { it.model.size } ?: 0) { true }
 
     /**
-     * The reader of a field that the client does not know, whose leaves never came.
-     */
-    val absent: CallArgumentReader = AbsentArgumentReader(all)
-
-    /**
      * The position of a case of the server as the client numbers it.
      *
      * @throws remex.server.service.UnknownCaseException if the client does not know the case
      */
-    fun clientCase(key: Long, position: Int): Int =
-        if (identical) position else table(key).client(position)
+    fun clientCase(type: KClass<*>, position: Int): Int =
+        if (identical) position else table(type).client(position)
 
     /**
      * The position of a case of the client as the server numbers it.
      *
      * @throws IllegalArgumentException if the server does not know the case
      */
-    fun serverCase(key: Long, position: Int): Int =
-        if (identical) position else table(key).server(position)
+    fun serverCase(type: KClass<*>, position: Int): Int =
+        if (identical) position else table(type).server(position)
 
     /**
-     * Which fields of the model of [key] the client knows, by the position of the server.
+     * Which fields of the [model] the client knows, by the position of the server.
      */
-    fun knownFields(key: Long): BooleanArray = if (identical) all else fields(key).known
+    fun knownFields(model: KClass<*>): BooleanArray =
+        if (identical) all else fields(model).known
 
     /**
      * Fails the read of a field that the client does not know, and that has no default.
      */
-    fun missingField(key: Long, position: Int): Nothing {
-        val model = fields(key).model
-        val field = "${model.name}.${model.field(position)}"
+    fun missingField(model: KClass<*>, position: Int): Nothing {
+        val registered = fields(model).model
+        val field = "${registered.name}.${registered.field(position)}"
 
         throw IllegalArgumentException("The client does not know $field, which has no default")
     }
 
-    private fun table(key: Long): CaseTable =
-        cases[key] ?: error("No service of the session crosses the cases of $key")
+    private fun table(type: KClass<*>): CaseTable = cases[type]
+        ?: error("No service of the session crosses the cases of ${type.simpleName}")
 
-    private fun fields(key: Long): KnownFields =
-        models[key] ?: error("No service of the session crosses the model $key")
+    private fun fields(model: KClass<*>): KnownFields = models[model]
+        ?: error("No service of the session crosses the model ${model.simpleName}")
 }
 
 /**

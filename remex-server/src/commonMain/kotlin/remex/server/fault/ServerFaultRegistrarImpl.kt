@@ -1,7 +1,7 @@
 package remex.server.fault
 
-import remex.server.adapter.ResourceArgumentReader
-import remex.server.adapter.FunctionResultWriter
+import remex.adapter.LeafReader
+import remex.adapter.LeafWriter
 import remex.utils.closeable.CloseableScope
 import kotlin.reflect.KClass
 
@@ -17,8 +17,8 @@ internal class ServerFaultRegistrarImpl<S>(
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        read: (arguments: ResourceArgumentReader) -> Model,
-        write: (model: Model, results: FunctionResultWriter) -> Unit,
+        read: (arguments: LeafReader) -> Model,
+        write: (model: Model, results: LeafWriter) -> Unit,
         match: (service: S, throwable: Throwable) -> Model?,
         reconstruct: (service: S, model: Model, cause: Throwable?) -> Throwable
     ) {
@@ -41,7 +41,7 @@ internal class ServerFaultRegistrarImpl<S>(
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        write: (model: Model, results: FunctionResultWriter) -> Unit
+        write: (model: Model, results: LeafWriter) -> Unit
     ) {
         add(RegisteredFault.Abstract(serviceId, name, signature, model, parent, write))
     }

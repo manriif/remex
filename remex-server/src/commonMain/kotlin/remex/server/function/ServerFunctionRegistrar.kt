@@ -1,8 +1,8 @@
 package remex.server.function
 
 import remex.annotation.RemexGeneratedApi
-import remex.server.adapter.CallArgumentReader
-import remex.server.adapter.FunctionResultWriter
+import remex.adapter.LeafReader
+import remex.adapter.LeafWriter
 
 /**
  * Registers the functions of a service. A call gets the instance of the service that its session
@@ -23,8 +23,8 @@ public interface ServerFunctionRegistrar<Service> {
         signature: Long,
         call: (
             service: Service,
-            arguments: CallArgumentReader,
-            results: FunctionResultWriter
+            arguments: LeafReader,
+            results: LeafWriter
         ) -> Unit
     )
 
@@ -37,8 +37,8 @@ public interface ServerFunctionRegistrar<Service> {
         signature: Long,
         call: suspend (
             service: Service,
-            arguments: CallArgumentReader,
-            results: FunctionResultWriter
+            arguments: LeafReader,
+            results: LeafWriter
         ) -> Unit
     )
 
@@ -57,8 +57,8 @@ public interface ServerFunctionRegistrar<Service> {
         signature: Long,
         call: suspend (
             service: Service,
-            arguments: CallArgumentReader,
-            results: FunctionResultWriter,
+            arguments: LeafReader,
+            results: LeafWriter,
             blocking: BlockingCall
         ) -> Unit
     )

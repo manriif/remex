@@ -8,10 +8,14 @@ import kotlin.random.Random
  * The resources a session keeps for its client: those its invocations exported.
  * They live until the client closes them or the connection ends.
  * Ids are unique in the server, and a session resolves only its own.
+ *
+ * A close may suspend, so it comes in two steps. A function that does not suspend takes what is
+ * to close out of the session, and [close] closes it. Most ends of an invocation take nothing,
+ * and never suspend for it.
  */
 internal class SessionResources(
     private val counter: ResourceCounter,
-    private val onCloseFailure: ((resource: AutoCloseable, cause: Throwable) -> Unit)?
+    private val onCloseFailure: ((resource: Any, cause: Throwable) -> Unit)?
 ) {
 
     val session = Random.nextLong()
@@ -24,10 +28,15 @@ internal class SessionResources(
     // session keeps still references. Each close of the session tries them again.
     private val refused = mutableMapOf<ResourceKey, Throwable>()
 
+    // The reply that was the first to hand each resource to the client, and what each such reply
+    // handed. A reply that its client never took gives them back, see returnedBy.
+    private val origins = mutableMapOf<Long, Long>()
+    private val returned = mutableMapOf<Long, MutableList<Long>>()
+
     /**
      * The id of a resource leaving its invocation. The session keeps it from now on.
      */
-    fun keep(resource: AutoCloseable): ResourceId = lock.withLock {
+    fun keep(resource: Any): ResourceId = lock.withLock {
         val key = ResourceKey(resource)
 
         val id = ids.getOrPut(key) {
@@ -40,72 +49,129 @@ internal class SessionResources(
     }
 
     /**
+     * The id of a resource that a message hands to the client, kept from now on. The reply of an
+     * invocation names itself as [reply], and the resources that it is the first to hand over
+     * belong to it. One that another message hands over too may be held through that message,
+     * so it no longer belongs to a reply.
+     */
+    fun grant(resource: Any, reply: Long? = null): ResourceId = lock.withLock {
+        val key = ResourceKey(resource)
+        val known = ids[key]
+
+        if (known != null) {
+            if (origins[known] != reply) {
+                disown(known)
+            }
+
+            return@withLock ResourceId(known)
+        }
+
+        val id = counter.next()
+
+        resources[id] = key
+        ids[key] = id
+
+        if (reply != null) {
+            origins[id] = reply
+            returned.getOrPut(reply, ::mutableListOf) += id
+        }
+
+        ResourceId(id)
+    }
+
+    /**
      * The id of a resource the session keeps already, which the client holds.
      */
-    fun kept(resource: AutoCloseable): ResourceId? = lock.withLock {
+    fun kept(resource: Any): ResourceId? = lock.withLock {
         ids[ResourceKey(resource)]?.let(::ResourceId)
     }
 
     /**
-     * The keys of the resources the client handles stand for, those the session keeps.
+     * The key of the resource that a handle of the client stands for, when the session keeps it.
      */
-    fun keys(ids: List<ResourceId>): Map<ResourceId, ResourceKey> {
-        if (ids.isEmpty()) {
-            return emptyMap()
-        }
+    fun key(id: ResourceId): ResourceKey? = lock.withLock { resources[id.id] }
 
-        return lock.withLock {
-            buildMap {
-                ids.forEach { id -> resources[id.id]?.let { put(id, it) } }
-            }
-        }
-    }
+    ///////////////////////////////////////////////////////////////////////////
+    // Taking
+    ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * A resource a program closed, which the session no longer keeps.
+     * A resource that a program closes, which the session no longer keeps.
      */
-    fun forget(resource: AutoCloseable) {
+    fun forget(resource: Any) {
         lock.withLock {
-            val id = ids.remove(ResourceKey(resource)) ?: return
-            resources.remove(id)?.released = true
+            val id = ids[ResourceKey(resource)] ?: return
+            val _ = unkeep(id)
         }
     }
 
     /**
-     * A resource the client closed.
+     * The resource of a handle that the client closes, which the session no longer keeps. Null
+     * when the session does not keep it, like one that the client closes twice.
      */
-    fun release(id: Long) {
-        val key = lock.withLock {
-            val key = resources.remove(id) ?: return
-            val _ = ids.remove(key)
-            key.released = true
-            key
-        }
+    fun released(id: Long): Any? = lock.withLock { unkeep(id)?.resource }
 
-        close(listOf(key.resource))
+    /**
+     * What a reply that its client never took leaves to close: the resources that it was the
+     * first to hand over. The client left that invocation before the reply, so nothing holds them.
+     */
+    fun returnedBy(reply: Long): List<Any> = lock.withLock {
+        val handed = returned[reply]?.toList() ?: return@withLock emptyList()
+        attempts(handed.mapNotNull(::unkeep).map { it.resource })
     }
 
     /**
-     * The resources of an ended invocation that the session does not keep.
+     * What an ended invocation leaves to close: its resources that the session does not keep.
      */
-    fun closeUnkept(resources: Collection<AutoCloseable>) {
-        val unkept = if (resources.isEmpty()) {
+    fun unkept(resources: Collection<Any>): List<Any> = lock.withLock {
+        if (resources.isEmpty() && refused.isEmpty()) {
             emptyList()
         } else {
-            lock.withLock { resources.filter { ResourceKey(it) !in ids } }
+            attempts(resources.filter { ResourceKey(it) !in ids })
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Closing
+    ///////////////////////////////////////////////////////////////////////////
+
+    /**
+     * Closes what the session took. One that refuses is kept, to be tried again.
+     */
+    suspend fun close(taken: List<Any>) = taken.forEach { resource ->
+        val _ = attempt(resource)
+    }
+
+    /**
+     * Closes a resource that its holder closes itself, a client or a program, then tries again
+     * those that refused before. Returns the failure of the close, which goes to that holder. The
+     * resource is kept to be tried again, like any other that refused.
+     */
+    suspend fun closeAsked(resource: Any): Throwable? {
+        val earlier = lock.withLock { attempts(emptyList()) }
+        val failure = attempt(resource)
+
+        earlier.forEach { other ->
+            if (other !== resource) {
+                val _ = attempt(other)
+            }
         }
 
-        close(unkept)
+        return failure
     }
 
     /**
      * Every resource, once the connection ends. One still refusing is reported.
      */
-    fun closeAll() {
+    suspend fun closeAll() {
         val all = lock.withLock {
-            val all = resources.values.map { it.resource }
+            val all = attempts(resources.values.map { it.resource })
+
             resources.clear()
             ids.clear()
+            origins.clear()
+            returned.clear()
+
             all
         }
 
@@ -117,32 +183,55 @@ internal class SessionResources(
             failures
         }
 
-        failures.forEach { (key, cause) -> onCloseFailure?.invoke(key.resource, cause) }
+        failures.forEach { [key, cause] -> onCloseFailure?.invoke(key.resource, cause) }
     }
 
-    // Closes the resources, given in creation order, the last one first, like nested use. A
-    // statement then closes before the connection it runs on. Then tries again those that refused
-    // before. One refusing is kept.
-    private fun close(resources: List<AutoCloseable>) {
-        val earlier = lock.withLock {
-            if (refused.isEmpty()) emptyList() else refused.keys.map { it.resource }
-        }
+    // What a close attempts: the resources given, in creation order, the last one first, like
+    // nested use. A statement then closes before the connection it runs on. Then those that
+    // refused before. Called with the lock held.
+    private fun attempts(resources: List<Any>): List<Any> = when {
+        refused.isEmpty() -> if (resources.isEmpty()) resources else resources.asReversed()
 
-        if (resources.isEmpty() && earlier.isEmpty()) {
-            return
-        }
+        else -> (resources.asReversed() + refused.keys.map { it.resource })
+            .distinctBy(::ResourceKey)
+    }
 
-        (resources.asReversed() + earlier).distinctBy(::ResourceKey).forEach { resource ->
-            val cause = runCatching { resource.close() }.exceptionOrNull()
-            val key = ResourceKey(resource)
+    // One refusing is kept with its failure. One that closes is no longer.
+    private suspend fun attempt(resource: Any): Throwable? {
+        val cause = runCatching { closeResource(resource) }.exceptionOrNull()
+        val key = ResourceKey(resource)
 
-            lock.withLock {
-                if (cause == null) {
-                    val _ = refused.remove(key)
-                } else {
-                    refused[key] = cause
-                }
+        lock.withLock {
+            if (cause == null) {
+                val _ = refused.remove(key)
+            } else {
+                refused[key] = cause
             }
+        }
+
+        return cause
+    }
+
+    // The key of a resource that the session stops keeping. Called with the lock held.
+    private fun unkeep(id: Long): ResourceKey? {
+        val key = resources.remove(id) ?: return null
+        val _ = ids.remove(key)
+
+        disown(id)
+        key.released = true
+
+        return key
+    }
+
+    // The resource no longer belongs to the reply that handed it first. Called with the lock held.
+    private fun disown(id: Long) {
+        val reply = origins.remove(id) ?: return
+        val handed = returned.getValue(reply)
+
+        handed -= id
+
+        if (handed.isEmpty()) {
+            val _ = returned.remove(reply)
         }
     }
 }

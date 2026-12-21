@@ -19,6 +19,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import remex.LimitExceededException
+import remex.adapter.LeafReader
 import remex.internal.instruction.AbortRuntimeInstruction
 import remex.internal.instruction.AddAllListInstruction
 import remex.internal.instruction.AddArithmeticOperationInstruction
@@ -27,6 +28,7 @@ import remex.internal.instruction.AddSetInstruction
 import remex.internal.instruction.AndBitwiseOperationInstruction
 import remex.internal.instruction.AwaitTaskInstruction
 import remex.internal.instruction.AwaitTimeoutTaskInstruction
+import remex.internal.instruction.AwaitValuesTaskInstruction
 import remex.internal.instruction.BufferStreamInstruction
 import remex.internal.instruction.ByteConversionInstruction
 import remex.internal.instruction.BytesListInstruction
@@ -152,6 +154,7 @@ import remex.internal.instruction.MutexInstruction
 import remex.internal.instruction.NegArithmeticOperationInstruction
 import remex.internal.instruction.NeqComparisonOperationInstruction
 import remex.internal.instruction.NextStreamInstruction
+import remex.internal.instruction.NoWhenBranchRuntimeInstruction
 import remex.internal.instruction.NotBitwiseOperationInstruction
 import remex.internal.instruction.NotLogicalOperationInstruction
 import remex.internal.instruction.NullLiteralInstruction
@@ -185,6 +188,7 @@ import remex.internal.instruction.RequireRuntimeInstruction
 import remex.internal.instruction.ResourceInstruction
 import remex.internal.instruction.RetainAllListInstruction
 import remex.internal.instruction.ReturnTaskInstruction
+import remex.internal.instruction.ReturnValuesTaskInstruction
 import remex.internal.instruction.ReversedListInstruction
 import remex.internal.instruction.RuntimeInstruction
 import remex.internal.instruction.SealedInstruction
@@ -221,6 +225,7 @@ import remex.internal.instruction.UnlockMutexInstruction
 import remex.internal.instruction.UshrShiftBitwiseOperationInstruction
 import remex.internal.instruction.ValuesMapInstruction
 import remex.internal.instruction.VariableInstruction
+import remex.internal.instruction.WidenInstruction
 import remex.internal.instruction.WindowedListInstruction
 import remex.internal.instruction.XorBitwiseOperationInstruction
 import remex.internal.instruction.ZipListInstruction
@@ -237,10 +242,14 @@ import remex.server.interpreter.RuntimeValue.OfInt
 import remex.server.interpreter.RuntimeValue.OfLong
 import remex.server.interpreter.RuntimeValue.OfShort
 import remex.server.interpreter.RuntimeValue.OfString
+import remex.server.resource.isResource
+import remex.stdlib.NoWhenBranchMatchedException
 
 // A loop checks whether its task was cancelled every so many iterations, since each check reads
 // the job.
 private const val JUMPS_PER_CHECK = 256
+
+private const val NO_WHEN_BRANCH = "No branch of a When matched its subject"
 
 /**
  * One task of an invocation: a frame of locals, an operand stack and its catch handlers.
@@ -258,7 +267,9 @@ internal class Task(
     private val caller: List<Int> = emptyList(),
     // The body of a lambda that is not suspend, run in place by its caller. Its calls run alone,
     // and its blocking calls in place.
-    val inPlace: Boolean = false
+    val inPlace: Boolean = false,
+    // The task of a direct call, whose function reads its arguments from the message.
+    private val direct: Boolean = false
 ) : AbstractCoroutineContextElement(Task) {
 
     private val program = invocation.program
@@ -343,7 +354,7 @@ internal class Task(
     private var stepping: Task? = null
 
     // What the functions it calls write their results with, made at its first call.
-    private var resultWriter: StackFunctionResultWriter? = null
+    private var resultWriter: StackLeafWriter? = null
 
     fun running(): Task = stepping?.running() ?: this
 
@@ -531,7 +542,7 @@ internal class Task(
         is MutexInstruction -> executeMutex(instruction)
         is TimeInstruction -> executeTime(instruction)
         is LambdaInstruction -> executeLambda(instruction)
-        is ResourceInstruction -> executeResource(instruction)
+        is ResourceInstruction -> false
     }
 
     // Runs an instruction that may suspend.
@@ -543,6 +554,7 @@ internal class Task(
             is EchoRuntimeInstruction -> host.echo(pop().asString())
             is JoinTaskInstruction -> invocation.task(pop()).join()
             is AwaitTaskInstruction -> push(invocation.task(pop()).await() ?: Null)
+            is AwaitValuesTaskInstruction -> pushValues(invocation.task(pop()).await(), instruction)
             is AwaitTimeoutTaskInstruction -> awaitTimeout()
             is LockMutexInstruction -> resolve<Mutex>(pop()).lock(owner = this)
             is DelayTimeInstruction -> delay(pop().asLong())
@@ -551,6 +563,7 @@ internal class Task(
             is OpenStreamInstruction -> open()
             is NextStreamInstruction -> next(instruction)
             is CloseStreamInstruction -> close()
+            is CloseResourceInstruction -> closeResource()
             else -> error("${instruction::class.simpleName} never suspends")
         }
     }
@@ -621,7 +634,7 @@ internal class Task(
 
             is CompositeComparisonOperationInstruction -> {
                 val order = host.compositeOrder(instruction.key)
-                push(OfInt(order.compare(OperandArgumentReader(stack, host.tables))))
+                push(OfInt(order.compare(OperandReader(stack, host.tables))))
             }
 
             is IsNullComparisonOperationInstruction -> push(OfBoolean(pop() is Null))
@@ -674,7 +687,7 @@ internal class Task(
 
             is CompositeStringConversionInstruction -> {
                 val text = host.compositeText(instruction.key)
-                pushText(text(OperandArgumentReader(stack, host.tables)))
+                pushText(text(OperandReader(stack, host.tables)))
             }
         }
 
@@ -969,6 +982,7 @@ internal class Task(
             }
 
             is JoinToStringListInstruction -> joinToString()
+            is WidenInstruction -> push(invocation.widened(pop(), instruction.widening))
 
             is SplitStringListInstruction -> {
                 val limit = pop().asInt()
@@ -1199,6 +1213,12 @@ internal class Task(
                 require(pop().asBoolean()) { message }
             }
 
+            // Raised as its fault, since Kotlin hides its own exception on Native and Wasm.
+            is NoWhenBranchRuntimeInstruction -> {
+                val match = host.match(NoWhenBranchMatchedException(NO_WHEN_BRANCH))
+                raise(RuntimeThrowable.Fault(match, cause = null))
+            }
+
             is EchoRuntimeInstruction -> return false
         }
 
@@ -1222,8 +1242,14 @@ internal class Task(
                 ended = true
             }
 
+            is ReturnValuesTaskInstruction -> {
+                result = invocation.handle(stored(instruction.count))
+                ended = true
+            }
+
             is JoinTaskInstruction,
             is AwaitTaskInstruction,
+            is AwaitValuesTaskInstruction,
             is AwaitTimeoutTaskInstruction -> return false
             is CancelTaskInstruction -> invocation.task(pop()).cancel()
             is IsActiveTaskInstruction -> push(OfBoolean(invocation.task(pop()).isActive))
@@ -1298,12 +1324,35 @@ internal class Task(
         return true
     }
 
-    private fun executeResource(instruction: ResourceInstruction): Boolean {
-        when (instruction) {
-            is CloseResourceInstruction -> invocation.close(resolve<AutoCloseable>(pop()))
+    // A resource names no service, so the failure of its close tries the faults of every one.
+    private suspend fun closeResource() {
+        val resource = pop().asHandle()
+
+        if (!resource.isResource()) {
+            invalid("Expected a resource, found another handle")
         }
 
-        return true
+        try {
+            invocation.close(resource)
+        } catch (cause: CancellationException) {
+            throw cause
+        } catch (cause: Throwable) {
+            raise(RuntimeThrowable.Kotlin(cause, EVERY_SERVICE))
+        }
+    }
+
+    // The values go back on the stack as the task popped them, the first one on top. It does not
+    // suspend itself, so that waiting for the task keeps no frame of its own.
+    private fun pushValues(result: RuntimeValue?, instruction: AwaitValuesTaskInstruction) {
+        val values = ((result as? RuntimeValue.OfHandle)?.value as? Element)?.leaves
+
+        if (values?.size != instruction.count.toInt()) {
+            invalid("The task did not end with ${instruction.count} values")
+        }
+
+        for (index in values.indices.reversed()) {
+            push(values[index])
+        }
     }
 
     // The duration runs out at worst once, then the task is cancelled and joined.
@@ -1503,13 +1552,18 @@ internal class Task(
         instruction: CallInstruction,
         function: ServerFunction,
         alone: Boolean,
-        call: (arguments: StackFunctionArgumentReader, results: StackFunctionResultWriter) -> Unit
+        call: (arguments: LeafReader, results: StackLeafWriter) -> Unit
     ) {
         val streams = CallStreams(invocation, this)
-        val arguments = StackFunctionArgumentReader(stack, streams, function.unknownInputs)
+
+        val arguments = if (direct) {
+            host.arguments(function.unknownInputs)
+        } else {
+            CallReader(stack, streams, function.unknownInputs)
+        }
 
         val results = resultWriter
-            ?: StackFunctionResultWriter(stack, invocation).also { resultWriter = it }
+            ?: StackLeafWriter(stack, invocation).also { resultWriter = it }
 
         try {
             invocation.calling(this, alone) { call(arguments, results) }
@@ -1546,7 +1600,7 @@ internal class Task(
         val fault = host.fault(namespace, identifier) as? RegisteredFault.Concrete
             ?: invalid("Fault $identifier of service $namespace is abstract")
 
-        val model = fault.read(OperandArgumentReader(stack, host.tables))
+        val model = fault.read(OperandReader(stack, host.tables))
         val cause = pop().takeUnless { it is Null }?.let { resolve<RuntimeThrowable>(it) }
         val throwable = RuntimeThrowable.Fault(FaultMatch(fault, model, host.faults), cause)
 
@@ -1860,7 +1914,7 @@ internal class Task(
             val leaves = if (instruction.optional) element.leaves.drop(1) else element.leaves
             val absent = instruction.optional && element.key is Null
 
-            if (absent) null else LeavesArgumentReader(leaves, host.tables)
+            if (absent) null else LeavesReader(leaves, host.tables)
         }
 
         val ranks = order.ranks(transfers).map { rank ->

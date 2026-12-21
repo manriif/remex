@@ -1,8 +1,8 @@
 package remex.server.fault
 
 import remex.annotation.RemexGeneratedApi
-import remex.server.adapter.ResourceArgumentReader
-import remex.server.adapter.FunctionResultWriter
+import remex.adapter.LeafReader
+import remex.adapter.LeafWriter
 import kotlin.reflect.KClass
 
 /**
@@ -23,8 +23,8 @@ public interface ServerFaultRegistrar<Service> {
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        read: (arguments: ResourceArgumentReader) -> Model,
-        write: (model: Model, results: FunctionResultWriter) -> Unit,
+        read: (arguments: LeafReader) -> Model,
+        write: (model: Model, results: LeafWriter) -> Unit,
         match: (service: Service, throwable: Throwable) -> Model?,
         reconstruct: (service: Service, model: Model, cause: Throwable?) -> Throwable
     )
@@ -38,6 +38,6 @@ public interface ServerFaultRegistrar<Service> {
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        write: (model: Model, results: FunctionResultWriter) -> Unit
+        write: (model: Model, results: LeafWriter) -> Unit
     )
 }

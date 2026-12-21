@@ -1,6 +1,7 @@
 package remex.server.service
 
 import remex.annotation.RemexGeneratedApi
+import kotlin.reflect.KClass
 
 /**
  * Registers the models that a service crosses, with the keys and the names of their fields. The
@@ -11,8 +12,14 @@ import remex.annotation.RemexGeneratedApi
 public interface ServerModelRegistrar {
 
     /**
-     * Registers the model of [key], named [name], with the keys of its [fields] and their [names],
-     * in the order of its primary constructor.
+     * Registers the model of [type], which the handshake matches by its [key], named [name], with
+     * the keys of its [fields] and their [names], in the order of its primary constructor.
      */
-    public fun register(key: Long, name: String, fields: List<Long>, names: List<String>)
+    public fun register(
+        key: Long,
+        type: KClass<*>,
+        name: String,
+        fields: List<Long>,
+        names: List<String>
+    )
 }

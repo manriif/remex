@@ -7,10 +7,23 @@ import remex.utils.concurrent.DefaultDispatcher
 import kotlin.coroutines.CoroutineContext
 
 /**
- * A Remex server, which serves every connection of its transport until it is closed.
+ * A Remex server, which runs the direct calls and the programs of its clients against its
+ * services. It serves every connection of its transport until it is closed.
+ *
+ * Create one with [local] for the clients of the same application, or with [remote] for clients
+ * that it does not trust, like over a network. It serves as soon as it is created.
+ *
+ * ```kotlin
+ * val transport = MemoryTransport()
+ * val server = RemexServer.local(AppServerEnvironment { NotesServerService(store) }, transport)
+ *
+ * // When the application is done
+ * server.close()
+ * server.join()
+ * ```
  *
  * Closing it cancels its sessions, and each session closes the resources that its client held.
- * Create one with [local] or [remote].
+ * The transport stays open, and whoever created it closes it.
  */
 public interface RemexServer : AutoCloseable {
 
@@ -57,6 +70,14 @@ public interface RemexServer : AutoCloseable {
         /**
          * Creates a server for clients that it does not trust, like over a network. Each session
          * gets the limits of its connection. The server serves at once.
+         *
+         * ```kotlin
+         * val server = RemexServer.remote(
+         *     environment = AppServerEnvironment { user -> UserNotesServerService(user) },
+         *     transport = transport,
+         *     limits = { user -> ServerLimits(instructions = 1_000_000) }
+         * )
+         * ```
          *
          * @param environment the server environment, like `AppServerEnvironment()`
          * @param transport the transport that brings the connections

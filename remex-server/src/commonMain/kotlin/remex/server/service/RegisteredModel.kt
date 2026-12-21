@@ -1,10 +1,14 @@
 package remex.server.service
 
+import kotlin.reflect.KClass
+
 /**
  * The fields of a model that a service crosses, in the order of its primary constructor, with the
- * keys that the handshake matches them by: a field by its name and its type.
+ * keys that the handshake matches them by: a field by its name and its type. The generated code
+ * of the model names it by its [type].
  */
 internal class RegisteredModel(
+    val type: KClass<*>,
     val name: String,
     private val keys: List<Long>,
     private val names: List<String>

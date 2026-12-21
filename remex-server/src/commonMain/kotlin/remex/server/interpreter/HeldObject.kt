@@ -1,7 +1,7 @@
 package remex.server.interpreter
 
 /**
- * The object of a handle as a program holds it. Wrapped, an AutoCloseable object is never taken
+ * The object of a handle as a program holds it. Wrapped, an object that closes is never taken
  * for a resource, so it is never kept, exported or closed. Equal when it holds equal objects,
  * like Kotlin's ==.
  */

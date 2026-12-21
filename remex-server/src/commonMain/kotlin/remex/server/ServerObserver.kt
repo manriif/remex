@@ -7,7 +7,25 @@ import kotlin.time.Duration
  * Receives what a server tells its owner, for logs, metrics or traces. Remex logs nothing by
  * itself. Each function does nothing unless it is overridden.
  *
- * The ids of a session and of its invocations are those that the calls of the client show.
+ * ```kotlin
+ * val observer = object : ServerObserver<Unit> {
+ *
+ *     override fun completed(
+ *         metadata: Unit,
+ *         session: Long,
+ *         invocation: Long,
+ *         duration: Duration,
+ *         cause: Throwable?
+ *     ) {
+ *         println("Invocation $invocation of session $session took $duration")
+ *     }
+ * }
+ *
+ * val server = RemexServer.local(AppServerEnvironment(), transport, observer = observer)
+ * ```
+ *
+ * The ids of a session and of its invocations are those that the calls of the client show. The
+ * server calls these functions from its own threads, so an observer returns fast.
  *
  * @param M the type of the metadata of the connections
  */
@@ -51,9 +69,12 @@ public interface ServerObserver<in M> {
     /**
      * Called when a resource still refuses to close at the end of its session.
      *
-     * Remex closes a resource on its own once nothing reaches it. While it refuses, Remex tries
-     * again whenever the session closes another resource, until the session ends. A program that
-     * closes a resource gets the failure itself instead.
+     * While a resource refuses, Remex tries again whenever the session closes another resource,
+     * until the session ends. A client or a program that closes a resource itself also gets the
+     * failure of that close.
+     *
+     * @param resource the object that the server keeps, an [AutoCloseable] or a
+     * [SuspendCloseable]
      */
-    public fun closeFailed(resource: AutoCloseable, cause: Throwable) {}
+    public fun closeFailed(resource: Any, cause: Throwable) {}
 }

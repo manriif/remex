@@ -4,10 +4,21 @@ import remex.LimitExceededException
 import kotlin.time.Duration
 
 /**
- * The limits that a remote server sets on each session.
+ * The limits that a remote server sets on each session, so that a program of a client cannot
+ * take more than its share. `ServerLimits()` gives every limit its default, and each parameter
+ * changes one of them.
+ *
+ * ```kotlin
+ * val server = RemexServer.remote(
+ *     environment = AppServerEnvironment(),
+ *     transport = transport,
+ *     limits = { ServerLimits(instructions = 1_000_000, timeout = 30.seconds) }
+ * )
+ * ```
  *
  * An invocation that goes over a limit fails, and its caller gets a [LimitExceededException] that
- * names it. A session that installs more programs than allowed closes.
+ * names it. A program cannot catch it, and its session goes on. A session that installs more
+ * programs than allowed closes.
  */
 public class ServerLimits(
     /**

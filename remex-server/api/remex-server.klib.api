@@ -1,5 +1,5 @@
 // Klib ABI Dump
-// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, wasmWasi, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -11,7 +11,7 @@ abstract fun interface <#A: in kotlin/Any?> remex.server/ServerEnvironmentDefini
 }
 
 abstract interface <#A: in kotlin/Any?> remex.server/ServerObserver { // remex.server/ServerObserver|null[0]
-    open fun closeFailed(kotlin/AutoCloseable, kotlin/Throwable) // remex.server/ServerObserver.closeFailed|closeFailed(kotlin.AutoCloseable;kotlin.Throwable){}[0]
+    open fun closeFailed(kotlin/Any, kotlin/Throwable) // remex.server/ServerObserver.closeFailed|closeFailed(kotlin.Any;kotlin.Throwable){}[0]
     open fun closed(#A, kotlin/Long?, kotlin/Throwable?) // remex.server/ServerObserver.closed|closed(1:0;kotlin.Long?;kotlin.Throwable?){}[0]
     open fun completed(#A, kotlin/Long, kotlin/Long, kotlin.time/Duration, kotlin/Throwable?) // remex.server/ServerObserver.completed|completed(1:0;kotlin.Long;kotlin.Long;kotlin.time.Duration;kotlin.Throwable?){}[0]
     open fun invoked(#A, kotlin/Long, kotlin/Long) // remex.server/ServerObserver.invoked|invoked(1:0;kotlin.Long;kotlin.Long){}[0]
@@ -19,15 +19,15 @@ abstract interface <#A: in kotlin/Any?> remex.server/ServerObserver { // remex.s
 }
 
 abstract interface <#A: kotlin/Any?> remex.server.fault/ServerFaultRegistrar { // remex.server.fault/ServerFaultRegistrar|null[0]
-    abstract fun <#A1: kotlin/Any> register(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #A1>, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function2<#A, kotlin/Throwable, #A1?>, kotlin/Function3<#A, #A1, kotlin/Throwable?, kotlin/Throwable>) // remex.server.fault/ServerFaultRegistrar.register|register(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;kotlin.Function1<remex.server.adapter.ResourceArgumentReader,0:0>;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function2<1:0,kotlin.Throwable,0:0?>;kotlin.Function3<1:0,0:0,kotlin.Throwable?,kotlin.Throwable>){0§<kotlin.Any>}[0]
-    abstract fun <#A1: kotlin/Any> registerAbstract(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.fault/ServerFaultRegistrar.registerAbstract|registerAbstract(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any> register(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, kotlin/Function1<remex.adapter/LeafReader, #A1>, kotlin/Function2<#A1, remex.adapter/LeafWriter, kotlin/Unit>, kotlin/Function2<#A, kotlin/Throwable, #A1?>, kotlin/Function3<#A, #A1, kotlin/Throwable?, kotlin/Throwable>) // remex.server.fault/ServerFaultRegistrar.register|register(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;kotlin.Function1<remex.adapter.LeafReader,0:0>;kotlin.Function2<0:0,remex.adapter.LeafWriter,kotlin.Unit>;kotlin.Function2<1:0,kotlin.Throwable,0:0?>;kotlin.Function3<1:0,0:0,kotlin.Throwable?,kotlin.Throwable>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any> registerAbstract(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, kotlin/Function2<#A1, remex.adapter/LeafWriter, kotlin/Unit>) // remex.server.fault/ServerFaultRegistrar.registerAbstract|registerAbstract(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;kotlin.Function2<0:0,remex.adapter.LeafWriter,kotlin.Unit>){0§<kotlin.Any>}[0]
 }
 
 abstract interface <#A: kotlin/Any?> remex.server.function/ServerFunctionRegistrar { // remex.server.function/ServerFunctionRegistrar|null[0]
     abstract fun alias(kotlin/Long, kotlin/Long, kotlin/Int) // remex.server.function/ServerFunctionRegistrar.alias|alias(kotlin.Long;kotlin.Long;kotlin.Int){}[0]
-    abstract fun register(kotlin/String?, kotlin/String, kotlin/Long, kotlin.coroutines/SuspendFunction3<#A, remex.server.adapter/CallArgumentReader, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.function/ServerFunctionRegistrar.register|register(kotlin.String?;kotlin.String;kotlin.Long;kotlin.coroutines.SuspendFunction3<1:0,remex.server.adapter.CallArgumentReader,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){}[0]
-    abstract fun register(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Function3<#A, remex.server.adapter/CallArgumentReader, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.function/ServerFunctionRegistrar.register|register(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Function3<1:0,remex.server.adapter.CallArgumentReader,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){}[0]
-    abstract fun registerBlocking(kotlin/String?, kotlin/String, kotlin/Long, kotlin.coroutines/SuspendFunction4<#A, remex.server.adapter/CallArgumentReader, remex.server.adapter/FunctionResultWriter, remex.server.function/BlockingCall, kotlin/Unit>) // remex.server.function/ServerFunctionRegistrar.registerBlocking|registerBlocking(kotlin.String?;kotlin.String;kotlin.Long;kotlin.coroutines.SuspendFunction4<1:0,remex.server.adapter.CallArgumentReader,remex.server.adapter.FunctionResultWriter,remex.server.function.BlockingCall,kotlin.Unit>){}[0]
+    abstract fun register(kotlin/String?, kotlin/String, kotlin/Long, kotlin.coroutines/SuspendFunction3<#A, remex.adapter/LeafReader, remex.adapter/LeafWriter, kotlin/Unit>) // remex.server.function/ServerFunctionRegistrar.register|register(kotlin.String?;kotlin.String;kotlin.Long;kotlin.coroutines.SuspendFunction3<1:0,remex.adapter.LeafReader,remex.adapter.LeafWriter,kotlin.Unit>){}[0]
+    abstract fun register(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Function3<#A, remex.adapter/LeafReader, remex.adapter/LeafWriter, kotlin/Unit>) // remex.server.function/ServerFunctionRegistrar.register|register(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Function3<1:0,remex.adapter.LeafReader,remex.adapter.LeafWriter,kotlin.Unit>){}[0]
+    abstract fun registerBlocking(kotlin/String?, kotlin/String, kotlin/Long, kotlin.coroutines/SuspendFunction4<#A, remex.adapter/LeafReader, remex.adapter/LeafWriter, remex.server.function/BlockingCall, kotlin/Unit>) // remex.server.function/ServerFunctionRegistrar.registerBlocking|registerBlocking(kotlin.String?;kotlin.String;kotlin.Long;kotlin.coroutines.SuspendFunction4<1:0,remex.adapter.LeafReader,remex.adapter.LeafWriter,remex.server.function.BlockingCall,kotlin.Unit>){}[0]
 }
 
 abstract interface <#A: kotlin/Any?> remex.server.service/ServerEntryRegistrars { // remex.server.service/ServerEntryRegistrars|null[0]
@@ -51,118 +51,8 @@ abstract interface <#A: out kotlin/Any?> remex.server.service/ServerServiceRegis
     abstract fun <#A1: kotlin/Any?> register(kotlin/String, kotlin/Function1<#A, #A1>, remex.server.service/ServerServiceDefinition<#A1>) // remex.server.service/ServerServiceRegistrar.register|register(kotlin.String;kotlin.Function1<1:0,0:0>;remex.server.service.ServerServiceDefinition<0:0>){0§<kotlin.Any?>}[0]
 }
 
-abstract interface remex.server.adapter/ArgumentReader { // remex.server.adapter/ArgumentReader|null[0]
-    abstract fun absent(): remex.server.adapter/ArgumentReader // remex.server.adapter/ArgumentReader.absent|absent(){}[0]
-    abstract fun knownFields(kotlin/Long): kotlin/BooleanArray // remex.server.adapter/ArgumentReader.knownFields|knownFields(kotlin.Long){}[0]
-    abstract fun missingField(kotlin/Long, kotlin/Int): kotlin/Nothing // remex.server.adapter/ArgumentReader.missingField|missingField(kotlin.Long;kotlin.Int){}[0]
-    abstract fun readBoolean(): kotlin/Boolean // remex.server.adapter/ArgumentReader.readBoolean|readBoolean(){}[0]
-    abstract fun readByte(): kotlin/Byte // remex.server.adapter/ArgumentReader.readByte|readByte(){}[0]
-    abstract fun readByteArray(): kotlin/ByteArray // remex.server.adapter/ArgumentReader.readByteArray|readByteArray(){}[0]
-    abstract fun readCase(kotlin/Long): kotlin/Int // remex.server.adapter/ArgumentReader.readCase|readCase(kotlin.Long){}[0]
-    abstract fun readChar(): kotlin/Char // remex.server.adapter/ArgumentReader.readChar|readChar(){}[0]
-    abstract fun readDouble(): kotlin/Double // remex.server.adapter/ArgumentReader.readDouble|readDouble(){}[0]
-    abstract fun readFloat(): kotlin/Float // remex.server.adapter/ArgumentReader.readFloat|readFloat(){}[0]
-    abstract fun readInt(): kotlin/Int // remex.server.adapter/ArgumentReader.readInt|readInt(){}[0]
-    abstract fun readLong(): kotlin/Long // remex.server.adapter/ArgumentReader.readLong|readLong(){}[0]
-    abstract fun readNullableBoolean(): kotlin/Boolean? // remex.server.adapter/ArgumentReader.readNullableBoolean|readNullableBoolean(){}[0]
-    abstract fun readNullableByte(): kotlin/Byte? // remex.server.adapter/ArgumentReader.readNullableByte|readNullableByte(){}[0]
-    abstract fun readNullableByteArray(): kotlin/ByteArray? // remex.server.adapter/ArgumentReader.readNullableByteArray|readNullableByteArray(){}[0]
-    abstract fun readNullableCase(kotlin/Long): kotlin/Int? // remex.server.adapter/ArgumentReader.readNullableCase|readNullableCase(kotlin.Long){}[0]
-    abstract fun readNullableChar(): kotlin/Char? // remex.server.adapter/ArgumentReader.readNullableChar|readNullableChar(){}[0]
-    abstract fun readNullableDouble(): kotlin/Double? // remex.server.adapter/ArgumentReader.readNullableDouble|readNullableDouble(){}[0]
-    abstract fun readNullableFloat(): kotlin/Float? // remex.server.adapter/ArgumentReader.readNullableFloat|readNullableFloat(){}[0]
-    abstract fun readNullableInt(): kotlin/Int? // remex.server.adapter/ArgumentReader.readNullableInt|readNullableInt(){}[0]
-    abstract fun readNullableLong(): kotlin/Long? // remex.server.adapter/ArgumentReader.readNullableLong|readNullableLong(){}[0]
-    abstract fun readNullableShort(): kotlin/Short? // remex.server.adapter/ArgumentReader.readNullableShort|readNullableShort(){}[0]
-    abstract fun readNullableString(): kotlin/String? // remex.server.adapter/ArgumentReader.readNullableString|readNullableString(){}[0]
-    abstract fun readShort(): kotlin/Short // remex.server.adapter/ArgumentReader.readShort|readShort(){}[0]
-    abstract fun readString(): kotlin/String // remex.server.adapter/ArgumentReader.readString|readString(){}[0]
-}
-
-abstract interface remex.server.adapter/CallArgumentReader : remex.server.adapter/FunctionArgumentReader { // remex.server.adapter/CallArgumentReader|null[0]
-    abstract fun <#A1: kotlin/Function<*>> readCallback(kotlin/String, kotlin/Function1<remex.server.adapter/ServiceLambdaCall, #A1>): #A1 // remex.server.adapter/CallArgumentReader.readCallback|readCallback(kotlin.String;kotlin.Function1<remex.server.adapter.ServiceLambdaCall,0:0>){0§<kotlin.Function<*>>}[0]
-    abstract fun <#A1: kotlin/Function<*>> readLambda(kotlin/String, kotlin/Function1<remex.server.adapter/ServiceLambdaCall, #A1>): #A1 // remex.server.adapter/CallArgumentReader.readLambda|readLambda(kotlin.String;kotlin.Function1<remex.server.adapter.ServiceLambdaCall,0:0>){0§<kotlin.Function<*>>}[0]
-    abstract fun <#A1: kotlin/Function<*>> readNullableLambda(kotlin/Function0<#A1>): #A1? // remex.server.adapter/CallArgumentReader.readNullableLambda|readNullableLambda(kotlin.Function0<0:0>){0§<kotlin.Function<*>>}[0]
-    abstract fun absent(): remex.server.adapter/CallArgumentReader // remex.server.adapter/CallArgumentReader.absent|absent(){}[0]
-    abstract fun knowsInput(kotlin/Int, kotlin/Int): kotlin/Boolean // remex.server.adapter/CallArgumentReader.knowsInput|knowsInput(kotlin.Int;kotlin.Int){}[0]
-}
-
-abstract interface remex.server.adapter/FunctionArgumentReader : remex.server.adapter/ResourceArgumentReader { // remex.server.adapter/FunctionArgumentReader|null[0]
-    abstract fun <#A1: kotlin/Any?> readFlow(kotlin/Function1<remex.server.adapter/FunctionArgumentReader, #A1>): kotlinx.coroutines.flow/Flow<#A1> // remex.server.adapter/FunctionArgumentReader.readFlow|readFlow(kotlin.Function1<remex.server.adapter.FunctionArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> readFlowCollector(kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>): kotlinx.coroutines.flow/FlowCollector<#A1> // remex.server.adapter/FunctionArgumentReader.readFlowCollector|readFlowCollector(kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> readNullableFlow(kotlin/Function1<remex.server.adapter/FunctionArgumentReader, #A1>): kotlinx.coroutines.flow/Flow<#A1>? // remex.server.adapter/FunctionArgumentReader.readNullableFlow|readNullableFlow(kotlin.Function1<remex.server.adapter.FunctionArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> readNullableFlowCollector(kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>): kotlinx.coroutines.flow/FlowCollector<#A1>? // remex.server.adapter/FunctionArgumentReader.readNullableFlowCollector|readNullableFlowCollector(kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
-    abstract fun absent(): remex.server.adapter/FunctionArgumentReader // remex.server.adapter/FunctionArgumentReader.absent|absent(){}[0]
-}
-
-abstract interface remex.server.adapter/FunctionResultWriter : remex.server.adapter/ResultWriter { // remex.server.adapter/FunctionResultWriter|null[0]
-    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> writeMap(kotlin.collections/Map<#A1, #B1>, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function2<#B1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.adapter/FunctionResultWriter.writeMap|writeMap(kotlin.collections.Map<0:0,0:1>;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function2<0:1,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> writeNullableMap(kotlin.collections/Map<#A1, #B1>?, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function2<#B1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.adapter/FunctionResultWriter.writeNullableMap|writeNullableMap(kotlin.collections.Map<0:0,0:1>?;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function2<0:1,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> writeArray(kotlin/Array<#A1>, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.adapter/FunctionResultWriter.writeArray|writeArray(kotlin.Array<0:0>;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> writeList(kotlin.collections/List<#A1>, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.adapter/FunctionResultWriter.writeList|writeList(kotlin.collections.List<0:0>;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> writeNullableArray(kotlin/Array<#A1>?, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.adapter/FunctionResultWriter.writeNullableArray|writeNullableArray(kotlin.Array<0:0>?;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> writeNullableList(kotlin.collections/List<#A1>?, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.adapter/FunctionResultWriter.writeNullableList|writeNullableList(kotlin.collections.List<0:0>?;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> writeNullableSet(kotlin.collections/Set<#A1>?, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.adapter/FunctionResultWriter.writeNullableSet|writeNullableSet(kotlin.collections.Set<0:0>?;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> writeSealed(kotlin/Long, kotlin/Short, #A1, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.adapter/FunctionResultWriter.writeSealed|writeSealed(kotlin.Long;kotlin.Short;0:0;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> writeSet(kotlin.collections/Set<#A1>, kotlin/Function2<#A1, remex.server.adapter/FunctionResultWriter, kotlin/Unit>) // remex.server.adapter/FunctionResultWriter.writeSet|writeSet(kotlin.collections.Set<0:0>;kotlin.Function2<0:0,remex.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
-    abstract fun writeGeneric(kotlin/Any?) // remex.server.adapter/FunctionResultWriter.writeGeneric|writeGeneric(kotlin.Any?){}[0]
-    abstract fun writeHandle(kotlin/Any) // remex.server.adapter/FunctionResultWriter.writeHandle|writeHandle(kotlin.Any){}[0]
-    abstract fun writeNullSealed() // remex.server.adapter/FunctionResultWriter.writeNullSealed|writeNullSealed(){}[0]
-    abstract fun writeNullableHandle(kotlin/Any?) // remex.server.adapter/FunctionResultWriter.writeNullableHandle|writeNullableHandle(kotlin.Any?){}[0]
-    abstract fun writeNullableResource(kotlin/AutoCloseable?) // remex.server.adapter/FunctionResultWriter.writeNullableResource|writeNullableResource(kotlin.AutoCloseable?){}[0]
-    abstract fun writeResource(kotlin/AutoCloseable) // remex.server.adapter/FunctionResultWriter.writeResource|writeResource(kotlin.AutoCloseable){}[0]
-}
-
-abstract interface remex.server.adapter/ResourceArgumentReader : remex.server.adapter/ArgumentReader { // remex.server.adapter/ResourceArgumentReader|null[0]
-    abstract fun <#A1: kotlin/Any> readHandle(kotlin.reflect/KClass<#A1>): #A1 // remex.server.adapter/ResourceArgumentReader.readHandle|readHandle(kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
-    abstract fun <#A1: kotlin/Any> readNullableHandle(kotlin.reflect/KClass<#A1>): #A1? // remex.server.adapter/ResourceArgumentReader.readNullableHandle|readNullableHandle(kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
-    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> readMap(kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #A1>, kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #B1>): kotlin.collections/Map<#A1, #B1> // remex.server.adapter/ResourceArgumentReader.readMap|readMap(kotlin.Function1<remex.server.adapter.ResourceArgumentReader,0:0>;kotlin.Function1<remex.server.adapter.ResourceArgumentReader,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> readNullableMap(kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #A1>, kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #B1>): kotlin.collections/Map<#A1, #B1>? // remex.server.adapter/ResourceArgumentReader.readNullableMap|readNullableMap(kotlin.Function1<remex.server.adapter.ResourceArgumentReader,0:0>;kotlin.Function1<remex.server.adapter.ResourceArgumentReader,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> readList(kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #A1>): kotlin.collections/List<#A1> // remex.server.adapter/ResourceArgumentReader.readList|readList(kotlin.Function1<remex.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> readNullableList(kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #A1>): kotlin.collections/List<#A1>? // remex.server.adapter/ResourceArgumentReader.readNullableList|readNullableList(kotlin.Function1<remex.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> readNullableSealed(kotlin/Long, kotlin/Short, kotlin/Int, kotlin/Function2<kotlin/Int, remex.server.adapter/ResourceArgumentReader, #A1>): #A1? // remex.server.adapter/ResourceArgumentReader.readNullableSealed|readNullableSealed(kotlin.Long;kotlin.Short;kotlin.Int;kotlin.Function2<kotlin.Int,remex.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> readNullableSet(kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #A1>): kotlin.collections/Set<#A1>? // remex.server.adapter/ResourceArgumentReader.readNullableSet|readNullableSet(kotlin.Function1<remex.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> readSealed(kotlin/Long, kotlin/Short, kotlin/Int, kotlin/Function2<kotlin/Int, remex.server.adapter/ResourceArgumentReader, #A1>): #A1 // remex.server.adapter/ResourceArgumentReader.readSealed|readSealed(kotlin.Long;kotlin.Short;kotlin.Int;kotlin.Function2<kotlin.Int,remex.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?> readSet(kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #A1>): kotlin.collections/Set<#A1> // remex.server.adapter/ResourceArgumentReader.readSet|readSet(kotlin.Function1<remex.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/AutoCloseable> readNullableResource(kotlin.reflect/KClass<#A1>): #A1? // remex.server.adapter/ResourceArgumentReader.readNullableResource|readNullableResource(kotlin.reflect.KClass<0:0>){0§<kotlin.AutoCloseable>}[0]
-    abstract fun <#A1: kotlin/AutoCloseable> readResource(kotlin.reflect/KClass<#A1>): #A1 // remex.server.adapter/ResourceArgumentReader.readResource|readResource(kotlin.reflect.KClass<0:0>){0§<kotlin.AutoCloseable>}[0]
-    abstract fun absent(): remex.server.adapter/ResourceArgumentReader // remex.server.adapter/ResourceArgumentReader.absent|absent(){}[0]
-    abstract fun readGeneric(): kotlin/Any? // remex.server.adapter/ResourceArgumentReader.readGeneric|readGeneric(){}[0]
-}
-
-abstract interface remex.server.adapter/ResultWriter { // remex.server.adapter/ResultWriter|null[0]
-    abstract fun knownFields(kotlin/Long): kotlin/BooleanArray // remex.server.adapter/ResultWriter.knownFields|knownFields(kotlin.Long){}[0]
-    abstract fun writeBoolean(kotlin/Boolean) // remex.server.adapter/ResultWriter.writeBoolean|writeBoolean(kotlin.Boolean){}[0]
-    abstract fun writeByte(kotlin/Byte) // remex.server.adapter/ResultWriter.writeByte|writeByte(kotlin.Byte){}[0]
-    abstract fun writeByteArray(kotlin/ByteArray) // remex.server.adapter/ResultWriter.writeByteArray|writeByteArray(kotlin.ByteArray){}[0]
-    abstract fun writeCase(kotlin/Long, kotlin/Int) // remex.server.adapter/ResultWriter.writeCase|writeCase(kotlin.Long;kotlin.Int){}[0]
-    abstract fun writeChar(kotlin/Char) // remex.server.adapter/ResultWriter.writeChar|writeChar(kotlin.Char){}[0]
-    abstract fun writeDouble(kotlin/Double) // remex.server.adapter/ResultWriter.writeDouble|writeDouble(kotlin.Double){}[0]
-    abstract fun writeFloat(kotlin/Float) // remex.server.adapter/ResultWriter.writeFloat|writeFloat(kotlin.Float){}[0]
-    abstract fun writeInt(kotlin/Int) // remex.server.adapter/ResultWriter.writeInt|writeInt(kotlin.Int){}[0]
-    abstract fun writeLong(kotlin/Long) // remex.server.adapter/ResultWriter.writeLong|writeLong(kotlin.Long){}[0]
-    abstract fun writeNullableBoolean(kotlin/Boolean?) // remex.server.adapter/ResultWriter.writeNullableBoolean|writeNullableBoolean(kotlin.Boolean?){}[0]
-    abstract fun writeNullableByte(kotlin/Byte?) // remex.server.adapter/ResultWriter.writeNullableByte|writeNullableByte(kotlin.Byte?){}[0]
-    abstract fun writeNullableByteArray(kotlin/ByteArray?) // remex.server.adapter/ResultWriter.writeNullableByteArray|writeNullableByteArray(kotlin.ByteArray?){}[0]
-    abstract fun writeNullableCase(kotlin/Long, kotlin/Int?) // remex.server.adapter/ResultWriter.writeNullableCase|writeNullableCase(kotlin.Long;kotlin.Int?){}[0]
-    abstract fun writeNullableChar(kotlin/Char?) // remex.server.adapter/ResultWriter.writeNullableChar|writeNullableChar(kotlin.Char?){}[0]
-    abstract fun writeNullableDouble(kotlin/Double?) // remex.server.adapter/ResultWriter.writeNullableDouble|writeNullableDouble(kotlin.Double?){}[0]
-    abstract fun writeNullableFloat(kotlin/Float?) // remex.server.adapter/ResultWriter.writeNullableFloat|writeNullableFloat(kotlin.Float?){}[0]
-    abstract fun writeNullableInt(kotlin/Int?) // remex.server.adapter/ResultWriter.writeNullableInt|writeNullableInt(kotlin.Int?){}[0]
-    abstract fun writeNullableLong(kotlin/Long?) // remex.server.adapter/ResultWriter.writeNullableLong|writeNullableLong(kotlin.Long?){}[0]
-    abstract fun writeNullableShort(kotlin/Short?) // remex.server.adapter/ResultWriter.writeNullableShort|writeNullableShort(kotlin.Short?){}[0]
-    abstract fun writeNullableString(kotlin/String?) // remex.server.adapter/ResultWriter.writeNullableString|writeNullableString(kotlin.String?){}[0]
-    abstract fun writeShort(kotlin/Short) // remex.server.adapter/ResultWriter.writeShort|writeShort(kotlin.Short){}[0]
-    abstract fun writeString(kotlin/String) // remex.server.adapter/ResultWriter.writeString|writeString(kotlin.String){}[0]
-}
-
-abstract interface remex.server.adapter/ServiceLambdaCall { // remex.server.adapter/ServiceLambdaCall|null[0]
-    abstract fun <#A1: kotlin/Any?> call(kotlin/Function1<remex.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function1<remex.server.adapter/FunctionArgumentReader, #A1>): #A1 // remex.server.adapter/ServiceLambdaCall.call|call(kotlin.Function1<remex.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function1<remex.server.adapter.FunctionArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-    abstract suspend fun <#A1: kotlin/Any?> callSuspend(kotlin/Function1<remex.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function1<remex.server.adapter/FunctionArgumentReader, #A1>): #A1 // remex.server.adapter/ServiceLambdaCall.callSuspend|callSuspend(kotlin.Function1<remex.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function1<remex.server.adapter.FunctionArgumentReader,0:0>){0§<kotlin.Any?>}[0]
-}
-
 abstract interface remex.server.composite/ServerCompositeRegistrar { // remex.server.composite/ServerCompositeRegistrar|null[0]
-    abstract fun register(kotlin/Long, kotlin/Function1<remex.server.adapter/ResourceArgumentReader, kotlin/String>, remex.server.composite/CompositeOrder<*>?) // remex.server.composite/ServerCompositeRegistrar.register|register(kotlin.Long;kotlin.Function1<remex.server.adapter.ResourceArgumentReader,kotlin.String>;remex.server.composite.CompositeOrder<*>?){}[0]
+    abstract fun register(kotlin/Long, kotlin/Function1<remex.adapter/LeafReader, kotlin/String>, remex.server.composite/CompositeOrder<*>?) // remex.server.composite/ServerCompositeRegistrar.register|register(kotlin.Long;kotlin.Function1<remex.adapter.LeafReader,kotlin.String>;remex.server.composite.CompositeOrder<*>?){}[0]
 }
 
 abstract interface remex.server.function/BlockingCall { // remex.server.function/BlockingCall|null[0]
@@ -170,11 +60,11 @@ abstract interface remex.server.function/BlockingCall { // remex.server.function
 }
 
 abstract interface remex.server.service/ServerCaseRegistrar { // remex.server.service/ServerCaseRegistrar|null[0]
-    abstract fun register(kotlin/Long, kotlin/String, kotlin.collections/List<kotlin/Long>, kotlin.collections/List<kotlin/String>) // remex.server.service/ServerCaseRegistrar.register|register(kotlin.Long;kotlin.String;kotlin.collections.List<kotlin.Long>;kotlin.collections.List<kotlin.String>){}[0]
+    abstract fun register(kotlin/Long, kotlin.reflect/KClass<*>, kotlin/String, kotlin.collections/List<kotlin/Long>, kotlin.collections/List<kotlin/String>) // remex.server.service/ServerCaseRegistrar.register|register(kotlin.Long;kotlin.reflect.KClass<*>;kotlin.String;kotlin.collections.List<kotlin.Long>;kotlin.collections.List<kotlin.String>){}[0]
 }
 
 abstract interface remex.server.service/ServerModelRegistrar { // remex.server.service/ServerModelRegistrar|null[0]
-    abstract fun register(kotlin/Long, kotlin/String, kotlin.collections/List<kotlin/Long>, kotlin.collections/List<kotlin/String>) // remex.server.service/ServerModelRegistrar.register|register(kotlin.Long;kotlin.String;kotlin.collections.List<kotlin.Long>;kotlin.collections.List<kotlin.String>){}[0]
+    abstract fun register(kotlin/Long, kotlin.reflect/KClass<*>, kotlin/String, kotlin.collections/List<kotlin/Long>, kotlin.collections/List<kotlin/String>) // remex.server.service/ServerModelRegistrar.register|register(kotlin.Long;kotlin.reflect.KClass<*>;kotlin.String;kotlin.collections.List<kotlin.Long>;kotlin.collections.List<kotlin.String>){}[0]
 }
 
 abstract interface remex.server/RemexServer : kotlin/AutoCloseable { // remex.server/RemexServer|null[0]
@@ -186,8 +76,12 @@ abstract interface remex.server/RemexServer : kotlin/AutoCloseable { // remex.se
     }
 }
 
+abstract interface remex.server/SuspendCloseable { // remex.server/SuspendCloseable|null[0]
+    abstract suspend fun close() // remex.server/SuspendCloseable.close|close(){}[0]
+}
+
 final class <#A: kotlin/Any?> remex.server.composite/CompositeOrder { // remex.server.composite/CompositeOrder|null[0]
-    constructor <init>(kotlin/Function1<remex.server.adapter/ResourceArgumentReader, #A>, kotlin/Comparator<in #A>) // remex.server.composite/CompositeOrder.<init>|<init>(kotlin.Function1<remex.server.adapter.ResourceArgumentReader,1:0>;kotlin.Comparator<in|1:0>){}[0]
+    constructor <init>(kotlin/Function1<remex.adapter/LeafReader, #A>, kotlin/Comparator<in #A>) // remex.server.composite/CompositeOrder.<init>|<init>(kotlin.Function1<remex.adapter.LeafReader,1:0>;kotlin.Comparator<in|1:0>){}[0]
 }
 
 final class remex.server/ExpiredLambdaException : kotlin/IllegalStateException // remex.server/ExpiredLambdaException|null[0]
@@ -216,7 +110,7 @@ final class remex.server/ServerLimits { // remex.server/ServerLimits|null[0]
 }
 
 final fun <#A: kotlin/Any> remex.server.adapter/handleValue(remex.handle/ServerHandle<*>, kotlin.reflect/KClass<#A>): #A // remex.server.adapter/handleValue|handleValue(remex.handle.ServerHandle<*>;kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
+final fun <#A: kotlin/Any> remex.server.adapter/resource(remex.handle/ResourceHandle<*>, kotlin.reflect/KClass<#A>): #A // remex.server.adapter/resource|resource(remex.handle.ResourceHandle<*>;kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
 final fun <#A: kotlin/Any?, #B: kotlin/Any?> remex.server.service/sharedService(#B): kotlin/Function1<#A, #B> // remex.server.service/sharedService|sharedService(0:1){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
-final fun <#A: kotlin/Any?> remex.server.adapter/resourceHandle(kotlin/AutoCloseable): remex.handle/ResourceHandle<#A> // remex.server.adapter/resourceHandle|resourceHandle(kotlin.AutoCloseable){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> remex.server.adapter/resourceHandle(kotlin/Any): remex.handle/ResourceHandle<#A> // remex.server.adapter/resourceHandle|resourceHandle(kotlin.Any){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> remex.server.adapter/serverHandle(kotlin/Any): remex.handle/ServerHandle<#A> // remex.server.adapter/serverHandle|serverHandle(kotlin.Any){0§<kotlin.Any?>}[0]
-final fun <#A: kotlin/AutoCloseable> remex.server.adapter/resource(remex.handle/ResourceHandle<*>, kotlin.reflect/KClass<#A>): #A // remex.server.adapter/resource|resource(remex.handle.ResourceHandle<*>;kotlin.reflect.KClass<0:0>){0§<kotlin.AutoCloseable>}[0]

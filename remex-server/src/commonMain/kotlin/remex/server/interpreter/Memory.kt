@@ -1,7 +1,8 @@
 package remex.server.interpreter
 
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import remex.LimitExceededException
-import remex.internal.session.Leaf
 import remex.server.ServerLimits
 
 // What the values of a program take in memory, as an estimate. The sizes are rounded for a 64-bit
@@ -72,28 +73,34 @@ internal fun frameBytes(locals: Int): Int = bytes(locals, SLOT_BYTES, OBJECT_BYT
  * The bytes of an element that the client sends, once read, with the strings, byte arrays and
  * collections it holds.
  */
-internal fun leavesBytes(leaves: List<Leaf?>): Int =
+internal fun leavesBytes(leaves: List<RuntimeValue>): Int =
     minOf(elementLeavesBytes(leaves), Int.MAX_VALUE.toLong()).toInt()
 
-private fun elementLeavesBytes(leaves: List<Leaf?>): Long =
+private fun elementLeavesBytes(leaves: List<RuntimeValue>): Long =
     elementBytes(leaves.size) + leaves.sumOf(::leafBytes)
 
-private fun leafBytes(leaf: Leaf?): Long = when (leaf) {
-    is Leaf.OfValue -> when (val value = leaf.builtin.value) {
-        is String -> textBytes(value.length).toLong()
-        is ByteArray -> arrayBytes(value.size).toLong()
-        else -> 0
+private fun elementLeavesBytes(element: Element): Long = elementLeavesBytes(element.leaves)
+
+// A number, a boolean or a char counts with its place among the leaves.
+@Suppress("UNCHECKED_CAST")
+private fun leafBytes(leaf: RuntimeValue): Long = when (leaf) {
+    is OfString -> textBytes(leaf.value.length).toLong()
+    is OfByteArray -> arrayBytes(leaf.value.size).toLong()
+    is Null -> OBJECT_BYTES.toLong()
+
+    is OfHandle -> OBJECT_BYTES + when (val held = leaf.value) {
+        is SealedValue -> elementLeavesBytes(held.fields)
+
+        is Map<*, *> -> (held as Map<Element, Element>).entries.sumOf { (key, value) ->
+            ENTRY_BYTES + elementLeavesBytes(key) + elementLeavesBytes(value)
+        }
+
+        is Set<*> -> (held as Set<Element>).sumOf { ENTRY_BYTES + elementLeavesBytes(it) }
+        is List<*> -> (held as List<Element>).sumOf { SLOT_BYTES + elementLeavesBytes(it) }
+        else -> 0L
     }
 
-    is Leaf.OfList -> OBJECT_BYTES + leaf.elements.sumOf { SLOT_BYTES + elementLeavesBytes(it) }
-    is Leaf.OfSet -> OBJECT_BYTES + leaf.elements.sumOf { ENTRY_BYTES + elementLeavesBytes(it) }
-
-    is Leaf.OfMap -> OBJECT_BYTES + leaf.entries.sumOf { (key, value) ->
-        ENTRY_BYTES + elementLeavesBytes(key) + elementLeavesBytes(value)
-    }
-
-    is Leaf.OfSealed -> OBJECT_BYTES + elementLeavesBytes(leaf.leaves)
-    else -> OBJECT_BYTES.toLong()
+    else -> 0L
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -191,13 +198,9 @@ internal class MemoryMeasure(private val budget: Long) {
     // A number, a boolean or a char counts with its slot.
     private fun value(value: RuntimeValue) {
         when (value) {
-            is RuntimeValue.OfString ->
-                if (!value.counted(mark)) count(textBytes(value.value.length))
-
-            is RuntimeValue.OfByteArray ->
-                if (!value.counted(mark)) count(arrayBytes(value.value.size))
-
-            is RuntimeValue.OfHandle -> if (!value.counted(mark)) held(value.value)
+            is OfString -> if (!value.counted(mark)) count(textBytes(value.value.length))
+            is OfByteArray -> if (!value.counted(mark)) count(arrayBytes(value.value.size))
+            is OfHandle -> if (!value.counted(mark)) held(value.value)
             else -> Unit
         }
     }
@@ -230,6 +233,9 @@ internal class MemoryMeasure(private val budget: Long) {
             is Element -> pending.addLast(value)
             is SealedValue -> pending.addLast(value.fields)
             is ReturnedElements<*> -> collection(value.size, SLOT_BYTES, value.read)
+            is ReceivedElements -> collection(value.size, SLOT_BYTES, value.read)
+            is ReceivedSet -> collection(value.count, ENTRY_BYTES, value.read)
+            is ReceivedMap -> collection(value.count, ENTRY_BYTES, value.read?.entries)
             is ReturnedSet<*> -> value.read?.let { collection(it.size, ENTRY_BYTES, it) }
             is ReturnedMap<*, *> -> value.read?.let { collection(it.size, ENTRY_BYTES, it.entries) }
             is EntryElements, is EntrySet, is MutableEntrySet -> collection(value.size, SLOT_BYTES)
@@ -237,8 +243,10 @@ internal class MemoryMeasure(private val budget: Long) {
             is Set<*> -> collection(value.size, ENTRY_BYTES, value)
             is Collection<*> -> collection(value.size, SLOT_BYTES, value)
             is Lambda -> frame(value.locals)
+            is Deferred<*> -> value.returned()?.let(pending::addLast)
             is FlowSource.Produced -> frame(value.locals)
             is FlowSource.Listed -> held(value.elements)
+            is FlowSource.Widened -> held(value.source)
             is FlowCollection.Stepped -> value.producer.measure(this)
         }
     }
@@ -256,3 +264,10 @@ internal class MemoryMeasure(private val budget: Long) {
         }
     }
 }
+
+// What a task that ended returned, which its handle holds until it is awaited, and after. Only a
+// task that completed has a value, and reading it is the one use of an experimental function of
+// coroutines here, since a Deferred shows its value no other way without waiting.
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun Deferred<*>.returned(): Any? =
+    if (isCompleted && !isCancelled) getCompleted() else null

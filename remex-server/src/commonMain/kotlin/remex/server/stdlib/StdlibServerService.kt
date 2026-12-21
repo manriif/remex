@@ -1117,20 +1117,3 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
 
     override fun decode(receiver: Base64.Default, value: String): ByteArray = receiver.decode(value)
 }
-
-///////////////////////////////////////////////////////////////////////////
-// Utilities
-///////////////////////////////////////////////////////////////////////////
-
-// The occurrences of a text that is not empty, without overlaps, like replace finds them.
-private fun CharSequence.occurrences(value: String): Int {
-    var count = 0
-    var index = indexOf(value)
-
-    while (index >= 0) {
-        count++
-        index = indexOf(value, index + value.length)
-    }
-
-    return count
-}

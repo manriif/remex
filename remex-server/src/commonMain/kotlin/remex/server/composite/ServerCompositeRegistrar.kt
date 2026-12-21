@@ -1,7 +1,7 @@
 package remex.server.composite
 
 import remex.annotation.RemexGeneratedApi
-import remex.server.adapter.ResourceArgumentReader
+import remex.adapter.LeafReader
 
 /**
  * Registers the composites that a service declares, by the key of their type, mapper and
@@ -19,7 +19,7 @@ public interface ServerCompositeRegistrar {
      */
     public fun register(
         key: Long,
-        text: (transfer: ResourceArgumentReader) -> String,
+        text: (transfer: LeafReader) -> String,
         order: CompositeOrder<*>?
     )
 }

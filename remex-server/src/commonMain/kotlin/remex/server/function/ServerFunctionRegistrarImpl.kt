@@ -1,7 +1,7 @@
 package remex.server.function
 
-import remex.server.adapter.CallArgumentReader
-import remex.server.adapter.FunctionResultWriter
+import remex.adapter.LeafReader
+import remex.adapter.LeafWriter
 import remex.utils.closeable.CloseableScope
 
 internal class ServerFunctionRegistrarImpl<S>(
@@ -24,9 +24,9 @@ internal class ServerFunctionRegistrarImpl<S>(
 
             functions += RegisteredFunction(function.receiver, function.name, alias, alias = true) {
                 when (val bound = function.bind(it)) {
-                    is ServerFunction.Regular -> ServerFunction.Regular(unknownInputs, bound.call)
-                    is ServerFunction.Suspend -> ServerFunction.Suspend(unknownInputs, bound.call)
-                    is ServerFunction.Blocking -> ServerFunction.Blocking(unknownInputs, bound.call)
+                    is Regular -> ServerFunction.Regular(unknownInputs, bound.call)
+                    is Suspend -> ServerFunction.Suspend(unknownInputs, bound.call)
+                    is Blocking -> ServerFunction.Blocking(unknownInputs, bound.call)
                 }
             }
         }
@@ -35,7 +35,7 @@ internal class ServerFunctionRegistrarImpl<S>(
         receiver: String?,
         name: String,
         signature: Long,
-        call: (service: S, arguments: CallArgumentReader, results: FunctionResultWriter) -> Unit
+        call: (service: S, arguments: LeafReader, results: LeafWriter) -> Unit
     ) {
         add(receiver, name, signature) { service ->
             ServerFunction.Regular { arguments, results ->
@@ -50,8 +50,8 @@ internal class ServerFunctionRegistrarImpl<S>(
         signature: Long,
         call: suspend (
             service: S,
-            arguments: CallArgumentReader,
-            results: FunctionResultWriter
+            arguments: LeafReader,
+            results: LeafWriter
         ) -> Unit
     ) {
         add(receiver, name, signature) { service ->
@@ -67,8 +67,8 @@ internal class ServerFunctionRegistrarImpl<S>(
         signature: Long,
         call: suspend (
             service: S,
-            arguments: CallArgumentReader,
-            results: FunctionResultWriter,
+            arguments: LeafReader,
+            results: LeafWriter,
             blocking: BlockingCall
         ) -> Unit
     ) {

@@ -2,6 +2,8 @@ package remex.server.interpreter
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import remex.LimitExceededException
+import remex.adapter.LeafReader
 import remex.internal.instruction.Instruction
 import remex.internal.instruction.LocalDecVariableInstruction
 import remex.internal.instruction.LocalIncVariableInstruction
@@ -9,10 +11,13 @@ import remex.internal.instruction.LocalLoadVariableInstruction
 import remex.internal.instruction.LocalPullVariableInstruction
 import remex.internal.instruction.NextStreamInstruction
 import remex.internal.instruction.PullLocalStreamInstruction
+import remex.internal.instruction.Widening
 import remex.internal.session.FlowClosure
 import remex.internal.session.Leaf
+import remex.server.ServerLimits
 import remex.server.resource.SessionResources
 import kotlin.coroutines.cancellation.CancellationException
+import remex.server.resource.isResource
 
 /**
  * What a flow handle points to. The capacity is the one the program buffered it with, if any.
@@ -90,7 +95,7 @@ internal sealed interface FlowSource {
                 )
             }
 
-            val resource = (value as? RuntimeValue.OfHandle)?.value as? AutoCloseable
+            val resource = (value as? RuntimeValue.OfHandle)?.value?.takeIf { it.isResource() }
                 ?: return value.leaf(resources)
 
             val id = resources.kept(resource) ?: invalid(
@@ -112,6 +117,34 @@ internal sealed interface FlowSource {
     }
 
     /**
+     * A flow of values that are not null given where one of nullable values is: each element of
+     * the source is rebuilt as it comes, see [Widening].
+     */
+    class Widened(val source: FlowSource, val steps: List<Widening>) : FlowSource {
+
+        override fun buffered(capacity: Int): FlowSource =
+            Widened(source.buffered(capacity), steps)
+
+        /**
+         * The closure of the produced source, which widens each element it emits.
+         */
+        fun closure(resources: SessionResources): FlowClosure {
+            val produced = source as? Produced
+                ?: invalid("Only a flow that the program produces leaves the server widened")
+
+            val closure = produced.closure(resources)
+
+            return FlowClosure(
+                entry = closure.entry,
+                locals = closure.locals,
+                inputs = closure.inputs,
+                capacity = closure.capacity,
+                widening = steps
+            )
+        }
+    }
+
+    /**
      * The element of a client collection that holds a nested flow, by its sequence.
      */
     class Parent(val collection: Long, val element: Int)
@@ -122,7 +155,10 @@ internal sealed interface FlowSource {
  */
 internal sealed interface CollectorTarget {
 
-    class Client(val collector: Short) : CollectorTarget
+    /**
+     * A collector of the client. One a returned flow emits to may widen each element first.
+     */
+    class Client(val collector: Short, val widening: List<Widening>? = null) : CollectorTarget
 
     class Produced(val handoff: Handoff) : CollectorTarget
 
@@ -141,7 +177,20 @@ internal sealed interface FlowCollection {
      * Reads the elements from the flow the host opened, which counts them like the client does,
      * so a nested flow names its element.
      */
-    class Client(val id: Long, val elements: ClientElements) : FlowCollection
+    class Client(val id: Long, val elements: ClientElements) : FlowCollection {
+
+        /**
+         * The next elements of a flow that a function reads straight from what came, see
+         * [ClientElements.kept], or null at the end. A failed flow fails here with its fault.
+         */
+        suspend fun kept(): StreamReply.Kept? = when (val reply = elements.next()) {
+            is Kept -> reply
+            End -> null
+            is Failed -> throw ProgramException(reply.throwable)
+            Exceeded -> throw LimitExceededException(ServerLimits::memory.name)
+            is Next -> error("The flow keeps its elements as they came")
+        }
+    }
 
     class Produced(val handoff: Handoff, val producer: Job) : FlowCollection
 
@@ -210,6 +259,11 @@ internal sealed interface FlowCollection {
 
         fun next(): Element? = if (elements.hasNext()) elements.next() else null
     }
+
+    /**
+     * The collection of a widened flow, which rebuilds each element of its source.
+     */
+    class Widened(val source: FlowCollection, val steps: List<Widening>) : FlowCollection
 }
 
 /**
@@ -218,6 +272,12 @@ internal sealed interface FlowCollection {
 internal interface ClientElements {
 
     val taken: Int
+
+    /**
+     * Whether the elements stay as they came, for the function that reads the flow, which makes
+     * its own values from them. They then come as [StreamReply.Kept], several at a time.
+     */
+    val kept: Boolean
 
     suspend fun next(): StreamReply
 }
@@ -273,9 +333,36 @@ internal class Handoff(capacity: Int?) {
 internal sealed interface StreamReply {
 
     /**
-     * An element, with the bytes it takes once read, as an estimate.
+     * An element, with the bytes it takes once read, as an estimate, and the resources that it
+     * holds, checked when the program takes it.
      */
-    class Next(val leaves: List<Leaf?>, val bytes: Int) : StreamReply
+    class Next(
+        val leaves: List<RuntimeValue>,
+        val bytes: Int,
+        val resources: ReceivedResources?
+    ) : StreamReply
+
+    /**
+     * The next [count] elements, kept as they came, with the bytes that they take, as an
+     * estimate.
+     */
+    class Kept(
+        private val elements: ReceivedLeafReader,
+        private val layout: Short,
+        val count: Int,
+        val bytes: Long = 0
+    ) : StreamReply {
+
+        /**
+         * Begins the next element, which the function reads.
+         */
+        fun element(): LeafReader = elements.begin(layout)
+
+        /**
+         * The next [count] elements, as a reply of their own.
+         */
+        fun next(count: Int): Kept = Kept(elements, layout, count)
+    }
 
     data object End : StreamReply
 

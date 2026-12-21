@@ -18,13 +18,13 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import remex.LimitExceededException
 import remex.internal.instruction.ProduceStreamInstruction
+import remex.internal.instruction.Widening
 import remex.internal.session.FlowClosure
 import remex.internal.session.Leaf
-import remex.internal.value.ValueType
 import remex.server.ExpiredLambdaException
 import remex.server.ServerLimits
-import remex.server.adapter.FunctionArgumentReader
-import remex.server.adapter.FunctionResultWriter
+import remex.adapter.LeafReader
+import remex.adapter.LeafWriter
 import remex.server.resource.ResourceKey
 
 /**
@@ -59,11 +59,14 @@ internal class Invocation(
     // The callbacks of the input, by index, each passed as the same one.
     private val clientCallbacks = mutableMapOf<Short, ClientCallback>()
 
-    val resources: List<AutoCloseable>
+    val resources: List<Any>
         get() = owned.map { it.resource }
 
     private lateinit var scope: CoroutineScope
-    private lateinit var supervisor: CompletableJob
+
+    // The job of the supervised tasks of the run, made when the first one is launched, since
+    // most programs launch none.
+    private var supervisor: CompletableJob? = null
 
     /**
      * Whether the instructions are limited, so a long step spends them as it goes.
@@ -113,10 +116,12 @@ internal class Invocation(
     }
 
     /**
-     * The exports, in push order.
+     * The exports, in push order. A direct call starts at its call, whose function reads the
+     * message that the host kept, see [InstalledProgram.directCall].
      */
-    suspend fun run(): List<Export> {
-        val task = Task(this, 0, arrayOfNulls(program.locals.size))
+    suspend fun run(direct: Boolean = false): List<Export> {
+        val start = if (direct) program.directCall else 0
+        val task = Task(this, start, arrayOfNulls(program.locals.size), direct = direct)
         val _ = execute(task) { running(task) { task.run() } }
 
         return exports
@@ -128,7 +133,7 @@ internal class Invocation(
      */
     suspend fun collect(closure: FlowClosure) {
         val flow = produced(closure)
-        val collector = handle(CollectorTarget.Client(FlowClosure.COLLECTOR))
+        val collector = handle(CollectorTarget.Client(FlowClosure.COLLECTOR, closure.widening))
         val task = Task(this, flow.entry, flow.locals, ArrayDeque(listOf(collector)))
 
         // Counted on the program thread, like every value of the invocation.
@@ -145,19 +150,22 @@ internal class Invocation(
         block: suspend () -> T
     ): T = withContext(dispatcher + context) {
         scope = this
-        supervisor = SupervisorJob(coroutineContext.job)
+        supervisor = null
 
         val value = block()
 
-        supervisor.complete()
-        supervisor.join()
+        supervisor?.let { supervised ->
+            supervised.complete()
+            supervised.join()
+        }
+
         value
     }
 
     fun variable(value: RuntimeValue): Task.Cell = Task.Cell(nextVariable++, value)
 
     fun export(index: Short, value: RuntimeValue) {
-        val layout = program.layouts.exports[index] ?: invalid("Local $index is not an export")
+        val layout = program.exportLayout(index) ?: invalid("Local $index is not an export")
 
         allocate { OBJECT_BYTES }
         exports += Export(layout, value)
@@ -271,17 +279,17 @@ internal class Invocation(
     /**
      * A resource a function returned. The run owns it until an export takes it.
      */
-    fun own(resource: AutoCloseable) {
+    fun own(resource: Any) {
         owned += ResourceKey(resource)
     }
 
     /**
-     * A resource the program closed. Remex no longer keeps it.
+     * A resource the program closes. The run no longer owns it. The failure of its close goes to
+     * the program.
      */
-    fun close(resource: AutoCloseable) {
+    suspend fun close(resource: Any) {
         owned -= ResourceKey(resource)
-        host.forget(resource)
-        resource.close()
+        host.close(resource)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -292,7 +300,7 @@ internal class Invocation(
      * A supervised task only affects itself. Its failure reaches only who awaits it.
      */
     fun launch(task: Task, supervised: Boolean): RuntimeValue {
-        val context = if (supervised) supervisor else EmptyCoroutineContext
+        val context = if (supervised) supervisor() else EmptyCoroutineContext
         val deferred = scope.async(context + task) { running(task) { task.run() } }
 
         return handle(deferred)
@@ -371,6 +379,9 @@ internal class Invocation(
         }
     }
 
+    private fun supervisor(): CompletableJob =
+        supervisor ?: SupervisorJob(scope.coroutineContext.job).also { supervisor = it }
+
     // On a platform without threads nothing may wait, so an event of a lambda that never
     // suspends runs in place, alone since the thread is. Its tasks run on afterwards below the
     // session, then the resources it created and nothing kept are closed, even once the session
@@ -387,15 +398,17 @@ internal class Invocation(
         val job = SupervisorJob(host.session)
 
         scope = CoroutineScope(dispatcher + job)
-        supervisor = SupervisorJob(job)
+        supervisor = null
 
         try {
             return run()
         } finally {
+            val supervised = supervisor
+
             scope.launch(start = ATOMIC) {
                 withContext(NonCancellable) {
-                    supervisor.complete()
-                    supervisor.join()
+                    supervised?.complete()
+                    supervised?.join()
 
                     closeCreated(before)
                     job.complete()
@@ -405,7 +418,7 @@ internal class Invocation(
     }
 
     // Closes the resources functions returned during an event, which nothing exports.
-    private fun closeCreated(before: Set<ResourceKey>) {
+    private suspend fun closeCreated(before: Set<ResourceKey>) {
         val created = owned.filter { it !in before }
         owned.removeAll(created.toSet())
 
@@ -449,14 +462,18 @@ internal class Invocation(
      */
     suspend fun <R> callback(
         callback: ClientCallback,
-        values: (results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
+        values: (results: LeafWriter) -> Unit,
+        result: (arguments: LeafReader) -> R
     ): R = withContext(dispatcher) {
         val leaves = mutableListOf<RuntimeValue>()
-        values(StackFunctionResultWriter(leaves, this@Invocation))
+        values(StackLeafWriter(leaves, this@Invocation))
 
         when (val reply = host.callback(callback.index, leaves)) {
-            is CallbackReply.Result -> result(CallbackResultReader(reply.leaves, host.tables))
+            is CallbackReply.Result -> {
+                reply.resources?.check()
+                result(LeavesReader(reply.leaves, host.tables))
+            }
+
             is CallbackReply.Failed -> throw lambdaFailed(reply.throwable)
         }
     }
@@ -543,13 +560,17 @@ internal class Invocation(
 
     // A captured value. A flow becomes a producer again, inside a collection too.
     private fun restore(leaf: Leaf?): RuntimeValue = when (leaf) {
-        is Leaf.OfFlow -> handle(produced(leaf.closure))
-        is Leaf.OfSealed -> sealedHandle(leaf.case, restore(leaf.leaves))
-        is Leaf.OfList -> collectionHandle(ValueType.OfList, leaf.elements.map { restore(it) })
-        is Leaf.OfSet -> collectionHandle(ValueType.OfSet, leaf.elements.map { restore(it) })
+        is OfFlow -> {
+            val flow = produced(leaf.closure)
+            handle(leaf.closure.widening?.let { FlowSource.Widened(flow, it) } ?: flow)
+        }
 
-        is Leaf.OfMap ->
-            mapHandle(leaf.entries.map { (key, value) -> restore(key) to restore(value) })
+        is OfSealed -> sealedHandle(leaf.case, restore(leaf.leaves))
+        is OfList -> collectionHandle(OfList, leaf.elements.map { restore(it) })
+        is OfSet -> collectionHandle(OfSet, leaf.elements.map { restore(it) })
+
+        is OfMap ->
+            mapHandle(leaf.entries.map { [key, value] -> restore(key) to restore(value) })
 
         else -> host.value(leaf)
     }
@@ -561,10 +582,18 @@ internal class Invocation(
     // Streams
     ///////////////////////////////////////////////////////////////////////////
 
-    suspend fun open(source: FlowSource, opener: Task): FlowCollection = when (source) {
+    /**
+     * Opens a collection of the flow. A function that reads a flow of the client reads its
+     * elements [straight] from what came.
+     */
+    suspend fun open(
+        source: FlowSource,
+        opener: Task,
+        straight: Boolean = false
+    ): FlowCollection = when (source) {
         is Client -> {
             val id = nextCollection++
-            FlowCollection.Client(id, host.open(id, source))
+            FlowCollection.Client(id, host.open(id, source, straight))
         }
 
         is Produced -> if (source.stepped && source.capacity == null) {
@@ -573,7 +602,8 @@ internal class Invocation(
             produce(source, opener)
         }
 
-        is FlowSource.Listed -> FlowCollection.Listed(source.elements.iterator())
+        is Listed -> FlowCollection.Listed(source.elements.iterator())
+        is Widened -> FlowCollection.Widened(open(source.source, opener), source.steps)
     }
 
     /**
@@ -587,23 +617,36 @@ internal class Invocation(
 
                 refill()
                 allocate { reply.bytes }
-                Element(reply.leaves.map { host.value(it) }, parent)
+                reply.resources?.check()
+                Element(reply.leaves, parent)
             }
 
             End -> null
             is Failed -> throw ProgramException(reply.throwable)
             Exceeded -> throw LimitExceededException(ServerLimits::memory.name)
+            is Kept -> error("Only a function reads elements kept as they came")
         }
 
         is Produced -> collection.handoff.next()
-        is FlowCollection.Stepped -> collection.next(consumer)
-        is FlowCollection.Listed -> collection.next()
+        is Stepped -> collection.next(consumer)
+        is Listed -> collection.next()
+
+        is Widened -> {
+            next(collection.source, consumer)?.let { widened(it, collection.steps) }
+        }
     }
+
+    /**
+     * The next elements of a flow of the client that a function reads straight from what came,
+     * or null at the end. Each exchange refills the instructions, like an element.
+     */
+    suspend fun kept(collection: FlowCollection.Client): StreamReply.Kept? =
+        collection.kept().also { refill() }
 
     /**
      * Closing a channel before its end cancels its producer.
      */
-    suspend fun close(collection: FlowCollection, consumer: Task) = when (collection) {
+    suspend fun close(collection: FlowCollection, consumer: Task): Unit = when (collection) {
         is Client -> host.close(collection.id)
 
         is Produced -> {
@@ -611,13 +654,33 @@ internal class Invocation(
             collection.producer.cancel()
         }
 
-        is FlowCollection.Stepped -> collection.close(consumer)
-        is FlowCollection.Listed -> Unit
+        is Stepped -> collection.close(consumer)
+        is Listed -> Unit
+        is Widened -> close(collection.source, consumer)
+    }
+
+    /**
+     * Emits the element at once when its target is a collector of the client that has room for
+     * it, which suspends nothing. False when the emit has to wait or to go another way, through
+     * [emit].
+     */
+    fun tryEmit(target: CollectorTarget, leaves: List<RuntimeValue>): Boolean {
+        val emitted = target is Client && target.widening == null &&
+                host.tryEmit(target.collector, leaves)
+
+        if (emitted) {
+            refill()
+        }
+
+        return emitted
     }
 
     suspend fun emit(target: CollectorTarget, leaves: List<RuntimeValue>) = when (target) {
         is Client -> {
-            host.emit(target.collector, leaves)
+            val widening = target.widening
+            val emitted = widening?.let { widened(Element(leaves), it).leaves } ?: leaves
+
+            host.emit(target.collector, emitted)
             refill()
         }
 
@@ -626,8 +689,82 @@ internal class Invocation(
             target.handoff.emit(Element(leaves))
         }
 
-        is CollectorTarget.Stepped ->
-            invalid("A flow its collection runs in place emits only from its own task")
+        is Stepped -> invalid("A flow its collection runs in place emits only from its own task")
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Widening
+    ///////////////////////////////////////////////////////////////////////////
+
+    /**
+     * A new collection or map of the same kind, each element rebuilt by the widening, or a flow
+     * that rebuilds each element as it comes. Null, which a nullable collection in an element may
+     * be, stays null.
+     */
+    fun widened(value: RuntimeValue, widening: Widening): RuntimeValue {
+        if (value === RuntimeValue.Null) {
+            return value
+        }
+
+        val source = (value as? RuntimeValue.OfHandle)?.value as? FlowSource
+
+        return when (widening) {
+            is Widening.Elements if source != null -> {
+                handle(FlowSource.Widened(source, widening.element))
+            }
+
+            is Widening.Elements -> {
+                val elements = elements(value)
+                val steps = widening.element
+
+                spend(elements.size)
+                allocate { bytes(elements.size, elementBytes(steps.size)) }
+
+                val widened = elements.map { widened(it, steps) }
+                handle(if (elements is Set<*>) LinkedHashSet(widened) else widened)
+            }
+
+            is Widening.Entries -> {
+                val entries = map(value)
+                val fields = widening.key.size + widening.value.size
+
+                spend(entries.size)
+                allocate { bytes(entries.size, 2 * ELEMENT_BYTES + fields * LEAF_BYTES) }
+
+                val widened = LinkedHashMap<Element, Element>(entries.size)
+
+                entries.forEach { [key, entry] ->
+                    widened[widened(key, widening.key)] = widened(entry, widening.value)
+                }
+
+                handle(widened)
+            }
+
+            else -> invalid("Only a collection, a map or a flow widens its elements")
+        }
+    }
+
+    /**
+     * The element with its leaves rebuilt by the steps, in order.
+     */
+    fun widened(element: Element, steps: List<Widening>): Element {
+        val leaves = element.leaves
+        val widened = ArrayList<RuntimeValue>(steps.size)
+        var next = 0
+
+        steps.forEach { step ->
+            widened += when (step) {
+                Keep -> leaves[next++]
+                Present -> RuntimeValue.OfBoolean(true)
+                is Widening.Elements, is Widening.Entries -> widened(leaves[next++], step)
+            }
+        }
+
+        if (next != leaves.size) {
+            invalid("A widening reads $next leaves of an element of ${leaves.size}")
+        }
+
+        return Element(widened, element.parent)
     }
 
     ///////////////////////////////////////////////////////////////////////////

@@ -1,12 +1,10 @@
 package remex.server.interpreter
 
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.currentCoroutineContext
-import remex.server.adapter.FunctionArgumentReader
-import remex.server.adapter.FunctionResultWriter
-import remex.server.adapter.ServiceLambdaCall
+import remex.adapter.LeafReader
+import remex.adapter.LeafWriter
+import remex.adapter.LambdaCall
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.startCoroutine
 
@@ -23,7 +21,7 @@ internal class Lambda(
      * The frame the lambda captured, which each call copies.
      */
     val locals: Array<Any?>
-) : ServiceLambdaCall {
+) : LambdaCall {
 
     val functions = ServiceFunctions()
 
@@ -31,8 +29,8 @@ internal class Lambda(
     // off the program thread, the body runs back on it, so program code keeps a single thread.
     // Once the program ended, the caller waits for the event the call runs as.
     override fun <R> call(
-        values: (results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
+        values: (results: LeafWriter) -> Unit,
+        result: (arguments: LeafReader) -> R
     ): R {
         if (invocation.host.ended) {
             return invocation.runEvent { run(values, result, caller = null, event = true) }
@@ -50,8 +48,8 @@ internal class Lambda(
     // The client compiler refuses a body that suspends, the server never trusts it.
     // The caller is the task whose call calls the lambda, unknown for an event.
     private fun <R> run(
-        values: (results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R,
+        values: (results: LeafWriter) -> Unit,
+        result: (arguments: LeafReader) -> R,
         caller: Task?,
         event: Boolean = false
     ): R {
@@ -87,8 +85,8 @@ internal class Lambda(
     // context the service function calls it from.
     // Once the program ended, the call runs as an event.
     override suspend fun <R> callSuspend(
-        values: (results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
+        values: (results: LeafWriter) -> Unit,
+        result: (arguments: LeafReader) -> R
     ): R {
         if (invocation.host.ended) {
             return invocation.event { suspending(values, result, caller = null, event = true) }
@@ -98,8 +96,8 @@ internal class Lambda(
     }
 
     private suspend fun <R> suspending(
-        values: (results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R,
+        values: (results: LeafWriter) -> Unit,
+        result: (arguments: LeafReader) -> R,
         caller: Task?,
         event: Boolean = false
     ): R {
@@ -132,12 +130,12 @@ internal class Lambda(
     // The values are pushed like the results of a call, which the body reads the same way.
     // The body is called from the call of its caller, like a Kotlin lambda.
     private fun task(
-        values: (results: FunctionResultWriter) -> Unit,
+        values: (results: LeafWriter) -> Unit,
         caller: Task?,
         inPlace: Boolean = false
     ): Task {
         val stack = ArrayDeque<RuntimeValue>()
-        values(StackFunctionResultWriter(stack, invocation))
+        values(StackLeafWriter(stack, invocation))
 
         return Task(invocation, entry, locals.copyOf(), stack, caller?.frames.orEmpty(), inPlace)
     }
@@ -155,11 +153,11 @@ internal class Lambda(
     }
 
     // The body ends with its result fields on the stack, the first one on top.
-    private fun <R> read(task: Task, result: (arguments: FunctionArgumentReader) -> R): R {
+    private fun <R> read(task: Task, result: (arguments: LeafReader) -> R): R {
         val streams = CallStreams(invocation, task)
 
         return try {
-            result(StackFunctionArgumentReader(task.remaining, streams))
+            result(CallReader(task.remaining, streams))
         } finally {
             streams.end()
         }
@@ -197,15 +195,15 @@ internal class ServiceFunctions {
 internal class ClientCallback(
     private val invocation: Invocation,
     val index: Short
-) : ServiceLambdaCall {
+) : LambdaCall {
 
     val functions = ServiceFunctions()
 
     // One that is not suspend blocks its caller, a @Blocking function, until the client answers.
     // Called from the program thread, which cannot wait, it fails the function.
     override fun <R> call(
-        values: (results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
+        values: (results: LeafWriter) -> Unit,
+        result: (arguments: LeafReader) -> R
     ): R {
         check(invocation.blockingTask != null) {
             "Only a @Blocking function calls a callback that is not suspend"
@@ -215,8 +213,8 @@ internal class ClientCallback(
     }
 
     override suspend fun <R> callSuspend(
-        values: (results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
+        values: (results: LeafWriter) -> Unit,
+        result: (arguments: LeafReader) -> R
     ): R = invocation.callback(this, values, result)
 }
 
@@ -225,40 +223,14 @@ internal class ClientCallback(
  */
 internal sealed interface CallbackReply {
 
-    class Result(val leaves: List<RuntimeValue>) : CallbackReply
+    /**
+     * The leaves of the result, with the resources that they hold, checked when the result is
+     * read.
+     */
+    class Result(val leaves: List<RuntimeValue>, val resources: ReceivedResources?) : CallbackReply
 
     /**
      * The fault the client matched to the failure of its callback.
      */
     class Failed(val throwable: RuntimeThrowable) : CallbackReply
-}
-
-/**
- * Reads the result of a callback, which holds no flow.
- */
-internal class CallbackResultReader(leaves: List<RuntimeValue>, tables: SessionTables) :
-    LeavesArgumentReader(leaves, tables),
-    FunctionArgumentReader {
-
-    override fun <T> readFlow(element: (elements: FunctionArgumentReader) -> T): Flow<T> =
-        invalid(NO_FLOW)
-
-    override fun <T> readFlowCollector(
-        element: (value: T, results: FunctionResultWriter) -> Unit
-    ): FlowCollector<T> = invalid(NO_FLOW)
-
-    override fun <T> readNullableFlow(
-        element: (elements: FunctionArgumentReader) -> T
-    ): Flow<T>? = invalid(NO_FLOW)
-
-    override fun <T> readNullableFlowCollector(
-        element: (value: T, results: FunctionResultWriter) -> Unit
-    ): FlowCollector<T>? = invalid(NO_FLOW)
-
-    override fun absent(): FunctionArgumentReader = tables.absent
-
-    private companion object {
-
-        const val NO_FLOW = "The result of a callback holds no flow"
-    }
 }

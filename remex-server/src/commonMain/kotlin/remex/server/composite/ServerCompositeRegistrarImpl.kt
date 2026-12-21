@@ -1,6 +1,6 @@
 package remex.server.composite
 
-import remex.server.adapter.ResourceArgumentReader
+import remex.adapter.LeafReader
 import remex.utils.closeable.CloseableScope
 
 internal class ServerCompositeRegistrarImpl(
@@ -11,7 +11,7 @@ internal class ServerCompositeRegistrarImpl(
 
     override fun register(
         key: Long,
-        text: (transfer: ResourceArgumentReader) -> String,
+        text: (transfer: LeafReader) -> String,
         order: CompositeOrder<*>?
     ) = scope.notClosed({ "Registrar is closed" }) {
         require(composites.put(key, RegisteredComposite(text, order)) == null) {

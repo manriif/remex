@@ -32,16 +32,18 @@ internal sealed class Element(val parent: FlowSource.Parent?) {
             get() = leaves
     }
 
-    // Read on the invocation dispatcher only, so its first read needs no lock.
-    private class Read(read: () -> List<RuntimeValue>) : Element(null) {
+    // Read on the invocation dispatcher only, so its first read needs no lock. What reads it is
+    // dropped once it did.
+    private class Read(private var read: (() -> List<RuntimeValue>)?) : Element(null) {
 
-        private val lazyLeaves = lazy(LazyThreadSafetyMode.NONE, read)
+        override var known: List<RuntimeValue>? = null
+            private set
 
         override val leaves: List<RuntimeValue>
-            get() = lazyLeaves.value
-
-        override val known: List<RuntimeValue>?
-            get() = if (lazyLeaves.isInitialized()) lazyLeaves.value else null
+            get() = known ?: checkNotNull(read)().also { leaves ->
+                known = leaves
+                read = null
+            }
     }
 
     companion object {
@@ -88,6 +90,19 @@ internal class SealedValue(val case: Short, val fields: Element) {
         other is SealedValue && case == other.case && fields == other.fields
 
     override fun hashCode(): Int = 31 * case + fields.hashCode()
+}
+
+/**
+ * A value of a type parameter of a function: the leaves of its type argument, which the server
+ * holds without knowing their type. Equal when its leaves are, like an element.
+ */
+internal class GenericValue(val leaves: List<RuntimeValue>) {
+
+    private val element = Element(leaves)
+
+    override fun equals(other: Any?): Boolean = other is GenericValue && element == other.element
+
+    override fun hashCode(): Int = element.hashCode()
 }
 
 /**

@@ -33,7 +33,7 @@ public final class remex/server/ServerLimits {
 }
 
 public abstract interface class remex/server/ServerObserver {
-	public fun closeFailed (Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+	public fun closeFailed (Ljava/lang/Object;Ljava/lang/Throwable;)V
 	public fun closed (Ljava/lang/Object;Ljava/lang/Long;Ljava/lang/Throwable;)V
 	public fun completed-zkXUZaI (Ljava/lang/Object;JJJLjava/lang/Throwable;)V
 	public fun invoked (Ljava/lang/Object;JJ)V
@@ -41,137 +41,25 @@ public abstract interface class remex/server/ServerObserver {
 }
 
 public final class remex/server/ServerObserver$DefaultImpls {
-	public static fun closeFailed (Lremex/server/ServerObserver;Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+	public static fun closeFailed (Lremex/server/ServerObserver;Ljava/lang/Object;Ljava/lang/Throwable;)V
 	public static fun closed (Lremex/server/ServerObserver;Ljava/lang/Object;Ljava/lang/Long;Ljava/lang/Throwable;)V
 	public static fun completed-zkXUZaI (Lremex/server/ServerObserver;Ljava/lang/Object;JJJLjava/lang/Throwable;)V
 	public static fun invoked (Lremex/server/ServerObserver;Ljava/lang/Object;JJ)V
 	public static fun opened (Lremex/server/ServerObserver;Ljava/lang/Object;J)V
 }
 
-public abstract interface class remex/server/adapter/ArgumentReader {
-	public abstract fun absent ()Lremex/server/adapter/ArgumentReader;
-	public abstract fun knownFields (J)[Z
-	public abstract fun missingField (JI)Ljava/lang/Void;
-	public abstract fun readBoolean ()Z
-	public abstract fun readByte ()B
-	public abstract fun readByteArray ()[B
-	public abstract fun readCase (J)I
-	public abstract fun readChar ()C
-	public abstract fun readDouble ()D
-	public abstract fun readFloat ()F
-	public abstract fun readInt ()I
-	public abstract fun readLong ()J
-	public abstract fun readNullableBoolean ()Ljava/lang/Boolean;
-	public abstract fun readNullableByte ()Ljava/lang/Byte;
-	public abstract fun readNullableByteArray ()[B
-	public abstract fun readNullableCase (J)Ljava/lang/Integer;
-	public abstract fun readNullableChar ()Ljava/lang/Character;
-	public abstract fun readNullableDouble ()Ljava/lang/Double;
-	public abstract fun readNullableFloat ()Ljava/lang/Float;
-	public abstract fun readNullableInt ()Ljava/lang/Integer;
-	public abstract fun readNullableLong ()Ljava/lang/Long;
-	public abstract fun readNullableShort ()Ljava/lang/Short;
-	public abstract fun readNullableString ()Ljava/lang/String;
-	public abstract fun readShort ()S
-	public abstract fun readString ()Ljava/lang/String;
-}
-
-public abstract interface class remex/server/adapter/CallArgumentReader : remex/server/adapter/FunctionArgumentReader {
-	public synthetic fun absent ()Lremex/server/adapter/ArgumentReader;
-	public abstract fun absent ()Lremex/server/adapter/CallArgumentReader;
-	public synthetic fun absent ()Lremex/server/adapter/FunctionArgumentReader;
-	public synthetic fun absent ()Lremex/server/adapter/ResourceArgumentReader;
-	public abstract fun knowsInput (II)Z
-	public abstract fun readCallback (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/Function;
-	public abstract fun readLambda (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/Function;
-	public abstract fun readNullableLambda (Lkotlin/jvm/functions/Function0;)Lkotlin/Function;
-}
-
-public abstract interface class remex/server/adapter/FunctionArgumentReader : remex/server/adapter/ResourceArgumentReader {
-	public synthetic fun absent ()Lremex/server/adapter/ArgumentReader;
-	public abstract fun absent ()Lremex/server/adapter/FunctionArgumentReader;
-	public synthetic fun absent ()Lremex/server/adapter/ResourceArgumentReader;
-	public abstract fun readFlow (Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
-	public abstract fun readFlowCollector (Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/FlowCollector;
-	public abstract fun readNullableFlow (Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
-	public abstract fun readNullableFlowCollector (Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/FlowCollector;
-}
-
-public abstract interface class remex/server/adapter/FunctionResultWriter : remex/server/adapter/ResultWriter {
-	public abstract fun writeArray ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
-	public abstract fun writeGeneric (Ljava/lang/Object;)V
-	public abstract fun writeHandle (Ljava/lang/Object;)V
-	public abstract fun writeList (Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
-	public abstract fun writeMap (Ljava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)V
-	public abstract fun writeNullSealed ()V
-	public abstract fun writeNullableArray ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
-	public abstract fun writeNullableHandle (Ljava/lang/Object;)V
-	public abstract fun writeNullableList (Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
-	public abstract fun writeNullableMap (Ljava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)V
-	public abstract fun writeNullableResource (Ljava/lang/AutoCloseable;)V
-	public abstract fun writeNullableSet (Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
-	public abstract fun writeResource (Ljava/lang/AutoCloseable;)V
-	public abstract fun writeSealed (JSLjava/lang/Object;Lkotlin/jvm/functions/Function2;)V
-	public abstract fun writeSet (Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
-}
-
-public abstract interface class remex/server/adapter/ResourceArgumentReader : remex/server/adapter/ArgumentReader {
-	public synthetic fun absent ()Lremex/server/adapter/ArgumentReader;
-	public abstract fun absent ()Lremex/server/adapter/ResourceArgumentReader;
-	public abstract fun readGeneric ()Ljava/lang/Object;
-	public abstract fun readHandle (Lkotlin/reflect/KClass;)Ljava/lang/Object;
-	public abstract fun readList (Lkotlin/jvm/functions/Function1;)Ljava/util/List;
-	public abstract fun readMap (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
-	public abstract fun readNullableHandle (Lkotlin/reflect/KClass;)Ljava/lang/Object;
-	public abstract fun readNullableList (Lkotlin/jvm/functions/Function1;)Ljava/util/List;
-	public abstract fun readNullableMap (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
-	public abstract fun readNullableResource (Lkotlin/reflect/KClass;)Ljava/lang/AutoCloseable;
-	public abstract fun readNullableSealed (JSILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
-	public abstract fun readNullableSet (Lkotlin/jvm/functions/Function1;)Ljava/util/Set;
-	public abstract fun readResource (Lkotlin/reflect/KClass;)Ljava/lang/AutoCloseable;
-	public abstract fun readSealed (JSILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
-	public abstract fun readSet (Lkotlin/jvm/functions/Function1;)Ljava/util/Set;
+public abstract interface class remex/server/SuspendCloseable {
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class remex/server/adapter/ResourceHandlesKt {
-	public static final fun resource (Lremex/handle/ResourceHandle;Lkotlin/reflect/KClass;)Ljava/lang/AutoCloseable;
-	public static final fun resourceHandle (Ljava/lang/AutoCloseable;)Lremex/handle/ResourceHandle;
-}
-
-public abstract interface class remex/server/adapter/ResultWriter {
-	public abstract fun knownFields (J)[Z
-	public abstract fun writeBoolean (Z)V
-	public abstract fun writeByte (B)V
-	public abstract fun writeByteArray ([B)V
-	public abstract fun writeCase (JI)V
-	public abstract fun writeChar (C)V
-	public abstract fun writeDouble (D)V
-	public abstract fun writeFloat (F)V
-	public abstract fun writeInt (I)V
-	public abstract fun writeLong (J)V
-	public abstract fun writeNullableBoolean (Ljava/lang/Boolean;)V
-	public abstract fun writeNullableByte (Ljava/lang/Byte;)V
-	public abstract fun writeNullableByteArray ([B)V
-	public abstract fun writeNullableCase (JLjava/lang/Integer;)V
-	public abstract fun writeNullableChar (Ljava/lang/Character;)V
-	public abstract fun writeNullableDouble (Ljava/lang/Double;)V
-	public abstract fun writeNullableFloat (Ljava/lang/Float;)V
-	public abstract fun writeNullableInt (Ljava/lang/Integer;)V
-	public abstract fun writeNullableLong (Ljava/lang/Long;)V
-	public abstract fun writeNullableShort (Ljava/lang/Short;)V
-	public abstract fun writeNullableString (Ljava/lang/String;)V
-	public abstract fun writeShort (S)V
-	public abstract fun writeString (Ljava/lang/String;)V
+	public static final fun resource (Lremex/handle/ResourceHandle;Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public static final fun resourceHandle (Ljava/lang/Object;)Lremex/handle/ResourceHandle;
 }
 
 public final class remex/server/adapter/ServerHandlesKt {
 	public static final fun handleValue (Lremex/handle/ServerHandle;Lkotlin/reflect/KClass;)Ljava/lang/Object;
 	public static final fun serverHandle (Ljava/lang/Object;)Lremex/handle/ServerHandle;
-}
-
-public abstract interface class remex/server/adapter/ServiceLambdaCall {
-	public abstract fun call (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
-	public abstract fun callSuspend (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class remex/server/composite/CompositeOrder {
@@ -199,7 +87,7 @@ public abstract interface class remex/server/function/ServerFunctionRegistrar {
 }
 
 public abstract interface class remex/server/service/ServerCaseRegistrar {
-	public abstract fun register (JLjava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public abstract fun register (JLkotlin/reflect/KClass;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
 }
 
 public abstract interface class remex/server/service/ServerEntryRegistrars {
@@ -211,7 +99,7 @@ public abstract interface class remex/server/service/ServerEntryRegistrars {
 }
 
 public abstract interface class remex/server/service/ServerModelRegistrar {
-	public abstract fun register (JLjava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public abstract fun register (JLkotlin/reflect/KClass;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
 }
 
 public abstract interface class remex/server/service/ServerServiceDefinition {
