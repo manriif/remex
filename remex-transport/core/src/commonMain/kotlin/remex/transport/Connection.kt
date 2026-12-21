@@ -19,14 +19,16 @@ public interface Connection : AutoCloseable {
         get() = 64
 
     /**
-     * Sends a message, whose values [message] writes.
+     * Sends a message, whose values [message] writes. It writes them in the calling coroutine,
+     * before the call suspends. A [message] that fails sends nothing, and its failure is thrown.
      *
      * @throws ConnectionClosedException if the connection is closed
      */
     public suspend fun send(message: Sink.() -> Unit)
 
     /**
-     * Suspends until a message arrives, and returns it.
+     * Suspends until a message arrives, and returns it. The message stays readable while the
+     * connection receives the next ones, since its receiver may read it later.
      *
      * @throws ConnectionClosedException if the connection is closed
      */

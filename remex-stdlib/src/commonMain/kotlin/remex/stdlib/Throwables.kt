@@ -107,6 +107,13 @@ public open class IndexOutOfBoundsException(message: String?) : RuntimeException
 public open class NoSuchElementException(message: String?) : RuntimeException(message)
 
 /**
+ * The fault of [kotlin.NoWhenBranchMatchedException], which a `When` that covers every case throws
+ * when its subject matches none of them.
+ */
+@Fault
+public open class NoWhenBranchMatchedException(message: String?) : RuntimeException(message)
+
+/**
  * The fault of [kotlin.NullPointerException].
  */
 @Fault

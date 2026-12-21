@@ -9,13 +9,13 @@ import remex.transport.Source
 import remex.utils.concurrent.SingleConsumerQueue
 
 /**
- * One end of a connection. A message is the list of the values written into it. Both ends share
- * their queues, each read by one loop, and their life, a child job of the transport, so closing
- * either closes both.
+ * One end of a connection. A message is the values written into it, kept as they are. Both ends
+ * share their queues, each read by one loop, and their life, a child job of the transport, so
+ * closing either closes both.
  */
 internal class MemoryConnection(
-    private val incoming: SingleConsumerQueue<List<Any>>,
-    private val outgoing: SingleConsumerQueue<List<Any>>,
+    private val incoming: SingleConsumerQueue<MemorySink>,
+    private val outgoing: SingleConsumerQueue<MemorySink>,
     private val life: CompletableJob
 ) : ClientConnection,
     ServerConnection<Unit> {
@@ -23,10 +23,21 @@ internal class MemoryConnection(
     override val metadata: Unit
         get() = Unit
 
-    override suspend fun send(message: Sink.() -> Unit) {
-        val values = MemorySink().use { it.apply(message).values }
+    // What the last message took, which the next one has room for at first. Several coroutines
+    // send at once, and any of their sizes will do.
+    private var kinds = MIN_ROOM
+    private var ints = MIN_ROOM
+    private var objects = MIN_ROOM
 
-        if (!outgoing.offer(values)) {
+    override suspend fun send(message: Sink.() -> Unit) {
+        val sink = MemorySink(kinds, ints, objects)
+
+        sink.use { it.message() }
+        kinds = sink.size.coerceIn(MIN_ROOM, MAX_ROOM)
+        ints = sink.intCount.coerceIn(MIN_ROOM, MAX_ROOM)
+        objects = sink.objectCount.coerceIn(MIN_ROOM, MAX_ROOM)
+
+        if (!outgoing.offer(sink)) {
             throw ConnectionClosedException()
         }
     }
@@ -44,9 +55,12 @@ internal class MemoryConnection(
 
     companion object {
 
+        private const val MIN_ROOM = 8
+        private const val MAX_ROOM = 1024
+
         fun pair(life: CompletableJob): Pair<MemoryConnection, MemoryConnection> {
-            val toServer = SingleConsumerQueue<List<Any>>()
-            val toClient = SingleConsumerQueue<List<Any>>()
+            val toServer = SingleConsumerQueue<MemorySink>()
+            val toClient = SingleConsumerQueue<MemorySink>()
 
             life.invokeOnCompletion {
                 toServer.close()

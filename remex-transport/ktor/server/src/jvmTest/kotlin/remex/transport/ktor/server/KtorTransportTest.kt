@@ -11,18 +11,22 @@ import io.ktor.server.testing.testApplication
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.server.websocket.WebSockets
 import io.ktor.server.websocket.webSocket
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
+import remex.transport.Connection
 import remex.transport.ClientTransport
 import remex.transport.ConnectionClosedException
 import remex.transport.RemexTransportApi
 import remex.transport.conformance.TransportConformance
 import remex.transport.ktor.client.KtorClientTransport
-import remex.transport.ktor.internal.Handshake
 import remex.transport.ktor.internal.ResumeRefusedException
 import remex.transport.ktor.internal.TOKEN_SIZE
 import remex.transport.ktor.internal.receiveHandshake
@@ -32,12 +36,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val MAX_MESSAGE_SIZE = 1024
+
+// How many coroutines send at once in a burst, and how many messages each.
+private const val SENDERS = 8
+private const val BURST = 200
 
 // A client and a server over Ktor's test engine, which opens no port.
 class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
@@ -123,7 +132,7 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
     fun window() = ktor(resumeTimeout = 100.milliseconds) { _, server ->
         val socket = http.webSocketSession("/remex")
 
-        socket.sendHello(Handshake(ByteArray(0), 0))
+        socket.sendHello(ByteArray(0), 0)
         val _ = socket.receiveHandshake()
         val served = server.connections.first()
 
@@ -145,7 +154,7 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
     fun expired() = ktor(resumeTimeout = 100.milliseconds) { _, server ->
         val socket = http.webSocketSession("/remex")
 
-        socket.sendHello(Handshake(ByteArray(0), 0))
+        socket.sendHello(ByteArray(0), 0)
         val _ = socket.receiveHandshake()
         val served = server.connections.first()
 
@@ -154,13 +163,63 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
         assertFailsWith<ConnectionClosedException> { served.receive() }
     }
 
+    // A hello that opens a connection tells no received message. One that does opens none.
+    @Test
+    fun countedHello() = ktor { _, server ->
+        val socket = http.webSocketSession("/remex")
+
+        socket.sendHello(ByteArray(0), 1)
+
+        assertFails { socket.receiveHandshake() }
+        assertNull(withTimeoutOrNull(100.milliseconds) { server.connections.first() })
+    }
+
     // A server ends a socket resuming a connection it does not have.
     @Test
     fun refused() = ktor { _, _ ->
         val socket = http.webSocketSession("/remex")
 
-        socket.sendHello(Handshake(ByteArray(TOKEN_SIZE), 0))
+        socket.sendHello(ByteArray(TOKEN_SIZE), 0)
         assertFailsWith<ResumeRefusedException> { socket.receiveHandshake() }
+    }
+
+    // Messages sent at once leave together, in frames no larger than the other side takes, and
+    // arrive in the order of their sender, both ways.
+    @Test
+    fun burst() = ktor { client, server ->
+        val connection = client.connect()
+        val served = server.connections.first()
+
+        burst(from = connection, to = served, large = MAX_MESSAGE_SIZE - 100)
+        burst(from = served, to = connection, large = 3 * MAX_MESSAGE_SIZE)
+    }
+
+    // Small messages, and a large one among them now and then.
+    private suspend fun burst(from: Connection, to: Connection, large: Int) {
+        coroutineScope {
+            repeat(SENDERS) { sender ->
+                launch(Dispatchers.Default) {
+                    repeat(BURST) { index ->
+                        from.send {
+                            writeInt(sender)
+                            writeInt(index)
+                            writeByteArray(ByteArray(if (index % 10 == 0) large else index % 7))
+                        }
+                    }
+                }
+            }
+        }
+
+        val next = IntArray(SENDERS)
+
+        repeat(SENDERS * BURST) {
+            val message = to.receive()
+            val index = next[message.readInt()]++
+
+            assertEquals(index, message.readInt())
+            assertEquals(if (index % 10 == 0) large else index % 7, message.readByteArray().size)
+            assertTrue(message.exhausted())
+        }
     }
 
     // A message over the size limit closes its connection.

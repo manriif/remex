@@ -2,41 +2,62 @@ package remex.transport.memory
 
 import remex.transport.Source
 
-internal class MemorySource(private val values: List<Any>) : Source {
+/**
+ * Reads the values of a sent message, in order. A value read as another kind fails.
+ */
+internal class MemorySource(message: MemorySink) : Source {
+
+    private val kinds = message.kinds
+    private val ints = message.ints
+    private val objects = message.objects
+    private val size = message.size
 
     private var index = 0
+    private var nextInt = 0
+    private var nextObject = 0
 
-    override fun exhausted(): Boolean = index == values.size
+    override fun exhausted(): Boolean = index == size
 
-    private inline fun <reified T> read(): T {
-        check(!exhausted()) { "The message has no more values" }
+    private fun kind(kind: Byte) {
+        check(index < size) { "The message has no more values" }
 
-        val value = values[index++]
-
-        check(value is T) {
-            "Expected a ${T::class.simpleName} but read ${value::class.simpleName}"
+        check(kinds[index] == kind) {
+            "Expected a ${KindNames[kind.toInt()]} but read a ${KindNames[kinds[index].toInt()]}"
         }
 
-        return value
+        index++
     }
 
-    override fun readBoolean(): Boolean = read()
+    private fun int(kind: Byte): Int {
+        kind(kind)
+        return ints[nextInt++]
+    }
 
-    override fun readByte(): Byte = read()
+    private fun value(kind: Byte): Any? {
+        kind(kind)
+        return objects[nextObject++]
+    }
 
-    override fun readShort(): Short = read()
+    override fun readBoolean(): Boolean = int(BOOLEAN) != 0
 
-    override fun readInt(): Int = read()
+    override fun readByte(): Byte = int(BYTE).toByte()
 
-    override fun readLong(): Long = read()
+    override fun readShort(): Short = int(SHORT).toShort()
 
-    override fun readFloat(): Float = read()
+    override fun readInt(): Int = int(INT)
 
-    override fun readDouble(): Double = read()
+    override fun readLong(): Long {
+        val high = int(LONG).toLong()
+        return (high shl Int.SIZE_BITS) or (ints[nextInt++].toLong() and 0xFFFFFFFFL)
+    }
 
-    override fun readChar(): Char = read()
+    override fun readFloat(): Float = Float.fromBits(int(FLOAT))
 
-    override fun readString(): String = read()
+    override fun readDouble(): Double = value(DOUBLE) as Double
 
-    override fun readByteArray(): ByteArray = read()
+    override fun readChar(): Char = int(CHAR).toChar()
+
+    override fun readString(): String = value(STRING) as String
+
+    override fun readByteArray(): ByteArray = value(BYTE_ARRAY) as ByteArray
 }

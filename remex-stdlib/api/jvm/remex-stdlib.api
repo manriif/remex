@@ -3,21 +3,25 @@ public class remex/stdlib/ArithmeticException : remex/stdlib/RuntimeException {
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/ArithmeticException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/ArithmeticException$Export;)Lremex/stdlib/ArithmeticException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/ArithmeticException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/ArithmeticException$Export;
+public final class remex/stdlib/ArithmeticException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/ArithmeticException$Reference;)Lremex/stdlib/ArithmeticException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/ArithmeticException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/ArithmeticException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/ArithmeticException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/ArithmeticException;)V
 }
 
-public final class remex/stdlib/ArithmeticException$Export : remex/adapter/Twin {
+public final class remex/stdlib/ArithmeticException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/ArithmeticException$Export;
 }
 
 public class remex/stdlib/AssertionError : remex/stdlib/Error {
@@ -25,21 +29,25 @@ public class remex/stdlib/AssertionError : remex/stdlib/Error {
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/AssertionError$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/AssertionError$Export;)Lremex/stdlib/AssertionError;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/AssertionError$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/AssertionError$Export;
+public final class remex/stdlib/AssertionError$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/AssertionError$Reference;)Lremex/stdlib/AssertionError$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/AssertionError;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/AssertionError;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/AssertionError;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/AssertionError;)V
 }
 
-public final class remex/stdlib/AssertionError$Export : remex/adapter/Twin {
+public final class remex/stdlib/AssertionError$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/AssertionError$Export;
 }
 
 public class remex/stdlib/CharacterCodingException : remex/stdlib/Exception {
@@ -47,21 +55,25 @@ public class remex/stdlib/CharacterCodingException : remex/stdlib/Exception {
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/CharacterCodingException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/CharacterCodingException$Export;)Lremex/stdlib/CharacterCodingException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/CharacterCodingException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/CharacterCodingException$Export;
+public final class remex/stdlib/CharacterCodingException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/CharacterCodingException$Reference;)Lremex/stdlib/CharacterCodingException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/CharacterCodingException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/CharacterCodingException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/CharacterCodingException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/CharacterCodingException;)V
 }
 
-public final class remex/stdlib/CharacterCodingException$Export : remex/adapter/Twin {
+public final class remex/stdlib/CharacterCodingException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/CharacterCodingException$Export;
 }
 
 public class remex/stdlib/ClassCastException : remex/stdlib/RuntimeException {
@@ -69,21 +81,25 @@ public class remex/stdlib/ClassCastException : remex/stdlib/RuntimeException {
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/ClassCastException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/ClassCastException$Export;)Lremex/stdlib/ClassCastException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/ClassCastException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/ClassCastException$Export;
+public final class remex/stdlib/ClassCastException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/ClassCastException$Reference;)Lremex/stdlib/ClassCastException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/ClassCastException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/ClassCastException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/ClassCastException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/ClassCastException;)V
 }
 
-public final class remex/stdlib/ClassCastException$Export : remex/adapter/Twin {
+public final class remex/stdlib/ClassCastException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/ClassCastException$Export;
 }
 
 public class remex/stdlib/ConcurrentModificationException : remex/stdlib/RuntimeException {
@@ -91,21 +107,25 @@ public class remex/stdlib/ConcurrentModificationException : remex/stdlib/Runtime
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/ConcurrentModificationException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/ConcurrentModificationException$Export;)Lremex/stdlib/ConcurrentModificationException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/ConcurrentModificationException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/ConcurrentModificationException$Export;
+public final class remex/stdlib/ConcurrentModificationException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/ConcurrentModificationException$Reference;)Lremex/stdlib/ConcurrentModificationException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/ConcurrentModificationException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/ConcurrentModificationException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/ConcurrentModificationException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/ConcurrentModificationException;)V
 }
 
-public final class remex/stdlib/ConcurrentModificationException$Export : remex/adapter/Twin {
+public final class remex/stdlib/ConcurrentModificationException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/ConcurrentModificationException$Export;
 }
 
 public final class remex/stdlib/DurationMapper : remex/adapter/Mapper {
@@ -123,23 +143,27 @@ public final class remex/stdlib/DurationParts {
 	public final fun getSeconds ()J
 }
 
-public final class remex/stdlib/DurationParts$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/DurationParts$InOut;)Lremex/stdlib/DurationParts;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/DurationParts$InOut;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/DurationParts$InOut;
-	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/IntReference;)Lremex/stdlib/DurationParts$InOut;
+public final class remex/stdlib/DurationParts$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/DurationParts$Reference;)Lremex/stdlib/DurationParts$Reference;
+	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/IntReference;)Lremex/stdlib/DurationParts$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/DurationParts;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/DurationParts;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/DurationParts;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/DurationParts;)V
 }
 
-public final class remex/stdlib/DurationParts$InOut : remex/adapter/Twin {
+public final class remex/stdlib/DurationParts$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/LongReference;Lremex/reference/IntReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getNanoseconds ()Lremex/reference/IntReference;
 	public final fun getSeconds ()Lremex/reference/LongReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/DurationParts$InOut;
 }
 
 public final class remex/stdlib/DurationUnitMapper : remex/adapter/Mapper {
@@ -155,21 +179,25 @@ public class remex/stdlib/Error : remex/stdlib/Throwable {
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/Error$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/Error$Export;)Lremex/stdlib/Error;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/Error$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/Error$Export;
+public final class remex/stdlib/Error$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/Error$Reference;)Lremex/stdlib/Error$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/Error;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/Error;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/Error;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/Error;)V
 }
 
-public final class remex/stdlib/Error$Export : remex/adapter/Twin {
+public final class remex/stdlib/Error$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/Error$Export;
 }
 
 public class remex/stdlib/Exception : remex/stdlib/Throwable {
@@ -177,21 +205,25 @@ public class remex/stdlib/Exception : remex/stdlib/Throwable {
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/Exception$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/Exception$Export;)Lremex/stdlib/Exception;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/Exception$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/Exception$Export;
+public final class remex/stdlib/Exception$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/Exception$Reference;)Lremex/stdlib/Exception$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/Exception;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/Exception;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/Exception;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/Exception;)V
 }
 
-public final class remex/stdlib/Exception$Export : remex/adapter/Twin {
+public final class remex/stdlib/Exception$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/Exception$Export;
 }
 
 public class remex/stdlib/IllegalArgumentException : remex/stdlib/RuntimeException {
@@ -199,21 +231,25 @@ public class remex/stdlib/IllegalArgumentException : remex/stdlib/RuntimeExcepti
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/IllegalArgumentException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/IllegalArgumentException$Export;)Lremex/stdlib/IllegalArgumentException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/IllegalArgumentException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/IllegalArgumentException$Export;
+public final class remex/stdlib/IllegalArgumentException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/IllegalArgumentException$Reference;)Lremex/stdlib/IllegalArgumentException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/IllegalArgumentException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/IllegalArgumentException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/IllegalArgumentException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/IllegalArgumentException;)V
 }
 
-public final class remex/stdlib/IllegalArgumentException$Export : remex/adapter/Twin {
+public final class remex/stdlib/IllegalArgumentException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/IllegalArgumentException$Export;
 }
 
 public class remex/stdlib/IllegalStateException : remex/stdlib/RuntimeException {
@@ -221,21 +257,25 @@ public class remex/stdlib/IllegalStateException : remex/stdlib/RuntimeException 
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/IllegalStateException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/IllegalStateException$Export;)Lremex/stdlib/IllegalStateException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/IllegalStateException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/IllegalStateException$Export;
+public final class remex/stdlib/IllegalStateException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/IllegalStateException$Reference;)Lremex/stdlib/IllegalStateException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/IllegalStateException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/IllegalStateException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/IllegalStateException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/IllegalStateException;)V
 }
 
-public final class remex/stdlib/IllegalStateException$Export : remex/adapter/Twin {
+public final class remex/stdlib/IllegalStateException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/IllegalStateException$Export;
 }
 
 public class remex/stdlib/IndexOutOfBoundsException : remex/stdlib/RuntimeException {
@@ -243,21 +283,25 @@ public class remex/stdlib/IndexOutOfBoundsException : remex/stdlib/RuntimeExcept
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/IndexOutOfBoundsException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/IndexOutOfBoundsException$Export;)Lremex/stdlib/IndexOutOfBoundsException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/IndexOutOfBoundsException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/IndexOutOfBoundsException$Export;
+public final class remex/stdlib/IndexOutOfBoundsException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/IndexOutOfBoundsException$Reference;)Lremex/stdlib/IndexOutOfBoundsException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/IndexOutOfBoundsException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/IndexOutOfBoundsException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/IndexOutOfBoundsException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/IndexOutOfBoundsException;)V
 }
 
-public final class remex/stdlib/IndexOutOfBoundsException$Export : remex/adapter/Twin {
+public final class remex/stdlib/IndexOutOfBoundsException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/IndexOutOfBoundsException$Export;
 }
 
 public final class remex/stdlib/InstantMapper : remex/adapter/Mapper {
@@ -275,23 +319,27 @@ public final class remex/stdlib/InstantParts {
 	public final fun getNanosecondsOfSecond ()I
 }
 
-public final class remex/stdlib/InstantParts$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/InstantParts$InOut;)Lremex/stdlib/InstantParts;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/InstantParts$InOut;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/InstantParts$InOut;
-	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/IntReference;)Lremex/stdlib/InstantParts$InOut;
+public final class remex/stdlib/InstantParts$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/InstantParts$Reference;)Lremex/stdlib/InstantParts$Reference;
+	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/IntReference;)Lremex/stdlib/InstantParts$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/InstantParts;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/InstantParts;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/InstantParts;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/InstantParts;)V
 }
 
-public final class remex/stdlib/InstantParts$InOut : remex/adapter/Twin {
+public final class remex/stdlib/InstantParts$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/LongReference;Lremex/reference/IntReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getEpochSeconds ()Lremex/reference/LongReference;
 	public final fun getNanosecondsOfSecond ()Lremex/reference/IntReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/InstantParts$InOut;
 }
 
 public class remex/stdlib/NoSuchElementException : remex/stdlib/RuntimeException {
@@ -299,21 +347,51 @@ public class remex/stdlib/NoSuchElementException : remex/stdlib/RuntimeException
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/NoSuchElementException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/NoSuchElementException$Export;)Lremex/stdlib/NoSuchElementException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/NoSuchElementException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/NoSuchElementException$Export;
+public final class remex/stdlib/NoSuchElementException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/NoSuchElementException$Reference;)Lremex/stdlib/NoSuchElementException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/NoSuchElementException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/NoSuchElementException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/NoSuchElementException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/NoSuchElementException;)V
 }
 
-public final class remex/stdlib/NoSuchElementException$Export : remex/adapter/Twin {
+public final class remex/stdlib/NoSuchElementException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/NoSuchElementException$Export;
+}
+
+public class remex/stdlib/NoWhenBranchMatchedException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/NoWhenBranchMatchedException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/NoWhenBranchMatchedException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/NoWhenBranchMatchedException$Reference;)Lremex/stdlib/NoWhenBranchMatchedException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/NoWhenBranchMatchedException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/NoWhenBranchMatchedException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/NoWhenBranchMatchedException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/NoWhenBranchMatchedException;)V
+}
+
+public final class remex/stdlib/NoWhenBranchMatchedException$Reference : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
+	public final fun getMessage ()Lremex/reference/OptionalReference;
 }
 
 public class remex/stdlib/NotImplementedError : remex/stdlib/Error {
@@ -321,21 +399,25 @@ public class remex/stdlib/NotImplementedError : remex/stdlib/Error {
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/NotImplementedError$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/NotImplementedError$Export;)Lremex/stdlib/NotImplementedError;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/NotImplementedError$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/NotImplementedError$Export;
+public final class remex/stdlib/NotImplementedError$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/NotImplementedError$Reference;)Lremex/stdlib/NotImplementedError$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/NotImplementedError;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/NotImplementedError;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/NotImplementedError;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/NotImplementedError;)V
 }
 
-public final class remex/stdlib/NotImplementedError$Export : remex/adapter/Twin {
+public final class remex/stdlib/NotImplementedError$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/NotImplementedError$Export;
 }
 
 public class remex/stdlib/NullPointerException : remex/stdlib/RuntimeException {
@@ -343,21 +425,25 @@ public class remex/stdlib/NullPointerException : remex/stdlib/RuntimeException {
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/NullPointerException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/NullPointerException$Export;)Lremex/stdlib/NullPointerException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/NullPointerException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/NullPointerException$Export;
+public final class remex/stdlib/NullPointerException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/NullPointerException$Reference;)Lremex/stdlib/NullPointerException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/NullPointerException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/NullPointerException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/NullPointerException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/NullPointerException;)V
 }
 
-public final class remex/stdlib/NullPointerException$Export : remex/adapter/Twin {
+public final class remex/stdlib/NullPointerException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/NullPointerException$Export;
 }
 
 public class remex/stdlib/NumberFormatException : remex/stdlib/IllegalArgumentException {
@@ -365,21 +451,25 @@ public class remex/stdlib/NumberFormatException : remex/stdlib/IllegalArgumentEx
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/NumberFormatException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/NumberFormatException$Export;)Lremex/stdlib/NumberFormatException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/NumberFormatException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/NumberFormatException$Export;
+public final class remex/stdlib/NumberFormatException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/NumberFormatException$Reference;)Lremex/stdlib/NumberFormatException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/NumberFormatException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/NumberFormatException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/NumberFormatException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/NumberFormatException;)V
 }
 
-public final class remex/stdlib/NumberFormatException$Export : remex/adapter/Twin {
+public final class remex/stdlib/NumberFormatException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/NumberFormatException$Export;
 }
 
 public final class remex/stdlib/RegexMapper : remex/adapter/Mapper {
@@ -405,23 +495,27 @@ public final class remex/stdlib/RegexParts {
 	public final fun getPattern ()Ljava/lang/String;
 }
 
-public final class remex/stdlib/RegexParts$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/RegexParts$InOut;)Lremex/stdlib/RegexParts;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/RegexParts$InOut;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/RegexParts$InOut;
-	public final fun invoke (Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/stdlib/RegexParts$InOut;
+public final class remex/stdlib/RegexParts$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/RegexParts$Reference;)Lremex/stdlib/RegexParts$Reference;
+	public final fun invoke (Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/stdlib/RegexParts$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/RegexParts;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/RegexParts;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/RegexParts;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/RegexParts;)V
 }
 
-public final class remex/stdlib/RegexParts$InOut : remex/adapter/Twin {
+public final class remex/stdlib/RegexParts$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/StringReference;Lremex/reference/IntReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getOptions ()Lremex/reference/IntReference;
 	public final fun getPattern ()Lremex/reference/StringReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/RegexParts$InOut;
 }
 
 public class remex/stdlib/RuntimeException : remex/stdlib/Exception {
@@ -429,21 +523,25 @@ public class remex/stdlib/RuntimeException : remex/stdlib/Exception {
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/RuntimeException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/RuntimeException$Export;)Lremex/stdlib/RuntimeException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/RuntimeException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/RuntimeException$Export;
+public final class remex/stdlib/RuntimeException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/RuntimeException$Reference;)Lremex/stdlib/RuntimeException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/RuntimeException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/RuntimeException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/RuntimeException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/RuntimeException;)V
 }
 
-public final class remex/stdlib/RuntimeException$Export : remex/adapter/Twin {
+public final class remex/stdlib/RuntimeException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/RuntimeException$Export;
 }
 
 public abstract interface class remex/stdlib/StdlibFaults : remex/stdlib/StdlibService$Faults {
@@ -480,6 +578,9 @@ public abstract interface class remex/stdlib/StdlibFaults : remex/stdlib/StdlibS
 	public fun noSuchElementException (Ljava/lang/Throwable;)Lremex/stdlib/NoSuchElementException;
 	public synthetic fun noSuchElementException (Lremex/stdlib/NoSuchElementException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
 	public fun noSuchElementException (Lremex/stdlib/NoSuchElementException;Ljava/lang/Throwable;)Ljava/util/NoSuchElementException;
+	public fun noWhenBranchMatchedException (Ljava/lang/Throwable;)Lremex/stdlib/NoWhenBranchMatchedException;
+	public fun noWhenBranchMatchedException (Lremex/stdlib/NoWhenBranchMatchedException;Ljava/lang/Throwable;)Ljava/lang/RuntimeException;
+	public synthetic fun noWhenBranchMatchedException (Lremex/stdlib/NoWhenBranchMatchedException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
 	public fun notImplementedError (Ljava/lang/Throwable;)Lremex/stdlib/NotImplementedError;
 	public synthetic fun notImplementedError (Lremex/stdlib/NotImplementedError;Ljava/lang/Throwable;)Ljava/lang/Throwable;
 	public fun notImplementedError (Lremex/stdlib/NotImplementedError;Ljava/lang/Throwable;)Lkotlin/NotImplementedError;
@@ -522,6 +623,8 @@ public final class remex/stdlib/StdlibFaults$DefaultImpls {
 	public static fun indexOutOfBoundsException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/IndexOutOfBoundsException;Ljava/lang/Throwable;)Ljava/lang/IndexOutOfBoundsException;
 	public static fun noSuchElementException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/NoSuchElementException;
 	public static fun noSuchElementException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/NoSuchElementException;Ljava/lang/Throwable;)Ljava/util/NoSuchElementException;
+	public static fun noWhenBranchMatchedException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/NoWhenBranchMatchedException;
+	public static fun noWhenBranchMatchedException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/NoWhenBranchMatchedException;Ljava/lang/Throwable;)Ljava/lang/RuntimeException;
 	public static fun notImplementedError (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/NotImplementedError;
 	public static fun notImplementedError (Lremex/stdlib/StdlibFaults;Lremex/stdlib/NotImplementedError;Ljava/lang/Throwable;)Lkotlin/NotImplementedError;
 	public static fun nullPointerException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/NullPointerException;
@@ -1302,6 +1405,8 @@ public abstract interface class remex/stdlib/StdlibService$Faults {
 	public abstract fun indexOutOfBoundsException (Lremex/stdlib/IndexOutOfBoundsException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
 	public abstract fun noSuchElementException (Ljava/lang/Throwable;)Lremex/stdlib/NoSuchElementException;
 	public abstract fun noSuchElementException (Lremex/stdlib/NoSuchElementException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun noWhenBranchMatchedException (Ljava/lang/Throwable;)Lremex/stdlib/NoWhenBranchMatchedException;
+	public abstract fun noWhenBranchMatchedException (Lremex/stdlib/NoWhenBranchMatchedException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
 	public abstract fun notImplementedError (Ljava/lang/Throwable;)Lremex/stdlib/NotImplementedError;
 	public abstract fun notImplementedError (Lremex/stdlib/NotImplementedError;Ljava/lang/Throwable;)Ljava/lang/Throwable;
 	public abstract fun nullPointerException (Ljava/lang/Throwable;)Lremex/stdlib/NullPointerException;
@@ -1326,21 +1431,25 @@ public class remex/stdlib/Throwable {
 	public final fun getMessage ()Ljava/lang/String;
 }
 
-public final class remex/stdlib/Throwable$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/Throwable$Export;)Lremex/stdlib/Throwable;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/Throwable$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/Throwable$Export;
+public final class remex/stdlib/Throwable$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/Throwable$Reference;)Lremex/stdlib/Throwable$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/Throwable;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/Throwable;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/Throwable;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/Throwable;)V
 }
 
-public final class remex/stdlib/Throwable$Export : remex/adapter/Twin {
+public final class remex/stdlib/Throwable$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/Throwable$Export;
 }
 
 public final class remex/stdlib/UByteMapper : remex/adapter/Mapper {
@@ -1380,21 +1489,25 @@ public class remex/stdlib/UnsupportedOperationException : remex/stdlib/RuntimeEx
 	public fun <init> (Ljava/lang/String;)V
 }
 
-public final class remex/stdlib/UnsupportedOperationException$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/UnsupportedOperationException$Export;)Lremex/stdlib/UnsupportedOperationException;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/UnsupportedOperationException$Export;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/UnsupportedOperationException$Export;
+public final class remex/stdlib/UnsupportedOperationException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/UnsupportedOperationException$Reference;)Lremex/stdlib/UnsupportedOperationException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/UnsupportedOperationException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/UnsupportedOperationException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/UnsupportedOperationException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/UnsupportedOperationException;)V
 }
 
-public final class remex/stdlib/UnsupportedOperationException$Export : remex/adapter/Twin {
+public final class remex/stdlib/UnsupportedOperationException$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getMessage ()Lremex/reference/OptionalReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/UnsupportedOperationException$Export;
 }
 
 public final class remex/stdlib/UuidMapper : remex/adapter/Mapper {
@@ -1412,22 +1525,26 @@ public final class remex/stdlib/UuidParts {
 	public final fun getMostSignificantBits ()J
 }
 
-public final class remex/stdlib/UuidParts$Companion : remex/adapter/InOutAdapter {
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/UuidParts$InOut;)Lremex/stdlib/UuidParts;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/UuidParts$InOut;
-	public final fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/UuidParts$InOut;
-	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/LongReference;)Lremex/stdlib/UuidParts$InOut;
+public final class remex/stdlib/UuidParts$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/stdlib/UuidParts$Reference;)Lremex/stdlib/UuidParts$Reference;
+	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/LongReference;)Lremex/stdlib/UuidParts$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/stdlib/UuidParts;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/stdlib/UuidParts;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/stdlib/UuidParts;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/UuidParts;)V
 }
 
-public final class remex/stdlib/UuidParts$InOut : remex/adapter/Twin {
+public final class remex/stdlib/UuidParts$Reference : remex/adapter/Twin {
 	public fun <init> (Lremex/reference/LongReference;Lremex/reference/LongReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getLeastSignificantBits ()Lremex/reference/LongReference;
 	public final fun getMostSignificantBits ()Lremex/reference/LongReference;
-	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
-	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/UuidParts$InOut;
 }
 

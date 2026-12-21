@@ -1,9 +1,12 @@
+
+
 package remex.stdlib
 
 /**
  * Converts the stdlib faults to Kotlin throwables and back, once for the stdlib client and server
  * services.
  */
+@Suppress("RemoveRedundantQualifierName")
 public interface StdlibFaults : StdlibService.Faults {
 
     ///////////////////////////////////////////////////////////////////////////
@@ -66,6 +69,13 @@ public interface StdlibFaults : StdlibService.Faults {
 
     override fun noSuchElementException(throwable: kotlin.Throwable): NoSuchElementException? =
         (throwable as? kotlin.NoSuchElementException)?.let { NoSuchElementException(it.message) }
+
+    override fun noWhenBranchMatchedException(
+        throwable: kotlin.Throwable
+    ): NoWhenBranchMatchedException? =
+        throwable.takeIf { it.isNoWhenBranchMatched() }?.let { exception ->
+            NoWhenBranchMatchedException(exception.message)
+        }
 
     override fun nullPointerException(throwable: kotlin.Throwable): NullPointerException? =
         (throwable as? kotlin.NullPointerException)?.let { NullPointerException(it.message) }
@@ -157,6 +167,11 @@ public interface StdlibFaults : StdlibService.Faults {
         model: NoSuchElementException,
         cause: kotlin.Throwable?
     ): kotlin.NoSuchElementException = kotlin.NoSuchElementException(model.message)
+
+    override fun noWhenBranchMatchedException(
+        model: NoWhenBranchMatchedException,
+        cause: kotlin.Throwable?
+    ): kotlin.RuntimeException = noWhenBranchMatched(model.message, cause)
 
     override fun nullPointerException(
         model: NullPointerException,

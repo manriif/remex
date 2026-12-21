@@ -7,7 +7,19 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * The transport of a Ktor server, which serves the WebSocket sessions of the routes that its
- * owner chooses, like `webSocket("/remex") { transport.serve(this, metadata) }`.
+ * owner chooses. The Ktor application installs the `WebSockets` plugin, and each route hands its
+ * session to the transport, with what it knows of the caller:
+ *
+ * ```kotlin
+ * val transport = KtorServerTransport<Unit>()
+ * val server = RemexServer.remote(AppServerEnvironment(), transport)
+ *
+ * routing {
+ *     webSocket("/remex") {
+ *         transport.serve(this, metadata = Unit)
+ *     }
+ * }
+ * ```
  *
  * Closing the transport closes its connections and refuses new ones.
  *
@@ -31,8 +43,6 @@ public interface KtorServerTransport<M> :
 ///////////////////////////////////////////////////////////////////////////
 // Factory
 ///////////////////////////////////////////////////////////////////////////
-
-private const val DEFAULT_MAX_MESSAGE_SIZE = 16L * 1024 * 1024
 
 /**
  * Creates the transport of a Ktor server.

@@ -69,21 +69,19 @@ internal fun messageListener(listener: (MessageEvent) -> Unit): JsAny = js("list
 
 internal fun isArray(value: JsAny?): Boolean = js("Array.isArray(value)")
 
-internal fun isNumber(value: JsAny?): Boolean = js("typeof value === 'number'")
-
 internal fun isString(value: JsAny?): Boolean = js("typeof value === 'string'")
-
-internal fun isBoolean(value: JsAny?): Boolean = js("typeof value === 'boolean'")
 
 internal fun isInt8Array(value: JsAny?): Boolean = js("value instanceof Int8Array")
 
-// A checked value as the Kotlin value it is.
-
-internal fun numberOf(value: JsAny): Double = js("value")
-
+/**
+ * A checked string as the Kotlin string it is.
+ */
 internal fun stringOf(value: JsAny): String = js("value")
 
-internal fun booleanOf(value: JsAny): Boolean = js("value")
+/**
+ * Runs the callback once the code running now is done, before the next task of the event loop.
+ */
+internal fun queueMicrotask(callback: () -> Unit): Unit = js("queueMicrotask(callback)")
 
 /**
  * The port a message transfers, if any.

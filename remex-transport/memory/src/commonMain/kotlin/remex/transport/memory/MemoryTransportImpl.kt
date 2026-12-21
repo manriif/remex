@@ -22,7 +22,7 @@ internal class MemoryTransportImpl :
 
     @RemexTransportApi
     override suspend fun connect(): ClientConnection = notClosed({ "Transport is closed" }) {
-        val (client, server) = MemoryConnection.pair(Job(job))
+        val [client, server] = MemoryConnection.pair(Job(job))
         accepted.send(server)
 
         client

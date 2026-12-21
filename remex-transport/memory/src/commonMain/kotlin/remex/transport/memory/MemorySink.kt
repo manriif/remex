@@ -4,36 +4,94 @@ import remex.transport.Sink
 import remex.utils.closeable.UnsafeCloseableScope
 
 /**
- * Collects the values of a message. It is closed once the message is sent.
+ * Collects the values of a message, without boxing the numbers: the kind of each value, the
+ * numbers as ints, and the other values as they are. A long takes two ints. It is closed once the
+ * message is sent, and is then the message that the other side reads.
+ *
+ * @param kinds how many values it has room for at first
+ * @param ints how many ints it has room for at first
+ * @param objects how many other values it has room for at first
  */
-internal class MemorySink :
+internal class MemorySink(kinds: Int, ints: Int, objects: Int) :
     Sink,
     UnsafeCloseableScope() {
 
-    val values = mutableListOf<Any>()
+    var kinds = ByteArray(kinds)
+        private set
 
-    private fun write(value: Any) {
+    var ints = IntArray(ints)
+        private set
+
+    var objects = arrayOfNulls<Any>(objects)
+        private set
+
+    /**
+     * How many values were written.
+     */
+    var size = 0
+        private set
+
+    var intCount = 0
+        private set
+
+    var objectCount = 0
+        private set
+
+    private fun kind(kind: Byte) {
         ensureNotClosed { "The message was already sent" }
-        values.add(value)
+
+        if (size == kinds.size) {
+            kinds = kinds.copyOf(size * 2)
+        }
+
+        kinds[size++] = kind
     }
 
-    override fun writeBoolean(value: Boolean) = write(value)
+    private fun int(value: Int) {
+        if (intCount == ints.size) {
+            ints = ints.copyOf(intCount * 2)
+        }
 
-    override fun writeByte(value: Byte) = write(value)
+        ints[intCount++] = value
+    }
 
-    override fun writeShort(value: Short) = write(value)
+    private fun write(kind: Byte, value: Int) {
+        kind(kind)
+        int(value)
+    }
 
-    override fun writeInt(value: Int) = write(value)
+    private fun write(kind: Byte, value: Any) {
+        kind(kind)
 
-    override fun writeLong(value: Long) = write(value)
+        if (objectCount == objects.size) {
+            objects = objects.copyOf(objectCount * 2)
+        }
 
-    override fun writeFloat(value: Float) = write(value)
+        objects[objectCount++] = value
+    }
 
-    override fun writeDouble(value: Double) = write(value)
+    override fun writeBoolean(value: Boolean) = write(BOOLEAN, if (value) 1 else 0)
 
-    override fun writeChar(value: Char) = write(value)
+    override fun writeByte(value: Byte) = write(BYTE, value.toInt())
 
-    override fun writeString(value: String) = write(value)
+    override fun writeShort(value: Short) = write(SHORT, value.toInt())
 
-    override fun writeByteArray(value: ByteArray) = write(value)
+    override fun writeInt(value: Int) = write(INT, value)
+
+    // Its high half, then its low one.
+    override fun writeLong(value: Long) {
+        write(LONG, (value ushr Int.SIZE_BITS).toInt())
+        int(value.toInt())
+    }
+
+    override fun writeFloat(value: Float) = write(FLOAT, value.toRawBits())
+
+    // Kept as it is, since its bits are a long, which Kotlin/JS emulates.
+    override fun writeDouble(value: Double) = write(DOUBLE, value)
+
+    override fun writeChar(value: Char) = write(CHAR, value.code)
+
+    override fun writeString(value: String) = write(STRING, value)
+
+    override fun writeByteArray(value: ByteArray) = write(BYTE_ARRAY, value)
 }

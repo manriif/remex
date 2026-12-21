@@ -16,6 +16,11 @@ public interface WorkerClientTransport :
  * Starts the worker of the script at [url], and returns the transport to its server. A worker
  * that fails closes the transport.
  *
+ * ```kotlin
+ * val transport = WorkerClientTransport("worker.js")
+ * val client = RemexClient(AppClientEnvironment(), transport)
+ * ```
+ *
  * @param module whether the script is a module, like the output of Kotlin/Wasm or of Kotlin/JS
  * built with ES modules
  */

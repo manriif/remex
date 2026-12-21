@@ -1,6 +1,6 @@
 package remex.stdlib
 
-import remex.annotation.FunctionInOut
+import remex.annotation.Model
 
 /**
  * A duration as it crosses the wire, its nanoseconds included.
@@ -8,7 +8,7 @@ import remex.annotation.FunctionInOut
  * @property seconds the whole seconds of the duration
  * @property nanoseconds the nanoseconds within its last second
  */
-@FunctionInOut
+@Model
 public class DurationParts(
     public val seconds: Long,
     public val nanoseconds: Int
@@ -20,7 +20,7 @@ public class DurationParts(
  * @property epochSeconds the seconds from the epoch, 1970-01-01T00:00:00Z
  * @property nanosecondsOfSecond the nanoseconds within its second
  */
-@FunctionInOut
+@Model
 public class InstantParts(
     public val epochSeconds: Long,
     public val nanosecondsOfSecond: Int
@@ -32,7 +32,7 @@ public class InstantParts(
  * @property mostSignificantBits the 64 most significant bits
  * @property leastSignificantBits the 64 least significant bits
  */
-@FunctionInOut
+@Model
 public class UuidParts(
     public val mostSignificantBits: Long,
     public val leastSignificantBits: Long
@@ -44,7 +44,7 @@ public class UuidParts(
  * @property pattern the pattern of the regex
  * @property options its options as flags, one bit per option code
  */
-@FunctionInOut
+@Model
 public class RegexParts(
     public val pattern: String,
     public val options: Int

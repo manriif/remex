@@ -10,6 +10,14 @@ import kotlin.time.Duration.Companion.seconds
  * Creates a transport that connects to a Remex server over WebSockets, through a Ktor [client]
  * that installed the WebSockets plugin.
  *
+ * ```kotlin
+ * val transport = KtorClientTransport(httpClient, "wss://example.com/remex") {
+ *     header(HttpHeaders.Authorization, "Bearer $token")
+ * }
+ *
+ * val client = RemexClient(AppClientEnvironment(), transport)
+ * ```
+ *
  * A dropped socket resumes over another, unless the server forgot the connection or resuming takes
  * longer than [resumeTimeout].
  *

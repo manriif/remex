@@ -87,7 +87,7 @@ public object DurationUnitMapper : Mapper<DurationUnit, Int> {
         DurationUnit.DAYS to 6
     )
 
-    private val Units = Codes.entries.associate { (unit, code) -> code to unit }
+    private val Units = Codes.entries.associate { [unit, code] -> code to unit }
 
     override fun map(value: DurationUnit): Int = Codes.getValue(value)
 
@@ -175,7 +175,7 @@ public object RegexOptionMapper : Mapper<RegexOption, Int> {
         "CANON_EQ" to 6
     )
 
-    private val Names = Codes.entries.associate { (name, code) -> code to name }
+    private val Names = Codes.entries.associate { [name, code] -> code to name }
 
     override fun map(value: RegexOption): Int = Codes[value.name]
         ?: throw kotlin.IllegalArgumentException("Unknown regex option ${value.name}")

@@ -7,19 +7,18 @@ import io.ktor.websocket.FrameTooBigException
 import io.ktor.websocket.WebSocketSession
 import io.ktor.websocket.close
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import remex.transport.Connection
 import remex.transport.ConnectionClosedException
@@ -27,6 +26,8 @@ import remex.transport.Sink
 import remex.transport.Source
 import remex.utils.closeable.AtomicCloseableScope
 import remex.utils.concurrent.DefaultDispatcher
+import remex.utils.concurrent.SpinLock
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.cancellation.CancellationException
 
 // A side acknowledges at least every so many messages, or bytes, so the other forgets them.
@@ -37,11 +38,19 @@ private const val ACKNOWLEDGE_BYTES = 1024 * 1024
 private const val MAX_UNACKNOWLEDGED = 65_536
 private const val MAX_UNACKNOWLEDGED_BYTES = 16L * 1024 * 1024
 
+// The most room that a message gets at first, from the size of the one before it.
+private const val MAX_ROOM = 64 * 1024
+
 /**
  * A connection over successive WebSocket sessions, each message one binary frame. A message is
  * kept until the other side acknowledges it, so when a socket drops, what it lost goes again
  * over the next one and the connection goes on. Closing either side ends both, after the
  * messages sent before.
+ *
+ * Its state is behind a lock that nothing waits under. A send only adds its frame to those of the
+ * socket, which one coroutine writes in order, the small messages that wait together as one frame.
+ * So a socket that is slow to take its frames never keeps the frames that arrive from being read,
+ * and a sender that is cancelled leaves no frame half sent.
  */
 public abstract class WebSocketConnection(public val token: ByteArray) :
     Connection,
@@ -49,22 +58,29 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
 
     protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + DefaultDispatcher)
 
-    private val mutex = Mutex()
-    private val incoming = Channel<FrameSource>(Channel.UNLIMITED)
+    private val lock = SpinLock()
 
-    // What was sent and not acknowledged yet, the oldest first, and its size.
+    // What arrived and was not received yet, and what tells the receiver of it.
+    private val incoming = ArrayDeque<FrameSource>()
+    private val arrived = Signal()
+
+    // What was sent and not acknowledged yet, each the frame of its message, the oldest first,
+    // and its size.
     private val unacknowledged = ArrayDeque<ByteArray>()
     private var unacknowledgedBytes = 0L
 
     // How many messages the other side received, then this side, then the count this side told,
-    // with the bytes received since.
+    // with the bytes received since. A sender reads the count of this side without the lock.
     private var acknowledged = 0L
+
+    @Volatile
     private var received = 0L
+
     private var reported = 0L
     private var unreportedBytes = 0L
 
     // The current socket, and how many carried the connection, the last one whose loss was told.
-    private var socket: WebSocketSession? = null
+    private var socket: Attachment? = null
     private var attached = 0L
     private var told = 0L
 
@@ -75,20 +91,32 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     // the sends waiting for room.
     private val progress = MutableStateFlow(0L)
 
+    // The size of the last message, which the next one has room for at first.
+    private var room = INITIAL_CAPACITY
+
     // A flow waits a round trip for its credit, so a network needs a window larger than the
     // default. At 64, a round trip of 50 ms caps a flow near a thousand elements a second.
     override val flowWindow: Int
         get() = 1024
 
-    // Waits while the other side has too much left to acknowledge, so a peer that stops
+    // The values are written straight into the frame, which the count that this side received
+    // ends. It waits while the other side has too much left to acknowledge, so a peer that stops
     // acknowledging makes this side wait instead of keeping all it sends.
     override suspend fun send(message: Sink.() -> Unit) {
-        val payload = FrameSink().use { it.apply(message).toByteArray() }
+        val sink = FrameSink(room)
+
+        sink.writeByte(Frames.MESSAGE)
+        sink.use(message)
+
+        val count = received
+        val frame = sink.toMessage(count)
+
+        room = frame.size.coerceIn(INITIAL_CAPACITY, MAX_ROOM)
 
         while (true) {
             val seen = progress.value
 
-            if (mutex.withLock { queue(payload) }) {
+            if (queue(frame, count)) {
                 return
             }
 
@@ -101,26 +129,40 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
             throw ConnectionClosedException()
         }
 
-        return try {
-            incoming.receive()
-        } catch (_: ClosedReceiveChannelException) {
-            close()
-            throw ConnectionClosedException()
+        while (true) {
+            var over = false
+
+            val source = lock.withLock {
+                incoming.removeFirstOrNull().also { over = it == null && (closed || ended) }
+            }
+
+            when {
+                source != null -> return source
+
+                over -> {
+                    close()
+                    throw ConnectionClosedException()
+                }
+
+                else -> arrived.await()
+            }
         }
     }
 
-    // Tells the other side, then ends this one.
+    // Tells the other side, after what was sent before, then ends this one.
     override fun onClose() {
-        incoming.close()
+        val attachment = lock.withLock {
+            socket.also {
+                it?.frames?.addLast(Frames.end())
+                socket = null
+            }
+        }
+
+        arrived.raise()
         progress.update { it + 1 }
 
         scope.launch {
-            val session = mutex.withLock {
-                socket.also { socket = null }
-            }
-
-            session?.write(Frames.end())
-            session?.close()
+            attachment?.finish()
             scope.cancel()
         }
     }
@@ -135,41 +177,74 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
      */
     protected abstract fun lost(attachment: Long)
 
-    protected suspend fun received(): Long = mutex.withLock { received }
+    protected fun received(): Long = received
 
     /**
      * Tells whether another socket carried the connection since the attachment [after] was lost.
      */
-    protected suspend fun resumed(after: Long): Boolean = mutex.withLock { attached > after }
+    protected fun resumed(after: Long): Boolean = lock.withLock { attached > after }
 
     /**
      * Carries the connection on over a socket, from what the other side received: the greeting
      * first, then what it missed. A former socket is closed, and its late frames are dropped.
+     * A connection that ended meanwhile ends the socket instead.
      */
     protected suspend fun attach(
         session: WebSocketSession,
-        peerReceived: Long,
+        peer: Handshake,
         greeting: ((received: Long) -> Frame)? = null
     ) {
-        val former = mutex.withLock {
-            acknowledge(peerReceived)
+        var progressed = false
+        var former: Attachment? = null
+
+        // The attachment comes after the count of the other side is checked, so a refused socket
+        // leaves no writer behind.
+        val attachment = lock.withLock {
+            if (closed || ended) {
+                return@withLock null
+            }
+
+            progressed = acknowledge(peer.received)
             attached++
+            former = socket
 
-            greeting?.let { session.write(it(received)) }
-            unacknowledged.forEach { session.write(Frames.message(report(), it)) }
+            Attachment(session, peer.maxFrame).also { attachment ->
+                greeting?.let { attachment.frames.addLast(it(report()).data) }
+                attachment.frames.addAll(unacknowledged)
 
-            socket.also { socket = session }
+                socket = attachment
+            }
         }
 
-        former?.close()
+        if (attachment == null) {
+            return refuse(session)
+        }
+
+        attachment.start()
+        former?.stop()
+
+        if (progressed) {
+            progress.update { it + 1 }
+        }
+    }
+
+    // A socket that died cancels what it was sending, which is no cancellation of this side.
+    private suspend fun refuse(session: WebSocketSession) {
+        try {
+            session.sendEnd()
+        } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
+        }
+
+        session.close()
     }
 
     /**
-     * Closes the socket without ending the connection, which resumes later over another.
+     * Closes the socket, after what was sent before, without ending the connection, which resumes
+     * later over another.
      */
     protected suspend fun detach() {
-        val session = mutex.withLock { socket.also { socket = null } }
-        session?.close()
+        lock.withLock { socket.also { socket = null } }?.finish()
     }
 
     /**
@@ -181,11 +256,13 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
             for (frame in session.incoming) {
                 check(frame is Frame.Binary) { "Expected a binary frame" }
 
-                val bytes = FrameSource(frame.data)
+                val data = frame.data
+                check(data.isNotEmpty()) { "Expected a frame with its type" }
 
-                when (bytes.readByte()) {
-                    Frames.MESSAGE -> deliver(session, bytes)
-                    Frames.ACKNOWLEDGMENT -> mutex.withLock { acknowledge(bytes.readVarLong()) }
+                when (data[0]) {
+                    Frames.MESSAGE -> deliver(session, Frames.message(data))
+                    Frames.BATCH -> Frames.batch(data) { deliver(session, it) }
+                    Frames.ACKNOWLEDGMENT -> acknowledged(FrameSource(data, 1).readVarLong())
                     Frames.END -> return end()
                     else -> error("Expected a message, an acknowledgment or an end")
                 }
@@ -205,11 +282,15 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
         }
     }
 
-    private suspend fun dropped(session: WebSocketSession) = mutex.withLock {
-        if (socket === session) {
-            socket = null
-            tell()
+    private suspend fun dropped(session: WebSocketSession) {
+        val attachment = lock.withLock {
+            socket?.takeIf { it.session === session }?.also {
+                socket = null
+                tell()
+            }
         }
+
+        attachment?.stop()
     }
 
     private suspend fun WebSocketSession.violated(): Boolean {
@@ -222,38 +303,43 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
      * before is still read.
      */
     protected suspend fun end() {
-        val session = mutex.withLock {
+        val attachment = lock.withLock {
             ended = true
-            incoming.close()
-            progress.update { it + 1 }
-
             socket.also { socket = null }
         }
 
-        session?.close()
+        arrived.raise()
+        progress.update { it + 1 }
+        attachment?.stop()
     }
 
-    // Keeps the payload and sends it over the current socket, unless the window is full.
-    private suspend fun queue(payload: ByteArray): Boolean {
-        if (closed || ended) {
-            throw ConnectionClosedException()
+    // Keeps the frame and gives it to the current socket, unless the window is full.
+    private fun queue(frame: ByteArray, count: Long): Boolean {
+        val attachment = lock.withLock {
+            if (closed || ended) {
+                throw ConnectionClosedException()
+            }
+
+            if (full(frame.size)) {
+                return false
+            }
+
+            unacknowledged.addLast(frame)
+            unacknowledgedBytes += frame.size
+
+            // The frame tells the count that it was built with, which may be a message late.
+            if (count > reported) {
+                reported = count
+                unreportedBytes = 0
+            }
+
+            socket?.also { it.frames.addLast(frame) } ?: run {
+                tell()
+                null
+            }
         }
 
-        if (full(payload.size)) {
-            return false
-        }
-
-        unacknowledged.addLast(payload)
-        unacknowledgedBytes += payload.size
-
-        val current = socket
-
-        if (current == null) {
-            tell()
-        } else {
-            current.write(Frames.message(report(), payload))
-        }
-
+        attachment?.wake()
         return true
     }
 
@@ -272,35 +358,49 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
         }
     }
 
-    // A message of the current socket. The other side tells how many it received with it.
-    private suspend fun deliver(session: WebSocketSession, bytes: FrameSource) {
-        val peerReceived = bytes.readVarLong()
+    // A message of the current socket, which tells how many its sender received.
+    private fun deliver(session: WebSocketSession, message: Message) {
+        var progressed = false
+        var acknowledging: Attachment? = null
 
-        mutex.withLock {
-            if (socket !== session) {
-                return
-            }
+        lock.withLock {
+            val current = socket?.takeIf { it.session === session } ?: return
 
-            acknowledge(peerReceived)
+            progressed = acknowledge(message.received)
             received++
-            unreportedBytes += bytes.remaining
-
-            incoming.trySend(bytes)
+            unreportedBytes += message.source.remaining
+            incoming.addLast(message.source)
 
             if (received - reported >= ACKNOWLEDGE_EVERY || unreportedBytes >= ACKNOWLEDGE_BYTES) {
-                session.write(Frames.acknowledgment(report()))
+                current.frames.addLast(Frames.acknowledgment(report()))
+                acknowledging = current
             }
+        }
+
+        arrived.raise()
+        acknowledging?.wake()
+
+        if (progressed) {
+            progress.update { it + 1 }
         }
     }
 
-    // Forgets the messages the other side received.
-    private fun acknowledge(count: Long) {
-        check(count >= acknowledged && count - acknowledged <= unacknowledged.size) {
-            "The other side acknowledged messages never sent"
+    private fun acknowledged(count: Long) {
+        if (lock.withLock { acknowledge(count) }) {
+            progress.update { it + 1 }
+        }
+    }
+
+    // Forgets the messages the other side received, and tells whether it forgot any. A count
+    // below the last one comes with a message sent again, which keeps the count of its first
+    // sending.
+    private fun acknowledge(count: Long): Boolean {
+        if (count <= acknowledged) {
+            return false
         }
 
-        if (count == acknowledged) {
-            return
+        check(count - acknowledged <= unacknowledged.size) {
+            "The other side acknowledged messages never sent"
         }
 
         repeat((count - acknowledged).toInt()) {
@@ -308,7 +408,7 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
         }
 
         acknowledged = count
-        progress.update { it + 1 }
+        return true
     }
 
     private fun report(): Long {
@@ -317,15 +417,135 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
         return received
     }
 
-    // A frame lost with its socket goes again over the next one. A socket that died cancels what
-    // it was sending, which is no cancellation of this side.
-    private suspend fun WebSocketSession.write(frame: Frame) {
-        try {
-            send(frame)
-        } catch (_: Exception) {
-            currentCoroutineContext().ensureActive()
+    ///////////////////////////////////////////////////////////////////////////
+    // Attachment
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A socket that carries the connection, with the frames that wait for it, which one coroutine
+    // writes in order.
+    private inner class Attachment(val session: WebSocketSession, maxFrame: Long) {
+
+        /**
+         * The frames to write, each as its bytes, under the lock of the connection.
+         */
+        val frames = ArrayDeque<ByteArray>()
+
+        // A batch fits in a frame that the other side takes.
+        private val maxBatch = minOf(maxFrame, MAX_BATCH.toLong()).toInt()
+
+        private val waiting = Signal()
+        private var finishing = false
+
+        // Lazy, so that stopping or finishing an attachment that did not start yet finds its job.
+        // It runs where it is woken, so a frame that waits alone leaves without a dispatch.
+        private val writer = scope.launch(Dispatchers.Unconfined, CoroutineStart.LAZY) { write() }
+
+        fun start() {
+            val _ = writer.start()
+        }
+
+        /**
+         * Tells the writer of frames added since it last looked, once the lock is released.
+         */
+        fun wake() = waiting.raise()
+
+        // A frame lost with its socket goes again over the next one, so a socket that fails ends
+        // the writing. A socket that died cancels what it was sending, which is no cancellation
+        // of this side.
+        private suspend fun write() {
+            val taken = ArrayList<ByteArray>()
+
+            try {
+                while (true) {
+                    var done = false
+
+                    lock.withLock {
+                        take(taken)
+                        done = taken.isEmpty() && finishing
+                    }
+
+                    when {
+                        taken.isNotEmpty() -> {
+                            session.send(Frames.framed(taken))
+                            taken.clear()
+
+                            // It goes on from the dispatcher of the connection, which leaves the
+                            // frames sent meanwhile the time to wait together, so the small
+                            // messages among them leave as one.
+                            withContext(DefaultDispatcher) { }
+                        }
+
+                        done -> return
+                        else -> waiting.await()
+                    }
+                }
+            } catch (_: Exception) {
+                currentCoroutineContext().ensureActive()
+            }
+        }
+
+        // The first frame that waits, and when it is a small message, the small ones that follow
+        // it while they fit in a batch. Under the lock.
+        private fun take(taken: MutableList<ByteArray>) {
+            val first = frames.removeFirstOrNull() ?: return
+            var size = 1 + Frames.batched(first.size)
+
+            taken += first
+
+            if (!first.small()) {
+                return
+            }
+
+            while (true) {
+                val next = frames.firstOrNull()?.takeIf { it.small() } ?: return
+                size += Frames.batched(next.size)
+
+                if (size > maxBatch) {
+                    return
+                }
+
+                taken += frames.removeFirst()
+            }
+        }
+
+        private fun ByteArray.small(): Boolean =
+            size <= BATCHED_MESSAGE && this[0] == Frames.MESSAGE
+
+        /**
+         * Stops writing and closes the socket. What it did not write stays kept by the
+         * connection, for the next socket.
+         */
+        suspend fun stop() {
+            writer.cancel()
+            session.close()
+        }
+
+        /**
+         * Writes what waits, then closes the socket.
+         */
+        suspend fun finish() {
+            lock.withLock { finishing = true }
+            wake()
+
+            try {
+                writer.join()
+            } finally {
+                withContext(NonCancellable) { stop() }
+            }
         }
     }
+}
+
+// Wakes the one coroutine that waits for it, however many times it is raised meanwhile.
+private class Signal {
+
+    private val raised = Channel<Unit>(Channel.CONFLATED)
+
+    fun raise() {
+        val _ = raised.trySend(Unit)
+    }
+
+    suspend fun await() = raised.receive()
 }
 
 // The reasons a socket closes for a broken rule.

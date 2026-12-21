@@ -1,17 +1,18 @@
 package remex.transport.worker
 
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import remex.transport.ClientConnection
 import remex.transport.ConnectionClosedException
 import remex.transport.ServerConnection
 import remex.transport.Sink
 import remex.transport.Source
+import remex.utils.concurrent.SingleConsumerQueue
 
 /**
- * A connection over a message port: each message one JS array of its values, a null message its
- * end. Closing either side ends both, after the messages sent before. A page or a worker runs on
- * one thread, so its state needs no lock.
+ * A connection over a message port. Each message is one text of its values, see [TextSink]. The
+ * messages sent in one turn of the event loop leave together, as one array, since each post costs
+ * the other side a task. A null message is the end of the connection. Closing either side ends
+ * both, after the messages sent before. A page or a worker runs on one thread, so its state needs
+ * no lock.
  */
 internal class PortConnection(
     private val port: MessagePort,
@@ -22,8 +23,15 @@ internal class PortConnection(
     override val metadata: Unit
         get() = Unit
 
-    private val incoming = Channel<JsArray<JsAny?>>(Channel.UNLIMITED)
+    private val incoming = SingleConsumerQueue<JsAny>()
     private var ended = false
+
+    // The messages of the current turn, posted once it ends.
+    private var batch: JsArray<JsAny?>? = null
+    private val post: () -> Unit = ::post
+
+    // What the last message took, which the next one has room for at first.
+    private var room = MIN_ROOM
 
     init {
         port.onmessage = { event ->
@@ -31,10 +39,16 @@ internal class PortConnection(
 
             if (data != null && isArray(data)) {
                 @Suppress("RemoveExplicitTypeArguments")
-                val _ = incoming.trySend(data.unsafeCast<JsArray<JsAny?>>())
+                received(data.unsafeCast<JsArray<JsAny?>>())
             } else {
                 end()
             }
+        }
+    }
+
+    private fun received(messages: JsArray<JsAny?>) {
+        for (index in 0 until messages.length) {
+            messages[index]?.let(incoming::add)
         }
     }
 
@@ -43,19 +57,33 @@ internal class PortConnection(
             throw ConnectionClosedException()
         }
 
-        val values = ArraySink().use { it.apply(message).values }
-        port.postMessage(values)
+        val sink = TextSink(room)
+
+        sink.use(message)
+        room = sink.size.coerceIn(MIN_ROOM, MAX_ROOM)
+
+        val batch = batch ?: JsArray<JsAny?>().also {
+            batch = it
+            queueMicrotask(post)
+        }
+
+        batch[batch.length] = sink.toMessage()
     }
 
-    override suspend fun receive(): Source = try {
-        ArraySource(incoming.receive())
-    } catch (_: ClosedReceiveChannelException) {
-        throw ConnectionClosedException()
+    private fun post() {
+        val messages = batch ?: return
+
+        batch = null
+        port.postMessage(messages)
     }
 
-    // Tells the other side, then ends this one.
+    override suspend fun receive(): Source =
+        TextSource(incoming.take() ?: throw ConnectionClosedException())
+
+    // Tells the other side, after what was sent before, then ends this one.
     override fun close() {
         if (!ended) {
+            post()
             port.postMessage(null)
             end()
         }
@@ -64,9 +92,16 @@ internal class PortConnection(
     private fun end() {
         if (!ended) {
             ended = true
+            batch = null
             port.close()
             incoming.close()
             onEnd(this)
         }
+    }
+
+    private companion object {
+
+        const val MIN_ROOM = 32
+        const val MAX_ROOM = 4096
     }
 }

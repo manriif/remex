@@ -128,7 +128,8 @@ public class SingleConsumerQueue<T> {
     private fun takeWaiter(): CancellableContinuation<Unit>? = waiter.also { waiter = null }
 
     // Until an element or the end comes. The consumer checks again once woken.
-    private suspend fun await() = suspendCancellableCoroutine { continuation ->
+    @Suppress("RemoveExplicitTypeArguments")
+    private suspend fun await() = suspendCancellableCoroutine<Unit> { continuation ->
         continuation.invokeOnCancellation {
             lock.withLock {
                 if (waiter === continuation) {

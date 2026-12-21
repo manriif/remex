@@ -144,6 +144,49 @@ public abstract class TransportConformance<S> where S : ServerTransport<*>, S : 
     }
 
     /**
+     * A message whose writer fails is not sent, and the connection goes on.
+     */
+    @Test
+    public fun failedMessage(): TestResult = transports { client, server ->
+        val connection = client.connect()
+        val served = server.connections.first()
+
+        assertFailsWith<IllegalStateException> {
+            connection.send {
+                writeInt(1)
+                error("The writer fails")
+            }
+        }
+
+        connection.send { writeInt(2) }
+        assertEquals(2, served.receive().readInt())
+    }
+
+    /**
+     * A received message stays readable while the connection receives the next ones.
+     */
+    @Test
+    public fun keptMessage(): TestResult = transports { client, server ->
+        val connection = client.connect()
+        val served = server.connections.first()
+
+        connection.send {
+            writeString("first")
+            writeInt(1)
+        }
+
+        connection.send { writeString("second") }
+
+        val first = served.receive()
+        val second = served.receive()
+
+        assertEquals("second", second.readString())
+        assertEquals("first", first.readString())
+        assertEquals(1, first.readInt())
+        assertTrue(first.exhausted())
+    }
+
+    /**
      * A value read past the end fails, so does one written late.
      */
     @Test

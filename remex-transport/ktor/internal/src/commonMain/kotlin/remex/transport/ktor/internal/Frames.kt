@@ -7,6 +7,11 @@ import io.ktor.websocket.WebSocketSession
  * The frames of a connection: the messages, each carrying how many the sender received, the
  * acknowledgments of what arrived, the end of the connection, and the handshake opening each
  * socket. A message is numbered by the order it was sent, so it carries no number.
+ *
+ * A message is its type, its values, then the count that its sender received, as a trailer read
+ * from the end. The sender so writes the values straight into the frame, and adds the count once
+ * they are written, see [FrameSink.toMessage]. Small messages that wait for the socket together
+ * leave as one batch: each as it is, as a byte array.
  */
 internal object Frames {
 
@@ -15,38 +20,110 @@ internal object Frames {
     const val END: Byte = 2
     const val HELLO: Byte = 3
     const val WELCOME: Byte = 4
+    const val BATCH: Byte = 5
 
-    // Built to its exact size, so the bytes go out without a copy.
-    fun message(received: Long, payload: ByteArray): Frame =
-        binary(1 + varLongSize(received) + payload.size) {
-            writeByte(MESSAGE)
-            writeVarLong(received)
-            write(payload)
+    /**
+     * The message between [start] and [end] of a frame: its values, read in place, and the count
+     * that ends it.
+     */
+    fun message(frame: ByteArray, start: Int = 0, end: Int = frame.size): Message {
+        var last = end
+        var count = 0L
+        var shift = 0
+
+        do {
+            check(last > start + 1 && shift < Long.SIZE_BITS) { "A message without its count" }
+
+            val byte = frame[--last].toInt()
+
+            count = count or ((byte and GROUP_MASK).toLong() shl shift)
+            shift += GROUP_BITS
+        } while (byte and MORE != 0)
+
+        return Message(FrameSource(frame, position = start + 1, last), count)
+    }
+
+    /**
+     * The frame of what waits for the socket: the one frame, or its messages as a batch.
+     */
+    fun framed(frames: List<ByteArray>): Frame {
+        if (frames.size == 1) {
+            return Frame.Binary(true, frames[0])
         }
 
-    fun acknowledgment(received: Long): Frame = binary(1 + varLongSize(received)) {
+        return binary(1 + frames.sumOf { batched(it.size) }) {
+            writeByte(BATCH)
+            frames.forEach { writeByteArray(it) }
+        }
+    }
+
+    /**
+     * What a message of [size] bytes takes in a batch.
+     */
+    fun batched(size: Int): Int = varLongSize(size.toLong()) + size
+
+    /**
+     * Gives each message of a batch, in order. No batch is over [MAX_BATCH], so a frame never
+     * holds more messages than so few bytes can.
+     */
+    inline fun batch(frame: ByteArray, each: (Message) -> Unit) {
+        check(frame.size <= MAX_BATCH) { "A batch of ${frame.size} bytes" }
+
+        val messages = FrameSource(frame, position = 1)
+
+        while (!messages.exhausted()) {
+            val start = messages.skipByteArray()
+            val message = message(frame, start, messages.position)
+
+            check(frame[start] == MESSAGE) { "A batch holds messages only" }
+            each(message)
+        }
+    }
+
+    /**
+     * The bytes of the frame telling how many messages this side received.
+     */
+    fun acknowledgment(received: Long): ByteArray = bytes(1 + varLongSize(received)) {
         writeByte(ACKNOWLEDGMENT)
         writeVarLong(received)
     }
 
-    fun end(): Frame = binary(1) { writeByte(END) }
+    /**
+     * The bytes of the frame ending the connection.
+     */
+    fun end(): ByteArray = byteArrayOf(END)
 
-    fun handshake(type: Byte, token: ByteArray, received: Long): Frame =
-        binary(2 + token.size + varLongSize(received)) {
+    fun handshake(type: Byte, token: ByteArray, received: Long, maxFrame: Long): Frame =
+        binary(2 + token.size + varLongSize(received) + varLongSize(maxFrame)) {
             writeByte(type)
             writeByteArray(token)
             writeVarLong(received)
+            writeVarLong(maxFrame)
         }
 
     private inline fun binary(size: Int, write: FrameSink.() -> Unit): Frame =
-        Frame.Binary(true, FrameSink(size).apply(write).toByteArray())
+        Frame.Binary(true, bytes(size, write))
+
+    // Built to its exact size, so the bytes go out without a copy.
+    private inline fun bytes(size: Int, write: FrameSink.() -> Unit): ByteArray =
+        FrameSink(size).apply(write).toByteArray()
 }
 
 /**
- * The first frame of a socket, from the client then from the server: the token of the
- * connection, empty for a new one, and how many messages the sender received.
+ * A received message, with how many messages its sender had received when it sent it.
  */
-public class Handshake(public val token: ByteArray, public val received: Long)
+internal class Message(val source: FrameSource, val received: Long)
+
+/**
+ * The first frame that a socket received, from the client then from the server: the token of the
+ * connection, empty for a new one, how many messages its sender received, and the largest frame
+ * that its sender takes.
+ */
+public class Handshake(
+    public val token: ByteArray,
+    public val received: Long,
+    public val maxFrame: Long
+)
 
 /**
  * Thrown when a server no longer has the connection of a token, and ends the socket instead of
@@ -56,21 +133,23 @@ public class ResumeRefusedException :
     IllegalStateException("The server no longer has the connection")
 
 /**
- * Sends the hello of a client, the first frame of its socket.
+ * Sends the hello of a client, the first frame of its socket: the [token] of the connection that
+ * it resumes, empty for a new one, and how many messages the client [received].
  */
-public suspend fun WebSocketSession.sendHello(handshake: Handshake): Unit =
-    send(Frames.handshake(Frames.HELLO, handshake.token, handshake.received))
+public suspend fun WebSocketSession.sendHello(token: ByteArray, received: Long): Unit =
+    send(Frames.handshake(Frames.HELLO, token, received, maxFrameSize))
 
 /**
- * Returns the answer of a server to a hello, which a socket starts with.
+ * Returns the answer of a server to a hello, which a socket starts with: the [token] of the
+ * connection, and how many messages the server [received].
  */
-public fun welcome(handshake: Handshake): Frame =
-    Frames.handshake(Frames.WELCOME, handshake.token, handshake.received)
+public fun WebSocketSession.welcome(token: ByteArray, received: Long): Frame =
+    Frames.handshake(Frames.WELCOME, token, received, maxFrameSize)
 
 /**
  * Sends the end of the connection.
  */
-public suspend fun WebSocketSession.sendEnd(): Unit = send(Frames.end())
+public suspend fun WebSocketSession.sendEnd(): Unit = send(Frame.Binary(true, Frames.end()))
 
 /**
  * Receives the handshake that the other side opened the socket with.
@@ -89,7 +168,7 @@ public suspend fun WebSocketSession.receiveHandshake(): Handshake {
             val token = bytes.readByteArray()
             check(token.size <= TOKEN_SIZE) { "A token of ${token.size} bytes" }
 
-            Handshake(token, bytes.readVarLong())
+            Handshake(token, received = bytes.readVarLong(), maxFrame = bytes.readVarLong())
         }
 
         Frames.END -> throw ResumeRefusedException()
@@ -101,3 +180,8 @@ public suspend fun WebSocketSession.receiveHandshake(): Handshake {
  * The size of the token of a connection.
  */
 public const val TOKEN_SIZE: Int = 16
+
+// Messages up to the first size that wait for the socket together leave as one frame, up to the
+// second size, since each frame costs the socket more than the copy of so few bytes.
+internal const val BATCHED_MESSAGE = 1024
+internal const val MAX_BATCH = 16 * 1024

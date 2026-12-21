@@ -1,4 +1,3 @@
-@file:OptIn(ExperimentalWasmJsInterop::class)
 @file:Suppress("UNUSED_PARAMETER")
 
 package remex.utils.concurrent
@@ -6,7 +5,6 @@ package remex.utils.concurrent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Runnable
 import kotlin.coroutines.CoroutineContext
-import kotlin.js.ExperimentalWasmJsInterop
 
 /**
  * Runs coroutines on the event loop, many in a row. Dispatchers.Default yields to the loop every

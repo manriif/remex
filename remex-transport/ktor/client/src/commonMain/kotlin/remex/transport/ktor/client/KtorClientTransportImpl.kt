@@ -41,25 +41,25 @@ internal class KtorClientTransportImpl(
     // A server refusing a new connection, like a closed one, gives a closed connection.
     @RemexTransportApi
     override suspend fun connect(): ClientConnection {
-        val (session, welcome) = try {
-            open(Handshake(ByteArray(0), 0))
+        val [session, welcome] = try {
+            open(token = ByteArray(0), received = 0)
         } catch (_: ResumeRefusedException) {
             throw ConnectionClosedException()
         }
 
         val connection = KtorClientConnection(welcome.token)
 
-        connection.start(session, welcome.received)
+        connection.start(session, welcome)
         return connection
     }
 
     // A socket the server welcomed. A socket dying meanwhile cancels what it was doing, which is
     // no cancellation of this side, so it fails like a closed connection.
-    private suspend fun open(hello: Handshake): Pair<WebSocketSession, Handshake> {
+    private suspend fun open(token: ByteArray, received: Long): Pair<WebSocketSession, Handshake> {
         val session = client.webSocketSession(url, request)
 
         return try {
-            session.sendHello(hello)
+            session.sendHello(token, received)
             session to session.receiveHandshake()
         } catch (cause: Throwable) {
             session.cancel()
@@ -86,8 +86,8 @@ internal class KtorClientTransportImpl(
         @Volatile
         private var idling: Job? = null
 
-        suspend fun start(session: WebSocketSession, peerReceived: Long) {
-            attach(session, peerReceived)
+        suspend fun start(session: WebSocketSession, welcome: Handshake) {
+            attach(session, welcome)
             scope.launch { read(session) }
         }
 
@@ -132,8 +132,8 @@ internal class KtorClientTransportImpl(
 
                 while (!closed && deadline.hasNotPassedNow()) {
                     try {
-                        val (session, welcome) = open(Handshake(token, received()))
-                        return start(session, welcome.received)
+                        val [session, welcome] = open(token, received())
+                        return start(session, welcome)
                     } catch (cause: CancellationException) {
                         throw cause
                     } catch (_: ResumeRefusedException) {

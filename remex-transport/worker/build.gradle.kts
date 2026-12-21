@@ -41,11 +41,5 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.remexTransport.remexTransportConformance)
         }
-
-        configureEach {
-            languageSettings {
-                optIn("kotlin.js.ExperimentalWasmJsInterop")
-            }
-        }
     }
 }

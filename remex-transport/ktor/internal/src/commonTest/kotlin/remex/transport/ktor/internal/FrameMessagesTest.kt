@@ -5,6 +5,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class FrameMessagesTest {
@@ -50,12 +51,47 @@ class FrameMessagesTest {
         assertTrue(source.exhausted())
     }
 
-    // UTF-8 cannot carry a lone surrogate, which becomes a question mark on every platform.
+    // A long string reads as it was written, with chars of every size in UTF-8, and a byte
+    // order mark first, which is a char like another.
+    @Test
+    fun longString() {
+        val text = "\uFEFF" + "Remex é ✓ 🚀 ".repeat(100)
+
+        assertEquals(text, written { writeString(text) }.readString())
+    }
+
+    // UTF-8 cannot carry a lone surrogate, which is replaced as the standard library replaces
+    // it on the platform, in a short string and in one long enough for another way of writing.
     @Test
     fun loneSurrogate() {
-        val source = written { writeString("a\uD800b") }
+        val short = "a\uD800b"
+        val long = "a".repeat(60) + "\uDC00" + "b".repeat(60)
 
-        assertEquals("a?b", source.readString())
+        val source = written {
+            writeString(short)
+            writeString(long)
+        }
+
+        assertEquals(short.encodeToByteArray().decodeToString(), source.readString())
+        assertEquals(long.encodeToByteArray().decodeToString(), source.readString())
+    }
+
+    // The size of a string goes before its bytes. One whose bytes need a wider size than its
+    // chars would keeps what follows it in place, whichever way its platform writes it.
+    @Test
+    fun widerSize() {
+        val long = "é".repeat(120)
+        val short = "中".repeat(50)
+
+        val source = written {
+            writeString(long)
+            writeString(short)
+            writeInt(7)
+        }
+
+        assertEquals(long, source.readString())
+        assertEquals(short, source.readString())
+        assertEquals(7, source.readInt())
     }
 
     // A size beyond the bytes left fails before anything is allocated.
@@ -78,6 +114,70 @@ class FrameMessagesTest {
         assertFailsWith<IllegalStateException> { sink.writeInt(1) }
     }
 
+    // A message ends with how many its sender received, whatever the size of that count, and its
+    // values read as they were written. So does one that fills its sink, which is then the frame.
+    @Test
+    fun message() {
+        for (count in listOf(0L, 127L, 128L, 16_384L, Long.MAX_VALUE)) {
+            for (capacity in listOf(INITIAL_CAPACITY, 2 + varLongSize(count))) {
+                val message = Frames.message(message(count, capacity))
+
+                assertEquals(count, message.received)
+                assertEquals(-42, message.source.readInt())
+                assertTrue(message.source.exhausted())
+            }
+        }
+    }
+
+    // A message without its count fails, so does a count that never ends.
+    @Test
+    fun brokenMessage() {
+        assertFailsWith<IllegalStateException> { Frames.message(byteArrayOf(Frames.MESSAGE)) }
+
+        assertFailsWith<IllegalStateException> {
+            Frames.message(ByteArray(12) { if (it == 0) Frames.MESSAGE else -1 })
+        }
+    }
+
+    // Messages that leave together read one by one, in order, each with its count. A message
+    // alone leaves as it is.
+    @Test
+    fun batch() {
+        val messages = List(3) { message(count = it.toLong()) }
+        val counts = mutableListOf<Long>()
+
+        Frames.batch(Frames.framed(messages).data) { message ->
+            counts += message.received
+
+            assertEquals(-42, message.source.readInt())
+            assertTrue(message.source.exhausted())
+        }
+
+        assertEquals(listOf(0L, 1L, 2L), counts)
+        assertSame(messages[0], Frames.framed(messages.take(1)).data)
+    }
+
+    // A batch fails when a message overruns it, is another frame than a message or lacks its
+    // count, and when the batch is over the size that one may have.
+    @Test
+    fun brokenBatch() {
+        fun batch(vararg bytes: Byte) = Frames.batch(byteArrayOf(Frames.BATCH, *bytes)) { }
+
+        assertFailsWith<IllegalStateException> { batch(5, Frames.MESSAGE, 0) }
+        assertFailsWith<IllegalStateException> { batch(2, Frames.ACKNOWLEDGMENT, 0) }
+        assertFailsWith<IllegalStateException> { batch(1, Frames.MESSAGE) }
+        assertFailsWith<IllegalStateException> { batch(0) }
+        assertFailsWith<IllegalStateException> { Frames.batch(ByteArray(MAX_BATCH + 1)) { } }
+    }
+
     private fun written(values: FrameSink.() -> Unit): FrameSource =
         FrameSource(FrameSink().apply(values).toByteArray())
+
+    // The frame of a message of one value, whose sender received count messages.
+    private fun message(count: Long, capacity: Int = INITIAL_CAPACITY): ByteArray =
+        FrameSink(capacity).run {
+            writeByte(Frames.MESSAGE)
+            writeInt(-42)
+            toMessage(count)
+        }
 }

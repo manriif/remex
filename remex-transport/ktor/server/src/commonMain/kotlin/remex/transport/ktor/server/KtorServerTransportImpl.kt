@@ -26,6 +26,8 @@ import remex.utils.concurrent.DefaultDispatcher
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
+internal const val DEFAULT_MAX_MESSAGE_SIZE = 16L * 1024 * 1024
+
 /**
  * The transport that [KtorServerTransport] creates.
  *
@@ -53,6 +55,12 @@ internal class KtorServerTransportImpl<M>(
 
         val hello = session.receiveHandshake()
 
+        // A new connection sent nothing yet, so a hello telling otherwise would never attach to
+        // the connection that it opens.
+        check(hello.token.isNotEmpty() || hello.received == 0L) {
+            "A hello that opens a connection tells ${hello.received} received messages"
+        }
+
         val connection = if (hello.token.isEmpty()) {
             open(metadata)
         } else {
@@ -62,7 +70,7 @@ internal class KtorServerTransportImpl<M>(
         if (connection == null) {
             session.sendEnd()
         } else {
-            connection.serve(session, hello.received)
+            connection.serve(session, hello)
         }
     }
 
@@ -103,8 +111,8 @@ internal class KtorServerTransportImpl<M>(
             life.invokeOnCompletion { close() }
         }
 
-        suspend fun serve(session: WebSocketSession, peerReceived: Long) {
-            attach(session, peerReceived) { received -> welcome(Handshake(token, received)) }
+        suspend fun serve(session: WebSocketSession, hello: Handshake) {
+            attach(session, hello) { received -> session.welcome(token, received) }
             read(session)
         }
 

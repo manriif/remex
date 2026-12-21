@@ -60,6 +60,7 @@ public const val STDLIB_SERVICE: String = "remex.stdlib.StdlibService"
         IllegalStateException::class,
         IndexOutOfBoundsException::class,
         NoSuchElementException::class,
+        NoWhenBranchMatchedException::class,
         NullPointerException::class,
         UnsupportedOperationException::class
     ],
@@ -1816,7 +1817,7 @@ public interface StdlibService {
     /**
      * Tells whether this regex matches all of [input].
      */
-    public fun Regex.matches(input: String): Boolean
+    public infix fun Regex.matches(input: String): Boolean
 
     /**
      * Tells whether this regex matches a part of [input].
@@ -1893,7 +1894,7 @@ public interface StdlibService {
     /**
      * Tells whether [regex] matches all of this string.
      */
-    public fun String.matches(regex: Regex): Boolean
+    public infix fun String.matches(regex: Regex): Boolean
 
     /**
      * Tells whether [regex] matches a part of this string.

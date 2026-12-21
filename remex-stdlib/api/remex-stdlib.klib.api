@@ -1,5 +1,5 @@
 // Klib ABI Dump
-// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, wasmWasi, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -29,6 +29,8 @@ abstract interface remex.stdlib/StdlibFaults : remex.stdlib/StdlibService.Faults
     open fun indexOutOfBoundsException(remex.stdlib/IndexOutOfBoundsException, kotlin/Throwable?): kotlin/IndexOutOfBoundsException // remex.stdlib/StdlibFaults.indexOutOfBoundsException|indexOutOfBoundsException(remex.stdlib.IndexOutOfBoundsException;kotlin.Throwable?){}[0]
     open fun noSuchElementException(kotlin/Throwable): remex.stdlib/NoSuchElementException? // remex.stdlib/StdlibFaults.noSuchElementException|noSuchElementException(kotlin.Throwable){}[0]
     open fun noSuchElementException(remex.stdlib/NoSuchElementException, kotlin/Throwable?): kotlin/NoSuchElementException // remex.stdlib/StdlibFaults.noSuchElementException|noSuchElementException(remex.stdlib.NoSuchElementException;kotlin.Throwable?){}[0]
+    open fun noWhenBranchMatchedException(kotlin/Throwable): remex.stdlib/NoWhenBranchMatchedException? // remex.stdlib/StdlibFaults.noWhenBranchMatchedException|noWhenBranchMatchedException(kotlin.Throwable){}[0]
+    open fun noWhenBranchMatchedException(remex.stdlib/NoWhenBranchMatchedException, kotlin/Throwable?): kotlin/RuntimeException // remex.stdlib/StdlibFaults.noWhenBranchMatchedException|noWhenBranchMatchedException(remex.stdlib.NoWhenBranchMatchedException;kotlin.Throwable?){}[0]
     open fun notImplementedError(kotlin/Throwable): remex.stdlib/NotImplementedError? // remex.stdlib/StdlibFaults.notImplementedError|notImplementedError(kotlin.Throwable){}[0]
     open fun notImplementedError(remex.stdlib/NotImplementedError, kotlin/Throwable?): kotlin/NotImplementedError // remex.stdlib/StdlibFaults.notImplementedError|notImplementedError(remex.stdlib.NotImplementedError;kotlin.Throwable?){}[0]
     open fun nullPointerException(kotlin/Throwable): remex.stdlib/NullPointerException? // remex.stdlib/StdlibFaults.nullPointerException|nullPointerException(kotlin.Throwable){}[0]
@@ -794,6 +796,8 @@ abstract interface remex.stdlib/StdlibService { // remex.stdlib/StdlibService|nu
         abstract fun indexOutOfBoundsException(remex.stdlib/IndexOutOfBoundsException, kotlin/Throwable?): kotlin/Throwable // remex.stdlib/StdlibService.Faults.indexOutOfBoundsException|indexOutOfBoundsException(remex.stdlib.IndexOutOfBoundsException;kotlin.Throwable?){}[0]
         abstract fun noSuchElementException(kotlin/Throwable): remex.stdlib/NoSuchElementException? // remex.stdlib/StdlibService.Faults.noSuchElementException|noSuchElementException(kotlin.Throwable){}[0]
         abstract fun noSuchElementException(remex.stdlib/NoSuchElementException, kotlin/Throwable?): kotlin/Throwable // remex.stdlib/StdlibService.Faults.noSuchElementException|noSuchElementException(remex.stdlib.NoSuchElementException;kotlin.Throwable?){}[0]
+        abstract fun noWhenBranchMatchedException(kotlin/Throwable): remex.stdlib/NoWhenBranchMatchedException? // remex.stdlib/StdlibService.Faults.noWhenBranchMatchedException|noWhenBranchMatchedException(kotlin.Throwable){}[0]
+        abstract fun noWhenBranchMatchedException(remex.stdlib/NoWhenBranchMatchedException, kotlin/Throwable?): kotlin/Throwable // remex.stdlib/StdlibService.Faults.noWhenBranchMatchedException|noWhenBranchMatchedException(remex.stdlib.NoWhenBranchMatchedException;kotlin.Throwable?){}[0]
         abstract fun notImplementedError(kotlin/Throwable): remex.stdlib/NotImplementedError? // remex.stdlib/StdlibService.Faults.notImplementedError|notImplementedError(kotlin.Throwable){}[0]
         abstract fun notImplementedError(remex.stdlib/NotImplementedError, kotlin/Throwable?): kotlin/Throwable // remex.stdlib/StdlibService.Faults.notImplementedError|notImplementedError(remex.stdlib.NotImplementedError;kotlin.Throwable?){}[0]
         abstract fun nullPointerException(kotlin/Throwable): remex.stdlib/NullPointerException? // remex.stdlib/StdlibService.Faults.nullPointerException|nullPointerException(kotlin.Throwable){}[0]
@@ -834,23 +838,23 @@ final class remex.stdlib/DurationParts { // remex.stdlib/DurationParts|null[0]
     final val seconds // remex.stdlib/DurationParts.seconds|{}seconds[0]
         final fun <get-seconds>(): kotlin/Long // remex.stdlib/DurationParts.seconds.<get-seconds>|<get-seconds>(){}[0]
 
-    final class InOut : remex.adapter/Twin<remex.stdlib/DurationParts.InOut> { // remex.stdlib/DurationParts.InOut|null[0]
-        constructor <init>(remex.reference/LongReference, remex.reference/IntReference) // remex.stdlib/DurationParts.InOut.<init>|<init>(remex.reference.LongReference;remex.reference.IntReference){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/DurationParts.Reference> { // remex.stdlib/DurationParts.Reference|null[0]
+        constructor <init>(remex.reference/LongReference, remex.reference/IntReference) // remex.stdlib/DurationParts.Reference.<init>|<init>(remex.reference.LongReference;remex.reference.IntReference){}[0]
 
-        final val Nanoseconds // remex.stdlib/DurationParts.InOut.Nanoseconds|{}Nanoseconds[0]
-            final fun <get-Nanoseconds>(): remex.reference/IntReference // remex.stdlib/DurationParts.InOut.Nanoseconds.<get-Nanoseconds>|<get-Nanoseconds>(){}[0]
-        final val Seconds // remex.stdlib/DurationParts.InOut.Seconds|{}Seconds[0]
-            final fun <get-Seconds>(): remex.reference/LongReference // remex.stdlib/DurationParts.InOut.Seconds.<get-Seconds>|<get-Seconds>(){}[0]
+        final val Nanoseconds // remex.stdlib/DurationParts.Reference.Nanoseconds|{}Nanoseconds[0]
+            final fun <get-Nanoseconds>(): remex.reference/IntReference // remex.stdlib/DurationParts.Reference.Nanoseconds.<get-Nanoseconds>|<get-Nanoseconds>(){}[0]
+        final val Seconds // remex.stdlib/DurationParts.Reference.Seconds|{}Seconds[0]
+            final fun <get-Seconds>(): remex.reference/LongReference // remex.stdlib/DurationParts.Reference.Seconds.<get-Seconds>|<get-Seconds>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/DurationParts.InOut // remex.stdlib/DurationParts.InOut.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/DurationParts.Reference> // remex.stdlib/DurationParts.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/DurationParts, remex.stdlib/DurationParts.InOut> { // remex.stdlib/DurationParts.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/DurationParts.InOut): remex.stdlib/DurationParts // remex.stdlib/DurationParts.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.DurationParts.InOut){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/DurationParts.InOut>).describe() // remex.stdlib/DurationParts.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.DurationParts.InOut>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/DurationParts.InOut>).describe(): remex.stdlib/DurationParts.InOut // remex.stdlib/DurationParts.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.DurationParts.InOut>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/DurationParts>).create(): remex.stdlib/DurationParts.InOut // remex.stdlib/DurationParts.Companion.create|create@remex.adapter.Importer<remex.stdlib.DurationParts>(){}[0]
-        final fun invoke(remex.reference/LongReference, remex.reference/IntReference): remex.stdlib/DurationParts.InOut // remex.stdlib/DurationParts.Companion.invoke|invoke(remex.reference.LongReference;remex.reference.IntReference){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/DurationParts, remex.stdlib/DurationParts.Reference> { // remex.stdlib/DurationParts.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/DurationParts // remex.stdlib/DurationParts.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/DurationParts) // remex.stdlib/DurationParts.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.DurationParts){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/DurationParts.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/DurationParts.Reference?): remex.stdlib/DurationParts.Reference // remex.stdlib/DurationParts.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.DurationParts.Reference?){}[0]
+        final fun invoke(remex.reference/LongReference, remex.reference/IntReference): remex.stdlib/DurationParts.Reference // remex.stdlib/DurationParts.Companion.invoke|invoke(remex.reference.LongReference;remex.reference.IntReference){}[0]
     }
 }
 
@@ -862,23 +866,23 @@ final class remex.stdlib/InstantParts { // remex.stdlib/InstantParts|null[0]
     final val nanosecondsOfSecond // remex.stdlib/InstantParts.nanosecondsOfSecond|{}nanosecondsOfSecond[0]
         final fun <get-nanosecondsOfSecond>(): kotlin/Int // remex.stdlib/InstantParts.nanosecondsOfSecond.<get-nanosecondsOfSecond>|<get-nanosecondsOfSecond>(){}[0]
 
-    final class InOut : remex.adapter/Twin<remex.stdlib/InstantParts.InOut> { // remex.stdlib/InstantParts.InOut|null[0]
-        constructor <init>(remex.reference/LongReference, remex.reference/IntReference) // remex.stdlib/InstantParts.InOut.<init>|<init>(remex.reference.LongReference;remex.reference.IntReference){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/InstantParts.Reference> { // remex.stdlib/InstantParts.Reference|null[0]
+        constructor <init>(remex.reference/LongReference, remex.reference/IntReference) // remex.stdlib/InstantParts.Reference.<init>|<init>(remex.reference.LongReference;remex.reference.IntReference){}[0]
 
-        final val EpochSeconds // remex.stdlib/InstantParts.InOut.EpochSeconds|{}EpochSeconds[0]
-            final fun <get-EpochSeconds>(): remex.reference/LongReference // remex.stdlib/InstantParts.InOut.EpochSeconds.<get-EpochSeconds>|<get-EpochSeconds>(){}[0]
-        final val NanosecondsOfSecond // remex.stdlib/InstantParts.InOut.NanosecondsOfSecond|{}NanosecondsOfSecond[0]
-            final fun <get-NanosecondsOfSecond>(): remex.reference/IntReference // remex.stdlib/InstantParts.InOut.NanosecondsOfSecond.<get-NanosecondsOfSecond>|<get-NanosecondsOfSecond>(){}[0]
+        final val EpochSeconds // remex.stdlib/InstantParts.Reference.EpochSeconds|{}EpochSeconds[0]
+            final fun <get-EpochSeconds>(): remex.reference/LongReference // remex.stdlib/InstantParts.Reference.EpochSeconds.<get-EpochSeconds>|<get-EpochSeconds>(){}[0]
+        final val NanosecondsOfSecond // remex.stdlib/InstantParts.Reference.NanosecondsOfSecond|{}NanosecondsOfSecond[0]
+            final fun <get-NanosecondsOfSecond>(): remex.reference/IntReference // remex.stdlib/InstantParts.Reference.NanosecondsOfSecond.<get-NanosecondsOfSecond>|<get-NanosecondsOfSecond>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/InstantParts.InOut // remex.stdlib/InstantParts.InOut.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/InstantParts.Reference> // remex.stdlib/InstantParts.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/InstantParts, remex.stdlib/InstantParts.InOut> { // remex.stdlib/InstantParts.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/InstantParts.InOut): remex.stdlib/InstantParts // remex.stdlib/InstantParts.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.InstantParts.InOut){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/InstantParts.InOut>).describe() // remex.stdlib/InstantParts.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.InstantParts.InOut>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/InstantParts.InOut>).describe(): remex.stdlib/InstantParts.InOut // remex.stdlib/InstantParts.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.InstantParts.InOut>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/InstantParts>).create(): remex.stdlib/InstantParts.InOut // remex.stdlib/InstantParts.Companion.create|create@remex.adapter.Importer<remex.stdlib.InstantParts>(){}[0]
-        final fun invoke(remex.reference/LongReference, remex.reference/IntReference): remex.stdlib/InstantParts.InOut // remex.stdlib/InstantParts.Companion.invoke|invoke(remex.reference.LongReference;remex.reference.IntReference){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/InstantParts, remex.stdlib/InstantParts.Reference> { // remex.stdlib/InstantParts.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/InstantParts // remex.stdlib/InstantParts.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/InstantParts) // remex.stdlib/InstantParts.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.InstantParts){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/InstantParts.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/InstantParts.Reference?): remex.stdlib/InstantParts.Reference // remex.stdlib/InstantParts.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.InstantParts.Reference?){}[0]
+        final fun invoke(remex.reference/LongReference, remex.reference/IntReference): remex.stdlib/InstantParts.Reference // remex.stdlib/InstantParts.Companion.invoke|invoke(remex.reference.LongReference;remex.reference.IntReference){}[0]
     }
 }
 
@@ -890,23 +894,23 @@ final class remex.stdlib/RegexParts { // remex.stdlib/RegexParts|null[0]
     final val pattern // remex.stdlib/RegexParts.pattern|{}pattern[0]
         final fun <get-pattern>(): kotlin/String // remex.stdlib/RegexParts.pattern.<get-pattern>|<get-pattern>(){}[0]
 
-    final class InOut : remex.adapter/Twin<remex.stdlib/RegexParts.InOut> { // remex.stdlib/RegexParts.InOut|null[0]
-        constructor <init>(remex.reference/StringReference, remex.reference/IntReference) // remex.stdlib/RegexParts.InOut.<init>|<init>(remex.reference.StringReference;remex.reference.IntReference){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/RegexParts.Reference> { // remex.stdlib/RegexParts.Reference|null[0]
+        constructor <init>(remex.reference/StringReference, remex.reference/IntReference) // remex.stdlib/RegexParts.Reference.<init>|<init>(remex.reference.StringReference;remex.reference.IntReference){}[0]
 
-        final val Options // remex.stdlib/RegexParts.InOut.Options|{}Options[0]
-            final fun <get-Options>(): remex.reference/IntReference // remex.stdlib/RegexParts.InOut.Options.<get-Options>|<get-Options>(){}[0]
-        final val Pattern // remex.stdlib/RegexParts.InOut.Pattern|{}Pattern[0]
-            final fun <get-Pattern>(): remex.reference/StringReference // remex.stdlib/RegexParts.InOut.Pattern.<get-Pattern>|<get-Pattern>(){}[0]
+        final val Options // remex.stdlib/RegexParts.Reference.Options|{}Options[0]
+            final fun <get-Options>(): remex.reference/IntReference // remex.stdlib/RegexParts.Reference.Options.<get-Options>|<get-Options>(){}[0]
+        final val Pattern // remex.stdlib/RegexParts.Reference.Pattern|{}Pattern[0]
+            final fun <get-Pattern>(): remex.reference/StringReference // remex.stdlib/RegexParts.Reference.Pattern.<get-Pattern>|<get-Pattern>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/RegexParts.InOut // remex.stdlib/RegexParts.InOut.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/RegexParts.Reference> // remex.stdlib/RegexParts.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/RegexParts, remex.stdlib/RegexParts.InOut> { // remex.stdlib/RegexParts.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/RegexParts.InOut): remex.stdlib/RegexParts // remex.stdlib/RegexParts.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.RegexParts.InOut){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/RegexParts.InOut>).describe() // remex.stdlib/RegexParts.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.RegexParts.InOut>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/RegexParts.InOut>).describe(): remex.stdlib/RegexParts.InOut // remex.stdlib/RegexParts.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.RegexParts.InOut>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/RegexParts>).create(): remex.stdlib/RegexParts.InOut // remex.stdlib/RegexParts.Companion.create|create@remex.adapter.Importer<remex.stdlib.RegexParts>(){}[0]
-        final fun invoke(remex.reference/StringReference, remex.reference/IntReference): remex.stdlib/RegexParts.InOut // remex.stdlib/RegexParts.Companion.invoke|invoke(remex.reference.StringReference;remex.reference.IntReference){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/RegexParts, remex.stdlib/RegexParts.Reference> { // remex.stdlib/RegexParts.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/RegexParts // remex.stdlib/RegexParts.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/RegexParts) // remex.stdlib/RegexParts.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.RegexParts){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/RegexParts.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/RegexParts.Reference?): remex.stdlib/RegexParts.Reference // remex.stdlib/RegexParts.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.RegexParts.Reference?){}[0]
+        final fun invoke(remex.reference/StringReference, remex.reference/IntReference): remex.stdlib/RegexParts.Reference // remex.stdlib/RegexParts.Companion.invoke|invoke(remex.reference.StringReference;remex.reference.IntReference){}[0]
     }
 }
 
@@ -918,323 +922,343 @@ final class remex.stdlib/UuidParts { // remex.stdlib/UuidParts|null[0]
     final val mostSignificantBits // remex.stdlib/UuidParts.mostSignificantBits|{}mostSignificantBits[0]
         final fun <get-mostSignificantBits>(): kotlin/Long // remex.stdlib/UuidParts.mostSignificantBits.<get-mostSignificantBits>|<get-mostSignificantBits>(){}[0]
 
-    final class InOut : remex.adapter/Twin<remex.stdlib/UuidParts.InOut> { // remex.stdlib/UuidParts.InOut|null[0]
-        constructor <init>(remex.reference/LongReference, remex.reference/LongReference) // remex.stdlib/UuidParts.InOut.<init>|<init>(remex.reference.LongReference;remex.reference.LongReference){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/UuidParts.Reference> { // remex.stdlib/UuidParts.Reference|null[0]
+        constructor <init>(remex.reference/LongReference, remex.reference/LongReference) // remex.stdlib/UuidParts.Reference.<init>|<init>(remex.reference.LongReference;remex.reference.LongReference){}[0]
 
-        final val LeastSignificantBits // remex.stdlib/UuidParts.InOut.LeastSignificantBits|{}LeastSignificantBits[0]
-            final fun <get-LeastSignificantBits>(): remex.reference/LongReference // remex.stdlib/UuidParts.InOut.LeastSignificantBits.<get-LeastSignificantBits>|<get-LeastSignificantBits>(){}[0]
-        final val MostSignificantBits // remex.stdlib/UuidParts.InOut.MostSignificantBits|{}MostSignificantBits[0]
-            final fun <get-MostSignificantBits>(): remex.reference/LongReference // remex.stdlib/UuidParts.InOut.MostSignificantBits.<get-MostSignificantBits>|<get-MostSignificantBits>(){}[0]
+        final val LeastSignificantBits // remex.stdlib/UuidParts.Reference.LeastSignificantBits|{}LeastSignificantBits[0]
+            final fun <get-LeastSignificantBits>(): remex.reference/LongReference // remex.stdlib/UuidParts.Reference.LeastSignificantBits.<get-LeastSignificantBits>|<get-LeastSignificantBits>(){}[0]
+        final val MostSignificantBits // remex.stdlib/UuidParts.Reference.MostSignificantBits|{}MostSignificantBits[0]
+            final fun <get-MostSignificantBits>(): remex.reference/LongReference // remex.stdlib/UuidParts.Reference.MostSignificantBits.<get-MostSignificantBits>|<get-MostSignificantBits>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/UuidParts.InOut // remex.stdlib/UuidParts.InOut.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/UuidParts.Reference> // remex.stdlib/UuidParts.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/UuidParts, remex.stdlib/UuidParts.InOut> { // remex.stdlib/UuidParts.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/UuidParts.InOut): remex.stdlib/UuidParts // remex.stdlib/UuidParts.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.UuidParts.InOut){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/UuidParts.InOut>).describe() // remex.stdlib/UuidParts.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.UuidParts.InOut>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/UuidParts.InOut>).describe(): remex.stdlib/UuidParts.InOut // remex.stdlib/UuidParts.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.UuidParts.InOut>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/UuidParts>).create(): remex.stdlib/UuidParts.InOut // remex.stdlib/UuidParts.Companion.create|create@remex.adapter.Importer<remex.stdlib.UuidParts>(){}[0]
-        final fun invoke(remex.reference/LongReference, remex.reference/LongReference): remex.stdlib/UuidParts.InOut // remex.stdlib/UuidParts.Companion.invoke|invoke(remex.reference.LongReference;remex.reference.LongReference){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/UuidParts, remex.stdlib/UuidParts.Reference> { // remex.stdlib/UuidParts.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/UuidParts // remex.stdlib/UuidParts.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/UuidParts) // remex.stdlib/UuidParts.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.UuidParts){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/UuidParts.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/UuidParts.Reference?): remex.stdlib/UuidParts.Reference // remex.stdlib/UuidParts.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.UuidParts.Reference?){}[0]
+        final fun invoke(remex.reference/LongReference, remex.reference/LongReference): remex.stdlib/UuidParts.Reference // remex.stdlib/UuidParts.Companion.invoke|invoke(remex.reference.LongReference;remex.reference.LongReference){}[0]
     }
 }
 
 open class remex.stdlib/ArithmeticException : remex.stdlib/RuntimeException { // remex.stdlib/ArithmeticException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/ArithmeticException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/ArithmeticException.Export> { // remex.stdlib/ArithmeticException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/ArithmeticException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/ArithmeticException.Reference> { // remex.stdlib/ArithmeticException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/ArithmeticException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/ArithmeticException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/ArithmeticException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/ArithmeticException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/ArithmeticException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/ArithmeticException.Export // remex.stdlib/ArithmeticException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/ArithmeticException.Reference> // remex.stdlib/ArithmeticException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/ArithmeticException, remex.stdlib/ArithmeticException.Export> { // remex.stdlib/ArithmeticException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/ArithmeticException.Export): remex.stdlib/ArithmeticException // remex.stdlib/ArithmeticException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.ArithmeticException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/ArithmeticException.Export>).describe() // remex.stdlib/ArithmeticException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.ArithmeticException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/ArithmeticException.Export>).describe(): remex.stdlib/ArithmeticException.Export // remex.stdlib/ArithmeticException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.ArithmeticException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/ArithmeticException>).create(): remex.stdlib/ArithmeticException.Export // remex.stdlib/ArithmeticException.Companion.create|create@remex.adapter.Importer<remex.stdlib.ArithmeticException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/ArithmeticException, remex.stdlib/ArithmeticException.Reference> { // remex.stdlib/ArithmeticException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/ArithmeticException // remex.stdlib/ArithmeticException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/ArithmeticException) // remex.stdlib/ArithmeticException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.ArithmeticException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/ArithmeticException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/ArithmeticException.Reference?): remex.stdlib/ArithmeticException.Reference // remex.stdlib/ArithmeticException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.ArithmeticException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/AssertionError : remex.stdlib/Error { // remex.stdlib/AssertionError|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/AssertionError.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/AssertionError.Export> { // remex.stdlib/AssertionError.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/AssertionError.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/AssertionError.Reference> { // remex.stdlib/AssertionError.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/AssertionError.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/AssertionError.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/AssertionError.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/AssertionError.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/AssertionError.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/AssertionError.Export // remex.stdlib/AssertionError.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/AssertionError.Reference> // remex.stdlib/AssertionError.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/AssertionError, remex.stdlib/AssertionError.Export> { // remex.stdlib/AssertionError.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/AssertionError.Export): remex.stdlib/AssertionError // remex.stdlib/AssertionError.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.AssertionError.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/AssertionError.Export>).describe() // remex.stdlib/AssertionError.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.AssertionError.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/AssertionError.Export>).describe(): remex.stdlib/AssertionError.Export // remex.stdlib/AssertionError.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.AssertionError.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/AssertionError>).create(): remex.stdlib/AssertionError.Export // remex.stdlib/AssertionError.Companion.create|create@remex.adapter.Importer<remex.stdlib.AssertionError>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/AssertionError, remex.stdlib/AssertionError.Reference> { // remex.stdlib/AssertionError.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/AssertionError // remex.stdlib/AssertionError.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/AssertionError) // remex.stdlib/AssertionError.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.AssertionError){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/AssertionError.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/AssertionError.Reference?): remex.stdlib/AssertionError.Reference // remex.stdlib/AssertionError.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.AssertionError.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/CharacterCodingException : remex.stdlib/Exception { // remex.stdlib/CharacterCodingException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/CharacterCodingException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/CharacterCodingException.Export> { // remex.stdlib/CharacterCodingException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/CharacterCodingException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/CharacterCodingException.Reference> { // remex.stdlib/CharacterCodingException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/CharacterCodingException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/CharacterCodingException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/CharacterCodingException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/CharacterCodingException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/CharacterCodingException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/CharacterCodingException.Export // remex.stdlib/CharacterCodingException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/CharacterCodingException.Reference> // remex.stdlib/CharacterCodingException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/CharacterCodingException, remex.stdlib/CharacterCodingException.Export> { // remex.stdlib/CharacterCodingException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/CharacterCodingException.Export): remex.stdlib/CharacterCodingException // remex.stdlib/CharacterCodingException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.CharacterCodingException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/CharacterCodingException.Export>).describe() // remex.stdlib/CharacterCodingException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.CharacterCodingException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/CharacterCodingException.Export>).describe(): remex.stdlib/CharacterCodingException.Export // remex.stdlib/CharacterCodingException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.CharacterCodingException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/CharacterCodingException>).create(): remex.stdlib/CharacterCodingException.Export // remex.stdlib/CharacterCodingException.Companion.create|create@remex.adapter.Importer<remex.stdlib.CharacterCodingException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/CharacterCodingException, remex.stdlib/CharacterCodingException.Reference> { // remex.stdlib/CharacterCodingException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/CharacterCodingException // remex.stdlib/CharacterCodingException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/CharacterCodingException) // remex.stdlib/CharacterCodingException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.CharacterCodingException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/CharacterCodingException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/CharacterCodingException.Reference?): remex.stdlib/CharacterCodingException.Reference // remex.stdlib/CharacterCodingException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.CharacterCodingException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/ClassCastException : remex.stdlib/RuntimeException { // remex.stdlib/ClassCastException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/ClassCastException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/ClassCastException.Export> { // remex.stdlib/ClassCastException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/ClassCastException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/ClassCastException.Reference> { // remex.stdlib/ClassCastException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/ClassCastException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/ClassCastException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/ClassCastException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/ClassCastException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/ClassCastException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/ClassCastException.Export // remex.stdlib/ClassCastException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/ClassCastException.Reference> // remex.stdlib/ClassCastException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/ClassCastException, remex.stdlib/ClassCastException.Export> { // remex.stdlib/ClassCastException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/ClassCastException.Export): remex.stdlib/ClassCastException // remex.stdlib/ClassCastException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.ClassCastException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/ClassCastException.Export>).describe() // remex.stdlib/ClassCastException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.ClassCastException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/ClassCastException.Export>).describe(): remex.stdlib/ClassCastException.Export // remex.stdlib/ClassCastException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.ClassCastException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/ClassCastException>).create(): remex.stdlib/ClassCastException.Export // remex.stdlib/ClassCastException.Companion.create|create@remex.adapter.Importer<remex.stdlib.ClassCastException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/ClassCastException, remex.stdlib/ClassCastException.Reference> { // remex.stdlib/ClassCastException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/ClassCastException // remex.stdlib/ClassCastException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/ClassCastException) // remex.stdlib/ClassCastException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.ClassCastException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/ClassCastException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/ClassCastException.Reference?): remex.stdlib/ClassCastException.Reference // remex.stdlib/ClassCastException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.ClassCastException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/ConcurrentModificationException : remex.stdlib/RuntimeException { // remex.stdlib/ConcurrentModificationException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/ConcurrentModificationException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/ConcurrentModificationException.Export> { // remex.stdlib/ConcurrentModificationException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/ConcurrentModificationException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/ConcurrentModificationException.Reference> { // remex.stdlib/ConcurrentModificationException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/ConcurrentModificationException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/ConcurrentModificationException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/ConcurrentModificationException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/ConcurrentModificationException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/ConcurrentModificationException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/ConcurrentModificationException.Export // remex.stdlib/ConcurrentModificationException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/ConcurrentModificationException.Reference> // remex.stdlib/ConcurrentModificationException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/ConcurrentModificationException, remex.stdlib/ConcurrentModificationException.Export> { // remex.stdlib/ConcurrentModificationException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/ConcurrentModificationException.Export): remex.stdlib/ConcurrentModificationException // remex.stdlib/ConcurrentModificationException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.ConcurrentModificationException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/ConcurrentModificationException.Export>).describe() // remex.stdlib/ConcurrentModificationException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.ConcurrentModificationException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/ConcurrentModificationException.Export>).describe(): remex.stdlib/ConcurrentModificationException.Export // remex.stdlib/ConcurrentModificationException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.ConcurrentModificationException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/ConcurrentModificationException>).create(): remex.stdlib/ConcurrentModificationException.Export // remex.stdlib/ConcurrentModificationException.Companion.create|create@remex.adapter.Importer<remex.stdlib.ConcurrentModificationException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/ConcurrentModificationException, remex.stdlib/ConcurrentModificationException.Reference> { // remex.stdlib/ConcurrentModificationException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/ConcurrentModificationException // remex.stdlib/ConcurrentModificationException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/ConcurrentModificationException) // remex.stdlib/ConcurrentModificationException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.ConcurrentModificationException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/ConcurrentModificationException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/ConcurrentModificationException.Reference?): remex.stdlib/ConcurrentModificationException.Reference // remex.stdlib/ConcurrentModificationException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.ConcurrentModificationException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/Error : remex.stdlib/Throwable { // remex.stdlib/Error|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/Error.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/Error.Export> { // remex.stdlib/Error.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/Error.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/Error.Reference> { // remex.stdlib/Error.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/Error.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/Error.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/Error.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/Error.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/Error.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/Error.Export // remex.stdlib/Error.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/Error.Reference> // remex.stdlib/Error.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/Error, remex.stdlib/Error.Export> { // remex.stdlib/Error.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/Error.Export): remex.stdlib/Error // remex.stdlib/Error.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.Error.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/Error.Export>).describe() // remex.stdlib/Error.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.Error.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/Error.Export>).describe(): remex.stdlib/Error.Export // remex.stdlib/Error.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.Error.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/Error>).create(): remex.stdlib/Error.Export // remex.stdlib/Error.Companion.create|create@remex.adapter.Importer<remex.stdlib.Error>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/Error, remex.stdlib/Error.Reference> { // remex.stdlib/Error.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/Error // remex.stdlib/Error.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/Error) // remex.stdlib/Error.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.Error){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/Error.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/Error.Reference?): remex.stdlib/Error.Reference // remex.stdlib/Error.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.Error.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/Exception : remex.stdlib/Throwable { // remex.stdlib/Exception|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/Exception.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/Exception.Export> { // remex.stdlib/Exception.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/Exception.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/Exception.Reference> { // remex.stdlib/Exception.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/Exception.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/Exception.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/Exception.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/Exception.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/Exception.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/Exception.Export // remex.stdlib/Exception.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/Exception.Reference> // remex.stdlib/Exception.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/Exception, remex.stdlib/Exception.Export> { // remex.stdlib/Exception.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/Exception.Export): remex.stdlib/Exception // remex.stdlib/Exception.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.Exception.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/Exception.Export>).describe() // remex.stdlib/Exception.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.Exception.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/Exception.Export>).describe(): remex.stdlib/Exception.Export // remex.stdlib/Exception.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.Exception.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/Exception>).create(): remex.stdlib/Exception.Export // remex.stdlib/Exception.Companion.create|create@remex.adapter.Importer<remex.stdlib.Exception>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/Exception, remex.stdlib/Exception.Reference> { // remex.stdlib/Exception.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/Exception // remex.stdlib/Exception.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/Exception) // remex.stdlib/Exception.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.Exception){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/Exception.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/Exception.Reference?): remex.stdlib/Exception.Reference // remex.stdlib/Exception.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.Exception.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/IllegalArgumentException : remex.stdlib/RuntimeException { // remex.stdlib/IllegalArgumentException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/IllegalArgumentException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/IllegalArgumentException.Export> { // remex.stdlib/IllegalArgumentException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/IllegalArgumentException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/IllegalArgumentException.Reference> { // remex.stdlib/IllegalArgumentException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/IllegalArgumentException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/IllegalArgumentException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/IllegalArgumentException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/IllegalArgumentException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/IllegalArgumentException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/IllegalArgumentException.Export // remex.stdlib/IllegalArgumentException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/IllegalArgumentException.Reference> // remex.stdlib/IllegalArgumentException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/IllegalArgumentException, remex.stdlib/IllegalArgumentException.Export> { // remex.stdlib/IllegalArgumentException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/IllegalArgumentException.Export): remex.stdlib/IllegalArgumentException // remex.stdlib/IllegalArgumentException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.IllegalArgumentException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/IllegalArgumentException.Export>).describe() // remex.stdlib/IllegalArgumentException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.IllegalArgumentException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/IllegalArgumentException.Export>).describe(): remex.stdlib/IllegalArgumentException.Export // remex.stdlib/IllegalArgumentException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.IllegalArgumentException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/IllegalArgumentException>).create(): remex.stdlib/IllegalArgumentException.Export // remex.stdlib/IllegalArgumentException.Companion.create|create@remex.adapter.Importer<remex.stdlib.IllegalArgumentException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/IllegalArgumentException, remex.stdlib/IllegalArgumentException.Reference> { // remex.stdlib/IllegalArgumentException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/IllegalArgumentException // remex.stdlib/IllegalArgumentException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/IllegalArgumentException) // remex.stdlib/IllegalArgumentException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.IllegalArgumentException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/IllegalArgumentException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/IllegalArgumentException.Reference?): remex.stdlib/IllegalArgumentException.Reference // remex.stdlib/IllegalArgumentException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.IllegalArgumentException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/IllegalStateException : remex.stdlib/RuntimeException { // remex.stdlib/IllegalStateException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/IllegalStateException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/IllegalStateException.Export> { // remex.stdlib/IllegalStateException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/IllegalStateException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/IllegalStateException.Reference> { // remex.stdlib/IllegalStateException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/IllegalStateException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/IllegalStateException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/IllegalStateException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/IllegalStateException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/IllegalStateException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/IllegalStateException.Export // remex.stdlib/IllegalStateException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/IllegalStateException.Reference> // remex.stdlib/IllegalStateException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/IllegalStateException, remex.stdlib/IllegalStateException.Export> { // remex.stdlib/IllegalStateException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/IllegalStateException.Export): remex.stdlib/IllegalStateException // remex.stdlib/IllegalStateException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.IllegalStateException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/IllegalStateException.Export>).describe() // remex.stdlib/IllegalStateException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.IllegalStateException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/IllegalStateException.Export>).describe(): remex.stdlib/IllegalStateException.Export // remex.stdlib/IllegalStateException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.IllegalStateException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/IllegalStateException>).create(): remex.stdlib/IllegalStateException.Export // remex.stdlib/IllegalStateException.Companion.create|create@remex.adapter.Importer<remex.stdlib.IllegalStateException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/IllegalStateException, remex.stdlib/IllegalStateException.Reference> { // remex.stdlib/IllegalStateException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/IllegalStateException // remex.stdlib/IllegalStateException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/IllegalStateException) // remex.stdlib/IllegalStateException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.IllegalStateException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/IllegalStateException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/IllegalStateException.Reference?): remex.stdlib/IllegalStateException.Reference // remex.stdlib/IllegalStateException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.IllegalStateException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/IndexOutOfBoundsException : remex.stdlib/RuntimeException { // remex.stdlib/IndexOutOfBoundsException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/IndexOutOfBoundsException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/IndexOutOfBoundsException.Export> { // remex.stdlib/IndexOutOfBoundsException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/IndexOutOfBoundsException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/IndexOutOfBoundsException.Reference> { // remex.stdlib/IndexOutOfBoundsException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/IndexOutOfBoundsException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/IndexOutOfBoundsException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/IndexOutOfBoundsException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/IndexOutOfBoundsException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/IndexOutOfBoundsException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/IndexOutOfBoundsException.Export // remex.stdlib/IndexOutOfBoundsException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/IndexOutOfBoundsException.Reference> // remex.stdlib/IndexOutOfBoundsException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/IndexOutOfBoundsException, remex.stdlib/IndexOutOfBoundsException.Export> { // remex.stdlib/IndexOutOfBoundsException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/IndexOutOfBoundsException.Export): remex.stdlib/IndexOutOfBoundsException // remex.stdlib/IndexOutOfBoundsException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.IndexOutOfBoundsException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/IndexOutOfBoundsException.Export>).describe() // remex.stdlib/IndexOutOfBoundsException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.IndexOutOfBoundsException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/IndexOutOfBoundsException.Export>).describe(): remex.stdlib/IndexOutOfBoundsException.Export // remex.stdlib/IndexOutOfBoundsException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.IndexOutOfBoundsException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/IndexOutOfBoundsException>).create(): remex.stdlib/IndexOutOfBoundsException.Export // remex.stdlib/IndexOutOfBoundsException.Companion.create|create@remex.adapter.Importer<remex.stdlib.IndexOutOfBoundsException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/IndexOutOfBoundsException, remex.stdlib/IndexOutOfBoundsException.Reference> { // remex.stdlib/IndexOutOfBoundsException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/IndexOutOfBoundsException // remex.stdlib/IndexOutOfBoundsException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/IndexOutOfBoundsException) // remex.stdlib/IndexOutOfBoundsException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.IndexOutOfBoundsException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/IndexOutOfBoundsException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/IndexOutOfBoundsException.Reference?): remex.stdlib/IndexOutOfBoundsException.Reference // remex.stdlib/IndexOutOfBoundsException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.IndexOutOfBoundsException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/NoSuchElementException : remex.stdlib/RuntimeException { // remex.stdlib/NoSuchElementException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/NoSuchElementException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/NoSuchElementException.Export> { // remex.stdlib/NoSuchElementException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/NoSuchElementException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/NoSuchElementException.Reference> { // remex.stdlib/NoSuchElementException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/NoSuchElementException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/NoSuchElementException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/NoSuchElementException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/NoSuchElementException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/NoSuchElementException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/NoSuchElementException.Export // remex.stdlib/NoSuchElementException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/NoSuchElementException.Reference> // remex.stdlib/NoSuchElementException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/NoSuchElementException, remex.stdlib/NoSuchElementException.Export> { // remex.stdlib/NoSuchElementException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/NoSuchElementException.Export): remex.stdlib/NoSuchElementException // remex.stdlib/NoSuchElementException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.NoSuchElementException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/NoSuchElementException.Export>).describe() // remex.stdlib/NoSuchElementException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.NoSuchElementException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/NoSuchElementException.Export>).describe(): remex.stdlib/NoSuchElementException.Export // remex.stdlib/NoSuchElementException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.NoSuchElementException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/NoSuchElementException>).create(): remex.stdlib/NoSuchElementException.Export // remex.stdlib/NoSuchElementException.Companion.create|create@remex.adapter.Importer<remex.stdlib.NoSuchElementException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/NoSuchElementException, remex.stdlib/NoSuchElementException.Reference> { // remex.stdlib/NoSuchElementException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/NoSuchElementException // remex.stdlib/NoSuchElementException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/NoSuchElementException) // remex.stdlib/NoSuchElementException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.NoSuchElementException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/NoSuchElementException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/NoSuchElementException.Reference?): remex.stdlib/NoSuchElementException.Reference // remex.stdlib/NoSuchElementException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.NoSuchElementException.Reference?){}[0]
+    }
+}
+
+open class remex.stdlib/NoWhenBranchMatchedException : remex.stdlib/RuntimeException { // remex.stdlib/NoWhenBranchMatchedException|null[0]
+    constructor <init>(kotlin/String?) // remex.stdlib/NoWhenBranchMatchedException.<init>|<init>(kotlin.String?){}[0]
+
+    final class Reference : remex.adapter/Twin<remex.stdlib/NoWhenBranchMatchedException.Reference> { // remex.stdlib/NoWhenBranchMatchedException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/NoWhenBranchMatchedException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+
+        final val Message // remex.stdlib/NoWhenBranchMatchedException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/NoWhenBranchMatchedException.Reference.Message.<get-Message>|<get-Message>(){}[0]
+
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/NoWhenBranchMatchedException.Reference> // remex.stdlib/NoWhenBranchMatchedException.Reference.descriptor|descriptor(){}[0]
+    }
+
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/NoWhenBranchMatchedException, remex.stdlib/NoWhenBranchMatchedException.Reference> { // remex.stdlib/NoWhenBranchMatchedException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/NoWhenBranchMatchedException // remex.stdlib/NoWhenBranchMatchedException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/NoWhenBranchMatchedException) // remex.stdlib/NoWhenBranchMatchedException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.NoWhenBranchMatchedException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/NoWhenBranchMatchedException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/NoWhenBranchMatchedException.Reference?): remex.stdlib/NoWhenBranchMatchedException.Reference // remex.stdlib/NoWhenBranchMatchedException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.NoWhenBranchMatchedException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/NotImplementedError : remex.stdlib/Error { // remex.stdlib/NotImplementedError|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/NotImplementedError.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/NotImplementedError.Export> { // remex.stdlib/NotImplementedError.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/NotImplementedError.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/NotImplementedError.Reference> { // remex.stdlib/NotImplementedError.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/NotImplementedError.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/NotImplementedError.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/NotImplementedError.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/NotImplementedError.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/NotImplementedError.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/NotImplementedError.Export // remex.stdlib/NotImplementedError.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/NotImplementedError.Reference> // remex.stdlib/NotImplementedError.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/NotImplementedError, remex.stdlib/NotImplementedError.Export> { // remex.stdlib/NotImplementedError.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/NotImplementedError.Export): remex.stdlib/NotImplementedError // remex.stdlib/NotImplementedError.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.NotImplementedError.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/NotImplementedError.Export>).describe() // remex.stdlib/NotImplementedError.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.NotImplementedError.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/NotImplementedError.Export>).describe(): remex.stdlib/NotImplementedError.Export // remex.stdlib/NotImplementedError.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.NotImplementedError.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/NotImplementedError>).create(): remex.stdlib/NotImplementedError.Export // remex.stdlib/NotImplementedError.Companion.create|create@remex.adapter.Importer<remex.stdlib.NotImplementedError>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/NotImplementedError, remex.stdlib/NotImplementedError.Reference> { // remex.stdlib/NotImplementedError.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/NotImplementedError // remex.stdlib/NotImplementedError.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/NotImplementedError) // remex.stdlib/NotImplementedError.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.NotImplementedError){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/NotImplementedError.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/NotImplementedError.Reference?): remex.stdlib/NotImplementedError.Reference // remex.stdlib/NotImplementedError.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.NotImplementedError.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/NullPointerException : remex.stdlib/RuntimeException { // remex.stdlib/NullPointerException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/NullPointerException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/NullPointerException.Export> { // remex.stdlib/NullPointerException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/NullPointerException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/NullPointerException.Reference> { // remex.stdlib/NullPointerException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/NullPointerException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/NullPointerException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/NullPointerException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/NullPointerException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/NullPointerException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/NullPointerException.Export // remex.stdlib/NullPointerException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/NullPointerException.Reference> // remex.stdlib/NullPointerException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/NullPointerException, remex.stdlib/NullPointerException.Export> { // remex.stdlib/NullPointerException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/NullPointerException.Export): remex.stdlib/NullPointerException // remex.stdlib/NullPointerException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.NullPointerException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/NullPointerException.Export>).describe() // remex.stdlib/NullPointerException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.NullPointerException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/NullPointerException.Export>).describe(): remex.stdlib/NullPointerException.Export // remex.stdlib/NullPointerException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.NullPointerException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/NullPointerException>).create(): remex.stdlib/NullPointerException.Export // remex.stdlib/NullPointerException.Companion.create|create@remex.adapter.Importer<remex.stdlib.NullPointerException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/NullPointerException, remex.stdlib/NullPointerException.Reference> { // remex.stdlib/NullPointerException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/NullPointerException // remex.stdlib/NullPointerException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/NullPointerException) // remex.stdlib/NullPointerException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.NullPointerException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/NullPointerException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/NullPointerException.Reference?): remex.stdlib/NullPointerException.Reference // remex.stdlib/NullPointerException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.NullPointerException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/NumberFormatException : remex.stdlib/IllegalArgumentException { // remex.stdlib/NumberFormatException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/NumberFormatException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/NumberFormatException.Export> { // remex.stdlib/NumberFormatException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/NumberFormatException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/NumberFormatException.Reference> { // remex.stdlib/NumberFormatException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/NumberFormatException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/NumberFormatException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/NumberFormatException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/NumberFormatException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/NumberFormatException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/NumberFormatException.Export // remex.stdlib/NumberFormatException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/NumberFormatException.Reference> // remex.stdlib/NumberFormatException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/NumberFormatException, remex.stdlib/NumberFormatException.Export> { // remex.stdlib/NumberFormatException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/NumberFormatException.Export): remex.stdlib/NumberFormatException // remex.stdlib/NumberFormatException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.NumberFormatException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/NumberFormatException.Export>).describe() // remex.stdlib/NumberFormatException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.NumberFormatException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/NumberFormatException.Export>).describe(): remex.stdlib/NumberFormatException.Export // remex.stdlib/NumberFormatException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.NumberFormatException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/NumberFormatException>).create(): remex.stdlib/NumberFormatException.Export // remex.stdlib/NumberFormatException.Companion.create|create@remex.adapter.Importer<remex.stdlib.NumberFormatException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/NumberFormatException, remex.stdlib/NumberFormatException.Reference> { // remex.stdlib/NumberFormatException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/NumberFormatException // remex.stdlib/NumberFormatException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/NumberFormatException) // remex.stdlib/NumberFormatException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.NumberFormatException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/NumberFormatException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/NumberFormatException.Reference?): remex.stdlib/NumberFormatException.Reference // remex.stdlib/NumberFormatException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.NumberFormatException.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/RuntimeException : remex.stdlib/Exception { // remex.stdlib/RuntimeException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/RuntimeException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/RuntimeException.Export> { // remex.stdlib/RuntimeException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/RuntimeException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/RuntimeException.Reference> { // remex.stdlib/RuntimeException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/RuntimeException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/RuntimeException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/RuntimeException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/RuntimeException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/RuntimeException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/RuntimeException.Export // remex.stdlib/RuntimeException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/RuntimeException.Reference> // remex.stdlib/RuntimeException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/RuntimeException, remex.stdlib/RuntimeException.Export> { // remex.stdlib/RuntimeException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/RuntimeException.Export): remex.stdlib/RuntimeException // remex.stdlib/RuntimeException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.RuntimeException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/RuntimeException.Export>).describe() // remex.stdlib/RuntimeException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.RuntimeException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/RuntimeException.Export>).describe(): remex.stdlib/RuntimeException.Export // remex.stdlib/RuntimeException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.RuntimeException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/RuntimeException>).create(): remex.stdlib/RuntimeException.Export // remex.stdlib/RuntimeException.Companion.create|create@remex.adapter.Importer<remex.stdlib.RuntimeException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/RuntimeException, remex.stdlib/RuntimeException.Reference> { // remex.stdlib/RuntimeException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/RuntimeException // remex.stdlib/RuntimeException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/RuntimeException) // remex.stdlib/RuntimeException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.RuntimeException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/RuntimeException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/RuntimeException.Reference?): remex.stdlib/RuntimeException.Reference // remex.stdlib/RuntimeException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.RuntimeException.Reference?){}[0]
     }
 }
 
@@ -1244,40 +1268,40 @@ open class remex.stdlib/Throwable { // remex.stdlib/Throwable|null[0]
     final val message // remex.stdlib/Throwable.message|{}message[0]
         final fun <get-message>(): kotlin/String? // remex.stdlib/Throwable.message.<get-message>|<get-message>(){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/Throwable.Export> { // remex.stdlib/Throwable.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/Throwable.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/Throwable.Reference> { // remex.stdlib/Throwable.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/Throwable.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/Throwable.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/Throwable.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/Throwable.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/Throwable.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/Throwable.Export // remex.stdlib/Throwable.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/Throwable.Reference> // remex.stdlib/Throwable.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/Throwable, remex.stdlib/Throwable.Export> { // remex.stdlib/Throwable.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/Throwable.Export): remex.stdlib/Throwable // remex.stdlib/Throwable.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.Throwable.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/Throwable.Export>).describe() // remex.stdlib/Throwable.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.Throwable.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/Throwable.Export>).describe(): remex.stdlib/Throwable.Export // remex.stdlib/Throwable.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.Throwable.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/Throwable>).create(): remex.stdlib/Throwable.Export // remex.stdlib/Throwable.Companion.create|create@remex.adapter.Importer<remex.stdlib.Throwable>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/Throwable, remex.stdlib/Throwable.Reference> { // remex.stdlib/Throwable.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/Throwable // remex.stdlib/Throwable.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/Throwable) // remex.stdlib/Throwable.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.Throwable){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/Throwable.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/Throwable.Reference?): remex.stdlib/Throwable.Reference // remex.stdlib/Throwable.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.Throwable.Reference?){}[0]
     }
 }
 
 open class remex.stdlib/UnsupportedOperationException : remex.stdlib/RuntimeException { // remex.stdlib/UnsupportedOperationException|null[0]
     constructor <init>(kotlin/String?) // remex.stdlib/UnsupportedOperationException.<init>|<init>(kotlin.String?){}[0]
 
-    final class Export : remex.adapter/Twin<remex.stdlib/UnsupportedOperationException.Export> { // remex.stdlib/UnsupportedOperationException.Export|null[0]
-        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/UnsupportedOperationException.Export.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/UnsupportedOperationException.Reference> { // remex.stdlib/UnsupportedOperationException.Reference|null[0]
+        constructor <init>(remex.reference/OptionalReference<remex.reference/StringReference>) // remex.stdlib/UnsupportedOperationException.Reference.<init>|<init>(remex.reference.OptionalReference<remex.reference.StringReference>){}[0]
 
-        final val Message // remex.stdlib/UnsupportedOperationException.Export.Message|{}Message[0]
-            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/UnsupportedOperationException.Export.Message.<get-Message>|<get-Message>(){}[0]
+        final val Message // remex.stdlib/UnsupportedOperationException.Reference.Message|{}Message[0]
+            final fun <get-Message>(): remex.reference/OptionalReference<remex.reference/StringReference> // remex.stdlib/UnsupportedOperationException.Reference.Message.<get-Message>|<get-Message>(){}[0]
 
-        final fun layout(remex.adapter/TwinScope): remex.stdlib/UnsupportedOperationException.Export // remex.stdlib/UnsupportedOperationException.Export.layout|layout(remex.adapter.TwinScope){}[0]
+        final fun descriptor(): remex.adapter/TwinDescriptor<remex.stdlib/UnsupportedOperationException.Reference> // remex.stdlib/UnsupportedOperationException.Reference.descriptor|descriptor(){}[0]
     }
 
-    final object Companion : remex.adapter/InOutAdapter<remex.stdlib/UnsupportedOperationException, remex.stdlib/UnsupportedOperationException.Export> { // remex.stdlib/UnsupportedOperationException.Companion|null[0]
-        final fun (remex.adapter/Converter).convert(remex.stdlib/UnsupportedOperationException.Export): remex.stdlib/UnsupportedOperationException // remex.stdlib/UnsupportedOperationException.Companion.convert|convert@remex.adapter.Converter(remex.stdlib.UnsupportedOperationException.Export){}[0]
-        final fun (remex.adapter/DescriptorScope<remex.stdlib/UnsupportedOperationException.Export>).describe() // remex.stdlib/UnsupportedOperationException.Companion.describe|describe@remex.adapter.DescriptorScope<remex.stdlib.UnsupportedOperationException.Export>(){}[0]
-        final fun (remex.adapter/Exporter<remex.stdlib/UnsupportedOperationException.Export>).describe(): remex.stdlib/UnsupportedOperationException.Export // remex.stdlib/UnsupportedOperationException.Companion.describe|describe@remex.adapter.Exporter<remex.stdlib.UnsupportedOperationException.Export>(){}[0]
-        final fun (remex.adapter/Importer<remex.stdlib/UnsupportedOperationException>).create(): remex.stdlib/UnsupportedOperationException.Export // remex.stdlib/UnsupportedOperationException.Companion.create|create@remex.adapter.Importer<remex.stdlib.UnsupportedOperationException>(){}[0]
+    final object Companion : remex.adapter/ModelAdapter<remex.stdlib/UnsupportedOperationException, remex.stdlib/UnsupportedOperationException.Reference> { // remex.stdlib/UnsupportedOperationException.Companion|null[0]
+        final fun (remex.adapter/LeafReader).read(): remex.stdlib/UnsupportedOperationException // remex.stdlib/UnsupportedOperationException.Companion.read|read@remex.adapter.LeafReader(){}[0]
+        final fun (remex.adapter/LeafWriter).write(remex.stdlib/UnsupportedOperationException) // remex.stdlib/UnsupportedOperationException.Companion.write|write@remex.adapter.LeafWriter(remex.stdlib.UnsupportedOperationException){}[0]
+        final fun (remex.adapter/Leaves).absent() // remex.stdlib/UnsupportedOperationException.Companion.absent|absent@remex.adapter.Leaves(){}[0]
+        final fun fields(remex.adapter/FieldScope, remex.stdlib/UnsupportedOperationException.Reference?): remex.stdlib/UnsupportedOperationException.Reference // remex.stdlib/UnsupportedOperationException.Companion.fields|fields(remex.adapter.FieldScope;remex.stdlib.UnsupportedOperationException.Reference?){}[0]
     }
 }
 

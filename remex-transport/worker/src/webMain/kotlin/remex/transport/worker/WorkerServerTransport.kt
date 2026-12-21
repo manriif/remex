@@ -15,5 +15,12 @@ public interface WorkerServerTransport :
 /**
  * Creates the transport of the worker that runs the code. It listens, then tells the page that it
  * is ready. Closing it tells the page too.
+ *
+ * ```kotlin
+ * // The main of the worker script
+ * fun main() {
+ *     val server = RemexServer.local(AppServerEnvironment(), WorkerServerTransport())
+ * }
+ * ```
  */
 public fun WorkerServerTransport(): WorkerServerTransport = WorkerServerTransportImpl(self)

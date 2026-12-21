@@ -8,12 +8,25 @@ import remex.transport.Source
  * Each read first checks the bytes left, so a hostile peer cannot make the reader allocate more
  * than its frame holds, nor read past it.
  */
-internal class FrameSource(private val bytes: ByteArray) : Source {
+internal class FrameSource(
+    private val bytes: ByteArray,
+    position: Int = 0,
+    private val end: Int = bytes.size
+) : Source {
 
-    private var position = 0
+    /**
+     * Where the next value starts.
+     */
+    var position: Int = position
+        private set
 
     val remaining: Int
-        get() = bytes.size - position
+        get() = end - position
+
+    /**
+     * Leaves a byte array unread, and tells where its bytes start. They end at [position].
+     */
+    fun skipByteArray(): Int = take(readSize())
 
     override fun exhausted(): Boolean = remaining == 0
 
@@ -41,7 +54,7 @@ internal class FrameSource(private val bytes: ByteArray) : Source {
         val size = readSize()
         val start = take(size)
 
-        return bytes.decodeToString(start, start + size)
+        return bytes.utf8(start, start + size)
     }
 
     override fun readByteArray(): ByteArray {
