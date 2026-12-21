@@ -1,7 +1,7 @@
 package remex.client.fault
 
-import remex.adapter.ExportDescriptor
-import remex.adapter.InOutAdapter
+import remex.adapter.ModelAdapter
+import remex.adapter.TwinDescriptor
 import remex.client.toShortChecking
 import remex.utils.closeable.CloseableScope
 import kotlin.reflect.KClass
@@ -25,7 +25,7 @@ internal class ClientFaultRegistrarImpl(
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        adapter: InOutAdapter<Model, Export>,
+        adapter: ModelAdapter<Model, Export>,
         reconstructor: FaultReconstructor<Model>,
         match: (throwable: Throwable) -> Model?
     ): ConcreteCatchable<Model, Export> = add { identifier ->
@@ -47,7 +47,7 @@ internal class ClientFaultRegistrarImpl(
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        exportDescriptor: ExportDescriptor<Export>
+        descriptor: TwinDescriptor<Export>
     ): Catchable<Model, Export> = add { identifier ->
         CatchableImpl.Abstract(
             name = name,
@@ -56,7 +56,7 @@ internal class ClientFaultRegistrarImpl(
             identifier = identifier,
             model = model,
             parent = parent,
-            exportDescriptor = exportDescriptor
+            exportDescriptor = descriptor
         )
     }
 }

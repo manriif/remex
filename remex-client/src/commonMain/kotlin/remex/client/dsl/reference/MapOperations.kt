@@ -4,7 +4,8 @@ package remex.client.dsl.reference
 
 import remex.client.compiler.reference.mutableEntries
 import remex.reference.CollectionReference
-import remex.client.adapter.ReferenceImportAdapter
+import remex.adapter.Adapter
+import remex.annotation.ElementAdapter
 import remex.client.compiler.reference.optional
 import remex.client.compiler.reference.withoutKey
 import remex.client.compiler.reference.withoutKeys
@@ -44,8 +45,8 @@ public interface MapOperations {
      * types of [key] and [value].
      */
     public fun <KT, K, VT, V> EmptyMap(
-        key: ReferenceImportAdapter<KT, K>,
-        value: ReferenceImportAdapter<VT, V>
+        @ElementAdapter key: Adapter<KT, K>,
+        @ElementAdapter value: Adapter<VT, V>
     ): MapReference<K, V> = emptyMap(key, value)
 
     /**

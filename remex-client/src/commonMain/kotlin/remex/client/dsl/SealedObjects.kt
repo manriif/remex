@@ -53,6 +53,15 @@ public fun <M : Any, P : Mapper<M, *>> mappedObjectIs(
     .map { equalsOf(reference.transfer, literal(objects.objects[it]).transfer) }
     .reduce { any, next -> any.impl.Or(next) }
 
+/**
+ * Tells whether [reference] is the object [value] itself, like Kotlin's `==`.
+ */
+internal fun <M : Any> sealedObjectEquals(
+    reference: SealedObjectReference<M>,
+    objects: SealedObjectMapper<M>,
+    value: M
+): BooleanReference = equalsOf(reference.position, positionLiteral(objects.map(value)))
+
 private fun positionLiteral(position: Int): IntReference =
     BuiltinType.Int(LiteralOperand(Value.OfInt(position)))
 

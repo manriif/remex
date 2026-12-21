@@ -2,27 +2,28 @@
 
 package remex.client.dsl
 
-import remex.reference.CharReference
-import remex.client.dsl.reference.StringBuilderReference
-import remex.reference.SetReference
-import remex.reference.ByteReference
-import remex.client.dsl.reference.MutableEntryReference
-import remex.client.adapter.ReferenceImportAdapter
+import remex.adapter.Adapter
+import remex.annotation.ElementAdapter
 import remex.client.dsl.reference.ComparatorReference
 import remex.client.dsl.reference.MutableCollectionReference
+import remex.client.dsl.reference.MutableEntryReference
 import remex.client.dsl.reference.MutableListReference
 import remex.client.dsl.reference.MutableMapReference
 import remex.client.dsl.reference.MutableSetReference
-import remex.reference.PairReference
+import remex.client.dsl.reference.StringBuilderReference
 import remex.reference.ArrayReference
 import remex.reference.BooleanReference
+import remex.reference.ByteArrayReference
+import remex.reference.ByteReference
+import remex.reference.CharReference
 import remex.reference.CollectionReference
 import remex.reference.IntReference
 import remex.reference.ListReference
 import remex.reference.MapReference
 import remex.reference.OptionalReference
+import remex.reference.PairReference
+import remex.reference.SetReference
 import remex.reference.StringReference
-import remex.reference.ByteArrayReference
 import remex.reference.TypedReference
 
 /**
@@ -68,7 +69,7 @@ public interface CollectionScope<Return> {
      * Creates an empty mutable list, like Kotlin's `mutableListOf`, whose elements have the type of
      * [adapter], as in `MutableListOf(String.adapter)`.
      */
-    public fun <T, E> MutableListOf(adapter: ReferenceImportAdapter<T, E>): MutableListReference<E>
+    public fun <T, E> MutableListOf(@ElementAdapter adapter: Adapter<T, E>): MutableListReference<E>
 
     /**
      * Creates a mutable set of the distinct elements, in their first order, like Kotlin's
@@ -80,7 +81,7 @@ public interface CollectionScope<Return> {
      * Creates an empty mutable set, like Kotlin's `mutableSetOf`, whose elements have the type of
      * [adapter], as in `MutableSetOf(Int.adapter)`.
      */
-    public fun <T, E> MutableSetOf(adapter: ReferenceImportAdapter<T, E>): MutableSetReference<E>
+    public fun <T, E> MutableSetOf(@ElementAdapter adapter: Adapter<T, E>): MutableSetReference<E>
 
     /**
      * Returns a new mutable list of the elements, like Kotlin's `toMutableList`. It copies the
@@ -120,7 +121,7 @@ public interface CollectionScope<Return> {
      * Creates an empty array, like Kotlin's `emptyArray`, whose elements have the type of
      * [adapter].
      */
-    public fun <T, E> ArrayOf(adapter: ReferenceImportAdapter<T, E>): ArrayReference<E>
+    public fun <T, E> ArrayOf(@ElementAdapter adapter: Adapter<T, E>): ArrayReference<E>
 
     /**
      * Returns a new array of the same elements, like Kotlin's `copyOf`.
@@ -441,8 +442,8 @@ public interface CollectionScope<Return> {
      * types of [key] and [value], as in `MutableMapOf(String.adapter, Int.adapter)`.
      */
     public fun <KT, K, VT, V> MutableMapOf(
-        key: ReferenceImportAdapter<KT, K>,
-        value: ReferenceImportAdapter<VT, V>
+        @ElementAdapter key: Adapter<KT, K>,
+        @ElementAdapter value: Adapter<VT, V>
     ): MutableMapReference<K, V>
 
     /**
@@ -552,7 +553,7 @@ public interface CollectionScope<Return> {
      * ```
      */
     public fun <T, E> BuildList(
-        adapter: ReferenceImportAdapter<T, E>,
+        @ElementAdapter adapter: Adapter<T, E>,
         builder: @BlockDsl BlockScope<Return>.(list: MutableListReference<E>) -> Unit
     ): ListReference<E>
 
@@ -561,7 +562,7 @@ public interface CollectionScope<Return> {
      * [adapter].
      */
     public fun <T, E> BuildSet(
-        adapter: ReferenceImportAdapter<T, E>,
+        @ElementAdapter adapter: Adapter<T, E>,
         builder: @BlockDsl BlockScope<Return>.(set: MutableSetReference<E>) -> Unit
     ): SetReference<E>
 
@@ -570,8 +571,8 @@ public interface CollectionScope<Return> {
      * of [key] and [value].
      */
     public fun <KT, K, VT, V> BuildMap(
-        key: ReferenceImportAdapter<KT, K>,
-        value: ReferenceImportAdapter<VT, V>,
+        @ElementAdapter key: Adapter<KT, K>,
+        @ElementAdapter value: Adapter<VT, V>,
         builder: @BlockDsl BlockScope<Return>.(map: MutableMapReference<K, V>) -> Unit
     ): MapReference<K, V>
 

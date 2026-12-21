@@ -9,5 +9,3 @@ internal fun ValueType<*>.orNullable(): ValueType<*> = when (this) {
     is ValueType.NonNullable<*> -> ValueType.nullable(this)
     is ValueType.OfNullable<*> -> this
 }
-
-internal val NullableBoolean: ValueType<Boolean?> = ValueType.nullable(ValueType.OfBoolean)

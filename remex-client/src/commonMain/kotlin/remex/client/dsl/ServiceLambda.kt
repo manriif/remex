@@ -1,8 +1,8 @@
 package remex.client.dsl
 
-import remex.adapter.Descriptor
-import remex.adapter.ExportAdapter
+import remex.adapter.Adapter
 import remex.annotation.RemexGeneratedApi
+import remex.client.adapter.Shape
 import remex.client.compiler.block.ServiceLambdaImpl
 
 /**
@@ -37,11 +37,19 @@ public interface ServiceLambdaScope {
     /**
      * Reads the next value of the call with [adapter].
      */
-    public fun <A> value(adapter: ExportAdapter<A, *>): A
+    public fun <A> value(adapter: Adapter<*, A>): A
 
     /**
      * Passes the value of [body] as the result, described by [result], or nothing when [result] is
      * null. A body that never ends normally, like one that throws, passes no result.
+     *
+     * A lambda kept with a narrower result type gives values laid out by that type, like a
+     * `List<User>` where the function takes a `List<User?>`. The value is laid out like the [shape]
+     * of the result first, which a result holding a collection needs.
      */
-    public fun <R> returning(result: Descriptor<R>?, body: @BlockDsl BlockScope<Nothing>.() -> R)
+    public fun <R> returning(
+        result: Adapter<*, R>?,
+        shape: Shape? = null,
+        body: @BlockDsl BlockScope<Nothing>.() -> R
+    )
 }

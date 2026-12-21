@@ -1,27 +1,26 @@
 package remex.client.program
 
-import remex.adapter.ExportAdapter
+import remex.adapter.Adapter
+import remex.adapter.LeafCodec
 import remex.client.compiler.SourceFrame
-import remex.client.field.FieldEncoder
-import remex.client.stream.Stream
-import remex.client.stream.InputCallback
-import remex.client.stream.StreamCollector
+import remex.client.field.MessageLeafWriter
+import remex.client.session.ClientSession
+import remex.client.stream.GivenStreams
 import remex.internal.Protocol
 import remex.internal.RemexBinary
 import remex.internal.bytecode.Symbol
 import remex.internal.bytecode.Symbols
 import remex.internal.hash
 import remex.internal.session.Layout
+import remex.transport.Writer
 
 internal class CompiledProgram<Input, Export, Output>(
     val identifier: Short,
     val name: String,
-    val exportAdapter: ExportAdapter<Export, Output>,
-    val encoders: List<FieldEncoder<Input>>,
+    val encoder: LeafCodec<Input>,
+    val exportAdapter: Adapter<Output, Export>,
+    val inputs: List<Layout>,
     val outputs: List<Layout>,
-    val streams: List<Stream<Input, *>>,
-    val collectors: List<StreamCollector<Input, *>>,
-    val callbacks: List<InputCallback<Input, *>>,
     val symbols: Symbols,
     val frames: List<SourceFrame?>,
     val binary: RemexBinary
@@ -33,6 +32,18 @@ internal class CompiledProgram<Input, Export, Output>(
     val hash: ByteArray by lazy { binary.hash().bytes }
 
     /**
+     * Writes an [input], its leaves in the order of the program, each by its layout. What the
+     * input gives the server by its place is kept in [streams].
+     */
+    fun write(writer: Writer, input: Input, session: ClientSession, streams: GivenStreams) {
+        val leaves = MessageLeafWriter(writer, binary.layouts.table, session, streams)
+
+        leaves.begin(inputs)
+        with(encoder) { leaves.write(input) }
+        leaves.end()
+    }
+
+    /**
      * Where the program raised a throwable, innermost frame first, when it has source positions.
      * The origin is the instruction raising it, then the instructions that started its task, like
      * the Call whose function called a lambda. A task shows its frames up to its own, then those of
@@ -42,7 +53,7 @@ internal class CompiledProgram<Input, Export, Output>(
     fun stackTrace(origin: List<Int>): ProgramStackTrace? {
         val trace = mutableListOf<ProgramFrame>()
 
-        for ((index, instruction) in origin.withIndex()) {
+        for ([index, instruction] in origin.withIndex()) {
             val outermost = index == origin.lastIndex
             var frame = frames.getOrNull(instruction)
             var started = false
@@ -117,7 +128,7 @@ internal class CompiledProgram<Input, Export, Output>(
                 appendLine("${label.name}:  ${label.scopeText()}".trimEnd())
             }
 
-            val (code, description) = lines.getOrNull(index) ?: continue
+            val [code, description] = lines.getOrNull(index) ?: continue
             val number = index.toString().padStart(width)
 
             appendLine("  $number  ${code.padEnd(codeWidth)}  $description".trimEnd())
@@ -132,7 +143,7 @@ internal class CompiledProgram<Input, Export, Output>(
 
     // The frame of a stack trace, for a frame telling its line.
     private fun SourceFrame.programFrame(): ProgramFrame? =
-        position?.let { ProgramFrame(call.function, it.file, it.line) }
+        position?.let { [file, line] -> ProgramFrame(call.function, file, line) }
 
     private fun Symbol?.scopeText(): String =
         if (this == null || scope.isEmpty()) "" else "($scope)"

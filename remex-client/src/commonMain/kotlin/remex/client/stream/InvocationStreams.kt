@@ -1,28 +1,28 @@
 package remex.client.stream
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import remex.adapter.ExportAdapter
-import remex.client.field.Shapes
-import remex.client.field.decode
-import remex.client.field.write
+import remex.adapter.LeafWriter
+import remex.client.field.MessageLeafReader
+import remex.client.field.MessageLeafWriter
 import remex.client.invocable.ReturnedFlows
 import remex.client.program.CompiledProgram
 import remex.client.session.ClientSession
+import remex.internal.codec.ValueBuffer
 import remex.internal.codec.encode
-import remex.internal.codec.encodeCollection
 import remex.internal.session.FlowClosure
 import remex.internal.session.MessageKind
+import remex.internal.session.ProgramLayouts
 import remex.internal.session.StreamStatus
 import remex.transport.ConnectionClosedException
 import remex.transport.Reader
@@ -32,12 +32,13 @@ import remex.utils.concurrent.SingleConsumerQueue
 import kotlin.math.max
 
 /**
- * Serves the flows and collectors of one invocation to the server.
+ * Serves the flows, the collectors and the callbacks of one invocation to the server, which names
+ * each by its place among those that the input [given].
  * A failing flow or collector fails only where the program uses it, with the fault that fits.
  */
-internal class InvocationStreams<Input>(
-    private val program: CompiledProgram<Input, *, *>,
-    private val input: Input,
+internal class InvocationStreams(
+    private val layouts: ProgramLayouts,
+    private val given: GivenStreams,
     private val session: ClientSession,
     private val id: Long,
     private val flows: ReturnedFlows,
@@ -47,14 +48,11 @@ internal class InvocationStreams<Input>(
 
     private val collections = mutableMapOf<Long, Collection>()
     private val mutex = Mutex()
-    private val layouts = program.binary.layouts
+    private val table = layouts.table
 
     // The elements each collector took since the server last heard of it, the collector of a
     // collected flow first.
-    private val untold = IntArray(program.collectors.size + 1)
-
-    // What the elements of each collector and the values of each callback are converted through.
-    private val shapes = Shapes()
+    private val untold = IntArray(layouts.collectors.size + 1)
 
     override fun close() {
         scope.cancel()
@@ -67,22 +65,23 @@ internal class InvocationStreams<Input>(
         val streamIndex = message.readShort().toInt()
         val capacity = message.readInt()
 
-        @Suppress("UNCHECKED_CAST")
-        val (stream, source, layout) = if (message.readBoolean()) {
+        val [flow, layout] = if (message.readBoolean()) {
             val parent = checkNotNull(collections[message.readLong()]) {
                 "Collection of a nested flow is not open"
             }
 
-            val stream = parent.stream.streams[streamIndex] as Stream<Any?, Any?>
-            val layout = layouts.table.nested(parent.layout, streamIndex)
-
-            Triple(stream, stream.source(parent.element(message.readInt())), layout)
+            val element = parent.element(message.readInt())
+            element.flows.getOrNull(streamIndex) to table.nested(parent.layout, streamIndex)
         } else {
-            val stream = program.streams[streamIndex] as Stream<Any?, Any?>
-            Triple(stream, stream.source(input), layouts.streams[streamIndex])
+            given.flows.getOrNull(streamIndex) to layouts.streams[streamIndex]
         }
 
-        collections[collection] = Collection(collection, stream, layout, source, capacity)
+        @Suppress("UNCHECKED_CAST")
+        val source = checkNotNull(flow) {
+            "The server collects flow $streamIndex, which the input does not give"
+        } as GivenFlow<Any?>
+
+        collections[collection] = Collection(collection, source, layout, capacity)
     }
 
     // The credit the server gives, then the element it reads, before which none is kept.
@@ -106,24 +105,23 @@ internal class InvocationStreams<Input>(
     // emit of the program returns, which fails with it, like FlowCollector.emit throws.
     suspend fun emit(index: Short, message: Reader) {
         @Suppress("UNCHECKED_CAST")
-        val target = program.collectors[index.toInt()] as StreamCollector<Input, Any?>
-
-        @Suppress("UNCHECKED_CAST")
-        val adapter = target.adapter as ExportAdapter<Any?, Any?>
-
-        val collector: FlowCollector<Any?> = checkNotNull(target.collector(input)) {
+        val target = checkNotNull(given.collectors.getOrNull(index.toInt())) {
             "The server emitted to collector $index, which the input does not give"
-        }
+        } as GivenCollector<Any?>
 
+        val collector = target.collector
         val layout = layouts.collectors[index.toInt()]
-        val capacity = target.capacity(input, session.flowWindow)
+        val capacity = target.capacity(session.flowWindow)
+        val reader = MessageLeafReader(message, table, layouts = null, session, flows)
+        val job = currentCoroutineContext()[Job]
 
         repeat(message.readInt()) {
-            val leaves = layouts.table.decodeElement(message, layout)
-            val value = adapter.decode(leaves.iterator(), session, flows, shapes)
+            val value = target.element(reader.begin(layout))
 
-            // The flow returned to the caller fails its own collection, like a Kotlin flow.
+            // The flow returned to the caller fails its own collection, like a Kotlin flow. It
+            // gets no element once its collection is cancelled, like one of the flow builder.
             if (collector is DownstreamCollector) {
+                job?.ensureActive()
                 collector.emit(value)
                 took(index, capacity)
             } else {
@@ -140,34 +138,36 @@ internal class InvocationStreams<Input>(
         }
     }
 
-    // The callback, the call, then the leaves of its values. The callback runs in its own
-    // coroutine, so the invocation keeps serving the server meanwhile. Its reply holds its result,
-    // or the fault it failed with.
+    // The callback, the call, then the leaves of its values, which the callback reads from the
+    // message, its own from now on. The callback runs in its own coroutine, so the invocation
+    // keeps serving the server meanwhile. Its reply holds its result, written apart then sent, or
+    // the fault it failed with.
     override fun call(message: Reader) {
         val index = message.readShort().toInt()
 
         @Suppress("UNCHECKED_CAST")
-        val target = program.callbacks[index] as InputCallback<Input, Function<*>>
+        val target = checkNotNull(given.callbacks.getOrNull(index)) {
+            "The server called callback $index, which the input does not give"
+        } as GivenCallback<Function<*>>
 
         val layout = layouts.callbacks[index]
         val call = message.readLong()
-        val leaves = layouts.table.decodeElement(message, layout.values).iterator()
 
-        val values = target.adapter.values.map { adapter ->
-            @Suppress("UNCHECKED_CAST")
-            val value = adapter as ExportAdapter<Any?, Any?>
-            value.decode(leaves, session, flows, shapes)
-        }
+        val values = MessageLeafReader(message, table, layouts = null, session, flows)
+            .begin(layout.values)
 
         val _ = scope.launchSending {
-            var failure: Throwable? = null
+            val written = ValueBuffer()
+            val result = MessageLeafWriter(written, table, session)
 
-            val result = try {
-                target.adapter.call(target.callback(input), values)
+            val failure = try {
+                result.begin(table.leaves(layout.result))
+                target.call(target.function, values, result)
+                result.end()
+                null
             } catch (cause: Throwable) {
                 currentCoroutineContext().ensureActive()
-                failure = cause
-                null
+                cause
             }
 
             session.send {
@@ -177,7 +177,7 @@ internal class InvocationStreams<Input>(
                 writeBoolean(failure == null)
 
                 if (failure == null) {
-                    target.results.write(this, result, session)
+                    written.writeTo(this)
                 } else {
                     session.encodeFault(this, failure)
                 }
@@ -186,7 +186,8 @@ internal class InvocationStreams<Input>(
     }
 
     // The collector took an element. The server hears of it half the capacity at a time, so it
-    // runs ahead while the collector works. An unlimited collector never makes it wait.
+    // runs ahead while the collector works. An unlimited collector never makes it wait. It
+    // suspends only to tell the server, so an element that is not told costs no suspended state.
     suspend fun took(collector: Short, capacity: Int) {
         if (capacity == Channel.UNLIMITED) {
             return
@@ -201,7 +202,7 @@ internal class InvocationStreams<Input>(
         }
 
         untold[slot] = 0
-        ack(collector, count)
+        return ack(collector, count)
     }
 
     // How many elements the collector took, then whether the last one failed, with its fault.
@@ -224,33 +225,22 @@ internal class InvocationStreams<Input>(
     // element only, so the elements before it are no longer kept.
     private inner class Collection(
         private val collection: Long,
-        val stream: Stream<Any?, Any?>,
+        private val source: GivenFlow<Any?>,
         val layout: Short,
-        flow: Flow<Any?>,
         capacity: Int
     ) {
 
         private val credits = Channel<Int>(Channel.UNLIMITED)
         private val elements = SingleConsumerQueue<Any?>()
+        private val nests = table.nests(layout)
 
-        // The elements sent from the sequence of the first one on, when they have nested flows.
-        private val kept = ArrayDeque<Any?>()
+        // The flows that the elements sent hold, from the sequence of the first one on.
+        private val kept = ArrayDeque<GivenStreams>()
         private var keptFrom = 0
 
         private val producer = scope.launch {
-            @Suppress("CanBeVal")
-            var credit = capacity
-
             val failure = try {
-                flow.collect { value ->
-                    while (credit == 0) {
-                        credit += credits.receive()
-                    }
-
-                    credit--
-                    elements.add(value)
-                }
-
+                source.flow.collect(Credited(capacity))
                 null
             } catch (cause: Throwable) {
                 currentCoroutineContext().ensureActive()
@@ -260,21 +250,68 @@ internal class InvocationStreams<Input>(
             elements.close(failure)
         }
 
+        // Takes each element of the flow once the server gave credit for it. Its emit suspends
+        // only when the credit ran out, so an element that has credit costs no suspended state.
+        private inner class Credited(private var credit: Int) : FlowCollector<Any?> {
+
+            override suspend fun emit(value: Any?) {
+                if (credit == 0) {
+                    return emitWaiting(value)
+                }
+
+                credit--
+                elements.add(value)
+            }
+
+            private suspend fun emitWaiting(value: Any?) {
+                while (credit == 0) {
+                    credit += credits.receive()
+                }
+
+                credit--
+                elements.add(value)
+            }
+        }
+
         private val sender = scope.launchSending {
             do {
                 val batch = ArrayList<Any?>()
                 val ended = elements.drain(batch)
+                val failure = if (ended) elements.failure else null
 
-                if (stream.streams.isNotEmpty()) {
-                    mutex.withLock { kept.addAll(batch) }
+                if (nests) {
+                    sendNesting(batch, ended, failure)
+                } else {
+                    send(batch.size, ended, failure) {
+                        val writer = MessageLeafWriter(this, table, session)
+                        batch.forEach { value -> writer.element(layout) { write(value, it) } }
+                    }
                 }
-
-                send(batch, ended, if (ended) elements.failure else null)
             } while (!ended)
         }
 
+        // Each element is written once, which gives the flows that it holds. They are kept
+        // before the elements leave, so the server finds them. So the elements are written
+        // apart, then sent.
+        private suspend fun sendNesting(batch: List<Any?>, ended: Boolean, failure: Throwable?) {
+            val written = ValueBuffer()
+            val writer = MessageLeafWriter(written, table, session)
+
+            val nested = batch.map { value ->
+                GivenStreams().also { streams ->
+                    writer.streams = streams
+                    writer.element(layout) { write(value, it) }
+                }
+            }
+
+            mutex.withLock { kept.addAll(nested) }
+            send(batch.size, ended, failure) { written.writeTo(this) }
+        }
+
+        private fun write(value: Any?, writer: LeafWriter) = source.element(value, writer)
+
         // Under the mutex of the streams.
-        fun element(sequence: Int): Any? {
+        fun element(sequence: Int): GivenStreams {
             check(sequence - keptFrom in kept.indices) {
                 "Element of a nested flow is no longer kept"
             }
@@ -297,14 +334,18 @@ internal class InvocationStreams<Input>(
             sender.cancel()
         }
 
-        // The elements with their leaves, then whether the flow ended, with its failure.
-        private suspend fun send(batch: List<Any?>, ended: Boolean, failure: Throwable?) =
-            session.send {
+        // The count of elements, their leaves, then whether the flow ended, with its failure.
+        private suspend fun send(
+            count: Int,
+            ended: Boolean,
+            failure: Throwable?,
+            elements: Writer.() -> Unit
+        ) = session.send {
                 MessageKind.encode(StreamElements)
                 writeLong(id)
                 writeLong(collection)
-
-                encodeCollection(batch) { value -> stream.encoders.write(this, value, session) }
+                writeInt(count)
+                elements()
 
                 val status = when {
                     !ended -> StreamStatus.Open
@@ -324,16 +365,16 @@ internal class InvocationStreams<Input>(
     companion object {
 
         // A failing flow must not fail the invocation, so collections are supervised.
-        suspend fun <Input> create(
-            program: CompiledProgram<Input, *, *>,
-            input: Input,
+        suspend fun create(
+            layouts: ProgramLayouts,
+            given: GivenStreams,
             session: ClientSession,
             id: Long,
             flows: ReturnedFlows
-        ): InvocationStreams<Input> {
+        ): InvocationStreams {
             val job = SupervisorJob(currentCoroutineContext().job)
             val scope = CoroutineScope(DefaultDispatcher + job)
-            return InvocationStreams(program, input, session, id, flows, scope)
+            return InvocationStreams(layouts, given, session, id, flows, scope)
         }
     }
 }
@@ -358,10 +399,19 @@ private fun CoroutineScope.launchSending(block: suspend CoroutineScope.() -> Uni
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * How far the server runs ahead of each collector of the input, sent with the execution.
+ * How far the server runs ahead of each collector of the input, sent with the execution. It runs
+ * ahead of none that the input does not give.
  */
-internal fun <Input> Writer.encodeCollectors(
-    program: CompiledProgram<Input, *, *>,
-    input: Input,
+internal fun Writer.encodeCollectors(
+    program: CompiledProgram<*, *, *>,
+    given: GivenStreams,
     window: Int
-) = program.collectors.forEach { writeInt(it.capacity(input, window)) }
+) {
+    val collectors = program.binary.layouts.collectors.size
+
+    check(given.collectors.size == collectors) {
+        "The input gave ${given.collectors.size} collectors, its program has $collectors"
+    }
+
+    given.collectors.forEach { writeInt(it?.capacity(window) ?: 0) }
+}

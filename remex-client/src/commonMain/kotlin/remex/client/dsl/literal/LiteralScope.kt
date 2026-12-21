@@ -2,8 +2,7 @@
 
 package remex.client.dsl.literal
 
-import remex.adapter.ExportAdapter
-import remex.adapter.InOutAdapter
+import remex.adapter.Adapter
 import remex.adapter.Twin
 import remex.annotation.RemexGeneratedApi
 import remex.client.dsl.BlockDsl
@@ -93,10 +92,11 @@ public interface LiteralScope :
 
     /**
      * The `null` of a program, like Kotlin's `null`, which takes the type of the value that it is
-     * compared with or that it fills.
+     * compared with or of the place that it fills.
      *
-     * It fits a nullable field of a model, as in `Summary(title = Null)`. Where nothing gives it a
-     * type, like a `var`, a typed `null` such as `Null(Int)` takes its place.
+     * It fits a nullable field of a model, as in `Summary(title = Null)`, and a `var` of a nullable
+     * type, as in `var count: OptionalReference<IntReference> by Null`. Where nothing gives it a
+     * type, like a `var` declared without one, a typed `null` such as `Null(Int)` takes its place.
      */
     public val Null: NullLiterals
         get() = NullLiteralsImpl
@@ -106,7 +106,7 @@ public interface LiteralScope :
      *
      * A `var` that starts with it can later hold a model, as in `var later by Null(Span)`.
      */
-    public fun <M : Twin<M>> Null(adapter: ExportAdapter<M, *>): OptionalReference<M> =
+    public fun <M : Twin<M>> Null(adapter: Adapter<*, M>): OptionalReference<M> =
         Literals.Null(adapter)
 
     /**
@@ -315,7 +315,7 @@ public interface LiteralScope :
     public fun <T, M : Mapper<*, *>, X, P> CompositeLiteral(
         value: T,
         mapper: Mapper<T, X>,
-        transfer: InOutAdapter<X, P>
+        transfer: Adapter<X, P>
     ): CompositeReference<T, M> = Literals.CompositeLiteral(value, mapper, transfer)
 
     /**
@@ -326,7 +326,7 @@ public interface LiteralScope :
     public fun <T, M : Mapper<*, *>, X, P> OptionalCompositeLiteral(
         value: T?,
         mapper: Mapper<T, X>,
-        transfer: InOutAdapter<X, P>
+        transfer: Adapter<X, P>
     ): OptionalReference<CompositeReference<T, M>> =
         Literals.OptionalCompositeLiteral(value, mapper, transfer)
 

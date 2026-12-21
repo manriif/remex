@@ -76,7 +76,7 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
             when (incoming.kind) {
                 Echo -> echo(message.readString())
                 Executed -> return executed(message)
-                Failed -> throw session.fault(message, program)
+                Failed -> throw session.fault(message, program::stackTrace)
                 Aborted -> throw ProgramAbortedException(message.readInt())
                 Crashed -> throw crash(message, program)
                 Limited -> throw LimitExceededException(message.readString())

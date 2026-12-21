@@ -1,7 +1,7 @@
 package remex.client.fault
 
-import remex.adapter.ExportDescriptor
-import remex.adapter.InOutAdapter
+import remex.adapter.ModelAdapter
+import remex.adapter.TwinDescriptor
 import remex.annotation.RemexGeneratedApi
 import kotlin.reflect.KClass
 
@@ -21,7 +21,7 @@ public interface ClientFaultRegistrar {
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        adapter: InOutAdapter<Model, Export>,
+        adapter: ModelAdapter<Model, Export>,
         reconstructor: FaultReconstructor<Model>,
         match: (throwable: Throwable) -> Model?
     ): ConcreteCatchable<Model, Export>
@@ -35,6 +35,6 @@ public interface ClientFaultRegistrar {
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        exportDescriptor: ExportDescriptor<Export>
+        descriptor: TwinDescriptor<Export>
     ): Catchable<Model, Export>
 }

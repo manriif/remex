@@ -1,9 +1,8 @@
 package remex.client.fault
 
-import remex.adapter.ExportDescriptor
-import remex.adapter.InOutAdapter
-import remex.client.compiler.reference.operand.encoders
-import remex.client.field.FieldEncoder
+import remex.adapter.LeafCodec
+import remex.adapter.ModelAdapter
+import remex.adapter.TwinDescriptor
 import remex.client.field.decodeLeaves
 import remex.transport.Reader
 import kotlin.reflect.KClass
@@ -22,7 +21,7 @@ internal sealed class CatchableImpl<Model : Any, Export>(
     /**
      * Describes the fields a catch reads.
      */
-    abstract val exportDescriptor: ExportDescriptor<Export>
+    abstract val exportDescriptor: TwinDescriptor<Export>
 
     /**
      * A fault the server sends, which the client rebuilds.
@@ -35,17 +34,21 @@ internal sealed class CatchableImpl<Model : Any, Export>(
         identifier: Short,
         model: KClass<Model>,
         parent: KClass<*>?,
-        private val adapter: InOutAdapter<Model, Export>,
+        val adapter: ModelAdapter<Model, Export>,
         private val reconstructor: FaultReconstructor<Model>,
         private val matcher: (throwable: Throwable) -> Model?
     ) : CatchableImpl<Model, Export>(name, signature, namespace, identifier, model, parent),
         ConcreteCatchable<Model, Export> {
 
-        override val exportDescriptor: ExportDescriptor<Export>
+        // The companion of a fault is its adapter and describes its twin.
+        override val exportDescriptor: TwinDescriptor<Export>
             get() = adapter
 
-        // The leaves of a model, in the order the server reads them.
-        val encoders: List<FieldEncoder<Model>> by lazy { adapter.encoders() }
+        /**
+         * Writes the leaves of a model, in the order the server reads them.
+         */
+        val encoder: LeafCodec<Model>
+            get() = adapter
 
         fun reconstruct(reader: Reader, cause: () -> Throwable?): Throwable {
             val model = adapter.decodeLeaves(reader)
@@ -70,7 +73,7 @@ internal sealed class CatchableImpl<Model : Any, Export>(
         identifier: Short,
         model: KClass<Model>,
         parent: KClass<*>?,
-        override val exportDescriptor: ExportDescriptor<Export>
+        override val exportDescriptor: TwinDescriptor<Export>
     ) : CatchableImpl<Model, Export>(name, signature, namespace, identifier, model, parent)
 
     companion object {

@@ -9,8 +9,9 @@ import remex.client.dsl.Expression
 /**
  * An `If` or a `When` that can still take its `Else`.
  *
- * Without an `Else`, the flow is a statement and gives no value, even when its branches cover
- * every case. [Else] adds the last branch and gives the value of the whole.
+ * Without an `Else`, the flow is a statement and gives no value. [Else] adds the last branch and
+ * gives the value of the whole. Only a `When` whose subject has known values gives its value
+ * without one, as [ExhaustiveWhen] tells.
  *
  * @param R the type that `Return` gives back inside the branches
  * @param T the type of the value of each branch

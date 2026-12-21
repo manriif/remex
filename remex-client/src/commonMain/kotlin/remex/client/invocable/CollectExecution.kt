@@ -1,16 +1,19 @@
 package remex.client.invocable
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.FlowCollector
-import remex.adapter.ExportAdapter
-import remex.client.field.LayoutBuilder
-import remex.client.field.Shapes
-import remex.client.field.decode
+import remex.adapter.LeafReader
+import remex.client.field.MessageLeafReader
 import remex.client.program.CompiledProgram
 import remex.client.session.ClientSession
 import remex.client.session.SessionManager
 import remex.client.stream.ExecutionStreams
+import remex.client.stream.GivenStreams
 import remex.client.stream.InvocationStreams
 import remex.client.stream.encodeCollectors
+import remex.internal.codec.ValueBuffer
 import remex.internal.codec.encode
 import remex.internal.session.FlowClosure
 import remex.internal.session.LayoutTable
@@ -24,43 +27,49 @@ import remex.utils.concurrent.SingleConsumerQueue
 /**
  * Collects a flow a program returned. The server runs its producer again from the closure, and
  * each element goes to the collector. The flows and collectors of the input serve it too.
+ *
+ * @property table the layouts that the flow came with, which lay out its elements at [laidOut]
+ * @property read reads an element from its leaves
  */
-internal class CollectExecution<Input, E, T>(
+internal class CollectExecution<Input, T>(
     lazyProgram: Lazy<CompiledProgram<Input, *, *>>,
     sessions: SessionManager,
     private val input: Input,
     private val closure: FlowClosure,
     private val returnedThrough: ClientSession,
-    private val element: ExportAdapter<E, T>,
+    private val table: LayoutTable,
+    private val laidOut: Short,
+    private val read: (elements: LeafReader) -> T,
     private val collector: FlowCollector<T>
 ) : ProgramExecution<CompiledProgram<Input, *, *>, Unit>(lazyProgram, sessions) {
 
     override val kind: MessageKind
         get() = Collect
 
-    // The program never laid out the elements of a flow it returned, so their layouts come with
-    // the closure.
-    private val layouts = LayoutBuilder()
-    private val laidOut = layouts.exported(element)
-    private val table = layouts.table()
-    private val shapes = Shapes()
-
     // The server runs the flow ahead of its collector like a flow crossing, by what this side
     // sends, so both sides count the same credit.
     private fun capacity(session: ClientSession): Int =
         crossingCapacity(closure.capacity, session.flowWindow)
 
-    // A resource the closure holds resolves only in the session that returned the flow.
+    // What the input gave the server by its place when the collection was last sent.
+    private lateinit var given: GivenStreams
+
+    // A resource the closure holds resolves only in the session that returned the flow. The
+    // flows, the collectors and the callbacks of the input are found again by writing it.
     override fun Writer.request(program: CompiledProgram<Input, *, *>, session: ClientSession) {
         check(session === returnedThrough || !closure.holdsResource()) {
             "A returned flow holding a resource collects only through its own connection"
         }
 
+        val streams = GivenStreams()
+        program.write(ValueBuffer(), input, session, streams)
+
+        given = streams
         encodeClosure(closure)
         LayoutTable.encode(this, table)
         writeShort(laidOut)
         writeInt(capacity(session))
-        encodeCollectors(program, input, session.flowWindow)
+        encodeCollectors(program, streams, session.flowWindow)
     }
 
     override suspend fun receive(
@@ -70,8 +79,9 @@ internal class CollectExecution<Input, E, T>(
         inbox: SingleConsumerQueue<ClientSession.Incoming>
     ) {
         val flows = ProgramFlows(lazyProgram, sessions, input, session)
+        val layouts = program.binary.layouts
 
-        InvocationStreams.create(program, input, session, id, flows).use { streams ->
+        InvocationStreams.create(layouts, given, session, id, flows).use { streams ->
             read(session, program, inbox, Streams(session, flows, streams)) {}
         }
     }
@@ -80,7 +90,7 @@ internal class CollectExecution<Input, E, T>(
     private inner class Streams(
         private val session: ClientSession,
         private val flows: ReturnedFlows,
-        private val streams: InvocationStreams<Input>
+        private val streams: InvocationStreams
     ) : ExecutionStreams by streams {
 
         // A failure downstream leaves the execution, which cancels it on the server.
@@ -92,10 +102,12 @@ internal class CollectExecution<Input, E, T>(
             }
 
             val capacity = capacity(session)
+            val reader = MessageLeafReader(message, table, layouts = null, session, flows)
+            val job = currentCoroutineContext()[Job]
 
             repeat(message.readInt()) {
-                val leaves = table.decodeElement(message, laidOut)
-                collector.emit(element.decode(leaves.iterator(), session, flows, shapes))
+                job?.ensureActive()
+                collector.emit(read(reader.begin(laidOut)))
                 streams.took(index, capacity)
             }
         }

@@ -2,7 +2,8 @@
 
 package remex.client.dsl.reference
 
-import remex.client.adapter.ReferenceImportAdapter
+import remex.adapter.Adapter
+import remex.annotation.ElementAdapter
 import remex.client.compiler.reference.emptySet
 import remex.client.compiler.reference.excluding
 import remex.client.compiler.reference.impl
@@ -36,7 +37,7 @@ public interface SetOperations {
      * Returns an empty read-only set, like Kotlin's `emptySet`, whose elements have the type of
      * [adapter].
      */
-    public fun <T, E> EmptySet(adapter: ReferenceImportAdapter<T, E>): SetReference<E> =
+    public fun <T, E> EmptySet(@ElementAdapter adapter: Adapter<T, E>): SetReference<E> =
         emptySet(adapter)
 
     ///////////////////////////////////////////////////////////////////////////

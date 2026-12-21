@@ -1,21 +1,16 @@
 package remex.client.function
 
-import remex.adapter.Descriptor
-import remex.adapter.ExportAdapter
-import remex.adapter.ImportAdapter
-import remex.adapter.InOutAdapter
-import remex.client.adapter.NullableForm
-import remex.client.adapter.ReferenceImportAdapter
-import remex.client.adapter.ReferenceImporter
-import remex.client.adapter.UnitReferenceAdapter
-import remex.client.adapter.leafCount
-import remex.client.adapter.nullableFormOf
+import remex.adapter.Adapter
+import remex.client.compiler.reference.absent
+import remex.client.compiler.reference.holdsNull
+import remex.client.compiler.reference.leavesOf
 import remex.client.invocable.Invocable
 import remex.client.invocable.InvocableFunction
 import remex.client.invocable.Invoker
 import remex.client.service.RegisteredFunction
 import remex.client.toShortChecking
 import remex.utils.closeable.CloseableScope
+import remex.utils.concurrent.SpinLock
 
 internal class ClientFunctionRegistrarImpl(
     private val invoker: Invoker,
@@ -36,89 +31,21 @@ internal class ClientFunctionRegistrarImpl(
         identifier
     }
 
-    private fun <Input, Import : Any, Export : Any, Output> createInvocable(
+    override fun <Input, Import : Any, Export : Any, Output> register(
         receiver: String?,
         name: String,
         signature: Long,
         suspend: Boolean,
-        importAdapter: ReferenceImportAdapter<Input, Import>,
-        descriptor: Descriptor<Import>,
-        exportAdapter: ExportAdapter<Export, Output>
+        input: Adapter<Input, Import>,
+        output: Adapter<Output, Export>
     ): Invocable<Input, Import, Export, Output> = InvocableFunction(
         invoker = invoker,
         name = name,
         namespace = namespace,
         identifier = register(receiver, name, signature),
         suspend = suspend,
-        importAdapter = importAdapter,
-        descriptor = descriptor,
-        exportAdapter = exportAdapter
-    )
-
-    override fun <Input, Import : Any, Export : Any, Output> register(
-        receiver: String?,
-        name: String,
-        signature: Long,
-        suspend: Boolean,
-        importAdapter: ImportAdapter<Input, Import>,
-        descriptor: Descriptor<Import>,
-        exportAdapter: ExportAdapter<Export, Output>
-    ): Invocable<Input, Import, Export, Output> = createInvocable(
-        receiver = receiver,
-        name = name,
-        signature = signature,
-        suspend = suspend,
-        importAdapter = FunctionReferenceImportAdapter(importAdapter),
-        descriptor = descriptor,
-        exportAdapter = exportAdapter
-    )
-
-    override fun <Export : Any, Output> register(
-        receiver: String?,
-        name: String,
-        signature: Long,
-        suspend: Boolean,
-        exportAdapter: ExportAdapter<Export, Output>
-    ): Invocable<Unit, Unit, Export, Output> = createInvocable(
-        receiver = receiver,
-        name = name,
-        signature = signature,
-        suspend = suspend,
-        importAdapter = UnitReferenceAdapter,
-        descriptor = UnitReferenceAdapter,
-        exportAdapter = exportAdapter
-    )
-
-    override fun <Input, Import : Any> register(
-        receiver: String?,
-        name: String,
-        signature: Long,
-        suspend: Boolean,
-        importAdapter: ImportAdapter<Input, Import>,
-        descriptor: Descriptor<Import>
-    ): Invocable<Input, Import, Unit, Unit> = createInvocable(
-        receiver = receiver,
-        name = name,
-        signature = signature,
-        suspend = suspend,
-        importAdapter = FunctionReferenceImportAdapter(importAdapter),
-        descriptor = descriptor,
-        exportAdapter = UnitReferenceAdapter
-    )
-
-    override fun register(
-        receiver: String?,
-        name: String,
-        signature: Long,
-        suspend: Boolean
-    ): Invocable<Unit, Unit, Unit, Unit> = createInvocable(
-        receiver = receiver,
-        name = name,
-        signature = signature,
-        suspend = suspend,
-        importAdapter = UnitReferenceAdapter,
-        descriptor = UnitReferenceAdapter,
-        exportAdapter = UnitReferenceAdapter
+        importAdapter = input,
+        exportAdapter = output
     )
 
     override fun registerGeneric(
@@ -128,84 +55,45 @@ internal class ClientFunctionRegistrarImpl(
         suspend: Boolean
     ): GenericFunction = GenericFunctionImpl(name, register(receiver, name, signature), suspend)
 
-    // The invocables of each call share the identifier of the function.
+    // The invocables of the function share its identifier, one for each set of type arguments.
     private inner class GenericFunctionImpl(
         private val name: String,
         private val identifier: Short,
         private val suspend: Boolean
     ) : GenericFunction {
 
-        private fun <Input, Import : Any, Export : Any, Output> invocable(
-            typeArguments: List<InOutAdapter<*, *>>,
-            importAdapter: ReferenceImportAdapter<Input, Import>,
-            descriptor: Descriptor<Import>,
-            exportAdapter: ExportAdapter<Export, Output>
-        ): Invocable<Input, Import, Export, Output> = InvocableFunction(
-            invoker = invoker,
-            name = name,
-            namespace = namespace,
-            identifier = identifier,
-            suspend = suspend,
-            importAdapter = importAdapter,
-            descriptor = descriptor,
-            exportAdapter = exportAdapter,
-            shapes = typeArguments.map(::shapeOf)
-        )
+        private val lock = SpinLock()
 
+        // A direct call builds the program of its invocable, so each set of type arguments keeps
+        // its invocable. The adapter of a generic model equals another one of the same
+        // arguments, so a call that builds its adapter in place finds its invocable too.
+        private val invocables = HashMap<List<Adapter<*, *>>, Invocable<*, *, *, *>>()
+
+        @Suppress("UNCHECKED_CAST")
         override fun <Input, Import : Any, Export : Any, Output> invocable(
-            typeArguments: List<InOutAdapter<*, *>>,
-            importAdapter: ImportAdapter<Input, Import>,
-            descriptor: Descriptor<Import>,
-            exportAdapter: ExportAdapter<Export, Output>
-        ): Invocable<Input, Import, Export, Output> = invocable(
-            typeArguments,
-            FunctionReferenceImportAdapter(importAdapter),
-            descriptor,
-            exportAdapter
-        )
-
-        override fun <Export : Any, Output> invocable(
-            typeArguments: List<InOutAdapter<*, *>>,
-            exportAdapter: ExportAdapter<Export, Output>
-        ): Invocable<Unit, Unit, Export, Output> =
-            invocable(typeArguments, UnitReferenceAdapter, UnitReferenceAdapter, exportAdapter)
-
-        override fun <Input, Import : Any> invocable(
-            typeArguments: List<InOutAdapter<*, *>>,
-            importAdapter: ImportAdapter<Input, Import>,
-            descriptor: Descriptor<Import>
-        ): Invocable<Input, Import, Unit, Unit> = invocable(
-            typeArguments,
-            FunctionReferenceImportAdapter(importAdapter),
-            descriptor,
-            UnitReferenceAdapter
-        )
-
-        override fun invocable(
-            typeArguments: List<InOutAdapter<*, *>>
-        ): Invocable<Unit, Unit, Unit, Unit> = invocable(
-            typeArguments,
-            UnitReferenceAdapter,
-            UnitReferenceAdapter,
-            UnitReferenceAdapter
-        )
+            typeArguments: List<Adapter<*, *>>,
+            input: Adapter<Input, Import>,
+            output: Adapter<Output, Export>
+        ): Invocable<Input, Import, Export, Output> = lock.withLock {
+            invocables.getOrPut(typeArguments) {
+                InvocableFunction(
+                    invoker = invoker,
+                    name = name,
+                    namespace = namespace,
+                    identifier = identifier,
+                    suspend = suspend,
+                    importAdapter = input,
+                    exportAdapter = output,
+                    shapes = typeArguments.map(::shapeOf)
+                )
+            }
+        } as Invocable<Input, Import, Export, Output>
     }
 
     // How a value of the type argument crosses, which the server reads it by: the number of its
     // leaves, negative for an argument that takes the null itself.
-    private fun shapeOf(adapter: InOutAdapter<*, *>): Int {
-        val leaves = adapter.leafCount()
-        return if (nullableFormOf(adapter) == NullableForm.Presence) leaves else -leaves
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Adapters
-    ///////////////////////////////////////////////////////////////////////////
-
-    private class FunctionReferenceImportAdapter<Input, Import>(
-        private val adapter: ImportAdapter<Input, Import>
-    ) : ReferenceImportAdapter<Input, Import> {
-
-        override fun ReferenceImporter<Input>.create(): Import = adapter.run { create() }
+    private fun shapeOf(adapter: Adapter<*, *>): Int {
+        val leaves = leavesOf(absent(adapter)).size
+        return if (adapter.holdsNull) -leaves else leaves
     }
 }

@@ -1,19 +1,29 @@
 package remex.client.invocable
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import remex.adapter.ExportAdapter
+import remex.adapter.LeafReader
 import remex.client.program.CompiledProgram
 import remex.client.session.ClientSession
 import remex.client.session.SessionManager
 import remex.internal.session.FlowClosure
+import remex.internal.session.LayoutTable
+import remex.utils.flow.uncheckedFlow
 
 /**
  * Builds the flows a decoded output holds.
  */
 internal interface ReturnedFlows {
 
-    fun <T, O> flow(closure: FlowClosure, element: ExportAdapter<T, O>): Flow<O>
+    /**
+     * The flow of a [closure], whose elements, laid out at the place [element] of the [table],
+     * are read with [read].
+     */
+    fun <T> flow(
+        closure: FlowClosure,
+        table: LayoutTable,
+        element: Short,
+        read: (elements: LeafReader) -> T
+    ): Flow<T>
 }
 
 /**
@@ -28,7 +38,22 @@ internal class ProgramFlows<Input>(
     private val session: ClientSession
 ) : ReturnedFlows {
 
-    override fun <T, O> flow(closure: FlowClosure, element: ExportAdapter<T, O>): Flow<O> = flow {
-        CollectExecution(lazyProgram, sessions, input, closure, session, element, this).run()
+    override fun <T> flow(
+        closure: FlowClosure,
+        table: LayoutTable,
+        element: Short,
+        read: (elements: LeafReader) -> T
+    ): Flow<T> = uncheckedFlow { collector ->
+        CollectExecution(
+            lazyProgram = lazyProgram,
+            sessions = sessions,
+            input = input,
+            closure = closure,
+            returnedThrough = session,
+            table = table,
+            laidOut = element,
+            read = read,
+            collector = collector
+        ).run()
     }
 }

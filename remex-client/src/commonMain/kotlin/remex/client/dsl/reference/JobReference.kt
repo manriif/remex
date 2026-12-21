@@ -33,13 +33,20 @@ public abstract class JobReference internal constructor() : ReferenceInternal<Jo
  * The job of a task that gives a value, like Kotlin's `Deferred`, which `Async` returns. `Await()`
  * reads the value.
  *
+ * It is passed with its exact type, unlike Kotlin's `Deferred`: a
+ * `DeferredReference<IntReference>` does not stand for a
+ * `DeferredReference<OptionalReference<IntReference>>`. Its task returns the value as its own type
+ * lays it out, and a nullable model has a presence that a model lacks. Give the `Async` the type
+ * of the place instead, as in `Async<OptionalReference<IntReference>> { count }`.
+ *
  * @param T the type of the value
  */
-public abstract class DeferredReference<out T> internal constructor() : JobReference() {
+public abstract class DeferredReference<T> internal constructor() : JobReference() {
 
     /**
-     * What the task gives, read back once awaited. Null when it never gives a value, like a task
-     * that always throws, which Kotlin types Nothing.
+     * How the value that the task gives is laid out. `Await` reads the value itself from the task
+     * that it waited for. Null when the task never gives a value, like one that always throws,
+     * which Kotlin types Nothing.
      */
     internal abstract val result: T?
 }

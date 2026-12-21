@@ -1,12 +1,11 @@
 package remex.client.program
 
-import remex.adapter.ExportAdapter
-import remex.client.adapter.ReferenceImportAdapter
+import remex.adapter.Adapter
 import remex.client.dsl.BlockScope
 import remex.client.invocable.Invocable
 import remex.client.invocable.InvocableProgram
 import remex.client.invocable.Invoker
-import remex.client.adapter.UnitReferenceAdapter
+import remex.adapter.UnitAdapter
 import remex.utils.closeable.AtomicCloseableScope
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
@@ -18,8 +17,8 @@ internal class ProgramFactoryImpl<Environment>(
     AtomicCloseableScope() {
 
     override fun <Input, Import : Any, Export : Any, Output> creating(
-        importAdapter: ReferenceImportAdapter<Input, Import>,
-        exportAdapter: ExportAdapter<Export, Output>,
+        input: Adapter<Input, Import>,
+        output: Adapter<Output, Export>,
         build: context(Environment) BlockScope<Export>.(Import) -> Export
     ): Invocable.Provider<Input, Import, Export, Output> = notClosed({ "Factory is closed" }) {
         PropertyDelegateProvider { _, property ->
@@ -27,8 +26,8 @@ internal class ProgramFactoryImpl<Environment>(
                 invoker = invoker,
                 name = property.name,
                 environment = environment,
-                importAdapter = importAdapter,
-                exportAdapter = exportAdapter,
+                inputAdapter = input,
+                outputAdapter = output,
                 build = build
             )
 
@@ -37,28 +36,28 @@ internal class ProgramFactoryImpl<Environment>(
     }
 
     override fun <Export : Any, Output> creating(
-        exportAdapter: ExportAdapter<Export, Output>,
+        output: Adapter<Output, Export>,
         build: context(Environment) BlockScope<Export>.() -> Export
     ): Invocable.Provider<Unit, Unit, Export, Output> = creating(
-        importAdapter = UnitReferenceAdapter,
-        exportAdapter = exportAdapter,
+        input = UnitAdapter,
+        output = output,
         build = { build() }
     )
 
     override fun <Input, Import : Any> creating(
-        importAdapter: ReferenceImportAdapter<Input, Import>,
+        input: Adapter<Input, Import>,
         build: context(Environment) BlockScope<Unit>.(Import) -> Unit
     ): Invocable.Provider<Input, Import, Unit, Unit> = creating(
-        importAdapter = importAdapter,
-        exportAdapter = UnitReferenceAdapter,
+        input = input,
+        output = UnitAdapter,
         build = build
     )
 
     override fun creating(
         build: context(Environment) BlockScope<Unit>.() -> Unit
     ): Invocable.Provider<Unit, Unit, Unit, Unit> = creating(
-        importAdapter = UnitReferenceAdapter,
-        exportAdapter = UnitReferenceAdapter,
+        input = UnitAdapter,
+        output = UnitAdapter,
         build = { build() }
     )
 }

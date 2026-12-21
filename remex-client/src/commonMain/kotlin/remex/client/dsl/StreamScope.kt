@@ -3,7 +3,7 @@
 package remex.client.dsl
 
 import kotlinx.coroutines.channels.Channel
-import remex.adapter.ExportAdapter
+import remex.adapter.Adapter
 import remex.annotation.Suspending
 import remex.annotation.TaskBody
 import remex.reference.BooleanReference
@@ -47,7 +47,7 @@ public interface StreamScope {
      * program returned it.
      */
     public fun <T, M> Produce(
-        adapter: ExportAdapter<T, M>,
+        adapter: Adapter<M, T>,
         @TaskBody body: @BlockDsl BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
     ): FlowReference<T>
 
@@ -98,7 +98,7 @@ public interface StreamScope {
      * ```
      */
     public fun <T, U, M> FlowReference<T>.Map(
-        adapter: ExportAdapter<U, M>,
+        adapter: Adapter<M, U>,
         @TaskBody transform: @BlockDsl BlockScope<Nothing>.(value: T) -> U
     ): FlowReference<U>
 

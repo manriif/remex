@@ -1,7 +1,6 @@
 package remex.client.program
 
-import remex.adapter.ExportAdapter
-import remex.client.adapter.ReferenceImportAdapter
+import remex.adapter.Adapter
 import remex.client.dsl.BlockScope
 import remex.client.invocable.Invocable
 
@@ -35,9 +34,9 @@ public interface ProgramFactory<Environment> {
     /**
      * Creates a program that takes an input and gives an output.
      *
-     * [importAdapter] reads the input, like `String.adapter` or the companion of a `@ProgramInput`
-     * model. [exportAdapter] writes the output, like `Int.adapter`, or `Int.adapter.flow` for a
-     * flow. [build] gets the input as a reference.
+     * [input] adapts the input, like `String.adapter` or the companion of a `@Model`. [output]
+     * adapts the output, like `Int.adapter`, or `Int.adapter.flow` for a flow. [build] gets the
+     * input as a reference.
      *
      * ```kotlin
      * val count by client.programs.creating(String.adapter, Int.adapter) { query ->
@@ -48,19 +47,27 @@ public interface ProgramFactory<Environment> {
      * ```
      */
     public fun <Input, Import : Any, Export : Any, Output> creating(
-        importAdapter: ReferenceImportAdapter<Input, Import>,
-        exportAdapter: ExportAdapter<Export, Output>,
+        input: Adapter<Input, Import>,
+        output: Adapter<Output, Export>,
         build: context(Environment) BlockScope<Export>.(Import) -> Export
     ): Invocable.Provider<Input, Import, Export, Output>
 
     /**
-     * Creates a program without input that gives an output, which runs with `program(Unit)`.
+     * Creates a program without input that gives an output, which runs with `program()`.
      *
-     * Name the parameter, as in `creating(exportAdapter = Int.adapter) { ... }`, since a builtin
-     * adapter fits an input as well.
+     * Name the parameter, as in `creating(output = Int.adapter) { ... }`, since an adapter
+     * fits an input as well.
+     *
+     * ```kotlin
+     * val all by client.programs.creating(output = Int.adapter) {
+     *     Search(Literal("")).Size
+     * }
+     *
+     * val total = all()
+     * ```
      */
     public fun <Export : Any, Output> creating(
-        exportAdapter: ExportAdapter<Export, Output>,
+        output: Adapter<Output, Export>,
         build: context(Environment) BlockScope<Export>.() -> Export
     ): Invocable.Provider<Unit, Unit, Export, Output>
 
@@ -69,12 +76,12 @@ public interface ProgramFactory<Environment> {
      * `creating(String.adapter) { query -> ... }`.
      */
     public fun <Input, Import : Any> creating(
-        importAdapter: ReferenceImportAdapter<Input, Import>,
+        input: Adapter<Input, Import>,
         build: context(Environment) BlockScope<Unit>.(Import) -> Unit
     ): Invocable.Provider<Input, Import, Unit, Unit>
 
     /**
-     * Creates a program with neither input nor output, which runs with `program(Unit)`.
+     * Creates a program with neither input nor output, which runs with `program()`.
      */
     public fun creating(
         build: context(Environment) BlockScope<Unit>.() -> Unit

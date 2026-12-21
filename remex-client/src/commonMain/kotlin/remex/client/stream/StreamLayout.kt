@@ -1,11 +1,11 @@
 package remex.client.stream
 
-import remex.client.field.FieldEncoder
+import remex.client.field.FieldLayout
 
 /**
  * Both lists are indexed by position, as pulled by the server.
  */
-internal class StreamLayout<T>(
-    val encoders: List<FieldEncoder<T>>,
-    val streams: List<Stream<T, *>>
+internal class StreamLayout(
+    val leaves: List<FieldLayout>,
+    val streams: List<Stream>
 )

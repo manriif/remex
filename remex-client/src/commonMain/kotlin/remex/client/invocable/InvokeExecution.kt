@@ -1,13 +1,14 @@
 package remex.client.invocable
 
-import remex.client.field.Shapes
 import remex.client.field.decode
 import remex.client.program.CompiledProgram
 import remex.client.session.ClientSession
 import remex.client.session.SessionManager
+import remex.client.stream.GivenStreams
 import remex.client.stream.InvocationStreams
 import remex.client.stream.NoStreams
 import remex.client.stream.encodeCollectors
+import remex.internal.codec.ValueBuffer
 import remex.internal.session.MessageKind
 import remex.transport.Writer
 import remex.utils.concurrent.SingleConsumerQueue
@@ -27,13 +28,24 @@ internal class InvokeExecution<Input, Export, Output>(
     override val kind: MessageKind
         get() = Invoke
 
-    // The collectors, then the inputs, read once, now, and sent in the order of the program.
+    // What the input gave the server by its place when it was last sent.
+    private lateinit var given: GivenStreams
+
+    // The input is written once, now, straight to the message. Its collectors go first, and
+    // only writing the input finds them, so the input of a program that has collectors is
+    // written apart, then sent after them.
     override fun Writer.request(
         program: CompiledProgram<Input, Export, Output>,
         session: ClientSession
     ) {
-        encodeCollectors(program, input, session.flowWindow)
-        program.encoders.forEach { encoder -> encoder.write(this, input, session) }
+        val streams = GivenStreams()
+        val apart = if (program.binary.layouts.collectors.isEmpty()) null else ValueBuffer()
+
+        program.write(apart ?: this, input, session, streams)
+
+        given = streams
+        encodeCollectors(program, streams, session.flowWindow)
+        apart?.writeTo(this)
     }
 
     override suspend fun receive(
@@ -46,24 +58,18 @@ internal class InvokeExecution<Input, Export, Output>(
 
         val flows = ProgramFlows(lazyProgram, sessions, input, session)
 
-        // A program without flows, collectors or callbacks of its input needs no streams, since the
-        // server never asks about one.
-        val streams = if (
-            program.streams.isEmpty() &&
-            program.collectors.isEmpty() &&
-            program.callbacks.isEmpty()
-        ) {
+        // An input without flows, collectors or callbacks needs no streams, since the server
+        // never asks about one.
+        val streams = if (given.isEmpty) {
             null
         } else {
-            InvocationStreams.create(program, input, session, id, flows)
+            InvocationStreams.create(program.binary.layouts, given, session, id, flows)
         }
 
         return streams.use {
             read(session, program, inbox, streams ?: NoStreams) { message ->
                 val table = program.binary.layouts.table
-                val leaves = table.decodeLeaves(message, program.outputs)
-
-                program.exportAdapter.decode(leaves.iterator(), session, flows, Shapes())
+                program.exportAdapter.decode(message, program.outputs, table, session, flows)
             }
         }
     }

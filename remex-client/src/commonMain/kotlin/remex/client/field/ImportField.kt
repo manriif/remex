@@ -2,7 +2,7 @@ package remex.client.field
 
 import remex.client.compiler.variable.LocalVariable
 
-internal data class ImportField<Input>(
+internal data class ImportField(
     val variable: LocalVariable<*>,
-    val encoder: FieldEncoder<Input>
+    val layout: FieldLayout
 )

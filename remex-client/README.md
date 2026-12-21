@@ -3,7 +3,7 @@
 The client of Remex: the direct calls of the services of a server, and the programs that run on it,
 with their DSL. A client is created from a client environment and a transport, as
 `RemexClient(AppClientEnvironment(), transport)`. [Programs](../docs/programs.md) tells how to write
-a program.
+a program, and [The client side](../docs/services/client-side.md) what a client gets from a service.
 
 # Package remex.client
 

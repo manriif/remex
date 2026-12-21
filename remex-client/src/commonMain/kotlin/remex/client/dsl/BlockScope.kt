@@ -4,6 +4,10 @@ package remex.client.dsl
 
 import remex.annotation.Suspending
 import remex.client.dsl.flow.EnumWhenScope
+import remex.client.dsl.flow.ExhaustiveWhen
+import remex.client.dsl.flow.NullableEnumWhenScope
+import remex.client.dsl.flow.NullableSealedObjectWhenScope
+import remex.client.dsl.flow.NullableSealedWhenScope
 import remex.client.dsl.flow.NullableWhenScope
 import remex.client.dsl.flow.RangeWhenScope
 import remex.client.dsl.flow.SealedObjectWhenScope
@@ -15,7 +19,6 @@ import remex.reference.EnumReference
 import remex.reference.SealedReference
 import remex.client.dsl.flow.SealedWhenScope
 import remex.adapter.Mapper
-import remex.adapter.Twin
 import remex.annotation.RemexGeneratedApi
 import remex.client.dsl.flow.Conditional
 import remex.client.dsl.flow.DoWhileCondition
@@ -228,6 +231,10 @@ public interface BlockScope<Return> :
      *
      * The run closes the resources that the program opened when it ends, except those that it
      * returns or emits. Closing one earlier frees it sooner.
+     *
+     * A close that fails raises its failure in the program, as the fault that a service declares
+     * for it or the one of the standard library that fits it. The server tries to close the
+     * resource again later.
      */
     @Suspending
     public fun ResourceReference<*>.Close()
@@ -400,8 +407,8 @@ public interface BlockScope<Return> :
     ///////////////////////////////////////////////////////////////////////////
 
     /**
-     * Holds the value of this reference, computed once, like Kotlin's `val` or `var`, as in
-     * `val total by price * quantity`.
+     * Holds the value of this reference or this model, computed once, like Kotlin's `val` or
+     * `var`, as in `val total by price * quantity` or `val summary by Summary(total, titles)`.
      *
      * A reference held with `=` is computed again at each use instead, so it follows the changes of
      * what it reads. A `var` is a variable that the tasks the program launches share.
@@ -413,22 +420,23 @@ public interface BlockScope<Return> :
      * list.Add(item)
      * // stored keeps the old size, live gives the new one
      * ```
+     *
+     * A variable takes the type of its first value. Like in Kotlin, give it a wider type when it
+     * must hold more: a nullable type, which takes `Null`, or the sealed class of a case, which
+     * takes the other cases.
+     *
+     * ```kotlin
+     * var title: OptionalReference<StringReference> by text
+     * var shape: SealedReference<Shape> by Shape.Circle(radius)
+     *
+     * title = Null
+     * shape = Shape.Square(side)
+     * ```
      */
     public operator fun <R : Reference> R.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R>
-
-    /**
-     * Holds this model, read once, like Kotlin's `val` or `var`, as in
-     * `val summary by Summary(count = total, titles = titles)`.
-     *
-     * A `var` is a variable that the tasks the program launches share.
-     */
-    public operator fun <T : Twin<T>> T.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<T>
 
     /**
      * Holds this composite value, read once, like Kotlin's `val` or `var`, as in
@@ -546,26 +554,47 @@ public interface BlockScope<Return> :
      * class.
      *
      * `Is` takes a case and gives the value as that case. `In` takes a sealed class below the root,
-     * or collections that may hold the value, as [SealedWhenScope] lists. A null value runs the
-     * `Else`.
+     * or collections that may hold the value, as [SealedWhenScope] lists.
      *
      * ```kotlin
      * val label by When(shape) {
      *     Is(Shape.Circle) { circle -> circle.Radius.ToString() }
      *     Is(Shape.Square) { square -> square.Side.ToString() }
-     * }.Else {
-     *     Literal("none")
      * }
      * ```
      *
-     * Unlike Kotlin, the whole gives a value only with an `Else`, even when the branches cover
-     * every case.
+     * Like Kotlin's, the `When` covers every case or takes an `Else`, and gives its value without
+     * one when it covers them all, as [ExhaustiveWhen] tells.
      */
     @IgnorableReturnValue
     public fun <M : Any, T> When(
-        value: SealedReference<M?>,
+        value: SealedReference<M>,
         body: @BlockDsl SealedWhenScope<Return, M, T>.() -> Unit
-    ): Conditional<Return, T>
+    ): ExhaustiveWhen<Return, T>
+
+    /**
+     * Runs the first branch that the case of [value] matches, like Kotlin's `when` on a nullable
+     * sealed class. A null value runs the branch of `Is(Null)`, or the `Else`.
+     *
+     * The other branches are those of the `When` on a sealed value, as [SealedWhenScope] lists.
+     *
+     * ```kotlin
+     * val label by When(shape) {
+     *     Is(Null) { Literal("none") }
+     *     Is(Shape.Circle) { circle -> circle.Radius.ToString() }
+     *     Is(Shape.Square) { square -> square.Side.ToString() }
+     * }
+     * ```
+     *
+     * The `When` covers every case and `Null`, or takes an `Else`, as [ExhaustiveWhen] tells.
+     */
+    // An extension, so the member stays first for a value that is not null, and the two do not
+    // share an erasure, which Kotlin/Wasm would mix up.
+    @IgnorableReturnValue
+    public fun <M : Any, T> BlockScope<Return>.When(
+        value: SealedReference<M?>,
+        body: @BlockDsl NullableSealedWhenScope<Return, M, T>.() -> Unit
+    ): ExhaustiveWhen<Return, T>
 
     /**
      * Runs the first branch that the entry of [value] matches, like Kotlin's `when` on an enum.
@@ -576,43 +605,61 @@ public interface BlockScope<Return> :
      * val label by When(level) {
      *     Is(Level.Low, Level.Medium) { Literal("calm") }
      *     Is(Level.High) { Literal("alert") }
-     * }.Else {
-     *     Literal("unknown")
      * }
      * ```
      *
-     * Unlike Kotlin, the whole gives a value only with an `Else`, even when the branches cover
-     * every entry.
+     * Like Kotlin's, the `When` covers every entry or takes an `Else`, and gives its value without
+     * one when it covers them all, as [ExhaustiveWhen] tells.
      */
     @IgnorableReturnValue
     public fun <E : Enum<E>, T> When(
         value: EnumReference<E>,
         body: @BlockDsl EnumWhenScope<Return, E, T>.() -> Unit
-    ): Conditional<Return, T>
+    ): ExhaustiveWhen<Return, T>
 
     /**
      * Runs the first branch that the entry of [value] matches, like Kotlin's `when` on a nullable
-     * enum. A null value runs the `Else`.
+     * enum. A null value runs the branch of `Is(Null)`, or the `Else`.
      *
-     * The branches are those of the `When` on an enum, as [EnumWhenScope] lists.
+     * The other branches are those of the `When` on an enum, as [EnumWhenScope] lists.
+     *
+     * ```kotlin
+     * val label by When(level) {
+     *     Is(Null) { Literal("unknown") }
+     *     Is(Level.Low, Level.Medium) { Literal("calm") }
+     *     Is(Level.High) { Literal("alert") }
+     * }
+     * ```
+     *
+     * The `When` covers every entry and `Null`, or takes an `Else`, as [ExhaustiveWhen] tells.
      */
     @IgnorableReturnValue
     public fun <E : Enum<E>, T> When(
         value: OptionalReference<EnumReference<E>>,
-        body: @BlockDsl EnumWhenScope<Return, E, T>.() -> Unit
-    ): Conditional<Return, T>
+        body: @BlockDsl NullableEnumWhenScope<Return, E, T>.() -> Unit
+    ): ExhaustiveWhen<Return, T>
 
     /**
-     * Runs the first branch that [value] matches, like Kotlin's `when (value)`.
+     * Runs the first branch that [value] matches, like Kotlin's `when (value)` on a `Boolean`.
      *
      * A branch takes the values that [value] equals, or the collections that hold it, as
      * [SubjectWhenScope] lists. The server reads [value] once, before the branches.
+     *
+     * ```kotlin
+     * val state by When(active) {
+     *     Equals(true) { Literal("on") }
+     *     Equals(false) { Literal("off") }
+     * }
+     * ```
+     *
+     * Like Kotlin's, the `When` covers `true` and `false` or takes an `Else`, as [ExhaustiveWhen]
+     * tells. Only the Kotlin values count, not a reference like `Literal(true)`.
      */
     @IgnorableReturnValue
     public fun <T> When(
         value: BooleanReference,
         body: @BlockDsl SubjectWhenScope<Return, BooleanReference, Boolean, T>.() -> Unit
-    ): Conditional<Return, T>
+    ): ExhaustiveWhen<Return, T>
 
     /**
      * Runs the first branch that [value] matches, like Kotlin's `when (value)`.
@@ -802,6 +849,23 @@ public interface BlockScope<Return> :
     ): Conditional<Return, T>
 
     /**
+     * Runs the first branch that [value] matches, like Kotlin's `when (value)` on an enum that a
+     * composite maps.
+     *
+     * The generated `When` of the composite calls it, with [literal] to turn the Kotlin values of
+     * its branches into references, and the [entries] of the enum. Like Kotlin's, the `When`
+     * covers every entry with `Equals` or takes an `Else`, as [ExhaustiveWhen] tells.
+     */
+    @RemexGeneratedApi
+    @IgnorableReturnValue
+    public fun <K : Comparable<K>, M : Mapper<*, *>, T> When(
+        value: CompositeReference<K, M>,
+        literal: (K) -> CompositeReference<K, M>,
+        entries: List<K>,
+        body: @BlockDsl RangeWhenScope<Return, CompositeReference<K, M>, K, T>.() -> Unit
+    ): ExhaustiveWhen<Return, T>
+
+    /**
      * Runs the first branch that [value] matches, like Kotlin's `when` on a sealed hierarchy of
      * objects that a composite maps.
      *
@@ -815,7 +879,29 @@ public interface BlockScope<Return> :
         objects: SealedObjectMapper<M>,
         literal: (M) -> CompositeReference<M, P>,
         body: @BlockDsl SealedObjectWhenScope<Return, M, CompositeReference<M, P>, T>.() -> Unit
-    ): Conditional<Return, T>
+    ): ExhaustiveWhen<Return, T>
+
+    /**
+     * Runs the first branch that [value] matches, like Kotlin's `when` on a nullable object of a
+     * sealed hierarchy that a composite maps. A null value runs the branch of `Is(Null)`, or the
+     * `Else`.
+     *
+     * The generated `When` of the composite calls it, with the [objects] of the hierarchy and
+     * [literal] to turn each object into a reference.
+     */
+    @RemexGeneratedApi
+    @IgnorableReturnValue
+    public fun <M : Any, P : Mapper<M, *>, T> When(
+        value: OptionalReference<CompositeReference<M, P>>,
+        objects: SealedObjectMapper<M>,
+        literal: (M) -> CompositeReference<M, P>,
+        body: @BlockDsl NullableSealedObjectWhenScope<
+            Return,
+            M,
+            CompositeReference<M, P>,
+            T
+        >.() -> Unit
+    ): ExhaustiveWhen<Return, T>
 
     /**
      * Runs the first branch that [value] matches, like Kotlin's `when` on a sealed hierarchy of
@@ -829,7 +915,26 @@ public interface BlockScope<Return> :
         value: SealedObjectReference<M>,
         objects: SealedObjectMapper<M>,
         body: @BlockDsl SealedObjectWhenScope<Return, M, SealedObjectReference<M>, T>.() -> Unit
-    ): Conditional<Return, T>
+    ): ExhaustiveWhen<Return, T>
+
+    /**
+     * Runs the first branch that [value] matches, like Kotlin's `when` on a nullable object of a
+     * sealed hierarchy. A null value runs the branch of `Is(Null)`, or the `Else`.
+     *
+     * The generated `When` of the hierarchy calls it, with its [objects].
+     */
+    @RemexGeneratedApi
+    @IgnorableReturnValue
+    public fun <M : Any, T> When(
+        value: OptionalReference<SealedObjectReference<M>>,
+        objects: SealedObjectMapper<M>,
+        body: @BlockDsl NullableSealedObjectWhenScope<
+            Return,
+            M,
+            SealedObjectReference<M>,
+            T
+        >.() -> Unit
+    ): ExhaustiveWhen<Return, T>
 
     /**
      * Runs [body], then runs it again while the condition that ends it holds, like Kotlin's

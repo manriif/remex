@@ -1,26 +1,19 @@
 package remex.client.stream
 
-import kotlinx.coroutines.flow.Flow
-import remex.client.field.FieldEncoder
-import remex.client.field.FieldGetter
+import remex.adapter.Adapter
+import remex.client.field.FieldLayout
 
 /**
- * The adapter of its elements finds their layout again in a flow nesting itself.
+ * How the elements of a flow of an input are laid out: their leaves, then the flows that they
+ * hold. The adapter of its elements finds their layout again in a flow nesting itself.
  */
-internal class Stream<Input, T>(
-    private val getter: FieldGetter<Input, Flow<T>>,
-    val adapter: Any,
-    layout: () -> StreamLayout<T>
-) {
+internal class Stream(val adapter: Adapter<*, *>, layout: () -> StreamLayout) {
 
     private val layout by lazy(layout)
 
-    val encoders: List<FieldEncoder<T>>
-        get() = layout.encoders
+    val leaves: List<FieldLayout>
+        get() = layout.leaves
 
-    val streams: List<Stream<T, *>>
+    val streams: List<Stream>
         get() = layout.streams
-
-    // Read anew on each collection.
-    fun source(input: Input): Flow<T> = getter.get(input)
 }

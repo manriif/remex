@@ -1,31 +1,30 @@
 package remex.client.invocable
 
-import remex.adapter.ExportAdapter
-import remex.client.adapter.ReferenceImportAdapter
+import remex.adapter.Adapter
 import remex.client.compiler.SourceFrame
 import remex.client.compiler.block.Block
 import remex.client.dsl.BlockScope
 import remex.client.dsl.SourceCall
-import remex.client.field.ExportField
+import remex.client.compiler.variable.LocalVariable
 
 internal class InvocableProgram<Environment, Input, Import, Export : Any, Output>(
     invoker: Invoker,
     name: String,
     private val environment: Environment,
-    importAdapter: ReferenceImportAdapter<Input, Import>,
-    exportAdapter: ExportAdapter<Export, Output>,
+    inputAdapter: Adapter<Input, Import>,
+    outputAdapter: Adapter<Output, Export>,
     private val build: context(Environment) BlockScope<Export>.(Import) -> Export
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,
     name = name,
-    importAdapter = importAdapter,
-    exportAdapter = exportAdapter
+    inputAdapter = inputAdapter,
+    outputAdapter = outputAdapter
 ) {
 
     override fun expandInPlace(
         block: Block<Export>,
         import: Import,
-        exports: List<ExportField<*>>
+        exports: List<LocalVariable<*>>
     ) {
         val caller = block.frame
 

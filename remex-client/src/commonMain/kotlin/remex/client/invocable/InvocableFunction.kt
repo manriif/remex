@@ -1,20 +1,16 @@
 package remex.client.invocable
 
-import remex.adapter.Descriptor
-import remex.adapter.ExportAdapter
-import remex.client.adapter.DescriptorScopeImpl
-import remex.client.adapter.ReferenceImportAdapter
+import remex.adapter.Adapter
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.impl
 import remex.client.compiler.literal.LiteralOperand
-import remex.client.compiler.reference.operand.emitLeaf
+import remex.client.compiler.reference.leavesOf
+import remex.client.compiler.variable.LocalVariable
 import remex.client.dsl.ServiceLambda
-import remex.client.field.ExportField
-import remex.client.field.FieldGetter
 import remex.internal.instruction.CallInstruction
 import remex.internal.instruction.NullLiteralInstruction
 import remex.internal.value.ValueType
-import remex.reference.Reference
+import remex.utils.concurrent.SpinLock
 
 internal class InvocableFunction<Input, Import, Export : Any, Output>(
     invoker: Invoker,
@@ -22,29 +18,46 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     private val namespace: Short,
     private val identifier: Short,
     private val suspend: Boolean,
-    importAdapter: ReferenceImportAdapter<Input, Import>,
-    descriptor: Descriptor<Import>,
-    exportAdapter: ExportAdapter<Export, Output>,
+    importAdapter: Adapter<Input, Import>,
+    exportAdapter: Adapter<Output, Export>,
     private val shapes: List<Int> = emptyList()
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,
     name = name,
-    importAdapter = importAdapter,
-    exportAdapter = exportAdapter
+    inputAdapter = importAdapter,
+    outputAdapter = exportAdapter
 ) {
 
-    private val getters: List<FieldGetter<Import, Reference?>> by lazy {
-        buildList {
-            DescriptorScopeImpl(FieldGetter.self(), this).use { scope ->
-                descriptor.run { scope.describe() }
-            }
-        }
-    }
+    private val lock = SpinLock()
+
+    // Built by the first direct call of a resource that inherits the function.
+    private var inherited: Invocable<*, *, Export, Output>? = null
+
+    /**
+     * The same function for the direct call of a resource that inherits it from a handle marker.
+     * The call gives the resource where the function takes the handle, so it has an [input] of
+     * its own. A function has one such input, so the first call builds the invocable of them all.
+     */
+    @Suppress("UNCHECKED_CAST")
+    fun <Value, Reference> inherited(
+        input: Adapter<Value, Reference>
+    ): Invocable<Value, Reference, Export, Output> = lock.withLock {
+        inherited ?: InvocableFunction(
+            invoker = invoker,
+            name = name,
+            namespace = namespace,
+            identifier = identifier,
+            suspend = suspend,
+            importAdapter = input,
+            exportAdapter = outputAdapter,
+            shapes = shapes
+        ).also { inherited = it }
+    } as Invocable<Value, Reference, Export, Output>
 
     override fun expandInPlace(
         block: Block<Export>,
         import: Import,
-        exports: List<ExportField<*>>
+        exports: List<LocalVariable<*>>
     ) {
         expandInPlace(block, import, exports, lambdas = emptyList())
     }
@@ -56,7 +69,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     fun expandInPlace(
         block: Block<Export>,
         import: Import,
-        exports: List<ExportField<*>>,
+        exports: List<LocalVariable<*>>,
         lambdas: List<ServiceLambda?>
     ) {
         if (suspend) {
@@ -69,8 +82,8 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
             lambda?.impl?.emit(block) ?: block.addInstruction(NullLiteralInstruction)
         }
 
-        getters.asReversed().forEach { getter ->
-            getter.get(import).emitLeaf(block)
+        leavesOf(import, inputAdapter).asReversed().forEach { leaf ->
+            leaf.operand.emit(block)
         }
 
         shapes.asReversed().forEach { shape ->
@@ -79,8 +92,8 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
 
         block.addInstruction(CallInstruction(namespace, identifier))
 
-        exports.asReversed().forEach { field ->
-            field.variable.store(block)
+        exports.asReversed().forEach { variable ->
+            variable.store(block)
         }
     }
 }

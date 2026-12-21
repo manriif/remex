@@ -1,6 +1,7 @@
 package remex.client.session
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -10,6 +11,7 @@ import remex.client.fault.CatchableImpl
 import remex.client.fault.ancestors
 import remex.client.fault.match
 import remex.client.program.CompiledProgram
+import remex.client.program.ProgramStackTrace
 import remex.client.service.RegisteredService
 import remex.internal.Protocol
 import remex.internal.RemexBinary
@@ -75,7 +77,39 @@ internal class ClientSession private constructor(
 
     suspend fun send(message: Writer.() -> Unit) = connection.send(message)
 
-    suspend fun release(id: Long) = tell(Release, id)
+    /**
+     * Tells the server to close a resource, and waits until it did. The release leaves even when
+     * the caller is cancelled, like a close in a finally. A close that fails on the server throws
+     * its fault here, like a call. A connection that ends before the answer fails the wait like
+     * the wait of a reply: the server closes the resource with the session, but nothing tells how
+     * that close went.
+     */
+    suspend fun release(id: Long) {
+        val inbox = SingleConsumerQueue<Incoming>()
+
+        val exchange = lock.withLock {
+            failure?.let { throw it }
+            nextInvocation++.also { inboxes[it] = inbox }
+        }
+
+        try {
+            withContext(NonCancellable) {
+                send {
+                    MessageKind.encode(Release)
+                    writeLong(exchange)
+                    writeLong(id)
+                }
+            }
+
+            val answer = checkNotNull(inbox.take()) { "The session closed its inbox" }
+
+            if (answer.kind == Failed) {
+                throw fault(answer.message) { null }
+            }
+        } finally {
+            lock.withLock { inboxes.remove(exchange) }
+        }
+    }
 
     /**
      * Sent once per session, before the first invocation of the program: its hash, so a server
@@ -125,7 +159,6 @@ internal class ClientSession private constructor(
 
         val id = lock.withLock {
             failure?.let { throw it }
-
             nextInvocation++.also { inboxes[it] = inbox }
         }
 
@@ -133,7 +166,7 @@ internal class ClientSession private constructor(
             return block(id, inbox)
         } catch (cause: Throwable) {
             withContext(NonCancellable) {
-                tell(Cancel, id)
+                cancel(id)
             }
 
             throw cause
@@ -142,16 +175,15 @@ internal class ClientSession private constructor(
         }
     }
 
-    // Best effort, the connection may be lost meanwhile. The server then releases and cancels
-    // anyway.
-    private suspend fun tell(kind: MessageKind, id: Long) {
+    // Best effort, the connection may be lost meanwhile. The server then cancels anyway.
+    private suspend fun cancel(id: Long) {
         if (closed) {
             return
         }
 
         val _ = runCatching {
             send {
-                MessageKind.encode(kind)
+                MessageKind.encode(Cancel)
                 writeLong(id)
             }
         }
@@ -169,11 +201,11 @@ internal class ClientSession private constructor(
     }
 
     /**
-     * A known fault the program raised, then its cause when there is one, down to the root cause.
-     * Each carries the source line the program raised it at, when the program has source
-     * positions.
+     * A known fault the server raised, then its cause when there is one, down to the root cause.
+     * Each carries the [trace] of the frames it was raised at: the source line of the program
+     * that raised it, when the program has source positions. The close of a resource has none.
      */
-    fun fault(message: Reader, program: CompiledProgram<*, *, *>): Throwable {
+    fun fault(message: Reader, trace: (origin: List<Int>) -> ProgramStackTrace?): Throwable {
         val origin = message.decodeList { readInt() }
         val service = services[message.readShort().toInt()]
 
@@ -182,10 +214,10 @@ internal class ClientSession private constructor(
             ?: error("The server sent an abstract fault")
 
         val throwable = catchable.reconstruct(message) {
-            if (message.readBoolean()) fault(message, program) else null
+            if (message.readBoolean()) fault(message, trace) else null
         }
 
-        program.stackTrace(origin)?.let(throwable::addSuppressed)
+        trace(origin)?.let(throwable::addSuppressed)
         return throwable
     }
 
@@ -240,6 +272,7 @@ internal class ClientSession private constructor(
     // Companion
     ///////////////////////////////////////////////////////////////////////////
 
+    @Suppress("DestructuringDeclaration")
     companion object {
 
         @OptIn(RemexTransportApi::class)
@@ -259,7 +292,10 @@ internal class ClientSession private constructor(
             }
 
             val session = ClientSession(connection, services, resourceSession, coroutineScope)
-            coroutineScope.launch { session.read() }
+
+            // The loop only hands each message to the execution that waits for it, so it runs
+            // wherever the connection gives the message, without a dispatch of its own.
+            coroutineScope.launch(Dispatchers.Unconfined) { session.read() }
             return session
         }
 

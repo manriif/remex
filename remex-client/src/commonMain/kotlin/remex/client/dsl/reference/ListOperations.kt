@@ -4,7 +4,8 @@ package remex.client.dsl.reference
 
 import remex.annotation.Suspending
 import remex.client.compiler.reference.without
-import remex.client.adapter.ReferenceImportAdapter
+import remex.adapter.Adapter
+import remex.annotation.ElementAdapter
 import remex.client.compiler.literal.Literals
 import remex.client.compiler.reference.emptyList
 import remex.client.compiler.reference.equalTo
@@ -38,7 +39,7 @@ public interface ListOperations {
      * Returns an empty read-only list, like Kotlin's `emptyList`, whose elements have the type of
      * [adapter], as in `EmptyList(String.adapter)`.
      */
-    public fun <T, E> EmptyList(adapter: ReferenceImportAdapter<T, E>): ListReference<E> =
+    public fun <T, E> EmptyList(@ElementAdapter adapter: Adapter<T, E>): ListReference<E> =
         emptyList(adapter)
 
     /**

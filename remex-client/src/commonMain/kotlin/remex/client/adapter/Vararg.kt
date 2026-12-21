@@ -1,5 +1,7 @@
 package remex.client.adapter
 
+import remex.adapter.Adapter
+import remex.adapter.NoElementAdapter
 import remex.annotation.RemexGeneratedApi
 import remex.client.dsl.ExpressionScope
 import remex.reference.ArrayReference
@@ -14,12 +16,12 @@ import remex.reference.ArrayReference
 @RemexGeneratedApi
 public fun <E> ExpressionScope<*>.varargOf(
     elements: Array<out E>,
-    adapter: ReferenceImportAdapter<*, E>? = null
+    adapter: Adapter<*, E>? = null
 ): ArrayReference<E> = InBlock {
     when {
         elements.isNotEmpty() -> ArrayOf(elements.first(), *elements.copyOfRange(1, elements.size))
         adapter != null -> ArrayOf(adapter)
-        else -> ArrayOf(ReferenceImportAdapter<Any?, E> { error(EMPTY_VARARG) })
+        else -> ArrayOf(NoElementAdapter())
     }
 }
 
@@ -31,7 +33,5 @@ public fun <E> ExpressionScope<*>.varargOf(
 @Suppress("UnusedReceiverParameter")
 public fun <E> ExpressionScope<*>.varargOf(
     elements: ArrayReference<E>,
-    adapter: ReferenceImportAdapter<*, E>? = null
+    adapter: Adapter<*, E>? = null
 ): ArrayReference<E> = elements
-
-private const val EMPTY_VARARG = "An empty vararg has no elements"

@@ -2,8 +2,8 @@ package remex.client.stream
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.flow
 import remex.annotation.RemexGeneratedApi
+import remex.utils.flow.uncheckedFlow
 
 /**
  * A cold flow that runs [call] once per collection, emitting into its collector. The generated
@@ -12,6 +12,5 @@ import remex.annotation.RemexGeneratedApi
  * A failure downstream, like a `take` that stops the collection, cancels the run on the server.
  */
 @RemexGeneratedApi
-public fun <T> invocationFlow(call: suspend (FlowCollector<T>) -> Unit): Flow<T> = flow {
-    call(DownstreamCollector(this))
-}
+public fun <T> invocationFlow(call: suspend (FlowCollector<T>) -> Unit): Flow<T> =
+    uncheckedFlow { collector -> call(DownstreamCollector(collector)) }

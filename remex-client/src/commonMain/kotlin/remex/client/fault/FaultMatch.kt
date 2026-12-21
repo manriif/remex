@@ -1,9 +1,8 @@
 package remex.client.fault
 
+import remex.client.field.encodeLeaves
 import remex.client.service.RegisteredService
 import remex.client.session.ClientSession
-import remex.internal.codec.encodeCollection
-import remex.internal.session.encodeLeaf
 import remex.stdlib.STDLIB_SERVICE
 import remex.transport.Writer
 
@@ -21,7 +20,7 @@ internal class FaultMatch<Model : Any>(
     fun encode(writer: Writer, session: ClientSession) {
         writer.writeShort(fault.namespace)
         writer.writeShort(fault.identifier)
-        writer.encodeCollection(fault.encoders) { encodeLeaf(it.leaf(model, session)) }
+        fault.encoder.encodeLeaves(writer, model, session)
     }
 }
 
