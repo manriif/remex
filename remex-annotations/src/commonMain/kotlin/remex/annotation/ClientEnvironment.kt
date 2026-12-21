@@ -11,7 +11,7 @@ import kotlin.reflect.KClass
  * arguments is the default value of its parameter. The builtin services are always part of the
  * environment.
  *
- * ```
+ * ```kotlin
  * @ClientEnvironment(NotesClientService::class)
  * interface AppClientEnvironment
  *

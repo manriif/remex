@@ -22,16 +22,13 @@ public abstract interface annotation class remex/annotation/Composite : java/lan
 public abstract interface annotation class remex/annotation/Crossinline : java/lang/annotation/Annotation {
 }
 
+public abstract interface annotation class remex/annotation/Defaulted : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class remex/annotation/ElementAdapter : java/lang/annotation/Annotation {
+}
+
 public abstract interface annotation class remex/annotation/Fault : java/lang/annotation/Annotation {
-}
-
-public abstract interface annotation class remex/annotation/FunctionInOut : java/lang/annotation/Annotation {
-}
-
-public abstract interface annotation class remex/annotation/FunctionInput : java/lang/annotation/Annotation {
-}
-
-public abstract interface annotation class remex/annotation/FunctionOutput : java/lang/annotation/Annotation {
 }
 
 public abstract interface annotation class remex/annotation/HandleBinding : java/lang/annotation/Annotation {
@@ -47,16 +44,13 @@ public abstract interface annotation class remex/annotation/KDoc : java/lang/ann
 	public abstract fun text ()Ljava/lang/String;
 }
 
-public abstract interface annotation class remex/annotation/ProgramInOut : java/lang/annotation/Annotation {
-}
-
-public abstract interface annotation class remex/annotation/ProgramInput : java/lang/annotation/Annotation {
+public abstract interface annotation class remex/annotation/Model : java/lang/annotation/Annotation {
 }
 
 public abstract interface annotation class remex/annotation/ProgramOnly : java/lang/annotation/Annotation {
 }
 
-public abstract interface annotation class remex/annotation/ProgramOutput : java/lang/annotation/Annotation {
+public abstract interface annotation class remex/annotation/Reevaluated : java/lang/annotation/Annotation {
 }
 
 public abstract interface annotation class remex/annotation/RemexGeneratedApi : java/lang/annotation/Annotation {
@@ -92,5 +86,8 @@ public abstract interface annotation class remex/annotation/Suspending : java/la
 
 public abstract interface annotation class remex/annotation/TaskBody : java/lang/annotation/Annotation {
 	public abstract fun suspending ()Z
+}
+
+public abstract interface annotation class remex/annotation/TypeArgumentAdapter : java/lang/annotation/Annotation {
 }
 

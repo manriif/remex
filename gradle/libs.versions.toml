@@ -11,13 +11,14 @@ android-sdk-compile = "36"
 android-sdk-min = "21"
 android-gradlePlugin = "9.5.3"
 
+# Libs
 gmazzo-buildConfig = "6.1.2"
 gradle-pluginPublish = "2.2.1"
+idea-min = "262"
 kotlin = "2.5.0"
 kotlin-min = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 ktor = "3.6.2"
-idea-min = "262"
 squareup-kotlinpoet = "2.4.0"
 
 [plugins]

@@ -1,5 +1,5 @@
 // Klib ABI Dump
-// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, wasmWasi, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
 // Rendering settings:
 // - Signature version: 2
 // - Show manifest properties: true
@@ -46,20 +46,16 @@ open annotation class remex.annotation/Crossinline : kotlin/Annotation { // reme
     constructor <init>() // remex.annotation/Crossinline.<init>|<init>(){}[0]
 }
 
+open annotation class remex.annotation/Defaulted : kotlin/Annotation { // remex.annotation/Defaulted|null[0]
+    constructor <init>() // remex.annotation/Defaulted.<init>|<init>(){}[0]
+}
+
+open annotation class remex.annotation/ElementAdapter : kotlin/Annotation { // remex.annotation/ElementAdapter|null[0]
+    constructor <init>() // remex.annotation/ElementAdapter.<init>|<init>(){}[0]
+}
+
 open annotation class remex.annotation/Fault : kotlin/Annotation { // remex.annotation/Fault|null[0]
     constructor <init>() // remex.annotation/Fault.<init>|<init>(){}[0]
-}
-
-open annotation class remex.annotation/FunctionInOut : kotlin/Annotation { // remex.annotation/FunctionInOut|null[0]
-    constructor <init>() // remex.annotation/FunctionInOut.<init>|<init>(){}[0]
-}
-
-open annotation class remex.annotation/FunctionInput : kotlin/Annotation { // remex.annotation/FunctionInput|null[0]
-    constructor <init>() // remex.annotation/FunctionInput.<init>|<init>(){}[0]
-}
-
-open annotation class remex.annotation/FunctionOutput : kotlin/Annotation { // remex.annotation/FunctionOutput|null[0]
-    constructor <init>() // remex.annotation/FunctionOutput.<init>|<init>(){}[0]
 }
 
 open annotation class remex.annotation/HandleBinding : kotlin/Annotation { // remex.annotation/HandleBinding|null[0]
@@ -85,20 +81,16 @@ open annotation class remex.annotation/KDoc : kotlin/Annotation { // remex.annot
         final fun <get-text>(): kotlin/String // remex.annotation/KDoc.text.<get-text>|<get-text>(){}[0]
 }
 
-open annotation class remex.annotation/ProgramInOut : kotlin/Annotation { // remex.annotation/ProgramInOut|null[0]
-    constructor <init>() // remex.annotation/ProgramInOut.<init>|<init>(){}[0]
-}
-
-open annotation class remex.annotation/ProgramInput : kotlin/Annotation { // remex.annotation/ProgramInput|null[0]
-    constructor <init>() // remex.annotation/ProgramInput.<init>|<init>(){}[0]
+open annotation class remex.annotation/Model : kotlin/Annotation { // remex.annotation/Model|null[0]
+    constructor <init>() // remex.annotation/Model.<init>|<init>(){}[0]
 }
 
 open annotation class remex.annotation/ProgramOnly : kotlin/Annotation { // remex.annotation/ProgramOnly|null[0]
     constructor <init>() // remex.annotation/ProgramOnly.<init>|<init>(){}[0]
 }
 
-open annotation class remex.annotation/ProgramOutput : kotlin/Annotation { // remex.annotation/ProgramOutput|null[0]
-    constructor <init>() // remex.annotation/ProgramOutput.<init>|<init>(){}[0]
+open annotation class remex.annotation/Reevaluated : kotlin/Annotation { // remex.annotation/Reevaluated|null[0]
+    constructor <init>() // remex.annotation/Reevaluated.<init>|<init>(){}[0]
 }
 
 open annotation class remex.annotation/RemexGeneratedApi : kotlin/Annotation { // remex.annotation/RemexGeneratedApi|null[0]
@@ -106,12 +98,12 @@ open annotation class remex.annotation/RemexGeneratedApi : kotlin/Annotation { /
 }
 
 open annotation class remex.annotation/ResourceBinding : kotlin/Annotation { // remex.annotation/ResourceBinding|null[0]
-    constructor <init>(kotlin.reflect/KClass<*>, kotlin.reflect/KClass<out kotlin/AutoCloseable>) // remex.annotation/ResourceBinding.<init>|<init>(kotlin.reflect.KClass<*>;kotlin.reflect.KClass<out|kotlin.AutoCloseable>){}[0]
+    constructor <init>(kotlin.reflect/KClass<*>, kotlin.reflect/KClass<*>) // remex.annotation/ResourceBinding.<init>|<init>(kotlin.reflect.KClass<*>;kotlin.reflect.KClass<*>){}[0]
 
     final val resource // remex.annotation/ResourceBinding.resource|{}resource[0]
         final fun <get-resource>(): kotlin.reflect/KClass<*> // remex.annotation/ResourceBinding.resource.<get-resource>|<get-resource>(){}[0]
     final val type // remex.annotation/ResourceBinding.type|{}type[0]
-        final fun <get-type>(): kotlin.reflect/KClass<out kotlin/AutoCloseable> // remex.annotation/ResourceBinding.type.<get-type>|<get-type>(){}[0]
+        final fun <get-type>(): kotlin.reflect/KClass<*> // remex.annotation/ResourceBinding.type.<get-type>|<get-type>(){}[0]
 }
 
 open annotation class remex.annotation/ServerEnvironment : kotlin/Annotation { // remex.annotation/ServerEnvironment|null[0]
@@ -160,4 +152,8 @@ open annotation class remex.annotation/TaskBody : kotlin/Annotation { // remex.a
 
     final val suspending // remex.annotation/TaskBody.suspending|{}suspending[0]
         final fun <get-suspending>(): kotlin/Boolean // remex.annotation/TaskBody.suspending.<get-suspending>|<get-suspending>(){}[0]
+}
+
+open annotation class remex.annotation/TypeArgumentAdapter : kotlin/Annotation { // remex.annotation/TypeArgumentAdapter|null[0]
+    constructor <init>() // remex.annotation/TypeArgumentAdapter.<init>|<init>(){}[0]
 }
