@@ -34,6 +34,7 @@ local {
 
 kotlin {
     allTargets()
+    optInGeneratedApi()
 
     sourceSets.commonMain.dependencies {
         implementation(projects.remexUtils)

@@ -8,15 +8,64 @@ public final class remex/ProgramAbortedException : java/lang/IllegalStateExcepti
 	public final fun getExitCode ()I
 }
 
-public final class remex/adapter/ArrayExportAdapter : remex/adapter/ExportAdapter {
-	public fun <init> (Lremex/adapter/ExportAdapter;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/ArrayReference;)Ljava/lang/Object;
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/ArrayReference;
+public abstract interface class remex/adapter/Adapter : remex/adapter/LeafCodec {
 }
 
-public abstract interface class remex/adapter/BuiltinAdapter : remex/adapter/InOutAdapter {
+public final class remex/adapter/Adapter$DefaultImpls {
+	public static fun absentNullable (Lremex/adapter/Adapter;Lremex/adapter/Leaves;)V
+	public static fun readNullable (Lremex/adapter/Adapter;Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public static fun writeNullable (Lremex/adapter/Adapter;Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+}
+
+public final class remex/adapter/Arguments : remex/adapter/Twin {
+	public fun descriptor ()Lremex/adapter/TwinDescriptor;
+}
+
+public final class remex/adapter/ArgumentsAdapter : remex/adapter/ModelAdapter {
+	public fun <init> ([Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun fields (Lremex/adapter/FieldScope;Lremex/adapter/Arguments;)Lremex/adapter/Arguments;
+	public final fun invoke ([Ljava/lang/Object;)Lremex/adapter/Arguments;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)[Ljava/lang/Object;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)[Ljava/lang/Object;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;[Ljava/lang/Object;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;[Ljava/lang/Object;)V
+}
+
+public final class remex/adapter/ArrayAdapter : remex/adapter/LeafAdapter {
+	public static final field Companion Lremex/adapter/ArrayAdapter$Companion;
+	public fun <init> (Lremex/adapter/Adapter;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public final fun getElement ()Lremex/adapter/Adapter;
+	public fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+}
+
+public final class remex/adapter/ArrayAdapter$Companion {
+	public final fun of (Lremex/adapter/Adapter;Lkotlin/jvm/functions/Function1;)Lremex/adapter/ArrayAdapter;
+}
+
+public abstract interface class remex/adapter/BuiltinAdapter : remex/adapter/LeafAdapter {
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public abstract fun getKind ()Lremex/adapter/BuiltinKind;
+	public abstract fun getNullable ()Lremex/adapter/NullableBuiltinAdapter;
+}
+
+public final class remex/adapter/BuiltinAdapter$DefaultImpls {
+	public static fun absent (Lremex/adapter/BuiltinAdapter;Lremex/adapter/Leaves;)V
+	public static fun absentNullable (Lremex/adapter/BuiltinAdapter;Lremex/adapter/Leaves;)V
+	public static fun readNullable (Lremex/adapter/BuiltinAdapter;Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public static fun writeNullable (Lremex/adapter/BuiltinAdapter;Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
 public final class remex/adapter/BuiltinAdapters {
@@ -29,88 +78,91 @@ public final class remex/adapter/BuiltinAdapters {
 	public final fun getFloat ()Lremex/adapter/BuiltinAdapter;
 	public final fun getInt ()Lremex/adapter/BuiltinAdapter;
 	public final fun getLong ()Lremex/adapter/BuiltinAdapter;
-	public final fun getNullableBoolean ()Lremex/adapter/InOutAdapter;
-	public final fun getNullableByte ()Lremex/adapter/InOutAdapter;
-	public final fun getNullableByteArray ()Lremex/adapter/InOutAdapter;
-	public final fun getNullableChar ()Lremex/adapter/InOutAdapter;
-	public final fun getNullableDouble ()Lremex/adapter/InOutAdapter;
-	public final fun getNullableFloat ()Lremex/adapter/InOutAdapter;
-	public final fun getNullableInt ()Lremex/adapter/InOutAdapter;
-	public final fun getNullableLong ()Lremex/adapter/InOutAdapter;
-	public final fun getNullableShort ()Lremex/adapter/InOutAdapter;
-	public final fun getNullableString ()Lremex/adapter/InOutAdapter;
+	public final fun getNullableBoolean ()Lremex/adapter/NullableBuiltinAdapter;
+	public final fun getNullableByte ()Lremex/adapter/NullableBuiltinAdapter;
+	public final fun getNullableByteArray ()Lremex/adapter/NullableBuiltinAdapter;
+	public final fun getNullableChar ()Lremex/adapter/NullableBuiltinAdapter;
+	public final fun getNullableDouble ()Lremex/adapter/NullableBuiltinAdapter;
+	public final fun getNullableFloat ()Lremex/adapter/NullableBuiltinAdapter;
+	public final fun getNullableInt ()Lremex/adapter/NullableBuiltinAdapter;
+	public final fun getNullableLong ()Lremex/adapter/NullableBuiltinAdapter;
+	public final fun getNullableShort ()Lremex/adapter/NullableBuiltinAdapter;
+	public final fun getNullableString ()Lremex/adapter/NullableBuiltinAdapter;
 	public final fun getShort ()Lremex/adapter/BuiltinAdapter;
 	public final fun getString ()Lremex/adapter/BuiltinAdapter;
 }
 
-public final class remex/adapter/ClientCallbackAdapter {
-	public fun <init> (Ljava/util/List;Lremex/adapter/ImportAdapter;Lkotlin/jvm/functions/Function3;)V
+public final class remex/adapter/BuiltinKind : java/lang/Enum {
+	public static final field Boolean Lremex/adapter/BuiltinKind;
+	public static final field Byte Lremex/adapter/BuiltinKind;
+	public static final field ByteArray Lremex/adapter/BuiltinKind;
+	public static final field Char Lremex/adapter/BuiltinKind;
+	public static final field Double Lremex/adapter/BuiltinKind;
+	public static final field Float Lremex/adapter/BuiltinKind;
+	public static final field Int Lremex/adapter/BuiltinKind;
+	public static final field Long Lremex/adapter/BuiltinKind;
+	public static final field Short Lremex/adapter/BuiltinKind;
+	public static final field String Lremex/adapter/BuiltinKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lremex/adapter/BuiltinKind;
+	public static fun values ()[Lremex/adapter/BuiltinKind;
+}
+
+public final class remex/adapter/ClientCallbackAdapter : remex/adapter/LeafAdapter {
+	public fun <init> (Ljava/util/List;Lremex/adapter/Adapter;Lkotlin/jvm/functions/Function3;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
 	public final fun getCall ()Lkotlin/jvm/functions/Function3;
-	public final fun getResult ()Lremex/adapter/ImportAdapter;
+	public final fun getResult ()Lremex/adapter/Adapter;
 	public final fun getValues ()Ljava/util/List;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Lkotlin/Function;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lkotlin/Function;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Lkotlin/Function;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lkotlin/Function;)V
 }
 
-public final class remex/adapter/CompositeAdapter : remex/adapter/InOutAdapter {
-	public fun <init> (Lremex/adapter/Mapper;Lremex/adapter/InOutAdapter;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/CompositeReference;)Ljava/lang/Object;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public fun create (Lremex/adapter/Importer;)Lremex/reference/CompositeReference;
-	public fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/CompositeReference;
+public final class remex/adapter/CollectorAdapter : remex/adapter/LeafAdapter {
+	public fun <init> (Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElement ()Lremex/adapter/Adapter;
+	public fun hashCode ()I
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Lkotlinx/coroutines/flow/FlowCollector;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lkotlinx/coroutines/flow/FlowCollector;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Lkotlinx/coroutines/flow/FlowCollector;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lkotlinx/coroutines/flow/FlowCollector;)V
 }
 
-public abstract interface class remex/adapter/Converter {
-	public abstract fun arrayValue (Lremex/reference/ArrayReference;Lremex/adapter/ExportAdapter;)Ljava/util/List;
-	public abstract fun compositeValue (Lremex/reference/CompositeReference;Lremex/adapter/Mapper;Lremex/adapter/InOutAdapter;)Ljava/lang/Object;
-	public abstract fun flowValue (Lremex/reference/FlowReference;Lremex/adapter/ExportAdapter;)Lkotlinx/coroutines/flow/Flow;
-	public abstract fun genericValue (Ljava/lang/Object;Lremex/adapter/ExportAdapter;)Ljava/lang/Object;
-	public abstract fun getBooleanValue (Lremex/reference/BooleanReference;)Z
-	public abstract fun getByteArrayValue (Lremex/reference/ByteArrayReference;)[B
-	public abstract fun getByteValue (Lremex/reference/ByteReference;)B
-	public abstract fun getCharValue (Lremex/reference/CharReference;)C
-	public abstract fun getDoubleValue (Lremex/reference/DoubleReference;)D
-	public abstract fun getFloatValue (Lremex/reference/FloatReference;)F
-	public abstract fun getHandleValue (Lremex/reference/HandleReference;)Lremex/handle/ServerHandle;
-	public abstract fun getIntValue (Lremex/reference/IntReference;)I
-	public abstract fun getLongValue (Lremex/reference/LongReference;)J
-	public abstract fun getOptionalBooleanValue (Lremex/reference/OptionalReference;)Ljava/lang/Boolean;
-	public abstract fun getOptionalByteArrayValue (Lremex/reference/OptionalReference;)[B
-	public abstract fun getOptionalByteValue (Lremex/reference/OptionalReference;)Ljava/lang/Byte;
-	public abstract fun getOptionalCharValue (Lremex/reference/OptionalReference;)Ljava/lang/Character;
-	public abstract fun getOptionalDoubleValue (Lremex/reference/OptionalReference;)Ljava/lang/Double;
-	public abstract fun getOptionalFloatValue (Lremex/reference/OptionalReference;)Ljava/lang/Float;
-	public abstract fun getOptionalIntValue (Lremex/reference/OptionalReference;)Ljava/lang/Integer;
-	public abstract fun getOptionalLongValue (Lremex/reference/OptionalReference;)Ljava/lang/Long;
-	public abstract fun getOptionalShortValue (Lremex/reference/OptionalReference;)Ljava/lang/Short;
-	public abstract fun getOptionalStringValue (Lremex/reference/OptionalReference;)Ljava/lang/String;
-	public abstract fun getResourceValue (Lremex/reference/ResourceReference;)Lremex/handle/ResourceHandle;
-	public abstract fun getShortValue (Lremex/reference/ShortReference;)S
-	public abstract fun getStringValue (Lremex/reference/StringReference;)Ljava/lang/String;
-	public abstract fun listValue (Lremex/reference/ListReference;Lremex/adapter/ExportAdapter;)Ljava/util/List;
-	public abstract fun mapValue (Lremex/reference/MapReference;Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;)Ljava/util/Map;
-	public abstract fun modelValue (Ljava/lang/Object;Lremex/adapter/ExportAdapter;)Ljava/lang/Object;
-	public abstract fun optionalModelValue (Lremex/reference/OptionalReference;Lremex/adapter/ExportAdapter;)Ljava/lang/Object;
-	public abstract fun optionalSealedValue (Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Ljava/lang/Object;
-	public abstract fun pairValue (Lremex/reference/PairReference;Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;)Lkotlin/Pair;
-	public abstract fun sealedValue (Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Ljava/lang/Object;
-	public abstract fun setValue (Lremex/reference/SetReference;Lremex/adapter/ExportAdapter;)Ljava/util/Set;
-	public abstract fun tripleValue (Lremex/reference/TripleReference;Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;)Lkotlin/Triple;
+public final class remex/adapter/CompositeAdapter : remex/adapter/Adapter {
+	public fun <init> (Lremex/adapter/Mapper;Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public final fun getMapper ()Lremex/adapter/Mapper;
+	public final fun getTransfer ()Lremex/adapter/Adapter;
+	public fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
-public abstract interface class remex/adapter/Descriptor {
-	public abstract fun describe (Lremex/adapter/DescriptorScope;)V
-}
-
-public abstract interface class remex/adapter/DescriptorScope {
-	public abstract fun composite (Lkotlin/reflect/KProperty1;Lremex/adapter/InOutAdapter;)V
-	public abstract fun genericProperty (Lkotlin/reflect/KProperty1;Lremex/adapter/Descriptor;)V
-	public abstract fun optionalProperty (Lkotlin/reflect/KProperty1;Lremex/adapter/Descriptor;)V
-	public abstract fun pair (Lkotlin/reflect/KProperty1;Lremex/adapter/Descriptor;Lremex/adapter/Descriptor;)V
-	public abstract fun property (Lkotlin/reflect/KProperty1;)V
-	public abstract fun property (Lkotlin/reflect/KProperty1;Lremex/adapter/Descriptor;)V
-	public abstract fun triple (Lkotlin/reflect/KProperty1;Lremex/adapter/Descriptor;Lremex/adapter/Descriptor;Lremex/adapter/Descriptor;)V
+public final class remex/adapter/DefaultedAdapter : remex/adapter/Adapter {
+	public fun <init> (Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public final fun getAdapter ()Lremex/adapter/Adapter;
+	public fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
 public final class remex/adapter/EnumMapper : remex/adapter/Mapper {
@@ -122,151 +174,198 @@ public final class remex/adapter/EnumMapper : remex/adapter/Mapper {
 	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
 }
 
-public abstract interface class remex/adapter/ExportAdapter : remex/adapter/ExportDescriptor {
-	public abstract fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+public abstract interface class remex/adapter/FieldScope {
+	public abstract fun field (Ljava/lang/String;Ljava/lang/Object;Lremex/adapter/Adapter;)Ljava/lang/Object;
+	public abstract fun model (Ljava/lang/String;)V
 }
 
-public abstract interface class remex/adapter/ExportDescriptor {
-	public abstract fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+public final class remex/adapter/FlowAdapter : remex/adapter/LeafAdapter {
+	public fun <init> (Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElement ()Lremex/adapter/Adapter;
+	public fun hashCode ()I
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Lkotlinx/coroutines/flow/Flow;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lkotlinx/coroutines/flow/Flow;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Lkotlinx/coroutines/flow/Flow;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lkotlinx/coroutines/flow/Flow;)V
 }
 
-public abstract interface class remex/adapter/Exporter {
-	public abstract fun exportArray (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;)Lremex/reference/ArrayReference;
-	public abstract fun exportBoolean (Lkotlin/reflect/KProperty1;)Lremex/reference/BooleanReference;
-	public abstract fun exportByte (Lkotlin/reflect/KProperty1;)Lremex/reference/ByteReference;
-	public abstract fun exportByteArray (Lkotlin/reflect/KProperty1;)Lremex/reference/ByteArrayReference;
-	public abstract fun exportChar (Lkotlin/reflect/KProperty1;)Lremex/reference/CharReference;
-	public abstract fun exportComposite (Lkotlin/reflect/KProperty1;Lremex/adapter/Mapper;Lremex/adapter/InOutAdapter;)Lremex/reference/CompositeReference;
-	public abstract fun exportDouble (Lkotlin/reflect/KProperty1;)Lremex/reference/DoubleReference;
-	public abstract fun exportFloat (Lkotlin/reflect/KProperty1;)Lremex/reference/FloatReference;
-	public abstract fun exportFlow (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;)Lremex/reference/FlowReference;
-	public abstract fun exportGeneric (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;)Ljava/lang/Object;
-	public abstract fun exportHandle (Lkotlin/reflect/KProperty1;)Lremex/reference/HandleReference;
-	public abstract fun exportInt (Lkotlin/reflect/KProperty1;)Lremex/reference/IntReference;
-	public abstract fun exportList (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;)Lremex/reference/ListReference;
-	public abstract fun exportLong (Lkotlin/reflect/KProperty1;)Lremex/reference/LongReference;
-	public abstract fun exportMap (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;)Lremex/reference/MapReference;
-	public abstract fun exportModel (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;)Ljava/lang/Object;
-	public abstract fun exportOptionalBoolean (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalByte (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalByteArray (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalChar (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalDouble (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalFloat (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalInt (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalLong (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalModel (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalSealed (Lkotlin/reflect/KProperty1;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
-	public abstract fun exportOptionalShort (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportOptionalString (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun exportPair (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;)Lremex/reference/PairReference;
-	public abstract fun exportResource (Lkotlin/reflect/KProperty1;)Lremex/reference/ResourceReference;
-	public abstract fun exportSealed (Lkotlin/reflect/KProperty1;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
-	public abstract fun exportSet (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;)Lremex/reference/SetReference;
-	public abstract fun exportShort (Lkotlin/reflect/KProperty1;)Lremex/reference/ShortReference;
-	public abstract fun exportString (Lkotlin/reflect/KProperty1;)Lremex/reference/StringReference;
-	public abstract fun exportTriple (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;)Lremex/reference/TripleReference;
-}
-
-public final class remex/adapter/FlowExportAdapter : remex/adapter/ExportAdapter {
-	public fun <init> (Lremex/adapter/ExportAdapter;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/FlowReference;)Lkotlinx/coroutines/flow/Flow;
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/FlowReference;
-}
-
-public final class remex/adapter/GenericAdapter : remex/adapter/InOutAdapter {
-	public fun <init> (Lremex/adapter/InOutAdapter;)V
-	public fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/DescriptorScope;)V
-	public fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-}
-
-public final class remex/adapter/HandleAdapter : remex/adapter/InOutAdapter {
+public final class remex/adapter/HandleAdapter : remex/adapter/LeafAdapter {
 	public static final field Companion Lremex/adapter/HandleAdapter$Companion;
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/HandleReference;)Lremex/handle/ServerHandle;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public fun create (Lremex/adapter/Importer;)Lremex/reference/HandleReference;
-	public fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/HandleReference;
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Lremex/handle/ServerHandle;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/handle/ServerHandle;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Lremex/handle/ServerHandle;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/handle/ServerHandle;)V
 }
 
 public final class remex/adapter/HandleAdapter$Companion {
 	public final fun of ()Lremex/adapter/HandleAdapter;
 }
 
-public abstract interface class remex/adapter/ImportAdapter {
-	public abstract fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+public abstract interface class remex/adapter/LambdaCall {
+	public abstract fun call (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun callSuspend (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public abstract interface class remex/adapter/Importer {
-	public abstract fun importArray (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;)Lremex/reference/ArrayReference;
-	public abstract fun importBoolean (Lkotlin/reflect/KProperty1;)Lremex/reference/BooleanReference;
-	public abstract fun importByte (Lkotlin/reflect/KProperty1;)Lremex/reference/ByteReference;
-	public abstract fun importByteArray (Lkotlin/reflect/KProperty1;)Lremex/reference/ByteArrayReference;
-	public abstract fun importChar (Lkotlin/reflect/KProperty1;)Lremex/reference/CharReference;
-	public abstract fun importClientCallback (Lkotlin/reflect/KProperty1;Lremex/adapter/ClientCallbackAdapter;)Lremex/reference/ClientCallbackReference;
-	public abstract fun importComposite (Lkotlin/reflect/KProperty1;Lremex/adapter/Mapper;Lremex/adapter/InOutAdapter;)Lremex/reference/CompositeReference;
-	public abstract fun importDefaulted (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;)Lremex/reference/OptionalReference;
-	public abstract fun importDouble (Lkotlin/reflect/KProperty1;)Lremex/reference/DoubleReference;
-	public abstract fun importFloat (Lkotlin/reflect/KProperty1;)Lremex/reference/FloatReference;
-	public abstract fun importFlow (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;)Lremex/reference/FlowReference;
-	public abstract fun importFlowCollector (Lkotlin/reflect/KProperty1;Lremex/adapter/ExportAdapter;)Lremex/reference/FlowCollectorReference;
-	public abstract fun importGeneric (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;)Ljava/lang/Object;
-	public abstract fun importHandle (Lkotlin/reflect/KProperty1;)Lremex/reference/HandleReference;
-	public abstract fun importInt (Lkotlin/reflect/KProperty1;)Lremex/reference/IntReference;
-	public abstract fun importList (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;)Lremex/reference/ListReference;
-	public abstract fun importLong (Lkotlin/reflect/KProperty1;)Lremex/reference/LongReference;
-	public abstract fun importMap (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;)Lremex/reference/MapReference;
-	public abstract fun importModel (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;)Ljava/lang/Object;
-	public abstract fun importOptionalBoolean (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalByte (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalByteArray (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalChar (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalDouble (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalFloat (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalInt (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalLong (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalModel (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalSealed (Lkotlin/reflect/KProperty1;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
-	public abstract fun importOptionalShort (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importOptionalString (Lkotlin/reflect/KProperty1;)Lremex/reference/OptionalReference;
-	public abstract fun importPair (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;)Lremex/reference/PairReference;
-	public abstract fun importPrimitiveArray (Lkotlin/reflect/KProperty1;Lkotlin/jvm/functions/Function1;Lremex/adapter/ImportAdapter;)Lremex/reference/ArrayReference;
-	public abstract fun importResource (Lkotlin/reflect/KProperty1;)Lremex/reference/ResourceReference;
-	public abstract fun importSealed (Lkotlin/reflect/KProperty1;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
-	public abstract fun importSet (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;)Lremex/reference/SetReference;
-	public abstract fun importShort (Lkotlin/reflect/KProperty1;)Lremex/reference/ShortReference;
-	public abstract fun importString (Lkotlin/reflect/KProperty1;)Lremex/reference/StringReference;
-	public abstract fun importTriple (Lkotlin/reflect/KProperty1;Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;)Lremex/reference/TripleReference;
+public abstract interface class remex/adapter/LeafAdapter : remex/adapter/Adapter {
 }
 
-public abstract interface class remex/adapter/InOutAdapter : remex/adapter/Descriptor, remex/adapter/ExportAdapter, remex/adapter/ImportAdapter {
+public final class remex/adapter/LeafAdapter$DefaultImpls {
+	public static fun absentNullable (Lremex/adapter/LeafAdapter;Lremex/adapter/Leaves;)V
+	public static fun readNullable (Lremex/adapter/LeafAdapter;Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public static fun writeNullable (Lremex/adapter/LeafAdapter;Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
-public final class remex/adapter/LeafDescriptor : remex/adapter/Descriptor {
-	public fun <init> ()V
-	public fun describe (Lremex/adapter/DescriptorScope;)V
+public abstract interface class remex/adapter/LeafCodec {
+	public abstract fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public abstract fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public abstract fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
-public final class remex/adapter/ListExportAdapter : remex/adapter/ExportAdapter {
-	public fun <init> (Lremex/adapter/ExportAdapter;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/ListReference;)Ljava/util/List;
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/ListReference;
+public final class remex/adapter/LeafCodec$DefaultImpls {
+	public static fun absentNullable (Lremex/adapter/LeafCodec;Lremex/adapter/Leaves;)V
+	public static fun readNullable (Lremex/adapter/LeafCodec;Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public static fun writeNullable (Lremex/adapter/LeafCodec;Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
-public final class remex/adapter/MapExportAdapter : remex/adapter/ExportAdapter {
-	public fun <init> (Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/MapReference;)Ljava/util/Map;
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/MapReference;
+public abstract interface class remex/adapter/LeafReader : remex/adapter/Leaves {
+	public abstract fun knowsInput (II)Z
+	public abstract fun missingField (Lkotlin/reflect/KClass;I)Ljava/lang/Void;
+	public abstract fun readBoolean ()Z
+	public abstract fun readByte ()B
+	public abstract fun readByteArray ()[B
+	public abstract fun readCallback (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/Function;
+	public abstract fun readCase (Lkotlin/reflect/KClass;)I
+	public abstract fun readChar ()C
+	public abstract fun readDouble ()D
+	public abstract fun readFloat ()F
+	public abstract fun readFlow (Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun readFlowCollector (Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/FlowCollector;
+	public abstract fun readGeneric (I)Ljava/lang/Object;
+	public abstract fun readHandle (Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public abstract fun readInt ()I
+	public abstract fun readLambda (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/Function;
+	public abstract fun readList (Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun readLong ()J
+	public abstract fun readMap (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun readNullableBoolean ()Ljava/lang/Boolean;
+	public abstract fun readNullableByte ()Ljava/lang/Byte;
+	public abstract fun readNullableByteArray ()[B
+	public abstract fun readNullableChar ()Ljava/lang/Character;
+	public abstract fun readNullableDouble ()Ljava/lang/Double;
+	public abstract fun readNullableFloat ()Ljava/lang/Float;
+	public abstract fun readNullableGeneric (I)Ljava/lang/Object;
+	public abstract fun readNullableInt ()Ljava/lang/Integer;
+	public abstract fun readNullableLambda (Lkotlin/jvm/functions/Function0;)Lkotlin/Function;
+	public abstract fun readNullableLong ()Ljava/lang/Long;
+	public abstract fun readNullableSealed (Lkotlin/reflect/KClass;SILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun readNullableShort ()Ljava/lang/Short;
+	public abstract fun readNullableString ()Ljava/lang/String;
+	public abstract fun readResource (Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public abstract fun readResourceHandle ()Lremex/handle/ResourceHandle;
+	public abstract fun readSealed (Lkotlin/reflect/KClass;SILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun readServerHandle ()Lremex/handle/ServerHandle;
+	public abstract fun readSet (Lkotlin/jvm/functions/Function1;)Ljava/util/Set;
+	public abstract fun readShort ()S
+	public abstract fun readString ()Ljava/lang/String;
+}
+
+public abstract interface class remex/adapter/LeafWriter : remex/adapter/Leaves {
+	public abstract fun writeArray ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeBoolean (Z)V
+	public abstract fun writeByte (B)V
+	public abstract fun writeByteArray ([B)V
+	public abstract fun writeCallback (Lkotlin/Function;Lkotlin/jvm/functions/Function4;)V
+	public abstract fun writeCase (Lkotlin/reflect/KClass;I)V
+	public abstract fun writeChar (C)V
+	public abstract fun writeDouble (D)V
+	public abstract fun writeFloat (F)V
+	public abstract fun writeFlow (Lkotlinx/coroutines/flow/Flow;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeFlowCollector (Lkotlinx/coroutines/flow/FlowCollector;Lkotlin/jvm/functions/Function1;)V
+	public abstract fun writeGeneric (Ljava/lang/Object;I)V
+	public abstract fun writeHandle (Ljava/lang/Object;)V
+	public abstract fun writeInt (I)V
+	public abstract fun writeList (Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeLong (J)V
+	public abstract fun writeMap (Ljava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeNullSealed ()V
+	public abstract fun writeNullableBoolean (Ljava/lang/Boolean;)V
+	public abstract fun writeNullableByte (Ljava/lang/Byte;)V
+	public abstract fun writeNullableByteArray ([B)V
+	public abstract fun writeNullableChar (Ljava/lang/Character;)V
+	public abstract fun writeNullableDouble (Ljava/lang/Double;)V
+	public abstract fun writeNullableFloat (Ljava/lang/Float;)V
+	public abstract fun writeNullableGeneric (Ljava/lang/Object;I)V
+	public abstract fun writeNullableInt (Ljava/lang/Integer;)V
+	public abstract fun writeNullableLong (Ljava/lang/Long;)V
+	public abstract fun writeNullableShort (Ljava/lang/Short;)V
+	public abstract fun writeNullableString (Ljava/lang/String;)V
+	public abstract fun writeResource (Ljava/lang/Object;)V
+	public abstract fun writeResourceHandle (Lremex/handle/ResourceHandle;)V
+	public abstract fun writeSealed (Lkotlin/reflect/KClass;SLjava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeServerHandle (Lremex/handle/ServerHandle;)V
+	public abstract fun writeSet (Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeShort (S)V
+	public abstract fun writeString (Ljava/lang/String;)V
+}
+
+public abstract interface class remex/adapter/Leaves {
+	public abstract fun absent (I)V
+	public abstract fun absentCallback ()V
+	public abstract fun absentFlow ()V
+	public abstract fun absentFlowCollector ()V
+	public abstract fun absentGeneric (IZ)V
+	public abstract fun knownFields (Lkotlin/reflect/KClass;I)[Z
+}
+
+public final class remex/adapter/ListAdapter : remex/adapter/LeafAdapter {
+	public fun <init> (Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElement ()Lremex/adapter/Adapter;
+	public fun hashCode ()I
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Ljava/util/List;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/util/List;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Ljava/util/List;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/util/List;)V
+}
+
+public final class remex/adapter/MapAdapter : remex/adapter/LeafAdapter {
+	public fun <init> (Lremex/adapter/Adapter;Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Lremex/adapter/Adapter;
+	public final fun getValue ()Lremex/adapter/Adapter;
+	public fun hashCode ()I
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Ljava/util/Map;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/util/Map;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Ljava/util/Map;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/util/Map;)V
 }
 
 public abstract interface class remex/adapter/Mapper {
@@ -274,92 +373,119 @@ public abstract interface class remex/adapter/Mapper {
 	public abstract fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
 }
 
-public final class remex/adapter/NullableSealedAdapter : remex/adapter/InOutAdapter {
-	public fun <init> (Lremex/adapter/SealedType;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/SealedReference;)Ljava/lang/Object;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public fun create (Lremex/adapter/Importer;)Lremex/reference/SealedReference;
-	public fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/SealedReference;
+public abstract interface class remex/adapter/ModelAdapter : remex/adapter/Adapter, remex/adapter/TwinDescriptor {
 }
 
-public final class remex/adapter/NullableTypeArgument {
-	public static final field INSTANCE Lremex/adapter/NullableTypeArgument;
+public final class remex/adapter/ModelAdapter$DefaultImpls {
+	public static fun absentNullable (Lremex/adapter/ModelAdapter;Lremex/adapter/Leaves;)V
+	public static fun readNullable (Lremex/adapter/ModelAdapter;Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public static fun writeNullable (Lremex/adapter/ModelAdapter;Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
-public final class remex/adapter/OptionalAdapter : remex/adapter/Descriptor, remex/adapter/ImportAdapter {
-	public fun <init> (Lremex/adapter/ImportAdapter;Lremex/adapter/Descriptor;)V
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public fun create (Lremex/adapter/Importer;)Lremex/reference/OptionalReference;
-	public fun describe (Lremex/adapter/DescriptorScope;)V
-	public final fun getAdapter ()Lremex/adapter/ImportAdapter;
+public final class remex/adapter/NoElementAdapter : remex/adapter/Adapter {
+	public fun <init> ()V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Ljava/lang/Void;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Void;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Ljava/lang/Void;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Void;)V
 }
 
-public final class remex/adapter/OptionalDescriptor : remex/adapter/Descriptor {
-	public fun <init> (Lremex/adapter/Descriptor;)V
-	public fun describe (Lremex/adapter/DescriptorScope;)V
+public abstract interface class remex/adapter/NullableBuiltinAdapter : remex/adapter/LeafAdapter {
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public abstract fun getBuiltin ()Lremex/adapter/BuiltinAdapter;
 }
 
-public final class remex/adapter/OptionalExportAdapter : remex/adapter/ExportAdapter {
-	public fun <init> (Lremex/adapter/ExportAdapter;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/OptionalReference;)Ljava/lang/Object;
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/OptionalReference;
+public final class remex/adapter/NullableBuiltinAdapter$DefaultImpls {
+	public static fun absent (Lremex/adapter/NullableBuiltinAdapter;Lremex/adapter/Leaves;)V
+	public static fun absentNullable (Lremex/adapter/NullableBuiltinAdapter;Lremex/adapter/Leaves;)V
+	public static fun readNullable (Lremex/adapter/NullableBuiltinAdapter;Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public static fun writeNullable (Lremex/adapter/NullableBuiltinAdapter;Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
-public final class remex/adapter/PairDescriptor : remex/adapter/Descriptor {
-	public fun <init> (Lremex/adapter/Descriptor;Lremex/adapter/Descriptor;)V
-	public fun describe (Lremex/adapter/DescriptorScope;)V
+public final class remex/adapter/NullableSealedAdapter : remex/adapter/LeafAdapter {
+	public fun <init> (Lremex/adapter/SealedAdapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public final fun getType ()Lremex/adapter/SealedAdapter;
+	public fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
-public final class remex/adapter/PairInputAdapter : remex/adapter/Descriptor, remex/adapter/ImportAdapter {
-	public fun <init> (Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;)V
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public fun create (Lremex/adapter/Importer;)Lremex/reference/PairReference;
-	public fun describe (Lremex/adapter/DescriptorScope;)V
+public final class remex/adapter/OptionalAdapter : remex/adapter/Adapter {
+	public fun <init> (Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAdapter ()Lremex/adapter/Adapter;
+	public fun hashCode ()I
+	public fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
 }
 
-public final class remex/adapter/PairOutputAdapter : remex/adapter/ExportAdapter {
-	public fun <init> (Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/PairReference;)Lkotlin/Pair;
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/PairReference;
+public final class remex/adapter/PairAdapter : remex/adapter/Adapter {
+	public fun <init> (Lremex/adapter/Adapter;Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFirst ()Lremex/adapter/Adapter;
+	public final fun getSecond ()Lremex/adapter/Adapter;
+	public fun hashCode ()I
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Lkotlin/Pair;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lkotlin/Pair;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Lkotlin/Pair;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lkotlin/Pair;)V
 }
 
-public final class remex/adapter/ResourceAdapter : remex/adapter/InOutAdapter {
+public final class remex/adapter/ResourceAdapter : remex/adapter/LeafAdapter {
 	public static final field Companion Lremex/adapter/ResourceAdapter$Companion;
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/ResourceReference;)Lremex/handle/ResourceHandle;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public fun create (Lremex/adapter/Importer;)Lremex/reference/ResourceReference;
-	public fun describe (Lremex/adapter/DescriptorScope;)V
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/ResourceReference;
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Lremex/handle/ResourceHandle;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/handle/ResourceHandle;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Lremex/handle/ResourceHandle;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/handle/ResourceHandle;)V
 }
 
 public final class remex/adapter/ResourceAdapter$Companion {
 	public final fun of ()Lremex/adapter/ResourceAdapter;
 }
 
+public abstract interface class remex/adapter/SealedAdapter : remex/adapter/LeafAdapter, remex/adapter/SealedType {
+}
+
+public final class remex/adapter/SealedAdapter$DefaultImpls {
+	public static fun absentNullable (Lremex/adapter/SealedAdapter;Lremex/adapter/Leaves;)V
+	public static fun readNullable (Lremex/adapter/SealedAdapter;Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public static fun writeNullable (Lremex/adapter/SealedAdapter;Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+}
+
 public final class remex/adapter/SealedCase {
-	public fun <init> (SLkotlin/reflect/KClass;Ljava/lang/Object;)V
-	public final fun getAdapter ()Ljava/lang/Object;
+	public fun <init> (SLkotlin/reflect/KClass;Lremex/adapter/ModelAdapter;)V
+	public final fun getAdapter ()Lremex/adapter/ModelAdapter;
 	public final fun getIndex ()S
 	public final fun getType ()Lkotlin/reflect/KClass;
 }
 
 public abstract interface class remex/adapter/SealedCaseType : remex/adapter/SealedType {
-}
-
-public final class remex/adapter/SealedKt {
-	public static final fun convertSealed (Lremex/adapter/Converter;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Ljava/lang/Object;
-	public static final fun createSealed (Lremex/adapter/Importer;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
-	public static final fun describeSealed (Lremex/adapter/Exporter;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
-	public static final fun describeSealedProperty (Lremex/adapter/DescriptorScope;)V
 }
 
 public final class remex/adapter/SealedObjectMapper : remex/adapter/Mapper {
@@ -381,33 +507,21 @@ public abstract interface class remex/adapter/SealedType {
 	public abstract fun getCases ()Ljava/util/List;
 }
 
-public final class remex/adapter/SelfKt {
-	public static final fun getSelf (Ljava/lang/Object;)Ljava/lang/Object;
-}
-
-public final class remex/adapter/SetExportAdapter : remex/adapter/ExportAdapter {
-	public fun <init> (Lremex/adapter/ExportAdapter;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/SetReference;)Ljava/util/Set;
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/SetReference;
-}
-
-public final class remex/adapter/StreamAdapter : remex/adapter/Descriptor, remex/adapter/ImportAdapter {
-	public static final field Companion Lremex/adapter/StreamAdapter$Companion;
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public fun create (Lremex/adapter/Importer;)Lremex/reference/Reference;
-	public fun describe (Lremex/adapter/DescriptorScope;)V
-}
-
-public final class remex/adapter/StreamAdapter$Companion {
-	public final fun array (Lremex/adapter/ImportAdapter;)Lremex/adapter/StreamAdapter;
-	public final fun collector (Lremex/adapter/ExportAdapter;)Lremex/adapter/StreamAdapter;
-	public final fun flow (Lremex/adapter/ImportAdapter;)Lremex/adapter/StreamAdapter;
-	public final fun list (Lremex/adapter/ImportAdapter;)Lremex/adapter/StreamAdapter;
-	public final fun map (Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;)Lremex/adapter/StreamAdapter;
-	public final fun primitiveArray (Lkotlin/jvm/functions/Function1;Lremex/adapter/ImportAdapter;)Lremex/adapter/StreamAdapter;
-	public final fun set (Lremex/adapter/ImportAdapter;)Lremex/adapter/StreamAdapter;
+public final class remex/adapter/SetAdapter : remex/adapter/LeafAdapter {
+	public fun <init> (Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getElement ()Lremex/adapter/Adapter;
+	public fun hashCode ()I
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Ljava/util/Set;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Ljava/util/Set;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Ljava/util/Set;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Ljava/util/Set;)V
 }
 
 public final class remex/adapter/SubtypeMapper : remex/adapter/Mapper {
@@ -417,35 +531,45 @@ public final class remex/adapter/SubtypeMapper : remex/adapter/Mapper {
 	public fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
 }
 
-public final class remex/adapter/TripleDescriptor : remex/adapter/Descriptor {
-	public fun <init> (Lremex/adapter/Descriptor;Lremex/adapter/Descriptor;Lremex/adapter/Descriptor;)V
-	public fun describe (Lremex/adapter/DescriptorScope;)V
-}
-
-public final class remex/adapter/TripleInputAdapter : remex/adapter/Descriptor, remex/adapter/ImportAdapter {
-	public fun <init> (Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;)V
-	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
-	public fun create (Lremex/adapter/Importer;)Lremex/reference/TripleReference;
-	public fun describe (Lremex/adapter/DescriptorScope;)V
-}
-
-public final class remex/adapter/TripleOutputAdapter : remex/adapter/ExportAdapter {
-	public fun <init> (Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;Lremex/adapter/ExportAdapter;)V
-	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/TripleReference;)Lkotlin/Triple;
-	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
-	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/TripleReference;
+public final class remex/adapter/TripleAdapter : remex/adapter/Adapter {
+	public fun <init> (Lremex/adapter/Adapter;Lremex/adapter/Adapter;Lremex/adapter/Adapter;)V
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFirst ()Lremex/adapter/Adapter;
+	public final fun getSecond ()Lremex/adapter/Adapter;
+	public final fun getThird ()Lremex/adapter/Adapter;
+	public fun hashCode ()I
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)Lkotlin/Triple;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lkotlin/Triple;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Lkotlin/Triple;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lkotlin/Triple;)V
 }
 
 public abstract interface class remex/adapter/Twin : remex/reference/OptionalReference {
-	public abstract fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public abstract fun descriptor ()Lremex/adapter/TwinDescriptor;
 }
 
-public abstract interface class remex/adapter/TwinScope {
-	public abstract fun field (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
-	public abstract fun model (Ljava/lang/String;)V
-	public abstract fun optionalField (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-	public abstract fun sealedField (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+public abstract interface class remex/adapter/TwinDescriptor {
+	public abstract fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class remex/adapter/UnitAdapter : remex/adapter/Adapter {
+	public static final field INSTANCE Lremex/adapter/UnitAdapter;
+	public fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun read (Lremex/adapter/LeafReader;)V
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lkotlin/Unit;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun write (Lremex/adapter/LeafWriter;Lkotlin/Unit;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lkotlin/Unit;)V
 }
 
 public abstract interface class remex/handle/ResourceHandle {

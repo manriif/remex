@@ -2,6 +2,7 @@ package remex.internal.session
 
 import remex.internal.codec.decodeList
 import remex.internal.codec.encodeCollection
+import remex.internal.instruction.Widening
 import remex.transport.Reader
 import remex.transport.Writer
 
@@ -10,18 +11,21 @@ import remex.transport.Writer
  * Its producer starts at the entry, with the locals and inputs it reads, as they were when the
  * program returned. A flow it reads is a closure too.
  * A local holding a variable names it, so the closures sharing it share it again when collected.
- * The capacity is the one the program buffered the flow with, if any.
+ * The capacity is the one the program buffered the flow with, if any. A flow returned where one of
+ * nullable values is widens each element it emits, see [Widening].
  *
  * @property entry the instruction index where the producer starts
  * @property locals the locals that the producer reads
  * @property inputs the inputs that the producer reads
  * @property capacity the capacity that the program buffered the flow with, if any
+ * @property widening the steps that rebuild each element, if any
  */
 public class FlowClosure(
     public val entry: Int,
     public val locals: List<Capture>,
     public val inputs: List<Capture>,
-    public val capacity: Int?
+    public val capacity: Int?,
+    public val widening: List<Widening>? = null
 ) {
 
     /**
@@ -43,6 +47,10 @@ public class FlowClosure(
     public fun holdsResource(): Boolean =
         locals.any { it.leaf.holdsResource() } || inputs.any { it.leaf.holdsResource() }
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     public companion object {
 
         /**
@@ -61,6 +69,8 @@ public fun Writer.encodeClosure(closure: FlowClosure) {
     encodeCaptures(closure.inputs)
     writeBoolean(closure.capacity != null)
     closure.capacity?.let(::writeInt)
+    writeBoolean(closure.widening != null)
+    closure.widening?.let { encodeSteps(it) }
 }
 
 /**
@@ -70,8 +80,42 @@ public fun Reader.decodeClosure(): FlowClosure = FlowClosure(
     entry = readInt(),
     locals = decodeCaptures(),
     inputs = decodeCaptures(),
-    capacity = if (readBoolean()) readInt() else null
+    capacity = if (readBoolean()) readInt() else null,
+    widening = if (readBoolean()) decodeSteps() else null
 )
+
+private fun Writer.encodeSteps(steps: List<Widening>): Unit = encodeCollection(steps) { step ->
+    when (step) {
+        Widening.Keep -> writeByte(KEEP)
+        Widening.Present -> writeByte(PRESENT)
+
+        is Widening.Elements -> {
+            writeByte(ELEMENTS)
+            encodeSteps(step.element)
+        }
+
+        is Widening.Entries -> {
+            writeByte(ENTRIES)
+            encodeSteps(step.key)
+            encodeSteps(step.value)
+        }
+    }
+}
+
+private fun Reader.decodeSteps(): List<Widening> = decodeList {
+    when (val tag = readByte()) {
+        KEEP -> Widening.Keep
+        PRESENT -> Widening.Present
+        ELEMENTS -> Widening.Elements(decodeSteps())
+        ENTRIES -> Widening.Entries(decodeSteps(), decodeSteps())
+        else -> throw IllegalArgumentException("Unknown widening $tag")
+    }
+}
+
+private const val KEEP: Byte = 0
+private const val PRESENT: Byte = 1
+private const val ELEMENTS: Byte = 2
+private const val ENTRIES: Byte = 3
 
 private fun Writer.encodeCaptures(captures: List<FlowClosure.Capture>) =
     encodeCollection(captures) { capture ->

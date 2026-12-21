@@ -69,6 +69,6 @@ private fun List<Instruction>.bytes(): ByteArray {
     val message = Message()
     val bytecode = Bytecode.build { forEach(::addInstruction) }
 
-    with(message) { Bytecode.encode(bytecode) }
+    context(message) { Bytecode.encode(bytecode) }
     return message.readByteArray()
 }

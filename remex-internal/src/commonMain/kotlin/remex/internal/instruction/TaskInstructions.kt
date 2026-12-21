@@ -70,6 +70,26 @@ public data object ReturnTaskInstruction : TaskInstruction() {
 }
 
 /**
+ * Pops the values of the result, the first one on top, and ends the current task with them. A
+ * value of several leaves leaves its task this way, without a collection to hold it.
+ *
+ * @property count how many values the result has
+ */
+public class ReturnValuesTaskInstruction(public val count: Short) : TaskInstruction() {
+
+    override val instructionId: InstructionId
+        get() = TaskReturnValues
+
+    override fun toString(symbols: Symbols?): String =
+        format("End the task with the $count values of its result", count)
+
+    internal companion object Codec : ShortOperandCodec<ReturnValuesTaskInstruction>(
+        operand = ReturnValuesTaskInstruction::count,
+        instantiate = ::ReturnValuesTaskInstruction
+    )
+}
+
+/**
  * Pops a task handle and suspends until the task ends. Never throws the task failure.
  */
 public data object JoinTaskInstruction : TaskInstruction() {
@@ -92,6 +112,26 @@ public data object AwaitTaskInstruction : TaskInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Wait for the task result")
+}
+
+/**
+ * Pops a task handle, suspends until the task ends and pushes the values of its result, the first
+ * one on top, as ReturnValuesTaskInstruction popped them. Throws the task failure if it failed.
+ *
+ * @property count how many values the result has
+ */
+public class AwaitValuesTaskInstruction(public val count: Short) : TaskInstruction() {
+
+    override val instructionId: InstructionId
+        get() = TaskAwaitValues
+
+    override fun toString(symbols: Symbols?): String =
+        format("Wait for the $count values of the task result", count)
+
+    internal companion object Codec : ShortOperandCodec<AwaitValuesTaskInstruction>(
+        operand = AwaitValuesTaskInstruction::count,
+        instantiate = ::AwaitValuesTaskInstruction
+    )
 }
 
 /**

@@ -52,10 +52,14 @@ public enum class MessageKind(public val code: UByte) {
     CollectorEmit(19u),
 
     // Server to client, a call of a callback of the client, with its values
-    CallbackCall(20u);
+    CallbackCall(20u),
+
+    // Server to client, the answer to a Release once the resource was closed. Its id is the one
+    // the release came with, not the one of an invocation.
+    Released(21u);
 
     ///////////////////////////////////////////////////////////////////////////
-    // Companion
+    // Codec
     ///////////////////////////////////////////////////////////////////////////
 
     public companion object : Codec<MessageKind> {

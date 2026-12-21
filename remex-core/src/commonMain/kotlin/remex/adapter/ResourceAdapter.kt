@@ -5,24 +5,21 @@ import remex.reference.ResourceReference
 import remex.handle.ResourceHandle
 
 /**
- * Adapts a resource to the inputs and outputs of functions, on both the client and the server.
+ * Adapts a resource, on both the client and the server. It crosses as its id.
  */
 @RemexGeneratedApi
 public class ResourceAdapter<T> private constructor() :
-    InOutAdapter<ResourceHandle<T>, ResourceReference<T>> {
+    LeafAdapter<ResourceHandle<T>, ResourceReference<T>> {
 
-    override fun Importer<ResourceHandle<T>>.create(): ResourceReference<T> =
-        importResource(ResourceHandle<T>::self)
+    override fun LeafReader.read(): ResourceHandle<T> = readResourceHandle()
 
-    override fun DescriptorScope<ResourceReference<T>>.describe() {
-        property(ResourceReference<T>::self)
+    override fun LeafWriter.write(value: ResourceHandle<T>) {
+        writeResourceHandle(value)
     }
 
-    override fun Exporter<ResourceReference<T>>.describe(): ResourceReference<T> =
-        exportResource(ResourceReference<T>::self)
-
-    override fun Converter.convert(export: ResourceReference<T>): ResourceHandle<T> =
-        export.resourceValue
+    override fun Leaves.absent() {
+        absent(1)
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion

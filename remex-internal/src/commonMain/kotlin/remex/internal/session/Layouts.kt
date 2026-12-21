@@ -5,10 +5,11 @@ import remex.internal.codec.decode
 import remex.internal.codec.decodeList
 import remex.internal.codec.encode
 import remex.internal.codec.encodeCollection
-import remex.internal.value.Value
+import remex.internal.codec.readSize
 import remex.internal.value.ValueType
 import remex.transport.Reader
 import remex.transport.Writer
+import kotlin.LazyThreadSafetyMode.PUBLICATION
 
 /**
  * How a leaf crosses without its type, which the program gives both sides once: a nullable leaf
@@ -16,27 +17,25 @@ import remex.transport.Writer
  * flow holds elements, each laid out by the element layout at its place in the table, so a model
  * may hold itself through them. An absent optional model sends none of its leaves.
  */
-public sealed class Layout {
+public sealed class Layout(
 
     /**
      * Whether the leaf may be `null`, and so starts with its presence.
      */
-    public abstract val nullable: Boolean
+    public val nullable: Boolean
+) {
 
     /**
      * A builtin value.
      *
      * @property type the builtin type of the value
      */
-    public class Value(
-        public val type: ValueType.Builtin<*>,
-        override val nullable: Boolean
-    ) : Layout()
+    public class Value(public val type: ValueType.Builtin<*>, nullable: Boolean) : Layout(nullable)
 
     /**
      * A resource, by the id its session gives it.
      */
-    public class Resource(override val nullable: Boolean) : Layout()
+    public class Resource(nullable: Boolean) : Layout(nullable)
 
     /**
      * A list, an array or a set.
@@ -47,8 +46,8 @@ public sealed class Layout {
     public class Elements(
         public val kind: ValueType.Elements,
         public val element: Short,
-        override val nullable: Boolean
-    ) : Layout()
+        nullable: Boolean
+    ) : Layout(nullable)
 
     /**
      * Each entry is its key, then its value.
@@ -56,11 +55,8 @@ public sealed class Layout {
      * @property key the place of the layout of its keys in the table
      * @property value the place of the layout of its values in the table
      */
-    public class Map(
-        public val key: Short,
-        public val value: Short,
-        override val nullable: Boolean
-    ) : Layout()
+    public class Map(public val key: Short, public val value: Short, nullable: Boolean) :
+        Layout(nullable)
 
     /**
      * The case, then the fields of that case. The cases follow each other from the first. A single
@@ -72,22 +68,18 @@ public sealed class Layout {
     public class Sealed(
         public val first: Short,
         public val cases: List<Short>,
-        override val nullable: Boolean
-    ) : Layout()
+        nullable: Boolean
+    ) : Layout(nullable)
 
     /**
      * A flow leaving the server: the closure of its producer, or the collection it reads.
      */
-    public class Flow(public val element: Short, override val nullable: Boolean) : Layout()
+    public class Flow(public val element: Short, nullable: Boolean) : Layout(nullable)
 
     /**
      * The presence of an optional model, followed by its leaves, which it sends only when present.
      */
-    public class Presence(public val leaves: Short) : Layout() {
-
-        override val nullable: Boolean
-            get() = true
-    }
+    public class Presence(public val leaves: Short) : Layout(nullable = true)
 
     ///////////////////////////////////////////////////////////////////////////
     // Codec
@@ -166,25 +158,10 @@ public sealed class Layout {
 }
 
 /**
- * The leaves of an element in field order, then the elements of its nested flows by their place
- * among them, which a flow of the client serves apart. A typed element carries the type of each
- * leaf, where the layouts of a model holding itself are not known, and so do its nested flows.
+ * The leaves of an element in field order, each by its layout, then the elements of its nested
+ * flows by their place among them, which a flow of the client serves apart.
  */
-public sealed class ElementLayout {
-
-    /**
-     * An element whose leaves cross alone, each by its layout.
-     */
-    public class Untyped(
-        public val leaves: List<Layout>,
-        public val streams: List<Short>
-    ) : ElementLayout()
-
-    /**
-     * An element whose leaves cross each with its type.
-     */
-    public data object Typed : ElementLayout()
-}
+public class ElementLayout(public val leaves: List<Layout>, public val streams: List<Short>)
 
 /**
  * The element layouts of a program by their place, which every layout points into.
@@ -193,10 +170,8 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
 
     init {
         elements.forEach { element ->
-            if (element is ElementLayout.Untyped) {
-                element.leaves.forEach(::check)
-                element.streams.forEach(::check)
-            }
+            element.leaves.forEach(::check)
+            element.streams.forEach(::check)
         }
     }
 
@@ -226,217 +201,182 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
     }
 
     /**
-     * The element layout of a nested flow of the element, by its place among them.
+     * The layouts of the leaves of the element.
      */
-    public fun nested(element: Short, position: Int): Short =
-        when (val layout = elements[element.toInt()]) {
-            is ElementLayout.Untyped -> requireNotNull(layout.streams.getOrNull(position)) {
-                "Layout $element has no nested flow at $position"
-            }
-
-            ElementLayout.Typed -> element
-        }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Leaves
-    ///////////////////////////////////////////////////////////////////////////
+    public fun leaves(element: Short): List<Layout> = elements[element.toInt()].leaves
 
     /**
-     * Fails for a leaf that does not fit its layout.
+     * Whether the element holds nested flows.
      */
-    public fun encode(writer: Writer, leaf: Leaf?, layout: Layout) {
-        if (layout.nullable) {
-            writer.writeBoolean(leaf != null)
-        }
+    public fun nests(element: Short): Boolean = elements[element.toInt()].streams.isNotEmpty()
 
-        if (leaf == null) {
-            check(layout.nullable) { "A leaf that is not nullable is null" }
-            return
-        }
+    // Which elements may hold a resource, which may hold a flow, and which hold builtin values
+    // only, found once.
+    private val resourceful by lazy(PUBLICATION) { reaching { it is Layout.Resource } }
+    private val flowing by lazy(PUBLICATION) { reaching { it is Layout.Flow } }
 
-        when (layout) {
-            is Layout.Value -> {
-                val builtin = (leaf as? Leaf.OfValue)?.builtin?.takeIf { it.type == layout.type }
-                    ?: mismatch("${layout.type}", leaf)
-
-                @Suppress("UNCHECKED_CAST")
-                (builtin.type as ValueType<Any>).encode(writer, builtin.value)
-            }
-
-            is Layout.Resource -> {
-                val resource = leaf as? Leaf.OfResource ?: mismatch("resource", leaf)
-                ValueType.OfResource.encode(writer, resource.id)
-            }
-
-            is Layout.Elements -> encodeElements(writer, leaf, layout.element)
-
-            is Layout.Map -> {
-                val entries = (leaf as? Leaf.OfMap)?.entries ?: mismatch("map", leaf)
-
-                writer.encodeCollection(entries) { (key, value) ->
-                    encodeElement(this, key, layout.key)
-                    encodeElement(this, value, layout.value)
-                }
-            }
-
-            is Layout.Sealed -> {
-                val sealed = leaf as? Leaf.OfSealed ?: mismatch("sealed", leaf)
-                val case = layout.case(sealed.case)
-
-                if (layout.cases.size > 1) {
-                    writer.writeShort(sealed.case)
-                }
-
-                encodeElement(writer, sealed.leaves, case)
-            }
-
-            // A flow leaves the server as its closure, or as the collection it reads.
-            is Layout.Flow -> {
-                writer.writeBoolean(leaf is Leaf.OfFlow)
-
-                if (leaf is Leaf.OfFlow) {
-                    writer.encodeClosure(leaf.closure)
-                } else {
-                    encodeElements(writer, leaf, layout.element)
-                }
-            }
-
-            // The presence says it all.
-            is Layout.Presence -> Unit
+    private val flat by lazy(PUBLICATION) {
+        BooleanArray(elements.size) { index ->
+            elements[index].leaves.all { it is Layout.Value || it is Layout.Presence }
         }
     }
 
     /**
-     * Decodes a leaf by its [layout].
+     * Whether a leaf of the layout may hold a resource, in the elements that it holds too.
      */
-    public fun decode(reader: Reader, layout: Layout): Leaf? {
-        if (layout.nullable && !reader.readBoolean()) {
-            return null
-        }
-
-        return when (layout) {
-            is Layout.Value -> Leaf.OfValue(layout.type.decodeValue(reader))
-            is Layout.Resource -> Leaf.OfResource(ValueType.OfResource.decode(reader))
-
-            is Layout.Elements -> {
-                val elements = decodeElements(reader, layout.element)
-                if (layout.kind == ValueType.OfSet) Leaf.OfSet(elements) else Leaf.OfList(elements)
-            }
-
-            is Layout.Map -> Leaf.OfMap(
-                reader.decodeList {
-                    decodeElement(this, layout.key) to decodeElement(this, layout.value)
-                }
-            )
-
-            is Layout.Sealed -> {
-                val case = if (layout.cases.size > 1) reader.readShort() else layout.first
-                Leaf.OfSealed(case, decodeElement(reader, layout.case(case)))
-            }
-
-            is Layout.Flow -> if (reader.readBoolean()) {
-                Leaf.OfFlow(reader.decodeClosure())
-            } else {
-                Leaf.OfList(decodeElements(reader, layout.element))
-            }
-
-            is Layout.Presence -> Leaf.OfValue(Value.OfBoolean(true))
-        }
-    }
+    public fun holdsResource(layout: Layout): Boolean =
+        layout is Layout.Resource || layout.held().any { resourceful[it.toInt()] }
 
     /**
-     * Encodes leaves in order, each by its layout. An absent optional model sends none of its
-     * leaves.
+     * Whether the element may hold a resource, like a leaf of [holdsResource].
      */
-    public fun encodeLeaves(writer: Writer, leaves: List<Leaf?>, layouts: List<Layout>) {
-        check(leaves.size == layouts.size) { "${leaves.size} leaves for ${layouts.size} layouts" }
+    public fun holdsResource(element: Short): Boolean = resourceful[element.toInt()]
 
+    /**
+     * Whether the leaves of the element are builtin values only.
+     */
+    public fun isFlat(element: Short): Boolean = flat[element.toInt()]
+
+    /**
+     * Whether the element holds no flow, in the elements that it holds too, so it can be copied
+     * as it came, see [copyElement].
+     */
+    public fun isPlain(element: Short): Boolean = !flowing[element.toInt()]
+
+    /**
+     * Whether a leaf of the layout holds no flow, like an element of [isPlain].
+     */
+    public fun isPlain(layout: Layout): Boolean =
+        layout !is Layout.Flow && layout.held().none { flowing[it.toInt()] }
+
+    /**
+     * Copies an element as it came, laid out by the element layout at the place [element], for a
+     * later read. Only a plain element is copied, see [isPlain].
+     */
+    public fun copyElement(reader: Reader, writer: Writer, element: Short) {
+        val layouts = leaves(element)
         var index = 0
 
         while (index < layouts.size) {
-            val layout = layouts[index]
-            val leaf = leaves[index]
+            val layout = layouts[index++]
 
-            encode(writer, leaf, layout)
-            index += 1 + absent(layout, leaf, layouts.size - index - 1)
+            // An absent optional model sends none of the leaves that it holds.
+            if (!copy(reader, writer, layout) && layout is Layout.Presence) {
+                check(layout.leaves in 0..layouts.size - index) {
+                    "An optional model holds ${layout.leaves} leaves, fewer follow it"
+                }
+
+                index += layout.leaves
+            }
         }
+    }
+
+    // Copies a leaf, and tells whether it is present.
+    private fun copy(reader: Reader, writer: Writer, layout: Layout): Boolean {
+        if (layout.nullable) {
+            val present = reader.readBoolean()
+            writer.writeBoolean(present)
+
+            if (!present) {
+                return false
+            }
+        }
+
+        when (layout) {
+            is Layout.Value -> copy(reader, writer, layout.type)
+            is Layout.Resource -> writer.writeLong(reader.readLong())
+            is Layout.Elements -> copyElements(reader, writer, layout.element)
+
+            is Layout.Map -> {
+                val size = reader.readSize()
+                writer.writeInt(size)
+
+                repeat(size) {
+                    copyElement(reader, writer, layout.key)
+                    copyElement(reader, writer, layout.value)
+                }
+            }
+
+            is Layout.Sealed -> {
+                val case = if (layout.cases.size > 1) {
+                    reader.readShort().also(writer::writeShort)
+                } else {
+                    layout.first
+                }
+
+                val element = layout.cases.getOrNull(case - layout.first)
+                    ?: error("Case $case is not one of the sealed class")
+
+                copyElement(reader, writer, element)
+            }
+
+            is Layout.Flow -> error("A flow is not copied")
+            is Layout.Presence -> Unit
+        }
+
+        return true
+    }
+
+    private fun copyElements(reader: Reader, writer: Writer, element: Short) {
+        val size = reader.readSize()
+        writer.writeInt(size)
+
+        repeat(size) { copyElement(reader, writer, element) }
+    }
+
+    // The most frequent types first.
+    private fun copy(reader: Reader, writer: Writer, type: ValueType.Builtin<*>) {
+        when (type) {
+            ValueType.OfInt -> writer.writeInt(reader.readInt())
+            ValueType.OfString -> writer.writeString(reader.readString())
+            ValueType.OfLong -> writer.writeLong(reader.readLong())
+            ValueType.OfBoolean -> writer.writeBoolean(reader.readBoolean())
+            ValueType.OfDouble -> writer.writeDouble(reader.readDouble())
+            ValueType.OfFloat -> writer.writeFloat(reader.readFloat())
+            ValueType.OfByte -> writer.writeByte(reader.readByte())
+            ValueType.OfShort -> writer.writeShort(reader.readShort())
+            ValueType.OfChar -> writer.writeChar(reader.readChar())
+            ValueType.OfByteArray -> writer.writeByteArray(reader.readByteArray())
+        }
+    }
+
+    // The elements that hold a matching leaf, or an element that does, down to any depth.
+    private fun reaching(match: (Layout) -> Boolean): BooleanArray {
+        val reached = BooleanArray(elements.size) { elements[it].leaves.any(match) }
+
+        do {
+            var grew = false
+
+            elements.forEachIndexed { index, element ->
+                if (!reached[index]) {
+                    val held = element.leaves.flatMap { it.held() } + element.streams
+
+                    if (held.any { reached[it.toInt()] }) {
+                        reached[index] = true
+                        grew = true
+                    }
+                }
+            }
+        } while (grew)
+
+        return reached
+    }
+
+    // The elements that a leaf of the layout holds.
+    private fun Layout.held(): List<Short> = when (this) {
+        is Layout.Value, is Layout.Resource, is Layout.Presence -> emptyList()
+        is Layout.Elements -> listOf(element)
+        is Layout.Map -> listOf(key, value)
+        is Layout.Sealed -> cases
+        is Layout.Flow -> listOf(element)
     }
 
     /**
-     * Decodes leaves by their layouts. The leaves that an absent optional model holds read as
-     * `null`.
+     * The element layout of a nested flow of the element, by its place among them.
      */
-    public fun decodeLeaves(reader: Reader, layouts: List<Layout>): List<Leaf?> {
-        val leaves = ArrayList<Leaf?>(layouts.size)
-
-        while (leaves.size < layouts.size) {
-            val layout = layouts[leaves.size]
-            val leaf = decode(reader, layout)
-            val absent = absent(layout, leaf, layouts.size - leaves.size - 1)
-
-            leaves += leaf
-            repeat(absent) { leaves += null }
-        }
-
-        return leaves
-    }
-
-    // The leaves after an absent optional model, which it holds.
-    private fun absent(layout: Layout, leaf: Leaf?, following: Int): Int {
-        if (layout !is Layout.Presence || leaf != null) {
-            return 0
-        }
-
-        check(layout.leaves in 0..following) {
-            "An optional model holds ${layout.leaves} leaves, $following follow it"
-        }
-
-        return layout.leaves.toInt()
-    }
-
-    // A set may stand for a list, which its receiver builds from the same elements.
-    private fun encodeElements(writer: Writer, leaf: Leaf, element: Short) {
-        val elements = when (leaf) {
-            is Leaf.OfList -> leaf.elements
-            is Leaf.OfSet -> leaf.elements
-            else -> mismatch("collection", leaf)
-        }
-
-        writer.encodeCollection(elements) { encodeElement(this, it, element) }
-    }
-
-    private fun decodeElements(reader: Reader, element: Short): List<List<Leaf?>> =
-        reader.decodeList { decodeElement(this, element) }
-
-    private fun Layout.Sealed.case(case: Short): Short =
-        cases.getOrNull(case - first) ?: error("Case $case is not one of the sealed class")
-
-    private fun mismatch(expected: String, leaf: Leaf): Nothing =
-        error("Expected a $expected leaf, found ${leaf::class.simpleName}")
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Elements
-    ///////////////////////////////////////////////////////////////////////////
-
-    /**
-     * Encodes the leaves of an element alone, their count known from the layout, or each with its
-     * type.
-     */
-    public fun encodeElement(writer: Writer, leaves: List<Leaf?>, element: Short) {
-        when (val layout = elements[element.toInt()]) {
-            is ElementLayout.Untyped -> encodeLeaves(writer, leaves, layout.leaves)
-
-            ElementLayout.Typed -> writer.encodeCollection(leaves) { encodeLeaf(it) }
-        }
-    }
-
-    /**
-     * Decodes the leaves of an element, laid out by the element layout at the place [element].
-     */
-    public fun decodeElement(reader: Reader, element: Short): List<Leaf?> =
-        when (val layout = elements[element.toInt()]) {
-            is ElementLayout.Untyped -> decodeLeaves(reader, layout.leaves)
-            ElementLayout.Typed -> reader.decodeList { decodeLeaf() }
+    public fun nested(element: Short, position: Int): Short =
+        requireNotNull(elements[element.toInt()].streams.getOrNull(position)) {
+            "Layout $element has no nested flow at $position"
         }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -447,24 +387,16 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
 
         override fun Writer.encode(value: LayoutTable): Unit =
             encodeCollection(value.elements) { element ->
-                writeBoolean(element is ElementLayout.Untyped)
-
-                if (element is ElementLayout.Untyped) {
-                    encodeCollection(element.leaves) { Layout.encode(this, it) }
-                    encodeCollection(element.streams) { writeShort(it) }
-                }
+                encodeCollection(element.leaves) { Layout.encode(this, it) }
+                encodeCollection(element.streams) { writeShort(it) }
             }
 
         override fun Reader.decode(): LayoutTable = LayoutTable(
             decodeList {
-                if (readBoolean()) {
-                    ElementLayout.Untyped(
-                        leaves = decodeList { Layout.decode(this) },
-                        streams = decodeList { readShort() }
-                    )
-                } else {
-                    ElementLayout.Typed
-                }
+                ElementLayout(
+                    leaves = decodeList { Layout.decode(this) },
+                    streams = decodeList { readShort() }
+                )
             }
         )
     }
@@ -527,7 +459,7 @@ public class ProgramLayouts(
                 Layout.encode(this, input.layout)
             }
 
-            encodeCollection(value.exports.entries) { (index, layout) ->
+            encodeCollection(value.exports.entries) { [index, layout] ->
                 writeShort(index)
                 Layout.encode(this, layout)
             }

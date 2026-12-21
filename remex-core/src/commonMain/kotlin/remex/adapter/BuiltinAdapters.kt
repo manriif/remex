@@ -21,8 +21,68 @@ import remex.reference.StringReference
  * @param Value the Kotlin type of the value
  * @param Reference the type of its reference
  */
-public interface BuiltinAdapter<Value : Any, Reference : BuiltinReference<Reference>> :
-    InOutAdapter<Value, Reference>
+public sealed interface BuiltinAdapter<Value : Any, Reference : BuiltinReference<Reference>> :
+    LeafAdapter<Value, Reference> {
+
+    /**
+     * Which builtin this adapts.
+     */
+    public val kind: BuiltinKind
+
+    /**
+     * The adapter of the nullable form of the builtin, one leaf that takes the null.
+     */
+    public val nullable: NullableBuiltinAdapter<Value, Reference>
+
+    // Its one leaf takes the null itself, so its absent form and its nullable form are that leaf
+    // alone.
+    override fun Leaves.absent() {
+        absent(1)
+    }
+
+    override fun Leaves.absentNullable() {
+        absent(1)
+    }
+}
+
+/**
+ * Adapts the nullable form of a builtin, one leaf that takes the null.
+ */
+public sealed interface NullableBuiltinAdapter<
+    Value : Any,
+    Reference : BuiltinReference<Reference>
+> : LeafAdapter<Value?, OptionalReference<Reference>> {
+
+    /**
+     * The adapter of the builtin itself.
+     */
+    public val builtin: BuiltinAdapter<Value, Reference>
+
+    // Its one leaf is absent like the leaf of the builtin.
+    override fun Leaves.absent() {
+        absent(1)
+    }
+
+    override fun Leaves.absentNullable() {
+        absent(1)
+    }
+}
+
+/**
+ * The builtin values, which cross as one leaf each.
+ */
+public enum class BuiltinKind {
+    Boolean,
+    Byte,
+    Short,
+    Int,
+    Long,
+    Float,
+    Double,
+    Char,
+    String,
+    ByteArray
+}
 
 /**
  * The adapters of the builtin values and of their nullable forms, for the inputs and outputs of
@@ -61,33 +121,33 @@ public object BuiltinAdapters {
     public val ByteArray: BuiltinAdapter<ByteArray, ByteArrayReference>
         get() = ByteArrayAdapter
 
-    public val NullableBoolean: InOutAdapter<Boolean?, OptionalReference<BooleanReference>>
+    public val NullableBoolean: NullableBuiltinAdapter<Boolean, BooleanReference>
         get() = NullableBooleanAdapter
 
-    public val NullableByte: InOutAdapter<Byte?, OptionalReference<ByteReference>>
+    public val NullableByte: NullableBuiltinAdapter<Byte, ByteReference>
         get() = NullableByteAdapter
 
-    public val NullableShort: InOutAdapter<Short?, OptionalReference<ShortReference>>
+    public val NullableShort: NullableBuiltinAdapter<Short, ShortReference>
         get() = NullableShortAdapter
 
-    public val NullableInt: InOutAdapter<Int?, OptionalReference<IntReference>>
+    public val NullableInt: NullableBuiltinAdapter<Int, IntReference>
         get() = NullableIntAdapter
 
-    public val NullableLong: InOutAdapter<Long?, OptionalReference<LongReference>>
+    public val NullableLong: NullableBuiltinAdapter<Long, LongReference>
         get() = NullableLongAdapter
 
-    public val NullableFloat: InOutAdapter<Float?, OptionalReference<FloatReference>>
+    public val NullableFloat: NullableBuiltinAdapter<Float, FloatReference>
         get() = NullableFloatAdapter
 
-    public val NullableDouble: InOutAdapter<Double?, OptionalReference<DoubleReference>>
+    public val NullableDouble: NullableBuiltinAdapter<Double, DoubleReference>
         get() = NullableDoubleAdapter
 
-    public val NullableChar: InOutAdapter<Char?, OptionalReference<CharReference>>
+    public val NullableChar: NullableBuiltinAdapter<Char, CharReference>
         get() = NullableCharAdapter
 
-    public val NullableString: InOutAdapter<String?, OptionalReference<StringReference>>
+    public val NullableString: NullableBuiltinAdapter<String, StringReference>
         get() = NullableStringAdapter
 
-    public val NullableByteArray: InOutAdapter<ByteArray?, OptionalReference<ByteArrayReference>>
+    public val NullableByteArray: NullableBuiltinAdapter<ByteArray, ByteArrayReference>
         get() = NullableByteArrayAdapter
 }

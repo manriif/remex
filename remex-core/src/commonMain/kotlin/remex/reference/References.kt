@@ -136,19 +136,25 @@ public interface FlowReference<out E> : OptionalReference<FlowReference<E>>
 /**
  * A reference to a flow collector that takes elements [E].
  *
- * It is its own optional, so it fills a nullable field as it is.
+ * It is its own optional, so it fills a nullable field as it is. Its type is exact, unlike a Kotlin
+ * `FlowCollector`: the client reads its elements with the layout of its declaration, so a collector
+ * of `String?` cannot take the place of one of `String`.
  */
 @SubclassOptInRequired(RemexGeneratedApi::class)
-public interface FlowCollectorReference<in E> : OptionalReference<FlowCollectorReference<E>>
+public interface FlowCollectorReference<E> : OptionalReference<FlowCollectorReference<E>>
 
 /**
  * A reference to a callback of the client that an input holds, like `suspend (String) -> Boolean`.
  * Programs pass it on to the functions that take it.
  *
+ * Its type is exact, unlike a Kotlin function type: the client reads the values of a call and
+ * writes its result with the layout of its declaration, so a callback taking a `User?` cannot take
+ * the place of one taking a `User`.
+ *
  * @param F the function type of the callback
  */
 @SubclassOptInRequired(RemexGeneratedApi::class)
-public interface ClientCallbackReference<out F> : OptionalReference<ClientCallbackReference<F>>
+public interface ClientCallbackReference<F> : OptionalReference<ClientCallbackReference<F>>
 
 ///////////////////////////////////////////////////////////////////////////
 // Collection

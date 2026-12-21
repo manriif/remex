@@ -9,20 +9,17 @@ import remex.reference.HandleReference
  */
 @RemexGeneratedApi
 public class HandleAdapter<T> private constructor() :
-    InOutAdapter<ServerHandle<T>, HandleReference<T>> {
+    LeafAdapter<ServerHandle<T>, HandleReference<T>> {
 
-    override fun Importer<ServerHandle<T>>.create(): HandleReference<T> =
-        importHandle(ServerHandle<T>::self)
+    override fun LeafReader.read(): ServerHandle<T> = readServerHandle()
 
-    override fun DescriptorScope<HandleReference<T>>.describe() {
-        property(HandleReference<T>::self)
+    override fun LeafWriter.write(value: ServerHandle<T>) {
+        writeServerHandle(value)
     }
 
-    override fun Exporter<HandleReference<T>>.describe(): HandleReference<T> =
-        exportHandle(HandleReference<T>::self)
-
-    override fun Converter.convert(export: HandleReference<T>): ServerHandle<T> =
-        export.handleValue
+    override fun Leaves.absent() {
+        absent(1)
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion

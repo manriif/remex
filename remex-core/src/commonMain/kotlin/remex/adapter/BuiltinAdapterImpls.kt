@@ -8,7 +8,6 @@ import remex.reference.DoubleReference
 import remex.reference.FloatReference
 import remex.reference.IntReference
 import remex.reference.LongReference
-import remex.reference.OptionalReference
 import remex.reference.ShortReference
 import remex.reference.StringReference
 
@@ -18,35 +17,41 @@ import remex.reference.StringReference
 
 internal object BooleanAdapter : BuiltinAdapter<Boolean, BooleanReference> {
 
-    override fun Importer<Boolean>.create(): BooleanReference = importBoolean(Boolean::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.Boolean
 
-    override fun DescriptorScope<BooleanReference>.describe() {
-        property(BooleanReference::self)
+    override val nullable: NullableBuiltinAdapter<Boolean, BooleanReference>
+        get() = NullableBooleanAdapter
+
+    override fun LeafReader.read(): Boolean = readBoolean()
+
+    override fun LeafReader.readNullable(): Boolean? = readNullableBoolean()
+
+    override fun LeafWriter.write(value: Boolean) {
+        writeBoolean(value)
     }
 
-    override fun Exporter<BooleanReference>.describe(): BooleanReference =
-        exportBoolean(BooleanReference::self)
-
-    override fun Converter.convert(export: BooleanReference): Boolean = export.booleanValue
+    override fun LeafWriter.writeNullable(value: Boolean?) {
+        writeNullableBoolean(value)
+    }
 }
 
-internal object NullableBooleanAdapter :
-    InOutAdapter<Boolean?, OptionalReference<BooleanReference>> {
+internal object NullableBooleanAdapter : NullableBuiltinAdapter<Boolean, BooleanReference> {
 
-    override fun Importer<Boolean?>.create(): OptionalReference<BooleanReference> =
-        importOptionalBoolean(Boolean?::self)
+    override val builtin: BuiltinAdapter<Boolean, BooleanReference>
+        get() = BooleanAdapter
 
-    override fun DescriptorScope<OptionalReference<BooleanReference>>.describe() {
-        property(OptionalReference<BooleanReference>::self)
+    override fun LeafReader.read(): Boolean? = readNullableBoolean()
+
+    override fun LeafReader.readNullable(): Boolean? = readNullableBoolean()
+
+    override fun LeafWriter.write(value: Boolean?) {
+        writeNullableBoolean(value)
     }
 
-    override fun Exporter<OptionalReference<BooleanReference>>.describe():
-        OptionalReference<BooleanReference> = exportOptionalBoolean(
-            OptionalReference<BooleanReference>::self
-        )
-
-    override fun Converter.convert(export: OptionalReference<BooleanReference>): Boolean? =
-        export.optionalBooleanValue
+    override fun LeafWriter.writeNullable(value: Boolean?) {
+        writeNullableBoolean(value)
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -55,33 +60,41 @@ internal object NullableBooleanAdapter :
 
 internal object ByteAdapter : BuiltinAdapter<Byte, ByteReference> {
 
-    override fun Importer<Byte>.create(): ByteReference = importByte(Byte::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.Byte
 
-    override fun DescriptorScope<ByteReference>.describe() {
-        property(ByteReference::self)
+    override val nullable: NullableBuiltinAdapter<Byte, ByteReference>
+        get() = NullableByteAdapter
+
+    override fun LeafReader.read(): Byte = readByte()
+
+    override fun LeafReader.readNullable(): Byte? = readNullableByte()
+
+    override fun LeafWriter.write(value: Byte) {
+        writeByte(value)
     }
 
-    override fun Exporter<ByteReference>.describe(): ByteReference = exportByte(ByteReference::self)
-
-    override fun Converter.convert(export: ByteReference): Byte = export.byteValue
+    override fun LeafWriter.writeNullable(value: Byte?) {
+        writeNullableByte(value)
+    }
 }
 
-internal object NullableByteAdapter : InOutAdapter<Byte?, OptionalReference<ByteReference>> {
+internal object NullableByteAdapter : NullableBuiltinAdapter<Byte, ByteReference> {
 
-    override fun Importer<Byte?>.create(): OptionalReference<ByteReference> =
-        importOptionalByte(Byte?::self)
+    override val builtin: BuiltinAdapter<Byte, ByteReference>
+        get() = ByteAdapter
 
-    override fun DescriptorScope<OptionalReference<ByteReference>>.describe() {
-        property(OptionalReference<ByteReference>::self)
+    override fun LeafReader.read(): Byte? = readNullableByte()
+
+    override fun LeafReader.readNullable(): Byte? = readNullableByte()
+
+    override fun LeafWriter.write(value: Byte?) {
+        writeNullableByte(value)
     }
 
-    override fun Exporter<OptionalReference<ByteReference>>.describe():
-        OptionalReference<ByteReference> = exportOptionalByte(
-            OptionalReference<ByteReference>::self
-        )
-
-    override fun Converter.convert(export: OptionalReference<ByteReference>): Byte? =
-        export.optionalByteValue
+    override fun LeafWriter.writeNullable(value: Byte?) {
+        writeNullableByte(value)
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -90,34 +103,41 @@ internal object NullableByteAdapter : InOutAdapter<Byte?, OptionalReference<Byte
 
 internal object ShortAdapter : BuiltinAdapter<Short, ShortReference> {
 
-    override fun Importer<Short>.create(): ShortReference = importShort(Short::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.Short
 
-    override fun DescriptorScope<ShortReference>.describe() {
-        property(ShortReference::self)
+    override val nullable: NullableBuiltinAdapter<Short, ShortReference>
+        get() = NullableShortAdapter
+
+    override fun LeafReader.read(): Short = readShort()
+
+    override fun LeafReader.readNullable(): Short? = readNullableShort()
+
+    override fun LeafWriter.write(value: Short) {
+        writeShort(value)
     }
 
-    override fun Exporter<ShortReference>.describe(): ShortReference =
-        exportShort(ShortReference::self)
-
-    override fun Converter.convert(export: ShortReference): Short = export.shortValue
+    override fun LeafWriter.writeNullable(value: Short?) {
+        writeNullableShort(value)
+    }
 }
 
-internal object NullableShortAdapter : InOutAdapter<Short?, OptionalReference<ShortReference>> {
+internal object NullableShortAdapter : NullableBuiltinAdapter<Short, ShortReference> {
 
-    override fun Importer<Short?>.create(): OptionalReference<ShortReference> =
-        importOptionalShort(Short?::self)
+    override val builtin: BuiltinAdapter<Short, ShortReference>
+        get() = ShortAdapter
 
-    override fun DescriptorScope<OptionalReference<ShortReference>>.describe() {
-        property(OptionalReference<ShortReference>::self)
+    override fun LeafReader.read(): Short? = readNullableShort()
+
+    override fun LeafReader.readNullable(): Short? = readNullableShort()
+
+    override fun LeafWriter.write(value: Short?) {
+        writeNullableShort(value)
     }
 
-    override fun Exporter<OptionalReference<ShortReference>>.describe():
-        OptionalReference<ShortReference> = exportOptionalShort(
-            OptionalReference<ShortReference>::self
-        )
-
-    override fun Converter.convert(export: OptionalReference<ShortReference>): Short? =
-        export.optionalShortValue
+    override fun LeafWriter.writeNullable(value: Short?) {
+        writeNullableShort(value)
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -126,31 +146,41 @@ internal object NullableShortAdapter : InOutAdapter<Short?, OptionalReference<Sh
 
 internal object IntAdapter : BuiltinAdapter<Int, IntReference> {
 
-    override fun Importer<Int>.create(): IntReference = importInt(Int::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.Int
 
-    override fun DescriptorScope<IntReference>.describe() {
-        property(IntReference::self)
+    override val nullable: NullableBuiltinAdapter<Int, IntReference>
+        get() = NullableIntAdapter
+
+    override fun LeafReader.read(): Int = readInt()
+
+    override fun LeafReader.readNullable(): Int? = readNullableInt()
+
+    override fun LeafWriter.write(value: Int) {
+        writeInt(value)
     }
 
-    override fun Exporter<IntReference>.describe(): IntReference = exportInt(IntReference::self)
-
-    override fun Converter.convert(export: IntReference): Int = export.intValue
+    override fun LeafWriter.writeNullable(value: Int?) {
+        writeNullableInt(value)
+    }
 }
 
-internal object NullableIntAdapter : InOutAdapter<Int?, OptionalReference<IntReference>> {
+internal object NullableIntAdapter : NullableBuiltinAdapter<Int, IntReference> {
 
-    override fun Importer<Int?>.create(): OptionalReference<IntReference> =
-        importOptionalInt(Int?::self)
+    override val builtin: BuiltinAdapter<Int, IntReference>
+        get() = IntAdapter
 
-    override fun DescriptorScope<OptionalReference<IntReference>>.describe() {
-        property(OptionalReference<IntReference>::self)
+    override fun LeafReader.read(): Int? = readNullableInt()
+
+    override fun LeafReader.readNullable(): Int? = readNullableInt()
+
+    override fun LeafWriter.write(value: Int?) {
+        writeNullableInt(value)
     }
 
-    override fun Exporter<OptionalReference<IntReference>>.describe():
-        OptionalReference<IntReference> = exportOptionalInt(OptionalReference<IntReference>::self)
-
-    override fun Converter.convert(export: OptionalReference<IntReference>): Int? =
-        export.optionalIntValue
+    override fun LeafWriter.writeNullable(value: Int?) {
+        writeNullableInt(value)
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -159,33 +189,40 @@ internal object NullableIntAdapter : InOutAdapter<Int?, OptionalReference<IntRef
 
 internal object LongAdapter : BuiltinAdapter<Long, LongReference> {
 
-    override fun Importer<Long>.create(): LongReference = importLong(Long::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.Long
 
-    override fun DescriptorScope<LongReference>.describe() {
-        property(LongReference::self)
+    override val nullable: NullableBuiltinAdapter<Long, LongReference>
+        get() = NullableLongAdapter
+
+    override fun LeafReader.read(): Long = readLong()
+
+    override fun LeafReader.readNullable(): Long? = readNullableLong()
+
+    override fun LeafWriter.write(value: Long) {
+        writeLong(value)
     }
 
-    override fun Exporter<LongReference>.describe(): LongReference = exportLong(LongReference::self)
-
-    override fun Converter.convert(export: LongReference): Long = export.longValue
+    override fun LeafWriter.writeNullable(value: Long?) {
+        writeNullableLong(value)
+    }
 }
 
-internal object NullableLongAdapter : InOutAdapter<Long?, OptionalReference<LongReference>> {
+internal object NullableLongAdapter : NullableBuiltinAdapter<Long, LongReference> {
 
-    override fun Importer<Long?>.create(): OptionalReference<LongReference> =
-        importOptionalLong(Long?::self)
+    override val builtin: BuiltinAdapter<Long, LongReference> get() = LongAdapter
 
-    override fun DescriptorScope<OptionalReference<LongReference>>.describe() {
-        property(OptionalReference<LongReference>::self)
+    override fun LeafReader.read(): Long? = readNullableLong()
+
+    override fun LeafReader.readNullable(): Long? = readNullableLong()
+
+    override fun LeafWriter.write(value: Long?) {
+        writeNullableLong(value)
     }
 
-    override fun Exporter<OptionalReference<LongReference>>.describe():
-        OptionalReference<LongReference> = exportOptionalLong(
-            OptionalReference<LongReference>::self
-        )
-
-    override fun Converter.convert(export: OptionalReference<LongReference>): Long? =
-        export.optionalLongValue
+    override fun LeafWriter.writeNullable(value: Long?) {
+        writeNullableLong(value)
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -194,34 +231,41 @@ internal object NullableLongAdapter : InOutAdapter<Long?, OptionalReference<Long
 
 internal object FloatAdapter : BuiltinAdapter<Float, FloatReference> {
 
-    override fun Importer<Float>.create(): FloatReference = importFloat(Float::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.Float
 
-    override fun DescriptorScope<FloatReference>.describe() {
-        property(FloatReference::self)
+    override val nullable: NullableBuiltinAdapter<Float, FloatReference>
+        get() = NullableFloatAdapter
+
+    override fun LeafReader.read(): Float = readFloat()
+
+    override fun LeafReader.readNullable(): Float? = readNullableFloat()
+
+    override fun LeafWriter.write(value: Float) {
+        writeFloat(value)
     }
 
-    override fun Exporter<FloatReference>.describe(): FloatReference =
-        exportFloat(FloatReference::self)
-
-    override fun Converter.convert(export: FloatReference): Float = export.floatValue
+    override fun LeafWriter.writeNullable(value: Float?) {
+        writeNullableFloat(value)
+    }
 }
 
-internal object NullableFloatAdapter : InOutAdapter<Float?, OptionalReference<FloatReference>> {
+internal object NullableFloatAdapter : NullableBuiltinAdapter<Float, FloatReference> {
 
-    override fun Importer<Float?>.create(): OptionalReference<FloatReference> =
-        importOptionalFloat(Float?::self)
+    override val builtin: BuiltinAdapter<Float, FloatReference>
+        get() = FloatAdapter
 
-    override fun DescriptorScope<OptionalReference<FloatReference>>.describe() {
-        property(OptionalReference<FloatReference>::self)
+    override fun LeafReader.read(): Float? = readNullableFloat()
+
+    override fun LeafReader.readNullable(): Float? = readNullableFloat()
+
+    override fun LeafWriter.write(value: Float?) {
+        writeNullableFloat(value)
     }
 
-    override fun Exporter<OptionalReference<FloatReference>>.describe():
-        OptionalReference<FloatReference> = exportOptionalFloat(
-            OptionalReference<FloatReference>::self
-        )
-
-    override fun Converter.convert(export: OptionalReference<FloatReference>): Float? =
-        export.optionalFloatValue
+    override fun LeafWriter.writeNullable(value: Float?) {
+        writeNullableFloat(value)
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -230,35 +274,41 @@ internal object NullableFloatAdapter : InOutAdapter<Float?, OptionalReference<Fl
 
 internal object DoubleAdapter : BuiltinAdapter<Double, DoubleReference> {
 
-    override fun Importer<Double>.create(): DoubleReference = importDouble(Double::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.Double
 
-    override fun DescriptorScope<DoubleReference>.describe() {
-        property(DoubleReference::self)
+    override val nullable: NullableBuiltinAdapter<Double, DoubleReference>
+        get() = NullableDoubleAdapter
+
+    override fun LeafReader.read(): Double = readDouble()
+
+    override fun LeafReader.readNullable(): Double? = readNullableDouble()
+
+    override fun LeafWriter.write(value: Double) {
+        writeDouble(value)
     }
 
-    override fun Exporter<DoubleReference>.describe(): DoubleReference =
-        exportDouble(DoubleReference::self)
-
-    override fun Converter.convert(export: DoubleReference): Double = export.doubleValue
+    override fun LeafWriter.writeNullable(value: Double?) {
+        writeNullableDouble(value)
+    }
 }
 
-internal object NullableDoubleAdapter :
-    InOutAdapter<Double?, OptionalReference<DoubleReference>> {
+internal object NullableDoubleAdapter : NullableBuiltinAdapter<Double, DoubleReference> {
 
-    override fun Importer<Double?>.create(): OptionalReference<DoubleReference> =
-        importOptionalDouble(Double?::self)
+    override val builtin: BuiltinAdapter<Double, DoubleReference>
+        get() = DoubleAdapter
 
-    override fun DescriptorScope<OptionalReference<DoubleReference>>.describe() {
-        property(OptionalReference<DoubleReference>::self)
+    override fun LeafReader.read(): Double? = readNullableDouble()
+
+    override fun LeafReader.readNullable(): Double? = readNullableDouble()
+
+    override fun LeafWriter.write(value: Double?) {
+        writeNullableDouble(value)
     }
 
-    override fun Exporter<OptionalReference<DoubleReference>>.describe():
-        OptionalReference<DoubleReference> = exportOptionalDouble(
-            OptionalReference<DoubleReference>::self
-        )
-
-    override fun Converter.convert(export: OptionalReference<DoubleReference>): Double? =
-        export.optionalDoubleValue
+    override fun LeafWriter.writeNullable(value: Double?) {
+        writeNullableDouble(value)
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -267,33 +317,41 @@ internal object NullableDoubleAdapter :
 
 internal object CharAdapter : BuiltinAdapter<Char, CharReference> {
 
-    override fun Importer<Char>.create(): CharReference = importChar(Char::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.Char
 
-    override fun DescriptorScope<CharReference>.describe() {
-        property(CharReference::self)
+    override val nullable: NullableBuiltinAdapter<Char, CharReference>
+        get() = NullableCharAdapter
+
+    override fun LeafReader.read(): Char = readChar()
+
+    override fun LeafReader.readNullable(): Char? = readNullableChar()
+
+    override fun LeafWriter.write(value: Char) {
+        writeChar(value)
     }
 
-    override fun Exporter<CharReference>.describe(): CharReference = exportChar(CharReference::self)
-
-    override fun Converter.convert(export: CharReference): Char = export.charValue
+    override fun LeafWriter.writeNullable(value: Char?) {
+        writeNullableChar(value)
+    }
 }
 
-internal object NullableCharAdapter : InOutAdapter<Char?, OptionalReference<CharReference>> {
+internal object NullableCharAdapter : NullableBuiltinAdapter<Char, CharReference> {
 
-    override fun Importer<Char?>.create(): OptionalReference<CharReference> =
-        importOptionalChar(Char?::self)
+    override val builtin: BuiltinAdapter<Char, CharReference>
+        get() = CharAdapter
 
-    override fun DescriptorScope<OptionalReference<CharReference>>.describe() {
-        property(OptionalReference<CharReference>::self)
+    override fun LeafReader.read(): Char? = readNullableChar()
+
+    override fun LeafReader.readNullable(): Char? = readNullableChar()
+
+    override fun LeafWriter.write(value: Char?) {
+        writeNullableChar(value)
     }
 
-    override fun Exporter<OptionalReference<CharReference>>.describe():
-        OptionalReference<CharReference> = exportOptionalChar(
-            OptionalReference<CharReference>::self
-        )
-
-    override fun Converter.convert(export: OptionalReference<CharReference>): Char? =
-        export.optionalCharValue
+    override fun LeafWriter.writeNullable(value: Char?) {
+        writeNullableChar(value)
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -302,35 +360,41 @@ internal object NullableCharAdapter : InOutAdapter<Char?, OptionalReference<Char
 
 internal object StringAdapter : BuiltinAdapter<String, StringReference> {
 
-    override fun Importer<String>.create(): StringReference = importString(String::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.String
 
-    override fun DescriptorScope<StringReference>.describe() {
-        property(StringReference::self)
+    override val nullable: NullableBuiltinAdapter<String, StringReference>
+        get() = NullableStringAdapter
+
+    override fun LeafReader.read(): String = readString()
+
+    override fun LeafReader.readNullable(): String? = readNullableString()
+
+    override fun LeafWriter.write(value: String) {
+        writeString(value)
     }
 
-    override fun Exporter<StringReference>.describe(): StringReference =
-        exportString(StringReference::self)
-
-    override fun Converter.convert(export: StringReference): String = export.stringValue
+    override fun LeafWriter.writeNullable(value: String?) {
+        writeNullableString(value)
+    }
 }
 
-internal object NullableStringAdapter :
-    InOutAdapter<String?, OptionalReference<StringReference>> {
+internal object NullableStringAdapter : NullableBuiltinAdapter<String, StringReference> {
 
-    override fun Importer<String?>.create(): OptionalReference<StringReference> =
-        importOptionalString(String?::self)
+    override val builtin: BuiltinAdapter<String, StringReference>
+        get() = StringAdapter
 
-    override fun DescriptorScope<OptionalReference<StringReference>>.describe() {
-        property(OptionalReference<StringReference>::self)
+    override fun LeafReader.read(): String? = readNullableString()
+
+    override fun LeafReader.readNullable(): String? = readNullableString()
+
+    override fun LeafWriter.write(value: String?) {
+        writeNullableString(value)
     }
 
-    override fun Exporter<OptionalReference<StringReference>>.describe():
-        OptionalReference<StringReference> = exportOptionalString(
-            OptionalReference<StringReference>::self
-        )
-
-    override fun Converter.convert(export: OptionalReference<StringReference>): String? =
-        export.optionalStringValue
+    override fun LeafWriter.writeNullable(value: String?) {
+        writeNullableString(value)
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -339,33 +403,39 @@ internal object NullableStringAdapter :
 
 internal object ByteArrayAdapter : BuiltinAdapter<ByteArray, ByteArrayReference> {
 
-    override fun Importer<ByteArray>.create(): ByteArrayReference = importByteArray(ByteArray::self)
+    override val kind: BuiltinKind
+        get() = BuiltinKind.ByteArray
 
-    override fun DescriptorScope<ByteArrayReference>.describe() {
-        property(ByteArrayReference::self)
+    override val nullable: NullableBuiltinAdapter<ByteArray, ByteArrayReference>
+        get() = NullableByteArrayAdapter
+
+    override fun LeafReader.read(): ByteArray = readByteArray()
+
+    override fun LeafReader.readNullable(): ByteArray? = readNullableByteArray()
+
+    override fun LeafWriter.write(value: ByteArray) {
+        writeByteArray(value)
     }
 
-    override fun Exporter<ByteArrayReference>.describe(): ByteArrayReference =
-        exportByteArray(ByteArrayReference::self)
-
-    override fun Converter.convert(export: ByteArrayReference): ByteArray = export.byteArrayValue
+    override fun LeafWriter.writeNullable(value: ByteArray?) {
+        writeNullableByteArray(value)
+    }
 }
 
-internal object NullableByteArrayAdapter :
-    InOutAdapter<ByteArray?, OptionalReference<ByteArrayReference>> {
+internal object NullableByteArrayAdapter : NullableBuiltinAdapter<ByteArray, ByteArrayReference> {
 
-    override fun Importer<ByteArray?>.create(): OptionalReference<ByteArrayReference> =
-        importOptionalByteArray(ByteArray?::self)
+    override val builtin: BuiltinAdapter<ByteArray, ByteArrayReference>
+        get() = ByteArrayAdapter
 
-    override fun DescriptorScope<OptionalReference<ByteArrayReference>>.describe() {
-        property(OptionalReference<ByteArrayReference>::self)
+    override fun LeafReader.read(): ByteArray? = readNullableByteArray()
+
+    override fun LeafReader.readNullable(): ByteArray? = readNullableByteArray()
+
+    override fun LeafWriter.write(value: ByteArray?) {
+        writeNullableByteArray(value)
     }
 
-    override fun Exporter<OptionalReference<ByteArrayReference>>.describe():
-        OptionalReference<ByteArrayReference> = exportOptionalByteArray(
-            OptionalReference<ByteArrayReference>::self
-        )
-
-    override fun Converter.convert(export: OptionalReference<ByteArrayReference>): ByteArray? =
-        export.optionalByteArrayValue
+    override fun LeafWriter.writeNullable(value: ByteArray?) {
+        writeNullableByteArray(value)
+    }
 }

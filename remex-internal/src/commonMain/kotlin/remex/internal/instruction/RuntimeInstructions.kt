@@ -55,3 +55,16 @@ public data object EchoRuntimeInstruction : RuntimeInstruction() {
     override fun toString(symbols: Symbols?): String =
         format("Echo the message")
 }
+
+/**
+ * Throws NoWhenBranchMatchedException, like a Kotlin when that covers every case when its subject
+ * matches none of them.
+ */
+public data object NoWhenBranchRuntimeInstruction : RuntimeInstruction() {
+
+    override val instructionId: InstructionId
+        get() = NoWhenBranch
+
+    override fun toString(symbols: Symbols?): String =
+        format("Throw NoWhenBranchMatchedException")
+}

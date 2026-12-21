@@ -42,49 +42,38 @@ public interface SealedCaseType<out M, out T> : SealedType<M>
 public class SealedCase(
     public val index: Short,
     public val type: KClass<*>,
-    public val adapter: Any
+    public val adapter: ModelAdapter<*, *>
 )
 
-///////////////////////////////////////////////////////////////////////////
-// Generated adapters
-///////////////////////////////////////////////////////////////////////////
-
-// The adapter functions of a sealed class, which its companion calls with itself as the type.
-
-@RemexGeneratedApi
-public fun <M> Exporter<SealedReference<M>>.describeSealed(
-    type: SealedType<M>
-): SealedReference<M> = exportSealed(self(), type)
-
-@RemexGeneratedApi
-public fun <M> Converter.convertSealed(export: SealedReference<M>, type: SealedType<M>): M =
-    export.sealedValue(type)
-
-@RemexGeneratedApi
-public fun <M : Any> Importer<M>.createSealed(type: SealedType<M>): SealedReference<M> =
-    importSealed(self(), type)
-
-@RemexGeneratedApi
-public fun <M> DescriptorScope<SealedReference<M>>.describeSealedProperty(): Unit =
-    property(self())
-
 /**
- * Adapts a nullable sealed element, like one of a `List<SqlValue?>`.
+ * Adapts a nullable sealed value, like an element of a `List<SqlValue?>`.
  *
- * It is one leaf, `null` for an absent value, like a nullable sealed field. Remex uses it like the
- * companion of the class.
+ * It is one leaf, `null` for an absent value.
+ *
+ * @property type the adapter of the sealed class of the values, its companion
  */
 @RemexGeneratedApi
-public class NullableSealedAdapter<M : Any>(private val type: SealedType<M>) :
-    InOutAdapter<M?, SealedReference<M?>> {
+public class NullableSealedAdapter<M : Any>(public val type: SealedAdapter<M>) :
+    LeafAdapter<M?, SealedReference<M?>> {
 
-    override fun Importer<M?>.create(): SealedReference<M?> = importOptionalSealed(self(), type)
+    override fun LeafReader.read(): M? = with(type) { readNullable() }
 
-    override fun DescriptorScope<SealedReference<M?>>.describe(): Unit = property(self())
+    override fun LeafWriter.write(value: M?) {
+        with(type) { writeNullable(value) }
+    }
 
-    override fun Exporter<SealedReference<M?>>.describe(): SealedReference<M?> =
-        exportOptionalSealed(self(), type)
+    // The nullable form of a nullable value is itself.
+    override fun LeafReader.readNullable(): M? = read()
 
-    override fun Converter.convert(export: SealedReference<M?>): M? =
-        export.optionalSealedValue(type)
+    override fun LeafWriter.writeNullable(value: M?) {
+        write(value)
+    }
+
+    override fun Leaves.absent() {
+        with(type) { absentNullable() }
+    }
+
+    override fun Leaves.absentNullable() {
+        absent()
+    }
 }

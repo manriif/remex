@@ -22,6 +22,7 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     RequireNotNull(1u, RequireNotNullRuntimeInstruction),
     Require(2u, RequireRuntimeInstruction),
     Echo(3u, EchoRuntimeInstruction),
+    NoWhenBranch(189u, NoWhenBranchRuntimeInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Stack
@@ -203,6 +204,8 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     TaskIsActive(93u, IsActiveTaskInstruction),
     TaskIsCompleted(94u, IsCompletedTaskInstruction),
     TaskIsCancelled(95u, IsCancelledTaskInstruction),
+    TaskReturnValues(190u, ReturnValuesTaskInstruction.Codec),
+    TaskAwaitValues(191u, AwaitValuesTaskInstruction.Codec),
 
     ///////////////////////////////////////////////////////////////////////////
     // Mutex
@@ -300,6 +303,7 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     ListInsertAll(165u, InsertAllListInstruction),
     ListSum(186u, SumListInstruction),
     ListJoinToString(187u, JoinToStringListInstruction),
+    ListWiden(188u, WidenInstruction.Codec),
 
     ///////////////////////////////////////////////////////////////////////////
     // Map

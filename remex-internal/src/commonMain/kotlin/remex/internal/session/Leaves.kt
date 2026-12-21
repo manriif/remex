@@ -104,7 +104,7 @@ public fun Leaf?.holdsResource(): Boolean = when (this) {
     is Leaf.OfResource -> true
     is Leaf.OfList -> elements.any { leaves -> leaves.any { it.holdsResource() } }
     is Leaf.OfSet -> elements.any { leaves -> leaves.any { it.holdsResource() } }
-    is Leaf.OfMap -> entries.any { (keys, values) ->
+    is Leaf.OfMap -> entries.any { [keys, values] ->
         keys.any { it.holdsResource() } || values.any { it.holdsResource() }
     }
     is Leaf.OfFlow -> closure.holdsResource()
@@ -179,46 +179,3 @@ internal fun Reader.decodePresentLeaf(): Leaf =
         ValueType.OfSealed -> ValueType.OfSealed.decode(this)
         else -> error("A $type value is not a leaf")
     }
-
-/**
- * Returns the leaf of a value typed with a builtin, resource, collection, flow or sealed type,
- * nullable or not.
- */
-public fun ValueType<*>.leaf(value: Any?): Leaf? {
-    if (value == null) {
-        return null
-    }
-
-    val type = when (this) {
-        is ValueType.OfNullable<*> -> inner
-        is ValueType.NonNullable<*> -> this
-    }
-
-    return when (type) {
-        ValueType.OfResource -> Leaf.OfResource(value as ResourceId)
-
-        ValueType.OfList -> {
-            @Suppress("UNCHECKED_CAST")
-            Leaf.OfList(value as List<List<Leaf?>>)
-        }
-
-        ValueType.OfSet -> {
-            @Suppress("UNCHECKED_CAST")
-            Leaf.OfSet(value as List<List<Leaf?>>)
-        }
-
-        ValueType.OfMap -> {
-            @Suppress("UNCHECKED_CAST")
-            Leaf.OfMap(value as List<Pair<List<Leaf?>, List<Leaf?>>>)
-        }
-
-        ValueType.OfFlow, ValueType.OfSealed -> value as Leaf
-
-        is ValueType.Builtin<*> -> {
-            @Suppress("UNCHECKED_CAST")
-            Leaf.OfValue((type as ValueType.Builtin<Any>).toValue(value))
-        }
-
-        else -> error("A $type value is not a leaf")
-    }
-}

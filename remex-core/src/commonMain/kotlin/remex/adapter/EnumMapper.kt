@@ -6,8 +6,8 @@ import remex.annotation.RemexGeneratedApi
  * Maps an enum to the position of its entry. Remex uses it for every enum that no composite maps
  * otherwise.
  *
- * The signatures of the service functions name the entries in order, so a client and a server
- * whose entries differ never talk.
+ * A client and a server match the entries by their names, so each side numbers them in its own
+ * order, and a server adds entries without breaking its older clients.
  *
  * @property entries the entries of the enum, in order
  */
