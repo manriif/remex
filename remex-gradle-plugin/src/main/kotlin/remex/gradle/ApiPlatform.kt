@@ -2,8 +2,15 @@ package remex.gradle
 
 import java.io.File
 
-// The compiler analyzing the sources of a platform, and the arguments it needs.
-// Native sources are analyzed as metadata, the native compiler is not on the compiler classpath.
+private const val WASM_COMPILER = "org.jetbrains.kotlin.cli.js.KotlinWasmCompiler"
+
+/**
+ * The compiler that analyzes the sources of a platform for a [RemexApiTask], with the arguments
+ * that it needs.
+ *
+ * Native sources are analyzed as metadata, since the native compiler is not on the compiler
+ * classpath.
+ */
 public enum class ApiPlatform(
     internal val compiler: String,
     internal val librariesOption: String
@@ -36,5 +43,3 @@ public enum class ApiPlatform(
         moduleName
     )
 }
-
-private const val WASM_COMPILER = "org.jetbrains.kotlin.cli.js.KotlinWasmCompiler"

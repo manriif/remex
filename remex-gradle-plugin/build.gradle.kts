@@ -22,6 +22,7 @@
 plugins {
     `java-gradle-plugin`
     alias(libs.plugins.gmazzo.buildConfig)
+    alias(libs.plugins.gradle.pluginPublish)
     alias(libs.plugins.kotlin.jvm)
     alias(konventionsLibs.plugins.common)
     alias(konventionsLibs.plugins.jvm)
@@ -30,6 +31,7 @@ plugins {
 local {
     name = "Remex Gradle Plugin"
     description = "The Gradle plugin that applies the Remex compiler plugin to a Kotlin project."
+    tags = setOf("kotlin", "multiplatform", "remote-execution", "rpc")
 }
 
 dependencies {
@@ -45,6 +47,7 @@ gradlePlugin {
 
 buildConfig {
     val compilerPlugin = libs.remex.compilerPlugin.get()
+    val stdlib = libs.remex.stdlib.get()
 
     packageName("remex.gradle")
     className("RemexBuildConfig")
@@ -52,4 +55,6 @@ buildConfig {
     buildConfigField("COMPILER_PLUGIN_GROUP", compilerPlugin.module.group)
     buildConfigField("COMPILER_PLUGIN_NAME", compilerPlugin.module.name)
     buildConfigField("COMPILER_PLUGIN_VERSION", checkNotNull(compilerPlugin.version))
+    buildConfigField("MINIMUM_KOTLIN_VERSION", libs.versions.kotlin.min.get())
+    buildConfigField("STDLIB_COORDINATES", "${stdlib.module}:${checkNotNull(stdlib.version)}")
 }

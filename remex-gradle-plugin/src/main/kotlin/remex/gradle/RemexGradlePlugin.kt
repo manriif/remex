@@ -1,19 +1,37 @@
 package remex.gradle
 
+import org.gradle.api.GradleException
 import org.gradle.api.Named
 import org.gradle.api.Project
 import org.gradle.api.attributes.Usage
 import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.SourceSet.MAIN_SOURCE_SET_NAME
 import org.jetbrains.kotlin.gradle.plugin.FilesSubpluginOption
+import org.jetbrains.kotlin.gradle.plugin.KotlinBasePlugin
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerPluginSupportPlugin
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
+import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet.Companion.COMMON_MAIN_SOURCE_SET_NAME
+import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSetContainer
 import org.jetbrains.kotlin.gradle.plugin.SubpluginArtifact
 import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileTool
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import remex.gradle.RemexApiTask.Fragment
 import java.io.File
 
+/**
+ * The Gradle plugin of Remex, `io.github.manriif.remex`.
+ *
+ * It applies the Remex compiler plugin to every Kotlin compilation, and gives each source set a
+ * [RemexApiTask] named like `generateCommonMainRemexApi`, which writes its client API.
+ * Compilations run the tasks of their source sets themselves, and `generateRemexApi` runs them
+ * all. The `remex { }` extension, a [RemexExtension], configures the plugin.
+ *
+ * Like the Kotlin plugin with its standard library, it adds `remex-stdlib` to the main source
+ * set, `commonMain` in a multiplatform project. It also stops the build when the project's Kotlin
+ * is older than the oldest version that the compiler plugin supports.
+ */
 public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
 
     // The compilations of the project, a plugin instance is applied to a single project.
@@ -41,6 +59,11 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
         target.tasks.register(API_TASK) { task ->
             task.group = TASK_GROUP
             task.description = "Generates the Remex API sources of every source set."
+        }
+
+        target.plugins.withType(KotlinBasePlugin::class.java) { kotlin ->
+            checkKotlinVersion(kotlin.pluginVersion)
+            target.addStdlib()
         }
     }
 
@@ -76,6 +99,35 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
                 FilesSubpluginOption(GENERATED_SOURCES_OPTION, listOf(generated))
             )
         }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Kotlin
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Below its oldest build of the compiler plugin, the DevKit skips the plugin without a word.
+    private fun checkKotlinVersion(version: String) {
+        val minimum = RemexBuildConfig.MINIMUM_KOTLIN_VERSION
+        val remex = RemexBuildConfig.COMPILER_PLUGIN_VERSION
+
+        if (KotlinToolingVersion(version) < KotlinToolingVersion(minimum)) {
+            throw GradleException(
+                "Remex $remex needs Kotlin $minimum or newer. This project uses Kotlin $version."
+            )
+        }
+    }
+
+    // Unless a property turns it off, like the Kotlin standard library.
+    private fun Project.addStdlib() {
+        val enabled = providers.gradleProperty(STDLIB_PROPERTY).map(String::toBoolean)
+
+        if (!enabled.getOrElse(true)) {
+            return
+        }
+
+        extensions.getByType(KotlinSourceSetContainer::class.java).sourceSets
+            .matching { it.name == COMMON_MAIN_SOURCE_SET_NAME || it.name == MAIN_SOURCE_SET_NAME }
+            .configureEach { it.dependencies { api(RemexBuildConfig.STDLIB_COORDINATES) } }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -184,6 +236,10 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
         })
     }
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     private companion object {
 
         const val API_PLUGIN_CLASSPATH = "remexApiPluginClasspath"
@@ -195,6 +251,7 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
         const val LEGACY_METADATA_COMPILATION = "main"
         const val RELEASE = "release"
         const val SOURCE_POSITIONS_OPTION = "sourcePositions"
+        const val STDLIB_PROPERTY = "remex.stdlib.default.dependency"
         const val TASK_GROUP = "remex"
         const val WASI_TARGET = "wasi"
         const val WASM_TARGET_ATTRIBUTE = "org.jetbrains.kotlin.wasm.target"

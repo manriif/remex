@@ -21,46 +21,80 @@ import java.io.PrintStream
 import java.io.Serializable
 import javax.inject.Inject
 
-// Writes the API of the client services declared in one source set.
-// The compiler only analyzes here.
-// Calls to an API not generated yet fail to resolve and are ignored.
+/**
+ * Writes the client API of the client services that one source set declares. The compiler only
+ * analyzes the sources here.
+ *
+ * A call to an API that is not generated yet fails to resolve, and is ignored.
+ */
 @CacheableTask
 public abstract class RemexApiTask : DefaultTask() {
 
-    // Every source the compilation sees, without the generated API.
+    /**
+     * Every source the compilation sees, without the generated API.
+     */
     @get:InputFiles
     @get:PathSensitive(RELATIVE)
     public abstract val sources: ConfigurableFileCollection
 
-    // One entry per source set: name, source directories, refined source sets.
+    /**
+     * The source sets of the compilation, each as a [Fragment].
+     */
     @get:Input
     public abstract val fragments: ListProperty<Fragment>
 
-    // The source directories whose client services get an API.
+    /**
+     * The source directories whose client services get an API.
+     */
     @get:Input
     public abstract val apiSources: ListProperty<String>
 
+    /**
+     * The libraries that the compilation of the source set sees.
+     */
     @get:Classpath
     public abstract val libraries: ConfigurableFileCollection
 
+    /**
+     * The Kotlin compiler that analyzes the sources.
+     */
     @get:Classpath
     public abstract val compilerClasspath: ConfigurableFileCollection
 
+    /**
+     * The Remex compiler plugin, with its dependencies.
+     */
     @get:Classpath
     public abstract val pluginClasspath: ConfigurableFileCollection
 
+    /**
+     * The platform whose compiler analyzes the sources.
+     */
     @get:Input
     public abstract val platform: Property<ApiPlatform>
 
+    /**
+     * The name of the module that the compiler analyzes.
+     */
     @get:Input
     public abstract val moduleName: Property<String>
 
+    /**
+     * The directory that the API is written into.
+     */
     @get:OutputDirectory
     public abstract val output: DirectoryProperty
 
     @get:Inject
     internal abstract val workerExecutor: WorkerExecutor
 
+    /**
+     * A source set of the compilation.
+     *
+     * @property name the name of the source set
+     * @property directories the paths of its source directories
+     * @property refines the names of the source sets that it refines
+     */
     public data class Fragment(
         val name: String,
         val directories: List<String>,
@@ -81,7 +115,7 @@ public abstract class RemexApiTask : DefaultTask() {
 
         val fragments = fragmentFiles()
 
-        val files = fragments.flatMap { (_, files) ->
+        val files = fragments.flatMap { [_, files] ->
             files
         }
 
@@ -133,13 +167,13 @@ public abstract class RemexApiTask : DefaultTask() {
             }
 
             if (fragments.size > 1) {
-                val names = fragments.joinToString(",") { (fragment, _) ->
+                val names = fragments.joinToString(",") { [fragment, _] ->
                     fragment.name
                 }
 
                 add("-Xfragments=$names")
 
-                fragments.forEach { (fragment, files) ->
+                fragments.forEach { [fragment, files] ->
                     files.forEach { add("-Xfragment-sources=${fragment.name}:${it.absolutePath}") }
                     fragment.refines.forEach { add("-Xfragment-refines=${fragment.name}:$it") }
                 }
@@ -149,13 +183,19 @@ public abstract class RemexApiTask : DefaultTask() {
         }
     }
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Generation
+    ///////////////////////////////////////////////////////////////////////////
+
     internal interface GenerateParameters : WorkParameters {
 
         val compiler: Property<String>
         val arguments: ListProperty<String>
     }
 
-    // Runs the compiler by name. Only the compiler classpath knows its classes.
+    /**
+     * Runs the compiler by name. Only the compiler classpath knows its classes.
+     */
     internal abstract class Generate : WorkAction<GenerateParameters> {
 
         override fun execute() {
@@ -190,6 +230,8 @@ public abstract class RemexApiTask : DefaultTask() {
 // Utilities
 ///////////////////////////////////////////////////////////////////////////
 
+private const val CLIENT_SERVICE = "ClientService"
+
 // Whether a Kotlin file of the directory names ClientService, like the annotation of a client
 // service does.
 private fun File.declaresClientService(): Boolean = walkTopDown().any { file ->
@@ -203,5 +245,3 @@ private fun File.dropUnwritten() {
         parentFile.delete()
     }
 }
-
-private const val CLIENT_SERVICE = "ClientService"
