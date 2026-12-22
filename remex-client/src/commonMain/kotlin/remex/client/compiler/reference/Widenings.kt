@@ -147,7 +147,7 @@ private fun CollectionReferenceImpl<*>.widenedTo(shape: Shape): Any {
 
         return MapReferenceImpl(
             operand = operand,
-            key = { element -> key.readFrom(element) },
+            key = { key.readFrom(it) },
             value = { element, firstField -> value.readFrom(element, firstField) }
         )
     }
@@ -187,7 +187,7 @@ private fun FlowReferenceImpl<*>.widenedTo(shape: Shape): Any {
     val element = widened(element(SampleElement), elements.element)
     val operand = widening?.let { operand.widenedBy(it) } ?: operand
 
-    return FlowReferenceImpl(operand) { handle -> element.readFrom(handle) }
+    return FlowReferenceImpl(operand) { element.readFrom(it) }
 }
 
 private fun Operand.widenedBy(widening: Widening): Operand = Operand { block ->

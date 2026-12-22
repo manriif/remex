@@ -402,14 +402,14 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         receiver: CollectionReference<T>,
         keySelector: BlockScope<Return>.(T) -> K
     ): MapReference<K, T> =
-        associateLoop(receiver) { value -> PairReferenceImpl(keySelector(value), value) }
+        associateLoop(receiver) { PairReferenceImpl(keySelector(it), it) }
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, K, V> BlockScope<Return>.associateWith(
         receiver: CollectionReference<K>,
         valueSelector: BlockScope<Return>.(K) -> V
     ): MapReference<K, V> =
-        associateLoop(receiver) { value -> PairReferenceImpl(value, valueSelector(value)) }
+        associateLoop(receiver) { PairReferenceImpl(it, valueSelector(it)) }
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.sortedBy(

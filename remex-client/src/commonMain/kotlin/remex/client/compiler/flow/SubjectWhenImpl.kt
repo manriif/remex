@@ -173,7 +173,7 @@ internal class NullableWhenImpl<R : Any, V : ComparableReference<V>, K : Compara
         block = block,
         around = around,
         subject = subject,
-        literal = { value -> literalOf(subject, value) },
+        literal = { literalOf(subject, it) },
         within = { value, first, last ->
             value.optional.IsNotNull().impl.And(within(value, first, last))
         }

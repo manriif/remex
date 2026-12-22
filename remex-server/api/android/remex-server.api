@@ -90,9 +90,14 @@ public abstract interface class remex/server/service/ServerCaseRegistrar {
 	public abstract fun register (JLkotlin/reflect/KClass;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
 }
 
+public abstract interface class remex/server/service/ServerDependencyRegistrar {
+	public abstract fun register (Ljava/lang/String;)V
+}
+
 public abstract interface class remex/server/service/ServerEntryRegistrars {
 	public abstract fun getCases ()Lremex/server/service/ServerCaseRegistrar;
 	public abstract fun getComposites ()Lremex/server/composite/ServerCompositeRegistrar;
+	public abstract fun getDependencies ()Lremex/server/service/ServerDependencyRegistrar;
 	public abstract fun getFaults ()Lremex/server/fault/ServerFaultRegistrar;
 	public abstract fun getFunctions ()Lremex/server/function/ServerFunctionRegistrar;
 	public abstract fun getModels ()Lremex/server/service/ServerModelRegistrar;

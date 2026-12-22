@@ -9,5 +9,6 @@ internal class ServerEntryRegistrarsImpl<S>(
     override val faults: ServerFaultRegistrar<S>,
     override val composites: ServerCompositeRegistrar,
     override val cases: ServerCaseRegistrar,
-    override val models: ServerModelRegistrar
+    override val models: ServerModelRegistrar,
+    override val dependencies: ServerDependencyRegistrar
 ) : ServerEntryRegistrars<S>

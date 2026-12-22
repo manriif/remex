@@ -33,7 +33,7 @@ internal class FaultMatch<Model : Any>(
  * The stdlib faults are tried only when none of them fits, and the stdlib throwable fits any.
  */
 internal fun List<RegisteredService>.match(throwable: Throwable): FaultMatch<*> {
-    val (stdlib, own) = partition { it.id == STDLIB_SERVICE }
+    val [stdlib, own] = partition { it.id == STDLIB_SERVICE }
 
     return match(own, throwable)
         ?: match(stdlib, throwable)

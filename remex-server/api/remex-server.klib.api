@@ -35,6 +35,8 @@ abstract interface <#A: kotlin/Any?> remex.server.service/ServerEntryRegistrars 
         abstract fun <get-cases>(): remex.server.service/ServerCaseRegistrar // remex.server.service/ServerEntryRegistrars.cases.<get-cases>|<get-cases>(){}[0]
     abstract val composites // remex.server.service/ServerEntryRegistrars.composites|{}composites[0]
         abstract fun <get-composites>(): remex.server.composite/ServerCompositeRegistrar // remex.server.service/ServerEntryRegistrars.composites.<get-composites>|<get-composites>(){}[0]
+    abstract val dependencies // remex.server.service/ServerEntryRegistrars.dependencies|{}dependencies[0]
+        abstract fun <get-dependencies>(): remex.server.service/ServerDependencyRegistrar // remex.server.service/ServerEntryRegistrars.dependencies.<get-dependencies>|<get-dependencies>(){}[0]
     abstract val faults // remex.server.service/ServerEntryRegistrars.faults|{}faults[0]
         abstract fun <get-faults>(): remex.server.fault/ServerFaultRegistrar<#A> // remex.server.service/ServerEntryRegistrars.faults.<get-faults>|<get-faults>(){}[0]
     abstract val functions // remex.server.service/ServerEntryRegistrars.functions|{}functions[0]
@@ -61,6 +63,10 @@ abstract interface remex.server.function/BlockingCall { // remex.server.function
 
 abstract interface remex.server.service/ServerCaseRegistrar { // remex.server.service/ServerCaseRegistrar|null[0]
     abstract fun register(kotlin/Long, kotlin.reflect/KClass<*>, kotlin/String, kotlin.collections/List<kotlin/Long>, kotlin.collections/List<kotlin/String>) // remex.server.service/ServerCaseRegistrar.register|register(kotlin.Long;kotlin.reflect.KClass<*>;kotlin.String;kotlin.collections.List<kotlin.Long>;kotlin.collections.List<kotlin.String>){}[0]
+}
+
+abstract interface remex.server.service/ServerDependencyRegistrar { // remex.server.service/ServerDependencyRegistrar|null[0]
+    abstract fun register(kotlin/String) // remex.server.service/ServerDependencyRegistrar.register|register(kotlin.String){}[0]
 }
 
 abstract interface remex.server.service/ServerModelRegistrar { // remex.server.service/ServerModelRegistrar|null[0]

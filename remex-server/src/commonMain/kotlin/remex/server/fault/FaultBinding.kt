@@ -14,7 +14,7 @@ internal class FaultBinding<Model : Any, S>(
 
     fun bind(service: S): BoundFault = BoundFault(
         fault = fault,
-        match = { throwable -> match(service, throwable) },
+        match = { match(service, it) },
         rebuild = { model, cause -> reconstruct(service, fault.model.cast(model), cause) }
     )
 }

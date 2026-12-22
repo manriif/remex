@@ -253,7 +253,7 @@ private fun <E> CollectionReferenceImpl<E>.nestedLists(
     operand: Operand
 ): ListReference<ListReference<E>> {
     val shape = emptied()
-    return ListReferenceImpl(operand) { element -> shape.readFrom(element) }
+    return ListReferenceImpl(operand) { shape.readFrom(it) }
 }
 
 internal fun <E> CollectionReferenceImpl<E>.take(count: IntReference): ListReference<E> =

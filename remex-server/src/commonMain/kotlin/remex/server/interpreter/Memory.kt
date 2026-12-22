@@ -91,7 +91,7 @@ private fun leafBytes(leaf: RuntimeValue): Long = when (leaf) {
     is OfHandle -> OBJECT_BYTES + when (val held = leaf.value) {
         is SealedValue -> elementLeavesBytes(held.fields)
 
-        is Map<*, *> -> (held as Map<Element, Element>).entries.sumOf { (key, value) ->
+        is Map<*, *> -> (held as Map<Element, Element>).entries.sumOf { [key, value] ->
             ENTRY_BYTES + elementLeavesBytes(key) + elementLeavesBytes(value)
         }
 
@@ -144,7 +144,7 @@ internal class MemoryMeasure(private val budget: Long) {
         }
 
         count(bytes(exports.size, OBJECT_BYTES))
-        exports.forEach { export -> pending.addLast(export.value) }
+        exports.forEach { pending.addLast(it.value) }
 
         while (true) {
             visit(pending.removeLastOrNull() ?: return bytes)

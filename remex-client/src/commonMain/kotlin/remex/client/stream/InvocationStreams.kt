@@ -102,7 +102,8 @@ internal class InvocationStreams(
     override suspend fun emit(message: Reader) = emit(message.readShort(), message)
 
     // The collector, then its elements. A collector of the caller takes each element before the
-    // emit of the program returns, which fails with it, like FlowCollector.emit throws.
+    // emit of the program returns, which fails with it, like FlowCollector.emit throws. One that
+    // the server runs ahead of fails the call instead: the emit of its element returned already.
     suspend fun emit(index: Short, message: Reader) {
         @Suppress("UNCHECKED_CAST")
         val target = checkNotNull(given.collectors.getOrNull(index.toInt())) {
@@ -120,7 +121,7 @@ internal class InvocationStreams(
 
             // The flow returned to the caller fails its own collection, like a Kotlin flow. It
             // gets no element once its collection is cancelled, like one of the flow builder.
-            if (collector is DownstreamCollector) {
+            if (collector is DownstreamCollector || capacity != 0) {
                 job?.ensureActive()
                 collector.emit(value)
                 took(index, capacity)

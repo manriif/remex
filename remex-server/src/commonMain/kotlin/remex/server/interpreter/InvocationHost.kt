@@ -69,8 +69,9 @@ internal interface InvocationHost {
     fun compositeOrder(key: Long): CompositeOrder<*>
 
     /**
-     * The most specific fault that fits, among those of the namespace and of the stdlib service.
-     * Those of every service are tried for [EVERY_SERVICE], in the order of the environment.
+     * The most specific fault that fits, among those of the namespace, then of its dependencies,
+     * then of the stdlib service. Those of every service are tried for [EVERY_SERVICE], in the
+     * order of the environment.
      */
     fun match(throwable: Throwable, namespace: Short?): FaultMatch
 

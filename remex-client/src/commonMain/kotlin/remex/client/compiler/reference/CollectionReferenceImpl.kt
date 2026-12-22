@@ -30,7 +30,7 @@ internal sealed class CollectionReferenceImpl<E>(
     /**
      * The element whose handle the operand pushes, read anew wherever it is used.
      */
-    fun element(handle: Operand): E = createElement { block -> handle.emit(block) }
+    fun element(handle: Operand): E = createElement { handle.emit(it) }
 
     /**
      * The same elements, read as a flow.
@@ -154,7 +154,7 @@ internal open class MapReferenceImpl<K, V>(
     operand: Operand,
     val key: (element: ElementHandle) -> K,
     val value: (element: ElementHandle, firstField: Int) -> V
-) : CollectionReferenceImpl<Map.Entry<K, V>>(operand, { element -> entryOf(element, key, value) }),
+) : CollectionReferenceImpl<Map.Entry<K, V>>(operand, { entryOf(it, key, value) }),
     MapReference<K, V> {
 
     override val valueType: ValueType<*>

@@ -32,12 +32,14 @@ import remex.utils.concurrent.SpinLock
 
 /**
  * One connection after its handshake, with the programs installed through it.
- * The resource session is the id the server stamps the resources it keeps for this one.
+ * The resource session is the id the server stamps the resources it keeps for this one. A server
+ * that asked for binaries gets the binary of each program with its install.
  */
 internal class ClientSession private constructor(
     private val connection: ClientConnection,
     private val services: List<RegisteredService>,
     val resourceSession: Long,
+    private val binaries: Boolean,
     private val scope: CoroutineScope
 ) : AtomicCloseableScope() {
 
@@ -113,7 +115,8 @@ internal class ClientSession private constructor(
 
     /**
      * Sent once per session, before the first invocation of the program: its hash, so a server
-     * that knows it runs it without its binary crossing again.
+     * that knows it runs it without its binary crossing again. A server that asked for binaries
+     * holds no program, so the binary goes at once, and saves the round trip of a miss.
      */
     suspend fun install(program: CompiledProgram<*, *, *>) {
         val identifier = program.identifier
@@ -127,7 +130,13 @@ internal class ClientSession private constructor(
                 send {
                     MessageKind.encode(Install)
                     writeShort(identifier)
-                    writeByteArray(program.hash)
+                    writeBoolean(binaries)
+
+                    if (binaries) {
+                        RemexBinary.encode(program.binary)
+                    } else {
+                        writeByteArray(program.hash)
+                    }
                 }
             }
 
@@ -283,7 +292,7 @@ internal class ClientSession private constructor(
         ): ClientSession {
             val connection = transport.connect()
 
-            val resourceSession = try {
+            val [resourceSession, binaries] = try {
                 connection.send { handshake(services) }
                 accept(connection.receive(), services)
             } catch (cause: Throwable) {
@@ -291,7 +300,13 @@ internal class ClientSession private constructor(
                 throw cause
             }
 
-            val session = ClientSession(connection, services, resourceSession, coroutineScope)
+            val session = ClientSession(
+                connection = connection,
+                services = services,
+                resourceSession = resourceSession,
+                binaries = binaries,
+                scope = coroutineScope
+            )
 
             // The loop only hands each message to the execution that waits for it, so it runs
             // wherever the connection gives the message, without a dispatch of its own.
@@ -338,14 +353,18 @@ internal class ClientSession private constructor(
             }
         }
 
-        // The resource session of an accepted connection.
-        private fun accept(message: Reader, services: List<RegisteredService>): Long {
+        // The resource session of an accepted connection, then whether its server asked for the
+        // binary of each program with its install.
+        private fun accept(
+            message: Reader,
+            services: List<RegisteredService>
+        ): Pair<Long, Boolean> {
             if (!message.readBoolean()) {
                 val reason = services.reason(Refusal.decode(message))
                 error("The server refused the connection: $reason")
             }
 
-            return message.readLong()
+            return message.readLong() to message.readBoolean()
         }
 
         // The server tells an entry by its place, this side names it.

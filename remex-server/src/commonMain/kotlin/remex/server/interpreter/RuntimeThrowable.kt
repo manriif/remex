@@ -84,8 +84,8 @@ internal sealed class RuntimeThrowable {
 
     /**
      * A Kotlin throwable, from a service function, an instruction or the close of a resource.
-     * Cancellation is no fault. The faults of the called service are tried with the stdlib ones,
-     * once. The close of a resource names [EVERY_SERVICE].
+     * Cancellation is no fault. The faults of the called service are tried with those of its
+     * dependencies and the stdlib ones, once. The close of a resource names [EVERY_SERVICE].
      */
     class Kotlin(
         override val throwable: Throwable,
@@ -141,11 +141,11 @@ internal class FaultMatch(
  */
 internal fun List<RegisteredFault<*>>.match(throwable: Throwable, bound: BoundFaults): FaultMatch? {
     val matches = mapNotNull { fault ->
-        bound.of(fault)?.match(throwable)?.let { model -> refine(fault, model, bound) }
+        bound.of(fault)?.match(throwable)?.let { refine(fault, it, bound) }
     }
 
     return matches.firstOrNull { match ->
-        matches.none { other -> other.fault !== match.fault && other.fault.isA(match.fault) }
+        matches.none { it.fault !== match.fault && it.fault.isA(match.fault) }
     }
 }
 

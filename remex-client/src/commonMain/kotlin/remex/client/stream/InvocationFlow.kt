@@ -13,4 +13,4 @@ import remex.utils.flow.uncheckedFlow
  */
 @RemexGeneratedApi
 public fun <T> invocationFlow(call: suspend (FlowCollector<T>) -> Unit): Flow<T> =
-    uncheckedFlow { collector -> call(DownstreamCollector(collector)) }
+    uncheckedFlow { call(DownstreamCollector(it)) }

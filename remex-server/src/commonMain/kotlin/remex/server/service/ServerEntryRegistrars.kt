@@ -7,7 +7,7 @@ import remex.server.function.ServerFunctionRegistrar
 
 /**
  * The registrars that a server service fills with its entries: its functions, faults, composites,
- * cases and models.
+ * cases, models and dependencies.
  */
 @RemexGeneratedApi
 public interface ServerEntryRegistrars<Service> {
@@ -36,4 +36,9 @@ public interface ServerEntryRegistrars<Service> {
      * The registrar of the fields of the models the service crosses.
      */
     public val models: ServerModelRegistrar
+
+    /**
+     * The registrar of the services the service depends on.
+     */
+    public val dependencies: ServerDependencyRegistrar
 }

@@ -289,7 +289,7 @@ internal fun <E> listOfElements(first: E, rest: List<E>): ListReference<E> {
     val size = elements.size.toShortChecking { "Reached the maximum number of elements" }
 
     val operand = Operand { block ->
-        elements.forEach { element -> pushElement(block, element) }
+        elements.forEach { pushElement(block, it) }
         block.addInstruction(CreateListInstruction(size, fields))
     }
 
@@ -314,7 +314,7 @@ private fun Any?.elementOf(): ElementHandle {
  * No elements yet. Each is built like the shape, which is known once the first one is added.
  */
 internal fun <E> emptyShaped(shape: () -> E): ListReferenceImpl<E> =
-    ListReferenceImpl(EmptyListOperand) { element -> shape().readFrom(element) }
+    ListReferenceImpl(EmptyListOperand) { shape().readFrom(it) }
 
 /**
  * No elements, built like these ones.
@@ -352,7 +352,7 @@ internal fun <E> FlowReference<E>.toList(): ListReference<E> {
  * No elements. The adapter builds the ones a mutable copy may get later.
  */
 internal fun <T, E> emptyList(adapter: Adapter<T, E>): ListReferenceImpl<E> =
-    ListReferenceImpl(EmptyListOperand) { element -> pulled(adapter, element) }
+    ListReferenceImpl(EmptyListOperand) { pulled(adapter, it) }
 
 internal fun <T, E> emptySet(adapter: Adapter<T, E>): SetReferenceImpl<E> =
     emptyList(adapter).let { it.set(it.listOperand(ToSetInstruction)) }
@@ -369,7 +369,7 @@ internal fun <KT, K, VT, V> emptyMap(
     value: Adapter<VT, V>
 ): MapReferenceImpl<K, V> = MapReferenceImpl(
     operand = EmptyMapOperand,
-    key = { element -> pulled(key, element) },
+    key = { pulled(key, it) },
     value = { element, firstField -> pulled(value, element, firstField) }
 )
 
@@ -496,13 +496,13 @@ internal fun <K, V> mapOfEntries(pairs: List<PairReference<K, V>>): MapReference
     val keys = shapeOf(pairs.map { it.impl.first })
     val values = shapeOf(pairs.map { it.impl.second })
     val entries = pairs.map { it.impl.first.inShapeOf(keys) to it.impl.second.inShapeOf(values) }
-    val (firstKey, firstValue) = entries.first()
+    val [firstKey, firstValue] = entries.first()
     val keyFields = leavesOf(firstKey).size.toShortChecking { FIELD_LIMIT }
     val valueFields = leavesOf(firstValue).size.toShortChecking { FIELD_LIMIT }
     val size = entries.size.toShortChecking { "Reached the maximum number of entries" }
 
     val operand = Operand { block ->
-        entries.forEach { (key, value) ->
+        entries.forEach { [key, value] ->
             (leavesOf(key) + leavesOf(value)).asReversed().forEach { it.operand.emit(block) }
         }
 
@@ -511,7 +511,7 @@ internal fun <K, V> mapOfEntries(pairs: List<PairReference<K, V>>): MapReference
 
     return MapReferenceImpl(
         operand = operand,
-        key = { element -> firstKey.readFrom(element) },
+        key = { firstKey.readFrom(it) },
         value = { element, firstField -> firstValue.readFrom(element, firstField) }
     )
 }
@@ -529,11 +529,11 @@ internal fun <K, V> MapReferenceImpl<K, V>.containsValue(value: V): BooleanRefer
     val shaped = shapedValue(value)
     val valueFields = leavesOf(shaped).size.toShortChecking { FIELD_LIMIT }
 
-    return BuiltinType.Boolean(Operand { block ->
+    return BuiltinType.Boolean { block ->
         operand.emit(block)
         pushElement(block, shaped)
         block.addInstruction(ContainsValueMapInstruction(valueFields))
-    })
+    }
 }
 
 // Views of the map, which later changes of the map reach. Each use views the same map, so a
@@ -555,7 +555,7 @@ internal val <K, V> MapReferenceImpl<K, V>.entryView: SetReference<Map.Entry<K, 
  */
 internal val <K, V> MutableMapReferenceImpl<K, V>.mutableEntryView:
     SetReferenceImpl<MutableEntryReference<K, V>>
-    get() = SetReferenceImpl(operand) { element -> mutableEntryOf(element) }
+    get() = SetReferenceImpl(operand) { mutableEntryOf(it) }
 
 /**
  * A new list of the entries as pairs, like Kotlin's toList.
@@ -575,7 +575,7 @@ internal fun <K, V> CollectionReferenceImpl<PairReference<K, V>>.toMap(): MapRef
 
     return MapReferenceImpl(
         operand = listOperand(ToMapInstruction(keyFields)),
-        key = { element -> sample.first.readFrom(element) },
+        key = { sample.first.readFrom(it) },
         value = { element, firstField -> sample.second.readFrom(element, firstField) }
     )
 }
@@ -624,7 +624,7 @@ private fun <K, V> MapReferenceImpl<K, V>.reading(operand: Operand): MapReferenc
 internal fun <K, V> MutableMapReferenceImpl<K, V>.mutableEntries(
 ): MutableSetReferenceImpl<MutableEntryReference<K, V>> {
     val entries = entries()
-    return MutableSetReferenceImpl(entries.operand) { element -> mutableEntryOf(element) }
+    return MutableSetReferenceImpl(entries.operand) { mutableEntryOf(it) }
 }
 
 // The key read from the entry, the value from the map.
@@ -726,7 +726,7 @@ private fun <K, V> MapReferenceImpl<K, V>.entryOperand(
 
 // The value the handle holds, or null when it is null.
 private fun <V> MapReferenceImpl<*, V>.valueOf(handle: Operand): OptionalReference<V> =
-    readOrNull(handle, value({ block -> handle.emit(block) }, 0))
+    readOrNull(handle, value({ handle.emit(it) }, 0))
 
 ///////////////////////////////////////////////////////////////////////////
 // Text
@@ -779,11 +779,11 @@ private fun <E> CollectionReferenceImpl<E>.texts(): ListReference<StringReferenc
         block.addInstruction(LtComparisonOperationInstruction)
         block.addInstruction { IfFalseJumpInstruction(end.index) }
 
-        val element = listed.element(Operand { inner ->
+        val element = listed.element { inner ->
             list.emit(inner)
             index.emit(inner)
             inner.addInstruction(GetOperationInstruction)
-        })
+        }
 
         texts.emit(block)
         textOf(element).impl.operand.emit(block)

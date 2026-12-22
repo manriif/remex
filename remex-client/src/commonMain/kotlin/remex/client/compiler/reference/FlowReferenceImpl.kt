@@ -57,7 +57,7 @@ internal class FlowReferenceImpl<E>(
             val flow = IterationFlow(loopBlock)
             loopBlock.addInstruction { ToJumpInstruction(flow.conditionLabel.index) }
 
-            flow.applyBody { loop -> body(loop, element) }
+            flow.applyBody { body(it, element) }
 
             flow.applyCondition {
                 loopBlock.addInstruction {

@@ -79,19 +79,19 @@ public interface MapFunctions : StdlibClientServiceInlines {
     override fun <Return, K, V> BlockScope<Return>.filterNot(
         receiver: MapReference<K, V>,
         predicate: BlockScope<Return>.(Map.Entry<K, V>) -> BooleanReference
-    ): MapReference<K, V> = filterMapLoop(receiver) { entry -> predicate(entry).Not() }
+    ): MapReference<K, V> = filterMapLoop(receiver) { predicate(it).Not() }
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, K, V> BlockScope<Return>.filterKeys(
         receiver: MapReference<K, V>,
         predicate: BlockScope<Return>.(K) -> BooleanReference
-    ): MapReference<K, V> = filterMapLoop(receiver) { entry -> predicate(entry.key) }
+    ): MapReference<K, V> = filterMapLoop(receiver) { predicate(it.key) }
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, K, V> BlockScope<Return>.filterValues(
         receiver: MapReference<K, V>,
         predicate: BlockScope<Return>.(V) -> BooleanReference
-    ): MapReference<K, V> = filterMapLoop(receiver) { entry -> predicate(entry.value) }
+    ): MapReference<K, V> = filterMapLoop(receiver) { predicate(it.value) }
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, K, V> BlockScope<Return>.any(
@@ -195,7 +195,7 @@ public interface MapFunctions : StdlibClientServiceInlines {
         destination: M,
         predicate: BlockScope<Return>.(Map.Entry<K, V>) -> BooleanReference
     ): M where M : MutableMapReference<in K, in V> =
-        filterTo(receiver, destination) { entry -> predicate(entry).Not() }
+        filterTo(receiver, destination) { predicate(it).Not() }
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, K, V, R, C> BlockScope<Return>.mapTo(

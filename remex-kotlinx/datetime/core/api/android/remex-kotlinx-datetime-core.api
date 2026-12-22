@@ -1,0 +1,548 @@
+public final class remex/kotlinx/datetime/DateTimeArithmeticException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/kotlinx/datetime/DateTimeArithmeticException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/kotlinx/datetime/DateTimeArithmeticException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/kotlinx/datetime/DateTimeArithmeticException$Reference;)Lremex/kotlinx/datetime/DateTimeArithmeticException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/DateTimeArithmeticException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/DateTimeArithmeticException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/DateTimeArithmeticException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/DateTimeArithmeticException;)V
+}
+
+public final class remex/kotlinx/datetime/DateTimeArithmeticException$Reference : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+}
+
+public final class remex/kotlinx/datetime/DateTimePeriodMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/DateTimePeriodMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/DateTimePeriod;)Lremex/kotlinx/datetime/DateTimePeriodParts;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap (Lremex/kotlinx/datetime/DateTimePeriodParts;)Lkotlinx/datetime/DateTimePeriod;
+}
+
+public final class remex/kotlinx/datetime/DateTimePeriodParts {
+	public static final field Companion Lremex/kotlinx/datetime/DateTimePeriodParts$Companion;
+	public fun <init> (IIIIIII)V
+	public final fun getDays ()I
+	public final fun getHours ()I
+	public final fun getMinutes ()I
+	public final fun getMonths ()I
+	public final fun getNanoseconds ()I
+	public final fun getSeconds ()I
+	public final fun getYears ()I
+}
+
+public final class remex/kotlinx/datetime/DateTimePeriodParts$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/kotlinx/datetime/DateTimePeriodParts$Reference;)Lremex/kotlinx/datetime/DateTimePeriodParts$Reference;
+	public final fun invoke (Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;)Lremex/kotlinx/datetime/DateTimePeriodParts$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/DateTimePeriodParts;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/DateTimePeriodParts;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/DateTimePeriodParts;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/DateTimePeriodParts;)V
+}
+
+public final class remex/kotlinx/datetime/DateTimePeriodParts$Reference : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
+	public final fun getDays ()Lremex/reference/IntReference;
+	public final fun getHours ()Lremex/reference/IntReference;
+	public final fun getMinutes ()Lremex/reference/IntReference;
+	public final fun getMonths ()Lremex/reference/IntReference;
+	public final fun getNanoseconds ()Lremex/reference/IntReference;
+	public final fun getSeconds ()Lremex/reference/IntReference;
+	public final fun getYears ()Lremex/reference/IntReference;
+}
+
+public final class remex/kotlinx/datetime/DateTimeUnitMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/DateTimeUnitMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/DateTimeUnit;)Lremex/kotlinx/datetime/DateTimeUnitParts;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap (Lremex/kotlinx/datetime/DateTimeUnitParts;)Lkotlinx/datetime/DateTimeUnit;
+}
+
+public final class remex/kotlinx/datetime/DateTimeUnitParts {
+	public static final field Companion Lremex/kotlinx/datetime/DateTimeUnitParts$Companion;
+	public fun <init> (IIJ)V
+	public final fun getDays ()I
+	public final fun getMonths ()I
+	public final fun getNanoseconds ()J
+}
+
+public final class remex/kotlinx/datetime/DateTimeUnitParts$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/kotlinx/datetime/DateTimeUnitParts$Reference;)Lremex/kotlinx/datetime/DateTimeUnitParts$Reference;
+	public final fun invoke (Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/LongReference;)Lremex/kotlinx/datetime/DateTimeUnitParts$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/DateTimeUnitParts;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/DateTimeUnitParts;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/DateTimeUnitParts;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/DateTimeUnitParts;)V
+}
+
+public final class remex/kotlinx/datetime/DateTimeUnitParts$Reference : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/LongReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
+	public final fun getDays ()Lremex/reference/IntReference;
+	public final fun getMonths ()Lremex/reference/IntReference;
+	public final fun getNanoseconds ()Lremex/reference/LongReference;
+}
+
+public abstract interface class remex/kotlinx/datetime/DatetimeFaults : remex/kotlinx/datetime/DatetimeService$Faults {
+	public fun dateTimeArithmeticException (Ljava/lang/Throwable;)Lremex/kotlinx/datetime/DateTimeArithmeticException;
+	public synthetic fun dateTimeArithmeticException (Lremex/kotlinx/datetime/DateTimeArithmeticException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun dateTimeArithmeticException (Lremex/kotlinx/datetime/DateTimeArithmeticException;Ljava/lang/Throwable;)Lkotlinx/datetime/DateTimeArithmeticException;
+	public fun illegalTimeZoneException (Ljava/lang/Throwable;)Lremex/kotlinx/datetime/IllegalTimeZoneException;
+	public synthetic fun illegalTimeZoneException (Lremex/kotlinx/datetime/IllegalTimeZoneException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun illegalTimeZoneException (Lremex/kotlinx/datetime/IllegalTimeZoneException;Ljava/lang/Throwable;)Lkotlinx/datetime/IllegalTimeZoneException;
+}
+
+public final class remex/kotlinx/datetime/DatetimeFaults$DefaultImpls {
+	public static fun dateTimeArithmeticException (Lremex/kotlinx/datetime/DatetimeFaults;Ljava/lang/Throwable;)Lremex/kotlinx/datetime/DateTimeArithmeticException;
+	public static fun dateTimeArithmeticException (Lremex/kotlinx/datetime/DatetimeFaults;Lremex/kotlinx/datetime/DateTimeArithmeticException;Ljava/lang/Throwable;)Lkotlinx/datetime/DateTimeArithmeticException;
+	public static fun illegalTimeZoneException (Lremex/kotlinx/datetime/DatetimeFaults;Ljava/lang/Throwable;)Lremex/kotlinx/datetime/IllegalTimeZoneException;
+	public static fun illegalTimeZoneException (Lremex/kotlinx/datetime/DatetimeFaults;Lremex/kotlinx/datetime/IllegalTimeZoneException;Ljava/lang/Throwable;)Lkotlinx/datetime/IllegalTimeZoneException;
+}
+
+public abstract interface class remex/kotlinx/datetime/DatetimeService {
+	public abstract fun DatePeriod (III)Lkotlinx/datetime/DatePeriod;
+	public static synthetic fun DatePeriod$default (Lremex/kotlinx/datetime/DatetimeService;IIIILjava/lang/Object;)Lkotlinx/datetime/DatePeriod;
+	public abstract fun DateTimePeriod (IIIIIIJ)Lkotlinx/datetime/DateTimePeriod;
+	public static synthetic fun DateTimePeriod$default (Lremex/kotlinx/datetime/DatetimeService;IIIIIIJILjava/lang/Object;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun DayOfWeek (I)Lkotlinx/datetime/DayOfWeek;
+	public abstract fun FixedOffsetTimeZone (Lkotlinx/datetime/UtcOffset;)Lkotlinx/datetime/FixedOffsetTimeZone;
+	public abstract fun LocalDate (III)Lkotlinx/datetime/LocalDate;
+	public abstract fun LocalDate (ILkotlinx/datetime/Month;I)Lkotlinx/datetime/LocalDate;
+	public abstract fun LocalDateTime (IIIIIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun LocalDateTime (ILkotlinx/datetime/Month;IIIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun LocalDateTime (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalTime;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun LocalDateTime$default (Lremex/kotlinx/datetime/DatetimeService;IIIIIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun LocalDateTime$default (Lremex/kotlinx/datetime/DatetimeService;ILkotlinx/datetime/Month;IIIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun LocalIsoWeekDate (III)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun LocalIsoWeekDate (IILkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun LocalTime (IIII)Lkotlinx/datetime/LocalTime;
+	public static synthetic fun LocalTime$default (Lremex/kotlinx/datetime/DatetimeService;IIIIILjava/lang/Object;)Lkotlinx/datetime/LocalTime;
+	public abstract fun Month (I)Lkotlinx/datetime/Month;
+	public abstract fun UtcOffset (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)Lkotlinx/datetime/UtcOffset;
+	public static synthetic fun UtcOffset$default (Lremex/kotlinx/datetime/DatetimeService;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun YearMonth (II)Lkotlinx/datetime/YearMonth;
+	public abstract fun YearMonth (ILkotlinx/datetime/Month;)Lkotlinx/datetime/YearMonth;
+	public abstract fun asTimeZone (Lkotlinx/datetime/UtcOffset;)Lkotlinx/datetime/FixedOffsetTimeZone;
+	public abstract fun atDate (Lkotlinx/datetime/LocalTime;III)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun atDate (Lkotlinx/datetime/LocalTime;ILkotlinx/datetime/Month;I)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun atDate (Lkotlinx/datetime/LocalTime;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun atStartOfDayIn (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/TimeZone;)Lkotlin/time/Instant;
+	public abstract fun atTime (Lkotlinx/datetime/LocalDate;IIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun atTime (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalTime;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun atTime$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalDate;IIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun availableZoneIds (Lkotlinx/datetime/TimeZoneContext$System;)Ljava/util/Set;
+	public abstract fun currentTimeZone (Lkotlinx/datetime/TimeZoneContext$System;)Lkotlinx/datetime/TimeZone;
+	public abstract fun currentTimeZoneId (Lkotlinx/datetime/TimeZoneContext$System;)Ljava/lang/String;
+	public abstract fun daysUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)I
+	public abstract fun daysUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
+	public static synthetic fun daysUntil$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)I
+	public abstract fun format (Lkotlinx/datetime/LocalDate;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun format (Lkotlinx/datetime/LocalDateTime;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun format (Lkotlinx/datetime/LocalTime;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun format (Lkotlinx/datetime/YearMonth;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun fromEpochDays (Lkotlinx/datetime/LocalDate$Companion;I)Lkotlinx/datetime/LocalDate;
+	public abstract fun fromEpochDays (Lkotlinx/datetime/LocalDate$Companion;J)Lkotlinx/datetime/LocalDate;
+	public abstract fun fromMillisecondOfDay (Lkotlinx/datetime/LocalTime$Companion;I)Lkotlinx/datetime/LocalTime;
+	public abstract fun fromNanosecondOfDay (Lkotlinx/datetime/LocalTime$Companion;J)Lkotlinx/datetime/LocalTime;
+	public abstract fun fromSecondOfDay (Lkotlinx/datetime/LocalTime$Companion;I)Lkotlinx/datetime/LocalTime;
+	public abstract fun get (Lkotlinx/datetime/TimeZoneContext$System;Ljava/lang/String;)Lkotlinx/datetime/TimeZone;
+	public abstract fun getDate (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/LocalDate;
+	public abstract fun getDay (Lkotlinx/datetime/LocalDate;)I
+	public abstract fun getDay (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun getDayOfWeek (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DayOfWeek;
+	public abstract fun getDayOfWeek (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/DayOfWeek;
+	public abstract fun getDayOfWeek (Lkotlinx/datetime/LocalIsoWeekDate;)Lkotlinx/datetime/DayOfWeek;
+	public abstract fun getDayOfYear (Lkotlinx/datetime/LocalDate;)I
+	public abstract fun getDayOfYear (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun getDays (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun getDays (Lkotlinx/datetime/DateTimeUnit$DayBased;)I
+	public abstract fun getDuration-5sfh64U (Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public abstract fun getFirstDay (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/LocalDate;
+	public abstract fun getHour (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun getHour (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun getHours (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun getId (Lkotlinx/datetime/TimeZone;)Ljava/lang/String;
+	public abstract fun getIsoDayNumber (Lkotlinx/datetime/DayOfWeek;)I
+	public abstract fun getIsoWeekNumber (Lkotlinx/datetime/LocalIsoWeekDate;)I
+	public abstract fun getIsoWeekYear (Lkotlinx/datetime/LocalIsoWeekDate;)I
+	public abstract fun getLastDay (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/LocalDate;
+	public abstract fun getMinute (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun getMinute (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun getMinutes (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun getMonth (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/Month;
+	public abstract fun getMonth (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/Month;
+	public abstract fun getMonth (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/Month;
+	public abstract fun getMonths (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun getMonths (Lkotlinx/datetime/DateTimeUnit$MonthBased;)I
+	public abstract fun getNanosecond (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun getNanosecond (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun getNanoseconds (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun getNanoseconds (Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public abstract fun getNumber (Lkotlinx/datetime/Month;)I
+	public abstract fun getNumberOfDays (Lkotlinx/datetime/YearMonth;)I
+	public abstract fun getOffset (Lkotlinx/datetime/FixedOffsetTimeZone;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun getOrNull (Lkotlinx/datetime/TimeZoneContext$System;Ljava/lang/String;)Lkotlinx/datetime/TimeZone;
+	public abstract fun getSecond (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun getSecond (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun getSeconds (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun getTime (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/LocalTime;
+	public abstract fun getTotalSeconds (Lkotlinx/datetime/UtcOffset;)I
+	public abstract fun getYear (Lkotlinx/datetime/LocalDate;)I
+	public abstract fun getYear (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun getYear (Lkotlinx/datetime/YearMonth;)I
+	public abstract fun getYearMonth (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/YearMonth;
+	public abstract fun getYears (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun minus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public abstract fun minus (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)J
+	public abstract fun minus (Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlinx/datetime/LocalDate;ILkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public abstract fun minus (Lkotlinx/datetime/LocalDate;JLkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public abstract fun minus (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DatePeriod;)Lkotlinx/datetime/LocalDate;
+	public abstract fun minus (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DatePeriod;
+	public abstract fun minus (Lkotlinx/datetime/YearMonth;ILkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public abstract fun minus (Lkotlinx/datetime/YearMonth;JLkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public static synthetic fun minus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun minus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun minus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)J
+	public static synthetic fun minus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public abstract fun minusMonth (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public abstract fun minusYear (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public abstract fun monthsUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)I
+	public abstract fun monthsUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
+	public abstract fun monthsUntil (Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/YearMonth;)I
+	public static synthetic fun monthsUntil$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)I
+	public abstract fun next (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public abstract fun nextOrSame (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public abstract fun offsetAt (Lkotlinx/datetime/TimeZone;Lkotlin/time/Instant;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun offsetIn (Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun onDay (Lkotlinx/datetime/YearMonth;I)Lkotlinx/datetime/LocalDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalDate$Companion;III)Lkotlinx/datetime/LocalDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalDate$Companion;ILkotlinx/datetime/Month;I)Lkotlinx/datetime/LocalDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalDateTime$Companion;IIIIIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun orNull (Lkotlinx/datetime/LocalDateTime$Companion;ILkotlinx/datetime/Month;IIIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun orNull (Lkotlinx/datetime/LocalIsoWeekDate$Companion;III)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalIsoWeekDate$Companion;IILkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalTime$Companion;IIII)Lkotlinx/datetime/LocalTime;
+	public abstract fun orNull (Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun orNull (Lkotlinx/datetime/YearMonth$Companion;II)Lkotlinx/datetime/YearMonth;
+	public abstract fun orNull (Lkotlinx/datetime/YearMonth$Companion;ILkotlinx/datetime/Month;)Lkotlinx/datetime/YearMonth;
+	public static synthetic fun orNull$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalDateTime$Companion;IIIIIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun orNull$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalDateTime$Companion;ILkotlinx/datetime/Month;IIIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun orNull$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalTime$Companion;IIIIILjava/lang/Object;)Lkotlinx/datetime/LocalTime;
+	public static synthetic fun orNull$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun parse (Lkotlinx/datetime/DatePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DatePeriod;
+	public abstract fun parse (Lkotlinx/datetime/DateTimePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun parse (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public abstract fun parse (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public abstract fun parse (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun parse (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun parse (Lkotlinx/datetime/LocalIsoWeekDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun parse (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public abstract fun parse (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public abstract fun parse (Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/String;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun parse (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public abstract fun parse (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public abstract fun parseOrNull (Lkotlinx/datetime/DatePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DatePeriod;
+	public abstract fun parseOrNull (Lkotlinx/datetime/DateTimePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalIsoWeekDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public abstract fun parseOrNull (Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/String;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun parseOrNull (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public abstract fun parseOrNull (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public abstract fun periodFrom (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun periodFrom (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DatePeriod;
+	public static synthetic fun periodFrom$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun periodUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun periodUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DatePeriod;
+	public static synthetic fun periodUntil$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun plus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlinx/datetime/LocalDate;ILkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public abstract fun plus (Lkotlinx/datetime/LocalDate;JLkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public abstract fun plus (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DatePeriod;)Lkotlinx/datetime/LocalDate;
+	public abstract fun plus (Lkotlinx/datetime/YearMonth;ILkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public abstract fun plus (Lkotlinx/datetime/YearMonth;JLkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public static synthetic fun plus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun plus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun plus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public abstract fun plusMonth (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public abstract fun plusYear (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public abstract fun previous (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public abstract fun previousOrSame (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public abstract fun standardOffsetAt (Lkotlinx/datetime/TimeZone;Lkotlin/time/Instant;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun times (Lkotlinx/datetime/DateTimeUnit$DayBased;I)Lkotlinx/datetime/DateTimeUnit$DayBased;
+	public abstract fun times (Lkotlinx/datetime/DateTimeUnit$MonthBased;I)Lkotlinx/datetime/DateTimeUnit$MonthBased;
+	public abstract fun times (Lkotlinx/datetime/DateTimeUnit$TimeBased;I)Lkotlinx/datetime/DateTimeUnit$TimeBased;
+	public abstract fun times (Lkotlinx/datetime/DateTimeUnit;I)Lkotlinx/datetime/DateTimeUnit;
+	public abstract fun toDateTimePeriod-LRDsOJo (J)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun toEpochDays (Lkotlinx/datetime/LocalDate;)J
+	public abstract fun toInstant (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/FixedOffsetTimeZone;)Lkotlin/time/Instant;
+	public abstract fun toInstant (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;Lkotlinx/datetime/UtcOffset;)Lkotlin/time/Instant;
+	public abstract fun toInstant (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/UtcOffset;)Lkotlin/time/Instant;
+	public static synthetic fun toInstant$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;Lkotlinx/datetime/UtcOffset;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public abstract fun toLocalDate (Lkotlinx/datetime/LocalIsoWeekDate;)Lkotlinx/datetime/LocalDate;
+	public abstract fun toLocalDateTime (Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun toLocalIsoWeekDate (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun toMillisecondOfDay (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun toNanosecondOfDay (Lkotlinx/datetime/LocalTime;)J
+	public abstract fun toSecondOfDay (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun todayIn (Lkotlin/time/Clock$System;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/LocalDate;
+	public abstract fun until (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public abstract fun until (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)J
+	public abstract fun until (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DateTimeUnit$DateBased;)J
+	public abstract fun until (Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/DateTimeUnit$MonthBased;)J
+	public static synthetic fun until$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)J
+	public abstract fun yearsUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)I
+	public abstract fun yearsUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
+	public abstract fun yearsUntil (Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/YearMonth;)I
+	public static synthetic fun yearsUntil$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)I
+}
+
+public final class remex/kotlinx/datetime/DatetimeService$DefaultImpls {
+	public static synthetic fun DatePeriod$default (Lremex/kotlinx/datetime/DatetimeService;IIIILjava/lang/Object;)Lkotlinx/datetime/DatePeriod;
+	public static synthetic fun DateTimePeriod$default (Lremex/kotlinx/datetime/DatetimeService;IIIIIIJILjava/lang/Object;)Lkotlinx/datetime/DateTimePeriod;
+	public static synthetic fun LocalDateTime$default (Lremex/kotlinx/datetime/DatetimeService;IIIIIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun LocalDateTime$default (Lremex/kotlinx/datetime/DatetimeService;ILkotlinx/datetime/Month;IIIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun LocalTime$default (Lremex/kotlinx/datetime/DatetimeService;IIIIILjava/lang/Object;)Lkotlinx/datetime/LocalTime;
+	public static synthetic fun UtcOffset$default (Lremex/kotlinx/datetime/DatetimeService;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lkotlinx/datetime/UtcOffset;
+	public static synthetic fun atTime$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalDate;IIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun daysUntil$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)I
+	public static synthetic fun minus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun minus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun minus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)J
+	public static synthetic fun minus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun monthsUntil$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)I
+	public static synthetic fun orNull$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalDateTime$Companion;IIIIIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun orNull$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalDateTime$Companion;ILkotlinx/datetime/Month;IIIIIILjava/lang/Object;)Lkotlinx/datetime/LocalDateTime;
+	public static synthetic fun orNull$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalTime$Companion;IIIIILjava/lang/Object;)Lkotlinx/datetime/LocalTime;
+	public static synthetic fun orNull$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;ILjava/lang/Object;)Lkotlinx/datetime/UtcOffset;
+	public static synthetic fun periodFrom$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlinx/datetime/DateTimePeriod;
+	public static synthetic fun periodUntil$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlinx/datetime/DateTimePeriod;
+	public static synthetic fun plus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun plus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun plus$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun toInstant$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;Lkotlinx/datetime/UtcOffset;ILjava/lang/Object;)Lkotlin/time/Instant;
+	public static synthetic fun until$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)J
+	public static synthetic fun yearsUntil$default (Lremex/kotlinx/datetime/DatetimeService;Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;ILjava/lang/Object;)I
+}
+
+public final class remex/kotlinx/datetime/DatetimeService$Defaults {
+	public static final field INSTANCE Lremex/kotlinx/datetime/DatetimeService$Defaults;
+	public final fun DatePeriodc5e63118Days (II)I
+	public final fun DatePeriodc5e63118Months (I)I
+	public final fun DatePeriodc5e63118Years ()I
+	public final fun DateTimePeriod81489a60Days (II)I
+	public final fun DateTimePeriod81489a60Hours (III)I
+	public final fun DateTimePeriod81489a60Minutes (IIII)I
+	public final fun DateTimePeriod81489a60Months (I)I
+	public final fun DateTimePeriod81489a60Nanoseconds (IIIIII)J
+	public final fun DateTimePeriod81489a60Seconds (IIIII)I
+	public final fun DateTimePeriod81489a60Years ()I
+	public final fun LocalDateTime74aa9904Nanosecond (ILkotlinx/datetime/Month;IIII)I
+	public final fun LocalDateTime74aa9904Second (ILkotlinx/datetime/Month;III)I
+	public final fun LocalDateTimed6344fd1Nanosecond (IIIIII)I
+	public final fun LocalDateTimed6344fd1Second (IIIII)I
+	public final fun LocalTime34570754Nanosecond (III)I
+	public final fun LocalTime34570754Second (II)I
+	public final fun UtcOffsetf36d1478Hours ()Ljava/lang/Integer;
+	public final fun UtcOffsetf36d1478Minutes (Ljava/lang/Integer;)Ljava/lang/Integer;
+	public final fun UtcOffsetf36d1478Seconds (Ljava/lang/Integer;Ljava/lang/Integer;)Ljava/lang/Integer;
+	public final fun atTimef919d233Nanosecond (Lkotlinx/datetime/LocalDate;III)I
+	public final fun atTimef919d233Second (Lkotlinx/datetime/LocalDate;II)I
+	public final fun daysUntile36a9d34OnTransition (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun minus8c40d974OnTransition (Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun minusc85a3630OnTransition (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun minusfa0eb2a1OnTransition (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun minusfae391e4OnTransition (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun monthsUntil44aebbb9OnTransition (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun orNull15fdf937Nanosecond (III)I
+	public final fun orNull15fdf937Second (II)I
+	public final fun orNulla13e6e90Nanosecond (ILkotlinx/datetime/Month;IIII)I
+	public final fun orNulla13e6e90Second (ILkotlinx/datetime/Month;III)I
+	public final fun orNullbd7eb3bdNanosecond (IIIIII)I
+	public final fun orNullbd7eb3bdSecond (IIIII)I
+	public final fun orNulle092a3e6Hours ()Ljava/lang/Integer;
+	public final fun orNulle092a3e6Minutes (Ljava/lang/Integer;)Ljava/lang/Integer;
+	public final fun orNulle092a3e6Seconds (Ljava/lang/Integer;Ljava/lang/Integer;)Ljava/lang/Integer;
+	public final fun periodFromef9e47dfOnTransition (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun periodUntil6197b036OnTransition (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun plus2478358dOnTransition (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun plus8b91e550OnTransition (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun plusbda848eeOnTransition (Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun toInstant755bbf34UtcOffset (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlinx/datetime/UtcOffset;
+	public final fun until9430eba0OnTransition (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+	public final fun yearsUntil70fb0a6fOnTransition (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/TransitionHandler;
+}
+
+public abstract interface class remex/kotlinx/datetime/DatetimeService$Faults {
+	public abstract fun dateTimeArithmeticException (Ljava/lang/Throwable;)Lremex/kotlinx/datetime/DateTimeArithmeticException;
+	public abstract fun dateTimeArithmeticException (Lremex/kotlinx/datetime/DateTimeArithmeticException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun illegalTimeZoneException (Ljava/lang/Throwable;)Lremex/kotlinx/datetime/IllegalTimeZoneException;
+	public abstract fun illegalTimeZoneException (Lremex/kotlinx/datetime/IllegalTimeZoneException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+}
+
+public final class remex/kotlinx/datetime/DatetimeServiceKt {
+	public static final field DATETIME_SERVICE Ljava/lang/String;
+}
+
+public final class remex/kotlinx/datetime/IllegalTimeZoneException : remex/stdlib/IllegalArgumentException {
+	public static final field Companion Lremex/kotlinx/datetime/IllegalTimeZoneException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/kotlinx/datetime/IllegalTimeZoneException$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/kotlinx/datetime/IllegalTimeZoneException$Reference;)Lremex/kotlinx/datetime/IllegalTimeZoneException$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/IllegalTimeZoneException;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/IllegalTimeZoneException;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/IllegalTimeZoneException;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/IllegalTimeZoneException;)V
+}
+
+public final class remex/kotlinx/datetime/IllegalTimeZoneException$Reference : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+}
+
+public final class remex/kotlinx/datetime/LocalDateMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/LocalDateMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/LocalDate;)Ljava/lang/Long;
+	public fun unmap (J)Lkotlinx/datetime/LocalDate;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class remex/kotlinx/datetime/LocalDateTimeMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/LocalDateTimeMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/LocalDateTime;)Lremex/kotlinx/datetime/LocalDateTimeParts;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap (Lremex/kotlinx/datetime/LocalDateTimeParts;)Lkotlinx/datetime/LocalDateTime;
+}
+
+public final class remex/kotlinx/datetime/LocalDateTimeParts {
+	public static final field Companion Lremex/kotlinx/datetime/LocalDateTimeParts$Companion;
+	public fun <init> (JJ)V
+	public final fun getEpochDays ()J
+	public final fun getNanosecondOfDay ()J
+}
+
+public final class remex/kotlinx/datetime/LocalDateTimeParts$Companion : remex/adapter/ModelAdapter {
+	public final fun absent (Lremex/adapter/Leaves;)V
+	public fun absentNullable (Lremex/adapter/Leaves;)V
+	public synthetic fun fields (Lremex/adapter/FieldScope;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun fields (Lremex/adapter/FieldScope;Lremex/kotlinx/datetime/LocalDateTimeParts$Reference;)Lremex/kotlinx/datetime/LocalDateTimeParts$Reference;
+	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/LongReference;)Lremex/kotlinx/datetime/LocalDateTimeParts$Reference;
+	public synthetic fun read (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public final fun read (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/LocalDateTimeParts;
+	public synthetic fun readNullable (Lremex/adapter/LeafReader;)Ljava/lang/Object;
+	public fun readNullable (Lremex/adapter/LeafReader;)Lremex/kotlinx/datetime/LocalDateTimeParts;
+	public synthetic fun write (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public final fun write (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/LocalDateTimeParts;)V
+	public synthetic fun writeNullable (Lremex/adapter/LeafWriter;Ljava/lang/Object;)V
+	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/LocalDateTimeParts;)V
+}
+
+public final class remex/kotlinx/datetime/LocalDateTimeParts$Reference : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/LongReference;Lremex/reference/LongReference;)V
+	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
+	public final fun getEpochDays ()Lremex/reference/LongReference;
+	public final fun getNanosecondOfDay ()Lremex/reference/LongReference;
+}
+
+public final class remex/kotlinx/datetime/LocalIsoWeekDateMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/LocalIsoWeekDateMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/LocalIsoWeekDate;)Ljava/lang/Long;
+	public fun unmap (J)Lkotlinx/datetime/LocalIsoWeekDate;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class remex/kotlinx/datetime/LocalTimeMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/LocalTimeMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/LocalTime;)Ljava/lang/Long;
+	public fun unmap (J)Lkotlinx/datetime/LocalTime;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class remex/kotlinx/datetime/TimeZoneMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/TimeZoneMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/TimeZone;)Ljava/lang/String;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap (Ljava/lang/String;)Lkotlinx/datetime/TimeZone;
+}
+
+public final class remex/kotlinx/datetime/TransitionHandlerMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/TransitionHandlerMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/TransitionHandler;)Ljava/lang/Integer;
+	public fun unmap (I)Lkotlinx/datetime/TransitionHandler;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class remex/kotlinx/datetime/UtcOffsetMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/UtcOffsetMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/UtcOffset;)Ljava/lang/Integer;
+	public fun unmap (I)Lkotlinx/datetime/UtcOffset;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class remex/kotlinx/datetime/YearMonthMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/kotlinx/datetime/YearMonthMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlinx/datetime/YearMonth;)Ljava/lang/Long;
+	public fun unmap (J)Lkotlinx/datetime/YearMonth;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+

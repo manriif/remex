@@ -25,3 +25,25 @@ public data class ProgramFrame(val function: String, val file: String, val line:
 
     override fun toString(): String = "$function($file:$line)"
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Extensions
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Where a program raised this exception, or `null` when the exception carries no trace.
+ *
+ * An exception carries none when its program was compiled for a release, which records no source
+ * line, and when it failed outside the instructions of a program.
+ *
+ * ```kotlin
+ * try {
+ *     checked(-5)
+ * } catch (exception: NoteNotFoundException) {
+ *     // Prints the frame of the failure, like checked(Notes.kt:3), or null in a release
+ *     println(exception.programStackTrace?.frames?.first())
+ * }
+ * ```
+ */
+public val Throwable.programStackTrace: ProgramStackTrace?
+    get() = suppressedExceptions.firstNotNullOfOrNull { it as? ProgramStackTrace }

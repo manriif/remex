@@ -245,7 +245,7 @@ internal fun <R, T> BlockScope<R>.sortedWithLoop(
 
     selectors.asReversed().forEach { key ->
         val source = sorted ?: collection
-        val keys = mapLoop(source) { value -> ordinalKey(key.selector(this, value)) }
+        val keys = mapLoop(source) { ordinalKey(key.selector(this, it)) }
         val next by source.impl.sortedBy(keys.impl, key.descending)
 
         sorted = next
@@ -525,7 +525,7 @@ internal fun <R, K, V, U> BlockScope<R>.mapKeysLoop(
     var shape: U? = null
 
     val result = emptyShapedMap<U, V>(
-        key = { element -> shapeOf(shape).readFrom(element) },
+        key = { shapeOf(shape).readFrom(it) },
         value = map.impl.value
     ).ToMutableMap()
 
@@ -797,7 +797,7 @@ internal fun <R, T, K> BlockScope<R>.groupByLoop(
     val group = collection.impl.emptied()
 
     val groups = emptyShapedMap<K, ListReference<T>>(
-        key = { element -> shapeOf(shape).readFrom(element) },
+        key = { shapeOf(shape).readFrom(it) },
         value = { element, firstField -> group.readFrom(element, firstField) }
     ).ToMutableMap()
 

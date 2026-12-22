@@ -40,16 +40,10 @@ public sealed interface Call<T> {
     public val echoes: Flow<String>
 
     /**
-     * The number of the session that runs the call on the server, as the observer of the server
-     * sees it. Null until the call reaches the server.
+     * What names the call on the server, as the observer of the server sees it. Null until the
+     * call reaches the server.
      */
-    public val session: Long?
-
-    /**
-     * The number of the run of the call in its [session], as the observer of the server sees it.
-     * Null until the call reaches the server.
-     */
-    public val invocation: Long?
+    public val id: CallId?
 
     /**
      * Cancels the call, which stops its run on the server. Its state then becomes a
@@ -57,6 +51,22 @@ public sealed interface Call<T> {
      */
     public fun cancel(cause: CancellationException? = null)
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Id
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * The two numbers that name a [Call] on its server, which the observer of the server gets too.
+ *
+ * ```kotlin
+ * call.id?.let { id -> println("session ${id.session}, invocation ${id.invocation}") }
+ * ```
+ *
+ * @property session the number of the session that runs the call
+ * @property invocation the number of the run of the call in its session
+ */
+public data class CallId(val session: Long, val invocation: Long)
 
 ///////////////////////////////////////////////////////////////////////////
 // Extensions

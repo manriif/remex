@@ -1,5 +1,6 @@
 package remex.server.session
 
+import kotlin.LazyThreadSafetyMode.PUBLICATION
 import kotlin.concurrent.Volatile
 import kotlin.math.max
 import kotlin.math.min
@@ -110,6 +111,14 @@ internal class ServerSession private constructor(
     // The concrete faults of every service, bound to the instances of the session.
     private val faults = BoundFaults(services.flatMap { it.bound })
 
+    // For each service, the services whose faults its functions may raise: itself, then its
+    // dependencies and theirs, in the order they are listed. A dependency that the client does
+    // not declare is left out, since the client knows none of its faults.
+    private val faultScopes: List<List<ConnectedService>> by lazy(PUBLICATION) {
+        val byId = services.associateBy { it.service.id }
+        services.map { faultScope(it, byId) }
+    }
+
     // Where the client numbers each fault it knows, by namespace and identifier.
     private val positions = buildMap {
         services.forEachIndexed { namespace, service ->
@@ -186,11 +195,11 @@ internal class ServerSession private constructor(
         }
     }
 
-    // A program comes as its hash. The executions of a program the server misses wait for its
-    // binary, which the client sends once told.
+    // A program comes as its binary from a client that was asked for binaries, and as its hash
+    // otherwise. The executions of a program the server misses wait for its binary, which the
+    // client sends once told.
     private suspend fun install(message: Reader) {
         val identifier = message.readShort()
-        val program = options.programs.get(message.readByteArray())
 
         check(identifier !in programs && identifier !in waiting) {
             "Program $identifier is installed twice"
@@ -198,6 +207,12 @@ internal class ServerSession private constructor(
 
         if (programs.size + waiting.size >= options.limits.programs) {
             throw LimitExceededException("programs")
+        }
+
+        val program = if (message.readBoolean()) {
+            options.programs.put(RemexBinary.decode(message))
+        } else {
+            options.programs.get(message.readByteArray())
         }
 
         if (program == null) {
@@ -772,9 +787,10 @@ internal class ServerSession private constructor(
             composites[key] ?: invalid("No service declares the composite $key")
 
         // Every fault of the server is tried, even those the client does not know.
-        // A fault of the service beats every stdlib fault, as a descendant or declared first.
-        // So the stdlib faults are tried only when none of the service fits. The first service
-        // with a fault that fits wins when every service is tried.
+        // A fault of the service beats those of its dependencies, and every stdlib fault, as a
+        // descendant or declared first. So the faults of a dependency are tried only when none
+        // of the service fits, and the stdlib faults when none of a dependency fits either. The
+        // first service with a fault that fits wins when every service is tried.
         // The stdlib throwable fault fits any throwable.
         override fun match(throwable: Throwable, namespace: Short?): FaultMatch {
             val builtins = services[stdlib.toInt()].service.faults
@@ -788,7 +804,11 @@ internal class ServerSession private constructor(
                         ?.match(throwable, faults)
                 }
 
-                else -> service(namespace).service.faults.match(throwable, faults)
+                else -> faultScope(namespace).firstNotNullOfOrNull { connected ->
+                    connected.service.faults
+                        .takeIf { it !== builtins }
+                        ?.match(throwable, faults)
+                }
             }
 
             return own
@@ -1261,7 +1281,7 @@ internal class ServerSession private constructor(
 
             private suspend fun deliver(batch: List<E>) = send(CollectorEmit, id) {
                 writeShort(collector)
-                encodeCollection(batch) { element -> write(element) }
+                encodeCollection(batch) { write(it) }
             }
         }
 
@@ -1312,6 +1332,10 @@ internal class ServerSession private constructor(
 
         private fun service(namespace: Short): ConnectedService =
             services.getOrNull(namespace.toInt()) ?: invalid("Service $namespace does not exist")
+
+        private fun faultScope(namespace: Short): List<ConnectedService> =
+            faultScopes.getOrNull(namespace.toInt())
+                ?: invalid("Service $namespace does not exist")
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -1319,6 +1343,24 @@ internal class ServerSession private constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     companion object {
+
+        // A service, then its dependencies and theirs, each right after the one that lists it.
+        // A cycle stops at the service seen first.
+        private fun faultScope(
+            service: ConnectedService,
+            byId: Map<String, ConnectedService>
+        ): List<ConnectedService> {
+            val scope = linkedSetOf<ConnectedService>()
+
+            fun visit(connected: ConnectedService) {
+                if (scope.add(connected)) {
+                    connected.service.dependencies.forEach { byId[it]?.let(::visit) }
+                }
+            }
+
+            visit(service)
+            return scope.toList()
+        }
 
         // The program of an invocation that runs none and only lays out a fault, see failRelease.
         private val EmptyProgram = InstalledProgram(
@@ -1339,7 +1381,9 @@ internal class ServerSession private constructor(
 
         /**
          * Answers the handshake. A refused client gets the reason and no session. The client
-         * stamps its resource handles with the session id, which names the session too.
+         * stamps its resource handles with the session id, which names the session too. It is
+         * also told whether to send the binary of each program with its install, which a server
+         * that holds no program asks for, since it would miss every hash.
          */
         suspend fun <M> open(
             connection: ServerConnection<M>,
@@ -1360,9 +1404,12 @@ internal class ServerSession private constructor(
                 return null
             }
 
+            val binaries = options.programs.isEmpty()
+
             connection.send {
                 writeBoolean(true)
                 writeLong(session.resources.session)
+                writeBoolean(binaries)
             }
 
             options.events?.opened(session.resources.session)
@@ -1573,7 +1620,7 @@ internal class ServerSession private constructor(
             namespace: Short,
             known: MutableMap<KClass<*>, KnownFields>
         ) {
-            val client = decodeList { index -> readLong() to (index to decodeList { readLong() }) }
+            val client = decodeList { readLong() to (it to decodeList { readLong() }) }
                 .toMap()
 
             service.models.forEach { [key, model] ->

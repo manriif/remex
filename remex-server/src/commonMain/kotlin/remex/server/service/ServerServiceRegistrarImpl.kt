@@ -37,12 +37,24 @@ internal class ServerServiceRegistrarImpl<M>(
     companion object {
 
         /**
-         * The services of an environment, by id.
+         * The services of an environment, by id. Each one finds its dependencies among them.
          */
-        fun <M> ServerEnvironmentDefinition<M>.services() =
-            buildMap<String, EnvironmentService<M, *>> {
+        fun <M> ServerEnvironmentDefinition<M>.services(): Map<String, EnvironmentService<M, *>> {
+            val services = buildMap<String, EnvironmentService<M, *>> {
                 ServerServiceRegistrarImpl(this).use { it.registerServices() }
             }
+
+            services.values.forEach { offered ->
+                offered.service.dependencies.forEach { dependency ->
+                    check(dependency in services || dependency == STDLIB_SERVICE) {
+                        "Service ${offered.service.id} depends on the service $dependency, " +
+                                "which the environment does not register"
+                    }
+                }
+            }
+
+            return services
+        }
 
         /**
          * The tables of a service, built once. The parent of a fault is in the same service, or in
@@ -59,6 +71,7 @@ internal class ServerServiceRegistrarImpl<M>(
             val composites = mutableMapOf<Long, RegisteredComposite>()
             val cases = mutableMapOf<Long, RegisteredCases>()
             val models = mutableMapOf<Long, RegisteredModel>()
+            val dependencies = mutableSetOf<String>()
 
             UnsafeCloseableScope().use { scope ->
                 definition.register(
@@ -87,6 +100,10 @@ internal class ServerServiceRegistrarImpl<M>(
                             serviceId = id,
                             models = models,
                             scope = scope
+                        ),
+                        dependencies = ServerDependencyRegistrarImpl(
+                            dependencies = dependencies,
+                            scope = scope
                         )
                     )
                 )
@@ -107,7 +124,8 @@ internal class ServerServiceRegistrarImpl<M>(
                 bindings = bindings.toList(),
                 composites = composites.toMap(),
                 cases = cases.toMap(),
-                models = models.toMap()
+                models = models.toMap(),
+                dependencies = dependencies.toList()
             )
         }
     }

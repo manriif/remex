@@ -10,7 +10,8 @@ import remex.server.function.RegisteredFunction
  * binds its functions and its concrete faults to its own instance.
  * The handshake matches functions by receiver, name and signature, and faults by name and model,
  * in any order. Composites are found by their key, and so are the cases of the enums and sealed
- * hierarchies and the fields of the models that the service crosses.
+ * hierarchies and the fields of the models that the service crosses. The dependencies are the ids
+ * of the services whose faults a function of the service may raise too.
  */
 internal class RegisteredService<S>(
     val id: String,
@@ -19,7 +20,8 @@ internal class RegisteredService<S>(
     val bindings: List<FaultBinding<*, S>>,
     val composites: Map<Long, RegisteredComposite>,
     val cases: Map<Long, RegisteredCases>,
-    val models: Map<Long, RegisteredModel>
+    val models: Map<Long, RegisteredModel>,
+    val dependencies: List<String>
 ) {
 
     /**

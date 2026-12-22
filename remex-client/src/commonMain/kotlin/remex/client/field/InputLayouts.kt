@@ -78,7 +78,7 @@ private fun elements(
 // A sealed value crosses as its case, then the leaves of that case only.
 private fun sealed(type: SealedAdapter<*>, nullable: Boolean): FieldLayout =
     FieldLayout { layouts ->
-        layouts.imported(type, nullable) { index -> inputLeaves(type.cases[index].adapter) }
+        layouts.imported(type, nullable) { inputLeaves(type.cases[it].adapter) }
     }
 
 ///////////////////////////////////////////////////////////////////////////

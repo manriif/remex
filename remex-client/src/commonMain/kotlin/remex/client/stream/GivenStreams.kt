@@ -39,11 +39,15 @@ internal class GivenCollector<T>(
 
     /**
      * How many elements the server emits ahead of the collector. The flow returned to the caller
-     * is buffered like a flow crossing. A collector of the caller takes each element before the
-     * emit of the program returns.
+     * is buffered like a flow crossing, and a collector that the caller buffered by what it asked
+     * for. Any other collector of the caller takes each element before the emit of the program
+     * returns.
      */
-    fun capacity(window: Int): Int =
-        if (collector is DownstreamCollector) crossingCapacity(null, window) else 0
+    fun capacity(window: Int): Int = when (collector) {
+        is DownstreamCollector -> crossingCapacity(null, window)
+        is BufferedCollector -> crossingCapacity(collector.capacity, window)
+        else -> 0
+    }
 }
 
 /**

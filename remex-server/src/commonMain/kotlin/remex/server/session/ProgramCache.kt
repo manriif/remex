@@ -10,13 +10,16 @@ import remex.server.interpreter.InstalledProgram
  * The programs the clients of a server installed, decoded once, by the hash the server computed of
  * their binary. The least recently used are dropped first once their binaries weigh more than the
  * capacity. A client sends the hash of a program before its binary, so a program the server knows
- * runs without its binary crossing again, like after a reload.
+ * runs without its binary crossing again, like after a reload. A server that holds none would miss
+ * every hash, so it asks the clients that connect meanwhile for the binaries at once.
  */
 internal class ProgramCache(private val capacity: Long) {
 
     private val programs = LinkedHashMap<Hash, Cached>()
     private var size = 0L
     private val mutex = Mutex()
+
+    suspend fun isEmpty(): Boolean = mutex.withLock { programs.isEmpty() }
 
     suspend fun get(hash: ByteArray): InstalledProgram? = mutex.withLock {
         val key = Hash(hash)

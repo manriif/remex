@@ -43,7 +43,7 @@ import remex.reference.StringReference
 internal class Leaf(override val operand: Operand, val valueType: ValueType<*>) : HasOperand
 
 internal fun leavesOf(value: Any?): List<Leaf> = buildList {
-    val _ = value.mapLeaves { leaf -> leaf.also(::add).operand }
+    val _ = value.mapLeaves { it.also(::add).operand }
 }
 
 /**

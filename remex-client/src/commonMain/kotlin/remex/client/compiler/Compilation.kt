@@ -470,7 +470,7 @@ internal class Compilation<R : Any>(
         val instructions = nodes.map { it.resolve(this) }
         val targets = BooleanArray(nodes.size + 1)
 
-        used.forEach { label -> targets[label.instructionIndex!!.toInt()] = true }
+        used.forEach { targets[it.instructionIndex!!.toInt()] = true }
 
         val locals = LocalUses(state.locals.size, instructions)
         val kept = ArrayList<Kept>(nodes.size)

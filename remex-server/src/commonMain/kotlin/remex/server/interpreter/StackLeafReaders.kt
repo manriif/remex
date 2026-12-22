@@ -142,7 +142,7 @@ internal abstract class StackLeafReader(protected val tables: SessionTables) : L
             invalid("Case ${value.case} is not one of the sealed class")
         }
 
-        return value.fields.read { fields -> read(index, fields) }
+        return value.fields.read { read(index, it) }
     }
 
     // A collection or a map that came from the client and that no program read is read straight
@@ -151,14 +151,14 @@ internal abstract class StackLeafReader(protected val tables: SessionTables) : L
         val elements = resolve<List<Element>>(handle)
         val received = (elements as? ReceivedElements)?.read(tables, element)
 
-        return received ?: elements.map { item -> item.read(element) }
+        return received ?: elements.map { it.read(element) }
     }
 
     private fun <T> set(handle: RuntimeValue, element: (LeafReader) -> T): Set<T> {
         val elements = resolve<Set<Element>>(handle)
         val received = (elements as? ReceivedSet)?.read(tables, element)
 
-        return received ?: elements.mapTo(LinkedHashSet()) { item -> item.read(element) }
+        return received ?: elements.mapTo(LinkedHashSet()) { it.read(element) }
     }
 
     private fun <K, V> map(

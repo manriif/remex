@@ -1,0 +1,387 @@
+public class remex/kotlinx/datetime/server/DatetimeServerService : remex/kotlinx/datetime/DatetimeFaults, remex/kotlinx/datetime/DatetimeService$Faults, remex/kotlinx/datetime/server/DatetimeServerServiceFunctions, remex/kotlinx/datetime/server/DatetimeServerServiceHandles {
+	public static final field Companion Lremex/kotlinx/datetime/server/DatetimeServerService$Companion;
+	public fun <init> ()V
+	public fun DatePeriod (III)Lkotlinx/datetime/DatePeriod;
+	public fun DateTimePeriod (IIIIIIJ)Lkotlinx/datetime/DateTimePeriod;
+	public fun DayOfWeek (I)Lkotlinx/datetime/DayOfWeek;
+	public fun FixedOffsetTimeZone (Lkotlinx/datetime/UtcOffset;)Lkotlinx/datetime/FixedOffsetTimeZone;
+	public fun LocalDate (III)Lkotlinx/datetime/LocalDate;
+	public fun LocalDate (ILkotlinx/datetime/Month;I)Lkotlinx/datetime/LocalDate;
+	public fun LocalDateTime (IIIIIII)Lkotlinx/datetime/LocalDateTime;
+	public fun LocalDateTime (ILkotlinx/datetime/Month;IIIII)Lkotlinx/datetime/LocalDateTime;
+	public fun LocalDateTime (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalTime;)Lkotlinx/datetime/LocalDateTime;
+	public fun LocalIsoWeekDate (III)Lkotlinx/datetime/LocalIsoWeekDate;
+	public fun LocalIsoWeekDate (IILkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public fun LocalTime (IIII)Lkotlinx/datetime/LocalTime;
+	public fun Month (I)Lkotlinx/datetime/Month;
+	public fun UtcOffset (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)Lkotlinx/datetime/UtcOffset;
+	public fun YearMonth (II)Lkotlinx/datetime/YearMonth;
+	public fun YearMonth (ILkotlinx/datetime/Month;)Lkotlinx/datetime/YearMonth;
+	public fun asTimeZone (Lkotlinx/datetime/UtcOffset;)Lkotlinx/datetime/FixedOffsetTimeZone;
+	public fun atDate (Lkotlinx/datetime/LocalTime;III)Lkotlinx/datetime/LocalDateTime;
+	public fun atDate (Lkotlinx/datetime/LocalTime;ILkotlinx/datetime/Month;I)Lkotlinx/datetime/LocalDateTime;
+	public fun atDate (Lkotlinx/datetime/LocalTime;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/LocalDateTime;
+	public fun atStartOfDayIn (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/TimeZone;)Lkotlin/time/Instant;
+	public fun atTime (Lkotlinx/datetime/LocalDate;IIII)Lkotlinx/datetime/LocalDateTime;
+	public fun atTime (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalTime;)Lkotlinx/datetime/LocalDateTime;
+	public fun availableZoneIds (Lkotlinx/datetime/TimeZoneContext$System;)Ljava/util/Set;
+	public fun currentTimeZone (Lkotlinx/datetime/TimeZoneContext$System;)Lkotlinx/datetime/TimeZone;
+	public fun currentTimeZoneId (Lkotlinx/datetime/TimeZoneContext$System;)Ljava/lang/String;
+	public fun date (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/LocalDate;
+	public fun dateTimeArithmeticException (Ljava/lang/Throwable;)Lremex/kotlinx/datetime/DateTimeArithmeticException;
+	public synthetic fun dateTimeArithmeticException (Lremex/kotlinx/datetime/DateTimeArithmeticException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun dateTimeArithmeticException (Lremex/kotlinx/datetime/DateTimeArithmeticException;Ljava/lang/Throwable;)Lkotlinx/datetime/DateTimeArithmeticException;
+	public fun day (Lkotlinx/datetime/LocalDate;)I
+	public fun day (Lkotlinx/datetime/LocalDateTime;)I
+	public fun dayOfWeek (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DayOfWeek;
+	public fun dayOfWeek (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/DayOfWeek;
+	public fun dayOfWeek (Lkotlinx/datetime/LocalIsoWeekDate;)Lkotlinx/datetime/DayOfWeek;
+	public fun dayOfYear (Lkotlinx/datetime/LocalDate;)I
+	public fun dayOfYear (Lkotlinx/datetime/LocalDateTime;)I
+	public fun days (Lkotlinx/datetime/DateTimePeriod;)I
+	public fun days (Lkotlinx/datetime/DateTimeUnit$DayBased;)I
+	public fun daysUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)I
+	public fun daysUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
+	public fun duration-5sfh64U (Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public fun firstDay (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/LocalDate;
+	public fun format (Lkotlinx/datetime/LocalDate;Ljava/lang/String;)Ljava/lang/String;
+	public fun format (Lkotlinx/datetime/LocalDateTime;Ljava/lang/String;)Ljava/lang/String;
+	public fun format (Lkotlinx/datetime/LocalTime;Ljava/lang/String;)Ljava/lang/String;
+	public fun format (Lkotlinx/datetime/YearMonth;Ljava/lang/String;)Ljava/lang/String;
+	public fun fromEpochDays (Lkotlinx/datetime/LocalDate$Companion;I)Lkotlinx/datetime/LocalDate;
+	public fun fromEpochDays (Lkotlinx/datetime/LocalDate$Companion;J)Lkotlinx/datetime/LocalDate;
+	public fun fromMillisecondOfDay (Lkotlinx/datetime/LocalTime$Companion;I)Lkotlinx/datetime/LocalTime;
+	public fun fromNanosecondOfDay (Lkotlinx/datetime/LocalTime$Companion;J)Lkotlinx/datetime/LocalTime;
+	public fun fromSecondOfDay (Lkotlinx/datetime/LocalTime$Companion;I)Lkotlinx/datetime/LocalTime;
+	public fun get (Lkotlinx/datetime/TimeZoneContext$System;Ljava/lang/String;)Lkotlinx/datetime/TimeZone;
+	public fun getOrNull (Lkotlinx/datetime/TimeZoneContext$System;Ljava/lang/String;)Lkotlinx/datetime/TimeZone;
+	public fun hour (Lkotlinx/datetime/LocalDateTime;)I
+	public fun hour (Lkotlinx/datetime/LocalTime;)I
+	public fun hours (Lkotlinx/datetime/DateTimePeriod;)I
+	public fun id (Lkotlinx/datetime/TimeZone;)Ljava/lang/String;
+	public fun illegalTimeZoneException (Ljava/lang/Throwable;)Lremex/kotlinx/datetime/IllegalTimeZoneException;
+	public synthetic fun illegalTimeZoneException (Lremex/kotlinx/datetime/IllegalTimeZoneException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun illegalTimeZoneException (Lremex/kotlinx/datetime/IllegalTimeZoneException;Ljava/lang/Throwable;)Lkotlinx/datetime/IllegalTimeZoneException;
+	public fun isoDayNumber (Lkotlinx/datetime/DayOfWeek;)I
+	public fun isoWeekNumber (Lkotlinx/datetime/LocalIsoWeekDate;)I
+	public fun isoWeekYear (Lkotlinx/datetime/LocalIsoWeekDate;)I
+	public fun lastDay (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/LocalDate;
+	public fun minus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public fun minus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public fun minus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public fun minus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public fun minus (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public fun minus (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)J
+	public fun minus (Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public fun minus (Lkotlinx/datetime/LocalDate;ILkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public fun minus (Lkotlinx/datetime/LocalDate;JLkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public fun minus (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DatePeriod;)Lkotlinx/datetime/LocalDate;
+	public fun minus (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DatePeriod;
+	public fun minus (Lkotlinx/datetime/YearMonth;ILkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public fun minus (Lkotlinx/datetime/YearMonth;JLkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public fun minusMonth (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public fun minusYear (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public fun minute (Lkotlinx/datetime/LocalDateTime;)I
+	public fun minute (Lkotlinx/datetime/LocalTime;)I
+	public fun minutes (Lkotlinx/datetime/DateTimePeriod;)I
+	public fun month (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/Month;
+	public fun month (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/Month;
+	public fun month (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/Month;
+	public fun months (Lkotlinx/datetime/DateTimePeriod;)I
+	public fun months (Lkotlinx/datetime/DateTimeUnit$MonthBased;)I
+	public fun monthsUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)I
+	public fun monthsUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
+	public fun monthsUntil (Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/YearMonth;)I
+	public fun nanosecond (Lkotlinx/datetime/LocalDateTime;)I
+	public fun nanosecond (Lkotlinx/datetime/LocalTime;)I
+	public fun nanoseconds (Lkotlinx/datetime/DateTimePeriod;)I
+	public fun nanoseconds (Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public fun next (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public fun nextOrSame (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public fun number (Lkotlinx/datetime/Month;)I
+	public fun numberOfDays (Lkotlinx/datetime/YearMonth;)I
+	public fun offset (Lkotlinx/datetime/FixedOffsetTimeZone;)Lkotlinx/datetime/UtcOffset;
+	public fun offsetAt (Lkotlinx/datetime/TimeZone;Lkotlin/time/Instant;)Lkotlinx/datetime/UtcOffset;
+	public fun offsetIn (Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/UtcOffset;
+	public fun onDay (Lkotlinx/datetime/YearMonth;I)Lkotlinx/datetime/LocalDate;
+	public fun orNull (Lkotlinx/datetime/LocalDate$Companion;III)Lkotlinx/datetime/LocalDate;
+	public fun orNull (Lkotlinx/datetime/LocalDate$Companion;ILkotlinx/datetime/Month;I)Lkotlinx/datetime/LocalDate;
+	public fun orNull (Lkotlinx/datetime/LocalDateTime$Companion;IIIIIII)Lkotlinx/datetime/LocalDateTime;
+	public fun orNull (Lkotlinx/datetime/LocalDateTime$Companion;ILkotlinx/datetime/Month;IIIII)Lkotlinx/datetime/LocalDateTime;
+	public fun orNull (Lkotlinx/datetime/LocalIsoWeekDate$Companion;III)Lkotlinx/datetime/LocalIsoWeekDate;
+	public fun orNull (Lkotlinx/datetime/LocalIsoWeekDate$Companion;IILkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public fun orNull (Lkotlinx/datetime/LocalTime$Companion;IIII)Lkotlinx/datetime/LocalTime;
+	public fun orNull (Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)Lkotlinx/datetime/UtcOffset;
+	public fun orNull (Lkotlinx/datetime/YearMonth$Companion;II)Lkotlinx/datetime/YearMonth;
+	public fun orNull (Lkotlinx/datetime/YearMonth$Companion;ILkotlinx/datetime/Month;)Lkotlinx/datetime/YearMonth;
+	public fun parse (Lkotlinx/datetime/DatePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DatePeriod;
+	public fun parse (Lkotlinx/datetime/DateTimePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DateTimePeriod;
+	public fun parse (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public fun parse (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public fun parse (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public fun parse (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public fun parse (Lkotlinx/datetime/LocalIsoWeekDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public fun parse (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public fun parse (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public fun parse (Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/String;)Lkotlinx/datetime/UtcOffset;
+	public fun parse (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public fun parse (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public fun parseOrNull (Lkotlinx/datetime/DatePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DatePeriod;
+	public fun parseOrNull (Lkotlinx/datetime/DateTimePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DateTimePeriod;
+	public fun parseOrNull (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public fun parseOrNull (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public fun parseOrNull (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public fun parseOrNull (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public fun parseOrNull (Lkotlinx/datetime/LocalIsoWeekDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public fun parseOrNull (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public fun parseOrNull (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public fun parseOrNull (Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/String;)Lkotlinx/datetime/UtcOffset;
+	public fun parseOrNull (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public fun parseOrNull (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public fun periodFrom (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlinx/datetime/DateTimePeriod;
+	public fun periodFrom (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DatePeriod;
+	public fun periodUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlinx/datetime/DateTimePeriod;
+	public fun periodUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DatePeriod;
+	public fun plus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public fun plus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public fun plus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public fun plus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public fun plus (Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public fun plus (Lkotlinx/datetime/LocalDate;ILkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public fun plus (Lkotlinx/datetime/LocalDate;JLkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public fun plus (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DatePeriod;)Lkotlinx/datetime/LocalDate;
+	public fun plus (Lkotlinx/datetime/YearMonth;ILkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public fun plus (Lkotlinx/datetime/YearMonth;JLkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public fun plusMonth (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public fun plusYear (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public fun previous (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public fun previousOrSame (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public fun second (Lkotlinx/datetime/LocalDateTime;)I
+	public fun second (Lkotlinx/datetime/LocalTime;)I
+	public fun seconds (Lkotlinx/datetime/DateTimePeriod;)I
+	public fun standardOffsetAt (Lkotlinx/datetime/TimeZone;Lkotlin/time/Instant;)Lkotlinx/datetime/UtcOffset;
+	public fun time (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/LocalTime;
+	public fun times (Lkotlinx/datetime/DateTimeUnit$DayBased;I)Lkotlinx/datetime/DateTimeUnit$DayBased;
+	public fun times (Lkotlinx/datetime/DateTimeUnit$MonthBased;I)Lkotlinx/datetime/DateTimeUnit$MonthBased;
+	public fun times (Lkotlinx/datetime/DateTimeUnit$TimeBased;I)Lkotlinx/datetime/DateTimeUnit$TimeBased;
+	public fun times (Lkotlinx/datetime/DateTimeUnit;I)Lkotlinx/datetime/DateTimeUnit;
+	public fun toDateTimePeriod-LRDsOJo (J)Lkotlinx/datetime/DateTimePeriod;
+	public fun toEpochDays (Lkotlinx/datetime/LocalDate;)J
+	public fun toInstant (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/FixedOffsetTimeZone;)Lkotlin/time/Instant;
+	public fun toInstant (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;Lkotlinx/datetime/UtcOffset;)Lkotlin/time/Instant;
+	public fun toInstant (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/UtcOffset;)Lkotlin/time/Instant;
+	public fun toLocalDate (Lkotlinx/datetime/LocalIsoWeekDate;)Lkotlinx/datetime/LocalDate;
+	public fun toLocalDateTime (Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/LocalDateTime;
+	public fun toLocalIsoWeekDate (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public fun toMillisecondOfDay (Lkotlinx/datetime/LocalTime;)I
+	public fun toNanosecondOfDay (Lkotlinx/datetime/LocalTime;)J
+	public fun toSecondOfDay (Lkotlinx/datetime/LocalTime;)I
+	public fun todayIn (Lkotlin/time/Clock$System;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/LocalDate;
+	public fun totalSeconds (Lkotlinx/datetime/UtcOffset;)I
+	public fun until (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public fun until (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)J
+	public fun until (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DateTimeUnit$DateBased;)J
+	public fun until (Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/DateTimeUnit$MonthBased;)J
+	public fun year (Lkotlinx/datetime/LocalDate;)I
+	public fun year (Lkotlinx/datetime/LocalDateTime;)I
+	public fun year (Lkotlinx/datetime/YearMonth;)I
+	public fun yearMonth (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/YearMonth;
+	public fun years (Lkotlinx/datetime/DateTimePeriod;)I
+	public fun yearsUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)I
+	public fun yearsUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
+	public fun yearsUntil (Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/YearMonth;)I
+}
+
+public final class remex/kotlinx/datetime/server/DatetimeServerService$Companion : remex/server/service/ServerServiceDefinition {
+	public final fun register (Lremex/server/service/ServerEntryRegistrars;)V
+}
+
+public abstract interface class remex/kotlinx/datetime/server/DatetimeServerServiceFunctions {
+	public abstract fun DatePeriod (III)Lkotlinx/datetime/DatePeriod;
+	public abstract fun DateTimePeriod (IIIIIIJ)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun DayOfWeek (I)Lkotlinx/datetime/DayOfWeek;
+	public abstract fun FixedOffsetTimeZone (Lkotlinx/datetime/UtcOffset;)Lkotlinx/datetime/FixedOffsetTimeZone;
+	public abstract fun LocalDate (III)Lkotlinx/datetime/LocalDate;
+	public abstract fun LocalDate (ILkotlinx/datetime/Month;I)Lkotlinx/datetime/LocalDate;
+	public abstract fun LocalDateTime (IIIIIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun LocalDateTime (ILkotlinx/datetime/Month;IIIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun LocalDateTime (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalTime;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun LocalIsoWeekDate (III)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun LocalIsoWeekDate (IILkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun LocalTime (IIII)Lkotlinx/datetime/LocalTime;
+	public abstract fun Month (I)Lkotlinx/datetime/Month;
+	public abstract fun UtcOffset (Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun YearMonth (II)Lkotlinx/datetime/YearMonth;
+	public abstract fun YearMonth (ILkotlinx/datetime/Month;)Lkotlinx/datetime/YearMonth;
+	public abstract fun asTimeZone (Lkotlinx/datetime/UtcOffset;)Lkotlinx/datetime/FixedOffsetTimeZone;
+	public abstract fun atDate (Lkotlinx/datetime/LocalTime;III)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun atDate (Lkotlinx/datetime/LocalTime;ILkotlinx/datetime/Month;I)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun atDate (Lkotlinx/datetime/LocalTime;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun atStartOfDayIn (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/TimeZone;)Lkotlin/time/Instant;
+	public abstract fun atTime (Lkotlinx/datetime/LocalDate;IIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun atTime (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalTime;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun availableZoneIds (Lkotlinx/datetime/TimeZoneContext$System;)Ljava/util/Set;
+	public abstract fun currentTimeZone (Lkotlinx/datetime/TimeZoneContext$System;)Lkotlinx/datetime/TimeZone;
+	public abstract fun currentTimeZoneId (Lkotlinx/datetime/TimeZoneContext$System;)Ljava/lang/String;
+	public abstract fun date (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/LocalDate;
+	public abstract fun day (Lkotlinx/datetime/LocalDate;)I
+	public abstract fun day (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun dayOfWeek (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DayOfWeek;
+	public abstract fun dayOfWeek (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/DayOfWeek;
+	public abstract fun dayOfWeek (Lkotlinx/datetime/LocalIsoWeekDate;)Lkotlinx/datetime/DayOfWeek;
+	public abstract fun dayOfYear (Lkotlinx/datetime/LocalDate;)I
+	public abstract fun dayOfYear (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun days (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun days (Lkotlinx/datetime/DateTimeUnit$DayBased;)I
+	public abstract fun daysUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)I
+	public abstract fun daysUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
+	public abstract fun duration-5sfh64U (Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public abstract fun firstDay (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/LocalDate;
+	public abstract fun format (Lkotlinx/datetime/LocalDate;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun format (Lkotlinx/datetime/LocalDateTime;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun format (Lkotlinx/datetime/LocalTime;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun format (Lkotlinx/datetime/YearMonth;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun fromEpochDays (Lkotlinx/datetime/LocalDate$Companion;I)Lkotlinx/datetime/LocalDate;
+	public abstract fun fromEpochDays (Lkotlinx/datetime/LocalDate$Companion;J)Lkotlinx/datetime/LocalDate;
+	public abstract fun fromMillisecondOfDay (Lkotlinx/datetime/LocalTime$Companion;I)Lkotlinx/datetime/LocalTime;
+	public abstract fun fromNanosecondOfDay (Lkotlinx/datetime/LocalTime$Companion;J)Lkotlinx/datetime/LocalTime;
+	public abstract fun fromSecondOfDay (Lkotlinx/datetime/LocalTime$Companion;I)Lkotlinx/datetime/LocalTime;
+	public abstract fun get (Lkotlinx/datetime/TimeZoneContext$System;Ljava/lang/String;)Lkotlinx/datetime/TimeZone;
+	public abstract fun getOrNull (Lkotlinx/datetime/TimeZoneContext$System;Ljava/lang/String;)Lkotlinx/datetime/TimeZone;
+	public abstract fun hour (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun hour (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun hours (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun id (Lkotlinx/datetime/TimeZone;)Ljava/lang/String;
+	public abstract fun isoDayNumber (Lkotlinx/datetime/DayOfWeek;)I
+	public abstract fun isoWeekNumber (Lkotlinx/datetime/LocalIsoWeekDate;)I
+	public abstract fun isoWeekYear (Lkotlinx/datetime/LocalIsoWeekDate;)I
+	public abstract fun lastDay (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/LocalDate;
+	public abstract fun minus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public abstract fun minus (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)J
+	public abstract fun minus (Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun minus (Lkotlinx/datetime/LocalDate;ILkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public abstract fun minus (Lkotlinx/datetime/LocalDate;JLkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public abstract fun minus (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DatePeriod;)Lkotlinx/datetime/LocalDate;
+	public abstract fun minus (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DatePeriod;
+	public abstract fun minus (Lkotlinx/datetime/YearMonth;ILkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public abstract fun minus (Lkotlinx/datetime/YearMonth;JLkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public abstract fun minusMonth (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public abstract fun minusYear (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public abstract fun minute (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun minute (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun minutes (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun month (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/Month;
+	public abstract fun month (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/Month;
+	public abstract fun month (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/Month;
+	public abstract fun months (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun months (Lkotlinx/datetime/DateTimeUnit$MonthBased;)I
+	public abstract fun monthsUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)I
+	public abstract fun monthsUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
+	public abstract fun monthsUntil (Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/YearMonth;)I
+	public abstract fun nanosecond (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun nanosecond (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun nanoseconds (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun nanoseconds (Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public abstract fun next (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public abstract fun nextOrSame (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public abstract fun number (Lkotlinx/datetime/Month;)I
+	public abstract fun numberOfDays (Lkotlinx/datetime/YearMonth;)I
+	public abstract fun offset (Lkotlinx/datetime/FixedOffsetTimeZone;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun offsetAt (Lkotlinx/datetime/TimeZone;Lkotlin/time/Instant;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun offsetIn (Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun onDay (Lkotlinx/datetime/YearMonth;I)Lkotlinx/datetime/LocalDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalDate$Companion;III)Lkotlinx/datetime/LocalDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalDate$Companion;ILkotlinx/datetime/Month;I)Lkotlinx/datetime/LocalDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalDateTime$Companion;IIIIIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun orNull (Lkotlinx/datetime/LocalDateTime$Companion;ILkotlinx/datetime/Month;IIIII)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun orNull (Lkotlinx/datetime/LocalIsoWeekDate$Companion;III)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalIsoWeekDate$Companion;IILkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun orNull (Lkotlinx/datetime/LocalTime$Companion;IIII)Lkotlinx/datetime/LocalTime;
+	public abstract fun orNull (Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun orNull (Lkotlinx/datetime/YearMonth$Companion;II)Lkotlinx/datetime/YearMonth;
+	public abstract fun orNull (Lkotlinx/datetime/YearMonth$Companion;ILkotlinx/datetime/Month;)Lkotlinx/datetime/YearMonth;
+	public abstract fun parse (Lkotlinx/datetime/DatePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DatePeriod;
+	public abstract fun parse (Lkotlinx/datetime/DateTimePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun parse (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public abstract fun parse (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public abstract fun parse (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun parse (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun parse (Lkotlinx/datetime/LocalIsoWeekDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun parse (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public abstract fun parse (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public abstract fun parse (Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/String;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun parse (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public abstract fun parse (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public abstract fun parseOrNull (Lkotlinx/datetime/DatePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DatePeriod;
+	public abstract fun parseOrNull (Lkotlinx/datetime/DateTimePeriod$Companion;Ljava/lang/String;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalDate$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDate;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalDateTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalIsoWeekDate$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public abstract fun parseOrNull (Lkotlinx/datetime/LocalTime$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/LocalTime;
+	public abstract fun parseOrNull (Lkotlinx/datetime/UtcOffset$Companion;Ljava/lang/String;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun parseOrNull (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public abstract fun parseOrNull (Lkotlinx/datetime/YearMonth$Companion;Ljava/lang/String;Ljava/lang/String;)Lkotlinx/datetime/YearMonth;
+	public abstract fun periodFrom (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun periodFrom (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DatePeriod;
+	public abstract fun periodUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun periodUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/DatePeriod;
+	public abstract fun plus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlin/time/Instant;ILkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit$TimeBased;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlin/time/Instant;JLkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlin/time/Instant;Lkotlinx/datetime/DateTimePeriod;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)Lkotlin/time/Instant;
+	public abstract fun plus (Lkotlinx/datetime/LocalDate;ILkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public abstract fun plus (Lkotlinx/datetime/LocalDate;JLkotlinx/datetime/DateTimeUnit$DateBased;)Lkotlinx/datetime/LocalDate;
+	public abstract fun plus (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DatePeriod;)Lkotlinx/datetime/LocalDate;
+	public abstract fun plus (Lkotlinx/datetime/YearMonth;ILkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public abstract fun plus (Lkotlinx/datetime/YearMonth;JLkotlinx/datetime/DateTimeUnit$MonthBased;)Lkotlinx/datetime/YearMonth;
+	public abstract fun plusMonth (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public abstract fun plusYear (Lkotlinx/datetime/YearMonth;)Lkotlinx/datetime/YearMonth;
+	public abstract fun previous (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public abstract fun previousOrSame (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DayOfWeek;)Lkotlinx/datetime/LocalDate;
+	public abstract fun second (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun second (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun seconds (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun standardOffsetAt (Lkotlinx/datetime/TimeZone;Lkotlin/time/Instant;)Lkotlinx/datetime/UtcOffset;
+	public abstract fun time (Lkotlinx/datetime/LocalDateTime;)Lkotlinx/datetime/LocalTime;
+	public abstract fun times (Lkotlinx/datetime/DateTimeUnit$DayBased;I)Lkotlinx/datetime/DateTimeUnit$DayBased;
+	public abstract fun times (Lkotlinx/datetime/DateTimeUnit$MonthBased;I)Lkotlinx/datetime/DateTimeUnit$MonthBased;
+	public abstract fun times (Lkotlinx/datetime/DateTimeUnit$TimeBased;I)Lkotlinx/datetime/DateTimeUnit$TimeBased;
+	public abstract fun times (Lkotlinx/datetime/DateTimeUnit;I)Lkotlinx/datetime/DateTimeUnit;
+	public abstract fun toDateTimePeriod-LRDsOJo (J)Lkotlinx/datetime/DateTimePeriod;
+	public abstract fun toEpochDays (Lkotlinx/datetime/LocalDate;)J
+	public abstract fun toInstant (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/FixedOffsetTimeZone;)Lkotlin/time/Instant;
+	public abstract fun toInstant (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;Lkotlinx/datetime/UtcOffset;)Lkotlin/time/Instant;
+	public abstract fun toInstant (Lkotlinx/datetime/LocalDateTime;Lkotlinx/datetime/UtcOffset;)Lkotlin/time/Instant;
+	public abstract fun toLocalDate (Lkotlinx/datetime/LocalIsoWeekDate;)Lkotlinx/datetime/LocalDate;
+	public abstract fun toLocalDateTime (Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/LocalDateTime;
+	public abstract fun toLocalIsoWeekDate (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/LocalIsoWeekDate;
+	public abstract fun toMillisecondOfDay (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun toNanosecondOfDay (Lkotlinx/datetime/LocalTime;)J
+	public abstract fun toSecondOfDay (Lkotlinx/datetime/LocalTime;)I
+	public abstract fun todayIn (Lkotlin/time/Clock$System;Lkotlinx/datetime/TimeZone;)Lkotlinx/datetime/LocalDate;
+	public abstract fun totalSeconds (Lkotlinx/datetime/UtcOffset;)I
+	public abstract fun until (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit$TimeBased;)J
+	public abstract fun until (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/DateTimeUnit;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)J
+	public abstract fun until (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/DateTimeUnit$DateBased;)J
+	public abstract fun until (Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/DateTimeUnit$MonthBased;)J
+	public abstract fun year (Lkotlinx/datetime/LocalDate;)I
+	public abstract fun year (Lkotlinx/datetime/LocalDateTime;)I
+	public abstract fun year (Lkotlinx/datetime/YearMonth;)I
+	public abstract fun yearMonth (Lkotlinx/datetime/LocalDate;)Lkotlinx/datetime/YearMonth;
+	public abstract fun years (Lkotlinx/datetime/DateTimePeriod;)I
+	public abstract fun yearsUntil (Lkotlin/time/Instant;Lkotlin/time/Instant;Lkotlinx/datetime/TimeZone;Lkotlinx/datetime/TransitionHandler;)I
+	public abstract fun yearsUntil (Lkotlinx/datetime/LocalDate;Lkotlinx/datetime/LocalDate;)I
+	public abstract fun yearsUntil (Lkotlinx/datetime/YearMonth;Lkotlinx/datetime/YearMonth;)I
+}
+
+public abstract interface class remex/kotlinx/datetime/server/DatetimeServerServiceHandles {
+}
+

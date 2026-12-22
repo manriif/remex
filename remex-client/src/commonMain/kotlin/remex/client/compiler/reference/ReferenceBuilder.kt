@@ -180,7 +180,7 @@ internal class ReferenceBuilder(private val source: LeafSource) {
 
     // The elements of a collection or of a stream, each read from its own handle.
     private fun elements(adapter: Adapter<*, *>, path: String?): (ElementHandle) -> Any? =
-        { element -> element(adapter, path, element, firstField = 0) }
+        { element(adapter, path, it, firstField = 0) }
 
     private fun element(
         adapter: Adapter<*, *>,

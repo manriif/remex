@@ -87,7 +87,7 @@ internal class TryImpl<R, T>(
         throwable.store(block)
 
         if (catches.isNotEmpty()) {
-            catches.forEach { (label, catchable) ->
+            catches.forEach { [label, catchable] ->
                 throwable.emit(block)
 
                 catchable.impl.run {
@@ -110,14 +110,14 @@ internal class TryImpl<R, T>(
         block.addInstruction(ThrowExceptionInstruction)
 
         // The value is pushed before leaving, so an exception thrown by it is still caught.
-        completions.forEach { (label, value) ->
+        completions.forEach { [label, value] ->
             label.place()
             handle?.invoke(block, value)
             leave()
             block.addInstruction { ToJumpInstruction(endLabel.index) }
         }
 
-        exits.forEach { (label, next) ->
+        exits.forEach { [label, next] ->
             label.place()
             leave()
             next(block)
@@ -160,7 +160,7 @@ internal class TryImpl<R, T>(
     }
 
     override val values: List<T>
-        get() = completions.map { (_, value) -> value }
+        get() = completions.map { [_, value] -> value }
 
     // The value writes the whole Try, so a later Catch or Finally would be lost.
     override fun handleBranches(handle: (Block<R>, T) -> Unit) {

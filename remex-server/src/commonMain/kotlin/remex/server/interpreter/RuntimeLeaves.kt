@@ -105,7 +105,7 @@ private fun RuntimeValue.collectHeld(held: MutableList<Any>) {
         is FlowSource.Listed -> handle.elements.forEach { it.collectHeld(held) }
         is AutoCloseable, is SuspendCloseable -> held += handle
 
-        is Map<*, *> -> (handle as Map<Element, Element>).forEach { (key, value) ->
+        is Map<*, *> -> (handle as Map<Element, Element>).forEach { [key, value] ->
             key.collectHeld(held)
             value.collectHeld(held)
         }
@@ -128,7 +128,7 @@ private fun RuntimeValue.leafOf(kept: Map<Any, Leaf>): Leaf? = when (this) {
         is Set<*> -> Leaf.OfSet((handle as Elements).map { it.leafOf(kept) })
 
         is Map<*, *> -> Leaf.OfMap(
-            (handle as Map<Element, Element>).entries.map { (key, value) ->
+            (handle as Map<Element, Element>).entries.map { [key, value] ->
                 key.leafOf(kept) to value.leafOf(kept)
             }
         )

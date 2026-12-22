@@ -87,4 +87,4 @@ public interface ComparatorFunctions : StdlibClientServiceInlines {
 
 private fun <T : TypedReference<Comparable<*>>> ownKey():
     BlockScope<*>.(T) -> OptionalReference<TypedReference<Comparable<*>>> =
-    { value -> OptionalReferenceImpl.present(value) }
+    { OptionalReferenceImpl.present(it) }

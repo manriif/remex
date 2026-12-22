@@ -1865,10 +1865,8 @@ sealed interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.fault/ConcreteC
 sealed interface <#A: kotlin/Any?> remex.client.invocable/Call { // remex.client.invocable/Call|null[0]
     abstract val echoes // remex.client.invocable/Call.echoes|{}echoes[0]
         abstract fun <get-echoes>(): kotlinx.coroutines.flow/Flow<kotlin/String> // remex.client.invocable/Call.echoes.<get-echoes>|<get-echoes>(){}[0]
-    abstract val invocation // remex.client.invocable/Call.invocation|{}invocation[0]
-        abstract fun <get-invocation>(): kotlin/Long? // remex.client.invocable/Call.invocation.<get-invocation>|<get-invocation>(){}[0]
-    abstract val session // remex.client.invocable/Call.session|{}session[0]
-        abstract fun <get-session>(): kotlin/Long? // remex.client.invocable/Call.session.<get-session>|<get-session>(){}[0]
+    abstract val id // remex.client.invocable/Call.id|{}id[0]
+        abstract fun <get-id>(): remex.client.invocable/CallId? // remex.client.invocable/Call.id.<get-id>|<get-id>(){}[0]
     abstract val state // remex.client.invocable/Call.state|{}state[0]
         abstract fun <get-state>(): kotlinx.coroutines.flow/StateFlow<remex.client.invocable/CallState<#A>> // remex.client.invocable/Call.state.<get-state>|<get-state>(){}[0]
 
@@ -2049,6 +2047,22 @@ final class <#A: kotlin/Any?> remex.client.dsl/TimedValue { // remex.client.dsl/
 
 final class remex.client.dsl/SourceCall // remex.client.dsl/SourceCall|null[0]
 
+final class remex.client.invocable/CallId { // remex.client.invocable/CallId|null[0]
+    constructor <init>(kotlin/Long, kotlin/Long) // remex.client.invocable/CallId.<init>|<init>(kotlin.Long;kotlin.Long){}[0]
+
+    final val invocation // remex.client.invocable/CallId.invocation|{}invocation[0]
+        final fun <get-invocation>(): kotlin/Long // remex.client.invocable/CallId.invocation.<get-invocation>|<get-invocation>(){}[0]
+    final val session // remex.client.invocable/CallId.session|{}session[0]
+        final fun <get-session>(): kotlin/Long // remex.client.invocable/CallId.session.<get-session>|<get-session>(){}[0]
+
+    final fun component1(): kotlin/Long // remex.client.invocable/CallId.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // remex.client.invocable/CallId.component2|component2(){}[0]
+    final fun copy(kotlin/Long = ..., kotlin/Long = ...): remex.client.invocable/CallId // remex.client.invocable/CallId.copy|copy(kotlin.Long;kotlin.Long){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // remex.client.invocable/CallId.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // remex.client.invocable/CallId.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // remex.client.invocable/CallId.toString|toString(){}[0]
+}
+
 final class remex.client.program/ProgramFrame { // remex.client.program/ProgramFrame|null[0]
     constructor <init>(kotlin/String, kotlin/String, kotlin/Int) // remex.client.program/ProgramFrame.<init>|<init>(kotlin.String;kotlin.String;kotlin.Int){}[0]
 
@@ -2126,6 +2140,8 @@ final val remex.client.adapter/flow // remex.client.adapter/flow|@remex.adapter.
     final fun <#A1: kotlin/Any?, #B1: kotlin/Any?> (remex.adapter/Adapter<#A1, #B1>).<get-flow>(): remex.adapter/Adapter<kotlinx.coroutines.flow/Flow<#A1>, remex.reference/FlowReference<#B1>> // remex.client.adapter/flow.<get-flow>|<get-flow>@remex.adapter.Adapter<0:0,0:1>(){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
 final val remex.client.dsl/Name // remex.client.dsl/Name|(remex.client.dsl.literal.LiteralScope)@remex.reference.CompositeReference<0:0,remex.adapter.EnumMapper<0:0>>{0§<kotlin.Enum<0:0>>}Name[0]
     final inline fun <#A1: reified kotlin/Enum<#A1>> (context(remex.client.dsl.literal/LiteralScope), remex.reference/CompositeReference<#A1, remex.adapter/EnumMapper<#A1>>).<get-Name>(): remex.reference/StringReference // remex.client.dsl/Name.<get-Name>|<get-Name>(remex.client.dsl.literal.LiteralScope)@remex.reference.CompositeReference<0:0,remex.adapter.EnumMapper<0:0>>(){0§<kotlin.Enum<0:0>>}[0]
+final val remex.client.program/programStackTrace // remex.client.program/programStackTrace|@kotlin.Throwable{}programStackTrace[0]
+    final fun (kotlin/Throwable).<get-programStackTrace>(): remex.client.program/ProgramStackTrace? // remex.client.program/programStackTrace.<get-programStackTrace>|<get-programStackTrace>@kotlin.Throwable(){}[0]
 final val remex.client.stdlib.dsl/AbsoluteValue // remex.client.stdlib.dsl/AbsoluteValue|(remex.client.stdlib.StdlibClientService.Provider;remex.client.dsl.ExpressionScope<*>)@remex.reference.CompositeReference<kotlin.time.Duration,remex.stdlib.DurationMapper>{}AbsoluteValue[0]
     final fun (context(remex.client.stdlib/StdlibClientService.Provider, remex.client.dsl/ExpressionScope<*>), remex.reference/CompositeReference<kotlin.time/Duration, remex.stdlib/DurationMapper>).<get-AbsoluteValue>(): remex.reference/CompositeReference<kotlin.time/Duration, remex.stdlib/DurationMapper> // remex.client.stdlib.dsl/AbsoluteValue.<get-AbsoluteValue>|<get-AbsoluteValue>(remex.client.stdlib.StdlibClientService.Provider;remex.client.dsl.ExpressionScope<*>)@remex.reference.CompositeReference<kotlin.time.Duration,remex.stdlib.DurationMapper>(){}[0]
 final val remex.client.stdlib.dsl/AbsoluteValue // remex.client.stdlib.dsl/AbsoluteValue|(remex.client.stdlib.StdlibClientService.Provider;remex.client.dsl.ExpressionScope<*>)@remex.reference.DoubleReference{}AbsoluteValue[0]
@@ -3132,6 +3148,7 @@ final fun <#A: kotlin/Any?> (context(remex.client.stdlib/StdlibClientService.Pro
 final fun <#A: kotlin/Any?> (context(remex.client.stdlib/StdlibClientService.Provider, remex.client.dsl/ExpressionScope<*>), remex.reference/ListReference<#A>).remex.client.stdlib.dsl/GetOrNull(remex.reference/IntReference): remex.reference/OptionalReference<#A> // remex.client.stdlib.dsl/GetOrNull|GetOrNull(remex.client.stdlib.StdlibClientService.Provider;remex.client.dsl.ExpressionScope<*>)@remex.reference.ListReference<0:0>(remex.reference.IntReference){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (context(remex.client.stdlib/StdlibClientService.Provider, remex.client.dsl/ExpressionScope<*>), remex.reference/ListReference<#A>).remex.client.stdlib.dsl/TakeLast(kotlin/Int): remex.reference/ListReference<#A> // remex.client.stdlib.dsl/TakeLast|TakeLast(remex.client.stdlib.StdlibClientService.Provider;remex.client.dsl.ExpressionScope<*>)@remex.reference.ListReference<0:0>(kotlin.Int){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (context(remex.client.stdlib/StdlibClientService.Provider, remex.client.dsl/ExpressionScope<*>), remex.reference/ListReference<#A>).remex.client.stdlib.dsl/TakeLast(remex.reference/IntReference): remex.reference/ListReference<#A> // remex.client.stdlib.dsl/TakeLast|TakeLast(remex.client.stdlib.StdlibClientService.Provider;remex.client.dsl.ExpressionScope<*>)@remex.reference.ListReference<0:0>(remex.reference.IntReference){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (kotlinx.coroutines.flow/FlowCollector<#A>).remex.client.stream/buffered(kotlin/Int = ...): kotlinx.coroutines.flow/FlowCollector<#A> // remex.client.stream/buffered|buffered@kotlinx.coroutines.flow.FlowCollector<0:0>(kotlin.Int){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (remex.client.dsl/ExpressionScope<*>).remex.client.adapter/varargOf(kotlin/Array<out #A>, remex.adapter/Adapter<*, #A>? = ...): remex.reference/ArrayReference<#A> // remex.client.adapter/varargOf|varargOf@remex.client.dsl.ExpressionScope<*>(kotlin.Array<out|0:0>;remex.adapter.Adapter<*,0:0>?){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (remex.client.dsl/ExpressionScope<*>).remex.client.adapter/varargOf(remex.reference/ArrayReference<#A>, remex.adapter/Adapter<*, #A>? = ...): remex.reference/ArrayReference<#A> // remex.client.adapter/varargOf|varargOf@remex.client.dsl.ExpressionScope<*>(remex.reference.ArrayReference<0:0>;remex.adapter.Adapter<*,0:0>?){0§<kotlin.Any?>}[0]
 final fun <#A: kotlin/Any?> (remex.client.invocable/Invocable<kotlin/Unit, *, *, #A>).remex.client.invocable/call(): remex.client.invocable/Call<#A> // remex.client.invocable/call|call@remex.client.invocable.Invocable<kotlin.Unit,*,*,0:0>(){0§<kotlin.Any?>}[0]

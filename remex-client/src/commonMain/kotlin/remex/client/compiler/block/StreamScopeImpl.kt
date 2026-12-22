@@ -77,7 +77,7 @@ internal interface StreamScopeImpl<R : Any> : ScopeContext<R>, BlockScope<R> {
         body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
     ): FlowReference<T> = produce(
         collector = { FlowCollectorReferenceImpl.of(it, adapter) },
-        element = { element -> pulled(adapter, element) },
+        element = { pulled(adapter, it) },
         body = body
     )
 

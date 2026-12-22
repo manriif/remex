@@ -14091,13 +14091,25 @@ public abstract interface class remex/client/invocable/Call {
 	public abstract fun cancel (Ljava/util/concurrent/CancellationException;)V
 	public static synthetic fun cancel$default (Lremex/client/invocable/Call;Ljava/util/concurrent/CancellationException;ILjava/lang/Object;)V
 	public abstract fun getEchoes ()Lkotlinx/coroutines/flow/Flow;
-	public abstract fun getInvocation ()Ljava/lang/Long;
-	public abstract fun getSession ()Ljava/lang/Long;
+	public abstract fun getId ()Lremex/client/invocable/CallId;
 	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
 }
 
 public final class remex/client/invocable/Call$DefaultImpls {
 	public static synthetic fun cancel$default (Lremex/client/invocable/Call;Ljava/util/concurrent/CancellationException;ILjava/lang/Object;)V
+}
+
+public final class remex/client/invocable/CallId {
+	public fun <init> (JJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun copy (JJ)Lremex/client/invocable/CallId;
+	public static synthetic fun copy$default (Lremex/client/invocable/CallId;JJILjava/lang/Object;)Lremex/client/invocable/CallId;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInvocation ()J
+	public final fun getSession ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class remex/client/invocable/CallKt {
@@ -14187,6 +14199,10 @@ public final class remex/client/program/ProgramFrame {
 
 public final class remex/client/program/ProgramStackTrace : java/lang/Throwable {
 	public final fun getFrames ()Ljava/util/List;
+}
+
+public final class remex/client/program/ProgramStackTraceKt {
+	public static final fun getProgramStackTrace (Ljava/lang/Throwable;)Lremex/client/program/ProgramStackTrace;
 }
 
 public abstract interface class remex/client/service/ClientCaseRegistrar {
@@ -16596,6 +16612,11 @@ public final class remex/client/stdlib/dsl/StdlibClientServiceDslKt {
 	public static final fun times$2 (Lremex/client/stdlib/StdlibClientService$Provider;Lremex/client/dsl/ExpressionScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/CompositeReference;
 	public static final fun times$3 (Lremex/client/stdlib/StdlibClientService$Provider;Lremex/client/dsl/ExpressionScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/CompositeReference;
 	public static final fun unaryMinus (Lremex/client/stdlib/StdlibClientService$Provider;Lremex/client/dsl/ExpressionScope;Lremex/reference/CompositeReference;)Lremex/reference/CompositeReference;
+}
+
+public final class remex/client/stream/CollectorsKt {
+	public static final fun buffered (Lkotlinx/coroutines/flow/FlowCollector;I)Lkotlinx/coroutines/flow/FlowCollector;
+	public static synthetic fun buffered$default (Lkotlinx/coroutines/flow/FlowCollector;IILjava/lang/Object;)Lkotlinx/coroutines/flow/FlowCollector;
 }
 
 public final class remex/client/stream/InvocationFlowKt {

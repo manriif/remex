@@ -27,13 +27,9 @@ internal class CallImpl<Input, Export, Output>(
     private val echoChannel = Channel<String>(Channel.UNLIMITED)
     override val echoes = echoChannel.receiveAsFlow()
 
-    // Set before the call runs, so they show with its state.
+    // Set before the state says that the call runs, so it shows with that state.
     @Volatile
-    override var session: Long? = null
-        private set
-
-    @Volatile
-    override var invocation: Long? = null
+    override var id: CallId? = null
         private set
 
     private val execution = InvokeExecution(
@@ -41,9 +37,7 @@ internal class CallImpl<Input, Export, Output>(
         sessions = sessions,
         input = input,
         onSent = { session, invocation ->
-            this.session = session
-            this.invocation = invocation
-
+            id = CallId(session, invocation)
             val _ = state.compareAndSet(Queued, Running)
         },
         onEcho = echoChannel::send

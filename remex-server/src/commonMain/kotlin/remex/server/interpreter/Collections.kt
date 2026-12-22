@@ -45,7 +45,7 @@ internal class EntryElements(
 
         override fun hasNext(): Boolean = entries.hasNext()
 
-        override fun next(): Element = entries.next().let { (key, value) -> entryOf(key, value) }
+        override fun next(): Element = entries.next().let { [key, value] -> entryOf(key, value) }
     }
 }
 
@@ -87,7 +87,7 @@ internal class MutableEntrySet(
 
         override fun hasNext(): Boolean = entries.hasNext()
 
-        override fun next(): Element = entries.next().let { (key, value) -> entryOf(key, value) }
+        override fun next(): Element = entries.next().let { [key, value] -> entryOf(key, value) }
 
         override fun remove() = entries.remove()
     }
@@ -293,7 +293,7 @@ internal class ReturnedMap<K, V>(
      * function returned, each a key then a value.
      */
     fun pass(writer: PassingLeafWriter, keyLayouts: List<Layout>, valueLayouts: List<Layout>) =
-        map.forEach { (key, value) ->
+        map.forEach { [key, value] ->
             keyItems.pass(key, writer, keyLayouts)
             valueItems.pass(value, writer, valueLayouts)
         }

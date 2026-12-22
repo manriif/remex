@@ -107,7 +107,7 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R>, BlockScope<R>
             val returnLabel = block.label("async_return")
             val bodyBlock = block.child("body", interceptor, returnLabel)
 
-            bodyBlock.scoped(body).onSuccess { value -> interceptor.intercept(bodyBlock, value) }
+            bodyBlock.scoped(body).onSuccess { interceptor.intercept(bodyBlock, it) }
             returnLabel.place()
 
             val leaves = interceptor.result?.takeIf { carried }?.let(::leavesOf).orEmpty()

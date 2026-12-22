@@ -215,7 +215,7 @@ internal sealed interface FlowCollection {
 
             try {
                 val _ = producer.invocation.running(producer) {
-                    producer.runFor(consumer, current) { job -> producer.run(job) }
+                    producer.runFor(consumer, current) { producer.run(it) }
                 }
             } catch (cause: Throwable) {
                 ended = true
@@ -242,7 +242,7 @@ internal sealed interface FlowCollection {
                     producer.stop(stop)
 
                     val _ = producer.invocation.running(producer) {
-                        producer.runFor(consumer) { job -> producer.run(job) }
+                        producer.runFor(consumer) { producer.run(it) }
                     }
 
                     ended = producer.takeEmitted() == null
