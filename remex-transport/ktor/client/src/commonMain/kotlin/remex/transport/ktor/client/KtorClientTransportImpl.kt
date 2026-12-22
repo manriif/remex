@@ -3,6 +3,8 @@ package remex.transport.ktor.client
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.http.URLProtocol
+import io.ktor.http.takeFrom
 import io.ktor.websocket.WebSocketSession
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -35,7 +37,7 @@ internal class KtorClientTransportImpl(
     private val url: String,
     private val resumeTimeout: Duration,
     private val idleTimeout: Duration,
-    private val request: HttpRequestBuilder.() -> Unit
+    private val request: suspend HttpRequestBuilder.() -> Unit
 ) : ClientTransport {
 
     // A server refusing a new connection, like a closed one, gives a closed connection.
@@ -56,7 +58,8 @@ internal class KtorClientTransportImpl(
     // A socket the server welcomed. A socket dying meanwhile cancels what it was doing, which is
     // no cancellation of this side, so it fails like a closed connection.
     private suspend fun open(token: ByteArray, received: Long): Pair<WebSocketSession, Handshake> {
-        val session = client.webSocketSession(url, request)
+        val prepared = prepare()
+        val session = client.webSocketSession { takeFrom(prepared) }
 
         return try {
             session.sendHello(token, received)
@@ -67,6 +70,23 @@ internal class KtorClientTransportImpl(
 
             throw if (cause is CancellationException) ConnectionClosedException() else cause
         }
+    }
+
+    // The request may suspend, like to wait for a token, which the block that Ktor takes cannot.
+    // So it is built apart, on a builder set up like the one of Ktor's webSocketSession(url),
+    // then copied into that one.
+    private suspend fun prepare(): HttpRequestBuilder {
+        val builder = HttpRequestBuilder()
+
+        builder.url {
+            protocol = URLProtocol.WS
+            port = protocol.defaultPort
+        }
+
+        builder.url.takeFrom(url)
+        builder.request()
+
+        return builder
     }
 
     ///////////////////////////////////////////////////////////////////////////

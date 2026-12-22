@@ -21,10 +21,13 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
+    alias(konventionsLibs.plugins.common)
     alias(konventionsLibs.plugins.kmp)
 }
 
 local {
+    name = "Remex Transport Conformance"
+    description = "The tests that every Remex transport passes, for the tests of a transport."
     namespace = "remex.transport.conformance"
 }
 

@@ -70,11 +70,12 @@ Beside the packages:
 |---|---|
 | `RemexTest` | A program that uses most of the DSL at once |
 | `InterpreterTest` | The semantics of Kotlin that the interpreter follows, like a lambda that gives `Unit` |
-| `InstallTest` | A program crosses once per server: the first session sends its binary, a later one its hash |
+| `InstallTest` | A program crosses once per server: the first session of a server sends its binary with its install, a later one its hash, and one whose program the server misses sends the binary once asked |
 | `LimitsTest` | An invocation over a limit fails with an exception that names it, and its session goes on |
 | `RoundTripTest` | Direct calls, a service that the server does not offer, and programs run from a coroutine |
 | `StackTraceTest`, `ListingTest` | The source lines of a failure, and the listing of a program under its lines |
 | `StandardTest` | The functions of the stdlib that programs call, run on the server |
+| `WireTest` | On the JVM, the messages that a client sends and reads for a value of each kind, a flow, a collector, a callback and a failure, as [Wire format](advanced/wire-format.md) lists them |
 
 ### The transports
 
@@ -84,7 +85,7 @@ Beside the packages:
 | `MemoryTransportTest` | `remex-transport-memory` | All | The conformance suite on the memory transport |
 | `WorkerTransportTest` | `remex-transport-worker` | JS, Wasm | The conformance suite on the worker transport, the strings, byte arrays and numbers that a message packs, the messages of one turn that leave together, and the closing of a page |
 | `FrameMessagesTest` | `remex-transport-ktor-internal` | All | The encoding of the values, of a message with its count and of a batch, both ways, and the frames that are refused |
-| `KtorTransportTest` | `remex-transport-ktor-server` | JVM | The conformance suite on the Ktor transport. A dropped socket loses no message, both ways, in order and once, and the connection keeps its metadata. Messages sent at once cross in frames that the other side takes, in the order of their sender |
+| `KtorTransportTest` | `remex-transport-ktor-server` | JVM | The conformance suite on the Ktor transport. A dropped socket loses no message, both ways, in order and once, and the connection keeps its metadata. Messages sent at once cross in frames that the other side takes, in the order of their sender. A request that suspends opens no socket meanwhile, and runs again for the socket that resumes |
 
 ### The other modules
 
@@ -94,6 +95,7 @@ Beside the packages:
 | `ContainersTest` | `remex-internal` | A size that no message holds fails at its first missing item, instead of allocating for it |
 | `Sha256Test` | `remex-internal` | The hash against the test vectors of FIPS 180-2 |
 | `ProgramCacheTest` | `remex-server` | The cache keeps binaries by hash, and drops the least recently used first |
+| `DatetimeTest` | `remex-kotlinx-datetime-server` | Every type of kotlinx-datetime crosses both ways through a service that depends on the datetime service, and each of its functions gives a program what kotlinx-datetime gives for the same call, failures included |
 | `CloseableScopeTest` | `remex-utils` | The closeable scopes that the clients, the servers and the transports build on |
 
 ## Special checks

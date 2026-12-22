@@ -81,6 +81,18 @@ client.titles("Draft") { title -> println(title) }
 The function returns once it emitted everything. Each `emit` waits until the client took the
 element, as in Kotlin.
 
+A client that does not need that wait buffers its collector. The server then sends the elements
+in batches while the function goes on, and the call still returns once the collector took them
+all:
+
+```kotlin
+val titles = FlowCollector<String> { title -> println(title) }
+
+client.titles("Draft", titles.buffered())
+```
+
+`buffered` takes the capacity of Kotlin's `buffer`, and the window of the connection by default.
+
 ## Inside an input model
 
 A model that a function takes may hold a flow or a collector among its fields:
@@ -113,9 +125,12 @@ transport, where each grant takes a round trip. A program sets it for one flow w
   `flowOn`. So the side effects of its producer come earlier than the collection. A program that
   must not let a producer run ahead collects it through `Buffer(Channel.RENDEZVOUS)`, which hands
   each element over when it is asked for.
-- **A collector costs a round trip per element.** It takes each element before the `emit` of the
-  server returns. Over a network, a function that returns a flow is much faster, since its
-  elements cross by windows.
+- **A collector costs a round trip per element until the client buffers it.** It takes each
+  element before the `emit` of the server returns. Over a network, pass it through `buffered()`,
+  or return a flow, whose elements cross by windows.
+- **A buffered collector that fails ends its call.** The `emit` of its element returned already,
+  so the server cannot throw the exception there, as it does for a collector that is not
+  buffered. The client cancels the call and throws the exception to its caller.
 - **A function returns a flow only as its whole result**, declared `Flow<T>`. A model that it
   returns cannot hold one, since the flow would outlive the call. A
   [program](../programs/flows.md) returns flows inside a model, so let a program build that model.

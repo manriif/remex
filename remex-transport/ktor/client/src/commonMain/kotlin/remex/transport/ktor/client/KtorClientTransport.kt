@@ -12,7 +12,8 @@ import kotlin.time.Duration.Companion.seconds
  *
  * ```kotlin
  * val transport = KtorClientTransport(httpClient, "wss://example.com/remex") {
- *     header(HttpHeaders.Authorization, "Bearer $token")
+ *     // Suspends until the application has its token
+ *     bearerAuth(tokens.await())
  * }
  *
  * val client = RemexClient(AppClientEnvironment(), transport)
@@ -21,11 +22,16 @@ import kotlin.time.Duration.Companion.seconds
  * A dropped socket resumes over another, unless the server forgot the connection or resuming takes
  * longer than [resumeTimeout].
  *
+ * The [request] runs for each socket, the first one and those that resume the connection, so it
+ * may give a newer token each time. It may suspend, like to wait for that token. A transport is
+ * then created before the token exists, and its first connection waits for it.
+ *
  * @param url the URL of the WebSocket route of the server
  * @param resumeTimeout how long a connection tries to resume over a new socket before it closes
  * @param idleTimeout how long an idle connection keeps its socket, without end by default. It
  * resumes once it is used again.
- * @param request what the request carries for the server, like a header or a parameter
+ * @param request what the request of each socket carries for the server, like a header or a
+ * parameter
  */
 @Suppress("FunctionName")
 public fun KtorClientTransport(
@@ -33,5 +39,5 @@ public fun KtorClientTransport(
     url: String,
     resumeTimeout: Duration = 30.seconds,
     idleTimeout: Duration = Duration.INFINITE,
-    request: HttpRequestBuilder.() -> Unit = {}
+    request: suspend HttpRequestBuilder.() -> Unit = {}
 ): ClientTransport = KtorClientTransportImpl(client, url, resumeTimeout, idleTimeout, request)

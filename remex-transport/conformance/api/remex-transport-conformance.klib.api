@@ -1,0 +1,72 @@
+// Klib ABI Dump
+// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Alias: native => [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.manriif.remex:remex-transport-conformance>
+abstract class <#A: kotlin/AutoCloseable & remex.transport/ServerTransport<*>> remex.transport.conformance/TransportConformance { // remex.transport.conformance/TransportConformance|null[0]
+    constructor <init>() // remex.transport.conformance/TransportConformance.<init>|<init>(){}[0]
+
+    // Targets: [native, wasmWasi]
+    abstract fun transports(kotlin.coroutines/SuspendFunction2<remex.transport/ClientTransport, #A, kotlin/Unit>) // remex.transport.conformance/TransportConformance.transports|transports(kotlin.coroutines.SuspendFunction2<remex.transport.ClientTransport,1:0,kotlin.Unit>){}[0]
+
+    // Targets: [native, wasmWasi]
+    final fun closedTransport() // remex.transport.conformance/TransportConformance.closedTransport|closedTransport(){}[0]
+
+    // Targets: [native, wasmWasi]
+    final fun closing() // remex.transport.conformance/TransportConformance.closing|closing(){}[0]
+
+    // Targets: [native, wasmWasi]
+    final fun failedMessage() // remex.transport.conformance/TransportConformance.failedMessage|failedMessage(){}[0]
+
+    // Targets: [native, wasmWasi]
+    final fun keptMessage() // remex.transport.conformance/TransportConformance.keptMessage|keptMessage(){}[0]
+
+    // Targets: [native, wasmWasi]
+    final fun misuse() // remex.transport.conformance/TransportConformance.misuse|misuse(){}[0]
+
+    // Targets: [native, wasmWasi]
+    final fun order() // remex.transport.conformance/TransportConformance.order|order(){}[0]
+
+    // Targets: [native, wasmWasi]
+    final fun serverClosing() // remex.transport.conformance/TransportConformance.serverClosing|serverClosing(){}[0]
+
+    // Targets: [native, wasmWasi]
+    final fun transportClosing() // remex.transport.conformance/TransportConformance.transportClosing|transportClosing(){}[0]
+
+    // Targets: [native, wasmWasi]
+    final fun values() // remex.transport.conformance/TransportConformance.values|values(){}[0]
+
+    // Targets: [js, wasmJs]
+    abstract fun transports(kotlin.coroutines/SuspendFunction2<remex.transport/ClientTransport, #A, kotlin/Unit>): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.transports|transports(kotlin.coroutines.SuspendFunction2<remex.transport.ClientTransport,1:0,kotlin.Unit>){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun closedTransport(): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.closedTransport|closedTransport(){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun closing(): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.closing|closing(){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun failedMessage(): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.failedMessage|failedMessage(){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun keptMessage(): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.keptMessage|keptMessage(){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun misuse(): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.misuse|misuse(){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun order(): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.order|order(){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun serverClosing(): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.serverClosing|serverClosing(){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun transportClosing(): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.transportClosing|transportClosing(){}[0]
+
+    // Targets: [js, wasmJs]
+    final fun values(): kotlinx.coroutines.test.internal/JsPromiseInterfaceForTesting // remex.transport.conformance/TransportConformance.values|values(){}[0]
+}

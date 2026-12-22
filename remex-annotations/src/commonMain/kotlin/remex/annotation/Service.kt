@@ -67,7 +67,8 @@ import kotlin.reflect.KClass
  * share one, and changing it makes another service.
  * @property faults the faults that the functions of the service may raise, each annotated with
  * [Fault], and their parents unless they are builtin
- * @property dependencies the services whose composites, resources and handles the service uses
+ * @property dependencies the services whose composites, resources and handles the service uses,
+ * and whose faults its functions may raise
  * @property composites the value types that the service uses, each with its mapper
  * @property resources the resource markers of the service
  * @property handles the handle markers of the service

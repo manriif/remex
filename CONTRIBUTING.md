@@ -74,7 +74,8 @@ set up by [Konventions](https://github.com/manriif/konventions), whose version i
 | `remex-transport/core` | The API of a transport |
 | `remex-transport/memory`, `worker`, `ktor/client`, `ktor/server` | The transports |
 | `remex-transport/ktor/internal` | The frames and the WebSocket connection that both Ktor sides share |
-| `remex-transport/conformance` | The suite that every transport passes, never published |
+| `remex-transport/conformance` | The suite that every transport passes, published for the transports written outside Remex |
+| `remex-kotlinx/datetime/core`, `client`, `server` | The kotlinx-datetime service and its two sides |
 | `remex-compiler-plugin` | The compiler plugin |
 | `remex-gradle-plugin` | The Gradle plugin |
 | `remex-compiler-tests` | The tests of the compiler plugin |
@@ -121,6 +122,8 @@ The `generateTests` task turns each file of `testData` into a test.
   sample that does not compile misleads more than no sample.
 - **A limit or a pitfall** goes in the `Things to know` of its guide, with one line in
   [Things to know](docs/things-to-know.md).
+- **A change of a message or of a layout** fails `WireTest`, which records what a client sends
+  and reads. Correct its listings, and [Wire format](docs/advanced/wire-format.md) with them.
 
 ## Public API
 

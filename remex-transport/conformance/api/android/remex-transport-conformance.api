@@ -1,0 +1,14 @@
+public abstract class remex/transport/conformance/TransportConformance {
+	public fun <init> ()V
+	public final fun closedTransport ()V
+	public final fun closing ()V
+	public final fun failedMessage ()V
+	public final fun keptMessage ()V
+	public final fun misuse ()V
+	public final fun order ()V
+	public final fun serverClosing ()V
+	public final fun transportClosing ()V
+	protected abstract fun transports (Lkotlin/jvm/functions/Function3;)V
+	public final fun values ()V
+}
+

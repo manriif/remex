@@ -54,14 +54,14 @@ of the observer.
 
 ## Matching a client and its server
 
-The numbers of a session and of an invocation are those that the `Call` of the client shows:
+The numbers of a session and of an invocation are those of the `id` of the client's `Call`:
 
 ```kotlin
 val call = purge.call("draft")
 call.await()
 
 // The same two numbers as in the log of the server
-println("session ${call.session}, invocation ${call.invocation}")
+call.id?.let { id -> println("session ${id.session}, invocation ${id.invocation}") }
 ```
 
 So a report of a client that gives both numbers leads to the lines of the server that served it.

@@ -16,15 +16,38 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
- * What every transport does, which each transport module checks its own against, beside the tests
- * of what only it does.
+ * The tests of what every transport does, which the client and the server of Remex rely on.
+ *
+ * The tests of a transport extend it, and tell how to connect a client transport to a server
+ * transport. Each test of the suite then runs as a test of that class, on every target of its
+ * module, beside the tests of what only that transport does:
+ *
+ * ```kotlin
+ * class PipeTransportTest : TransportConformance<PipeTransport>() {
+ *
+ *     override fun transports(block: suspend (ClientTransport, PipeTransport) -> Unit) = runTest {
+ *         val transport = PipeTransport()
+ *
+ *         try {
+ *             block(transport, transport)
+ *         } finally {
+ *             transport.close()
+ *         }
+ *     }
+ * }
+ * ```
+ *
+ * On the JVM and on Android, the tests of the suite are JUnit 4 tests.
+ *
+ * @param S the type of the server transport, which the suite closes to check what its clients
+ * then get
  */
 @OptIn(RemexTransportApi::class)
 public abstract class TransportConformance<S> where S : ServerTransport<*>, S : AutoCloseable {
 
     /**
      * Runs the block over a client and a server transport connected to each other, then closes
-     * both.
+     * both. Each test calls it once, so each test gets transports of its own.
      */
     protected abstract fun transports(block: suspend (ClientTransport, S) -> Unit): TestResult
 

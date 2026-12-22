@@ -111,7 +111,9 @@ Both factories take three more parameters:
 - **A program that the server does not hold costs one more round trip.** A client installs a
   program by the hash of its bytecode, and sends the bytecode only when the server asks for it.
   The server keeps the last 64 MiB of bytecode that its clients sent, shared by all its sessions.
-  So only a program that it never saw, or dropped, waits for that round trip.
+  So only a program that it never saw, or dropped, waits for that round trip. A server that holds
+  no program at all, like one that just started, asks the clients that connect for the bytecode
+  at once, so their first calls do not wait for it either.
 - **A session is named by a number that is unique to its server**, not across servers. A log that
   gathers several servers adds the name of the server.
 - **A server on JS runs programs slower than one on the JVM**, whose JIT compiles the interpreter.

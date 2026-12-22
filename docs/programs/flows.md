@@ -141,10 +141,12 @@ matching.Buffer(256)
   -> For(input.Log.Events()) { _, event -> collector.Emit(event) } }`.
 - **The element of a flow stays in its loop.** A task that the body of a `For` over a flow starts
   cannot read the element, since the loop moves on while the task runs. The compiler reports it.
-  Hold what the task needs with `by` before starting it.
+  Hold the element with `by` first, so that the task reads what is held.
 - **A collector of the client costs a round trip per element.** `Emit` returns once the client
-  took the element. Returning a flow is much faster over a network, since its elements cross by
-  windows.
+  took the element. A client that buffers its collector removes that wait, as
+  [Flows of a service](../services/flows.md#feeding-a-collector) shows. A buffered collector is
+  then the way to send values while the program runs, where a returned flow starts once the
+  program returned it.
 - **A collector is passed with its exact type.** Kotlin lets a collector of `String?` stand for
   one of `String`, but a program cannot pass it so: the client reads what a collector takes as
   its field declares it. Declare the collector of the input with the type that the function

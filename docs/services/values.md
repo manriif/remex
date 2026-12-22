@@ -93,5 +93,7 @@ gets Kotlin's own class. A program reads `First`, `Second` and `Third` on its re
   collection starts its producer. Declare a `Flow`, and make it hot on the client with `stateIn`
   or `shareIn`.
 - **`BigDecimal` and `BigInteger` are not builtins**, since common Kotlin has neither. Map them
-  with a [composite](composites.md) of the service. The types of kotlinx-datetime, like
-  `LocalDate`, need one too.
+  with a [composite](composites.md) of the service.
+- **The types of kotlinx-datetime come with their own modules.** `LocalDate`, `TimeZone` and the
+  others cross once a service lists the datetime service, as
+  [kotlinx-datetime](../libraries/kotlinx-datetime.md) tells.

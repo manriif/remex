@@ -122,6 +122,9 @@ their values with `Literal`, both imported from `remex.client.stdlib.dsl`:
 val late by Reminder(id) GreaterThan Literal(30.minutes)
 ```
 
+The types of kotlinx-datetime, like `LocalDate`, come the same way with modules of their own, as
+[kotlinx-datetime](../libraries/kotlinx-datetime.md) tells.
+
 ## Enums
 
 An enum crosses as the position of its entry without a composite, as [Sealed models and

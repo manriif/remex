@@ -13,6 +13,7 @@ a socket or a message port only has to move those values.
 - [The interfaces](#the-interfaces)
 - [An example](#an-example)
 - [The contract](#the-contract)
+- [Testing it](#testing-it)
 - [The metadata](#the-metadata)
 - [Tuning](#tuning)
 - [Reserved functions](#reserved-functions)
@@ -53,6 +54,7 @@ class PipeConnection(
         // The message writes its values here, in the calling coroutine
         val sink = PipeSink()
         sink.message()
+        sink.sent = true
 
         output.write(sink.values)
     }
@@ -73,14 +75,18 @@ class PipeSink : Sink {
 
     val values = mutableListOf<Any>()
 
-    override fun writeInt(value: Int) {
+    // Set once the message left: a value written later would be lost
+    var sent = false
+
+    private fun add(value: Any) {
+        check(!sent) { "The message was sent" }
         values += value
     }
 
-    override fun writeByteArray(value: ByteArray) {
-        // Copied, so that the two sides never share an array
-        values += value.copyOf()
-    }
+    override fun writeInt(value: Int) = add(value)
+
+    // Copied, so that the two sides never share an array
+    override fun writeByteArray(value: ByteArray) = add(value.copyOf())
 
     // And one function for each other type of value
 }
@@ -103,9 +109,13 @@ through the flow of its connections:
 ```kotlin
 class PipeTransport :
     ClientTransport,
-    ServerTransport<Unit> {
+    ServerTransport<Unit>,
+    AutoCloseable {
 
     private val opened = Channel<ServerConnection<Unit>>(Channel.UNLIMITED)
+
+    // A transport that several threads connect to guards this list
+    private val pipes = mutableListOf<Pipe>()
 
     @RemexTransportApi
     override val connections: Flow<ServerConnection<Unit>> = opened.receiveAsFlow()
@@ -115,8 +125,17 @@ class PipeTransport :
         val toServer = Pipe()
         val toClient = Pipe()
 
+        // Throws once the transport is closed
         opened.send(PipeConnection(input = toServer, output = toClient))
+        pipes += listOf(toServer, toClient)
+
         return PipeConnection(input = toClient, output = toServer)
+    }
+
+    // Ends the connections, and takes no new one
+    override fun close() {
+        opened.close()
+        pipes.forEach { it.close() }
     }
 }
 ```
@@ -141,7 +160,45 @@ val client = RemexClient(AppClientEnvironment(), transport)
 - **Every value is read as it was written.** A `Source` gives back the values of its `Sink` in
   their order, with their type. Reading past the last value throws.
 - **A closed connection throws `ConnectionClosedException`** from `send` and `receive`, whichever
-  side closed it. That exception tells a peer that left apart from a failure.
+  side closed it. That exception tells a peer that left apart from a failure. The other side
+  still reads the messages that were sent before.
+- **A sink takes no value once its message was sent.** A write that comes later throws an
+  `IllegalStateException`.
+- **Closing the server transport ends its connections**, and a closed one takes no new
+  connection: `connect()` throws, or gives a connection that is closed.
+
+## Testing it
+
+`remex-transport-conformance` holds the tests of that contract, the ones that the transports of
+Remex pass. The tests of a transport depend on it and extend `TransportConformance`:
+
+```kotlin
+// build.gradle.kts
+commonTest.dependencies {
+    implementation("io.github.manriif.remex:remex-transport-conformance:<version>")
+}
+```
+
+```kotlin
+@OptIn(RemexTransportApi::class)
+class PipeTransportTest : TransportConformance<PipeTransport>() {
+
+    // Each test gets a client and a server transport of its own, closed after it
+    override fun transports(block: suspend (ClientTransport, PipeTransport) -> Unit) = runTest {
+        val transport = PipeTransport()
+
+        try {
+            block(transport, transport)
+        } finally {
+            transport.close()
+        }
+    }
+}
+```
+
+Each test of the suite then runs as a test of `PipeTransportTest`, on every target of the
+module. The suite closes the server transport, so that one is an `AutoCloseable`, like
+`PipeTransport` above, which passes the suite as it is written.
 
 ## The metadata
 
@@ -177,6 +234,6 @@ Code that drives connections itself, like the tests of a transport, opts in with
 - **A transport does not limit what it carries by itself.** A server that a network reaches needs
   a largest message, like the `maxMessageSize` of the Ktor transport. Otherwise one message fills
   its memory before any limit of the server counts.
-- **The suite that the transports of Remex pass is not published.** `TransportConformance`, in the
-  module `remex-transport/conformance` of the repository, shows what a transport is tested for:
-  every value crosses as written, the messages stay in order, and a closed connection throws.
+- **The suite runs on JUnit 4 on the JVM and on Android.** Its tests are written once in common
+  code, and Kotlin binds them to one test framework per platform. A module whose JVM tests run on
+  JUnit 5 adds the vintage engine to run them.

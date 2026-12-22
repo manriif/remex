@@ -33,8 +33,9 @@ the run whatever surrounds them.
 ## Where a program failed
 
 The exception of a failed run carries a `ProgramStackTrace` as a suppressed exception: the
-statements of the program that led to the failure, with their source lines. Each frame reads
-`function(file:line)`, where the function is the program, named after its `val`:
+statements of the program that led to the failure, with their source lines. `programStackTrace`
+reads it from the exception. Each frame reads `function(file:line)`, where the function is the
+program, named after its `val`:
 
 ```kotlin
 val checked by client.programs.creating(Long.adapter, String.adapter) { id ->
@@ -48,12 +49,16 @@ val checked by client.programs.creating(Long.adapter, String.adapter) { id ->
 try {
     checked(-5)
 } catch (exception: NoteNotFoundException) {
-    val trace = exception.suppressedExceptions.filterIsInstance<ProgramStackTrace>().single()
+    // Null in a release build, which records no line
+    val trace = exception.programStackTrace
 
     // Prints the frame of the Throw, like checked(Notes.kt:3)
-    println(trace.frames.first())
+    println(trace?.frames?.first())
 }
 ```
+
+The trace is `null` when the exception carries none, as in a release build. [Things to
+know](#things-to-know) tells how to keep the lines there.
 
 A printed stack trace shows it under `Suppressed:`, so a log of the failure tells the line
 without any code. Each cause that the program raised carries its own trace.

@@ -58,25 +58,26 @@ val count = purge("kotlin")
 
 ## Why Remex
 
-Code that calls an API on the other side of a boundary, in a Web Worker, another process or a
-server, sends one message per call and waits for its answer. A loop over results, or a chain of
-calls, pays a round trip at each step.
+Remex is a way to run code on the other side of a boundary: in a Web Worker, in another process
+or on a server.
 
-Remex was written to address a few pain points of the usual answers:
+It was born from [Ksqlite](https://github.com/manriif/ksqlite). In a browser, SQLite runs in a
+Web Worker, which a page reaches only through messages. A bridge of one message per call would
+have kept only a part of SQLite there, since much of its API is made of calls that follow each
+other, like the steps of a statement inside a transaction. Remex lets the page send the whole
+sequence.
 
-- **Chatty calls**: A remote procedure call crosses the boundary on its own. A loop of a hundred
-  calls over a network waits for a hundred round trips.
-- **An endpoint for each combination**: Grouping calls means adding a server function for each
-  sequence that a client needs, which the server then keeps forever.
-- **Hand-written bridges**: A library that runs its work in a Web Worker writes the messages, their
-  encoding and an `expect`/`actual` bridge for each function, and keeps them in sync.
-- **Objects that leak**: A client that holds an object of the server, like a database connection,
-  closes it by hand, or leaves it open when it fails on the way.
+A client of Remex does not only call the functions of a server. It writes a program in Kotlin,
+with loops, conditions and exceptions, and the server runs it next to its services. A loop over
+a thousand results, or a chain of calls where each needs the answer of the one before, crosses
+once. The server offers small functions, and each client composes the sequence that it needs
+from them, with no new function on the server.
 
-Remex lets the client write the sequence in Kotlin, with loops, conditions and exceptions. Its
-compiler plugin turns this program into bytecode, and the server runs it next to the service, in one
-round trip. A service is a Kotlin interface written once in common code, from which the plugin
-generates the API of the client and the interfaces that the server implements.
+The boundary is not written by hand. A service is a Kotlin interface in common code, from which
+the compiler plugin generates the API of the client and the interfaces that the server
+implements. The same service is reached in the same process, in a worker or over a network,
+since only the transport changes. An object that cannot cross, like a database connection, stays
+on the server, where the calls and the programs of its client reach it.
 
 ## What it offers
 
@@ -289,6 +290,7 @@ one.
 |---|---|
 | Send classes, sealed hierarchies, enums and generic classes | [Models](docs/services/models.md), [Sealed models and enums](docs/services/sealed-models-and-enums.md), [Generics](docs/services/generics.md) |
 | Send a type of a library, like a `Duration` | [Composites](docs/services/composites.md) |
+| Send and compute dates and times | [kotlinx-datetime](docs/libraries/kotlinx-datetime.md) |
 | Raise errors that reach the client as Kotlin exceptions | [Faults](docs/services/faults.md) |
 | Keep an object on the server, like a connection | [Resources and handles](docs/services/resources-and-handles.md) |
 | Send values as they come, both ways | [Flows of a service](docs/services/flows.md), [Flows of a program](docs/programs/flows.md) |
@@ -319,6 +321,10 @@ native targets of the machine. [Testing](docs/testing.md) tells what runs where.
 | [`remex-transport-worker`](remex-transport/worker/README.md) | The transport of a page and its Web Worker |
 | [`remex-transport-ktor-client`](remex-transport/ktor/client/README.md) | The transport of a client, over the WebSockets of Ktor |
 | [`remex-transport-ktor-server`](remex-transport/ktor/server/README.md) | The transport of a Ktor server |
+| [`remex-transport-conformance`](remex-transport/conformance/README.md) | The tests that every transport passes, for the tests of a transport |
+| [`remex-kotlinx-datetime-core`](remex-kotlinx/datetime/core/README.md) | The types of kotlinx-datetime as values of a service, and its functions for programs |
+| [`remex-kotlinx-datetime-client`](remex-kotlinx/datetime/client/README.md) | The client side of the kotlinx-datetime service |
+| [`remex-kotlinx-datetime-server`](remex-kotlinx/datetime/server/README.md) | The server side of the kotlinx-datetime service |
 | [`remex-gradle-plugin`](remex-gradle-plugin/README.md) | The Gradle plugin, which applies the compiler plugin |
 | [`remex-compiler-plugin`](remex-compiler-plugin/README.md) | The Kotlin compiler plugin, which checks services and compiles programs |
 | [`remex-internal`](remex-internal/README.md) | The bytecode and the protocol that the client and the server share, internal to Remex |
@@ -331,6 +337,8 @@ native targets of the machine. [Testing](docs/testing.md) tells what runs where.
 - [Concepts](docs/concepts.md): the ideas behind Remex, and where each piece of code runs
 - [Things to know](docs/things-to-know.md): the limits and the pitfalls, and what differs between
   the platforms
+- [Recommendations](docs/recommendations.md): how to shape a library of services, a service and a
+  program
 - [Services](docs/services.md): what a service declares, and how a client calls it
   - [The values that cross](docs/services/values.md), [Models](docs/services/models.md),
     [Sealed models and enums](docs/services/sealed-models-and-enums.md),
@@ -353,15 +361,22 @@ native targets of the machine. [Testing](docs/testing.md) tells what runs where.
 - [Transports](docs/transports.md): how a client reaches its server
   - [Worker](docs/transports/worker.md), [Ktor](docs/transports/ktor.md),
     [Writing a transport](docs/transports/writing-a-transport.md)
+- [kotlinx-datetime](docs/libraries/kotlinx-datetime.md): the types and the functions of
+  kotlinx-datetime in services and programs
 - [Gradle plugin](docs/gradle-plugin.md): what the plugin adds to a build, its settings, and the
   IDE
 - [Design](docs/design.md): how Remex is built, and why
+- [Wire format](docs/advanced/wire-format.md): what each message holds, value by value
 - [Testing](docs/testing.md): how Remex is verified
 
 ## Contributing
 
-Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) tells how to build the
-project, run its tests and change its compiler plugin.
+Open an issue before anything larger than a small fix. It is strongly recommended over a large
+pull request: a feature of Remex spans its compiler plugin, its client and its server, which must
+agree on every byte, so a change in one place often needs a change in the others.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) tells how to build the project, run its tests and change its
+compiler plugin.
 
 ## License
 

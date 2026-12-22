@@ -57,6 +57,14 @@ includeProject("remex-compiler-tests")
 includeProject("remex-integration-tests")
 includeProject("remex-utils")
 
+folder("remex-kotlinx") {
+    folder("datetime") {
+        includeProject("core")
+        includeProject("client")
+        includeProject("server")
+    }
+}
+
 folder("remex-transport") {
     includeProject("core")
     includeProject("conformance")

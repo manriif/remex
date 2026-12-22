@@ -15,6 +15,7 @@ to do instead. [Concepts](concepts.md) explains how Remex works, which most of t
 - [Resources](#resources)
 - [Server](#server)
 - [Transports](#transports)
+- [Libraries](#libraries)
 - [Build and IDE](#build-and-ide)
 - [Platforms](#platforms)
 
@@ -79,8 +80,8 @@ to do instead. [Concepts](concepts.md) explains how Remex works, which most of t
 
 - **A flow that crosses runs ahead of its collection**, so the side effects of its producer come
   early. [Flows of a service](services/flows.md#things-to-know) tells by how much.
-- **A collector of the client costs a round trip per element.** Returning a flow is faster.
-  [Flows of a service](services/flows.md#things-to-know) compares them.
+- **A collector of the client costs a round trip per element, until the client buffers it.**
+  [Flows of a service](services/flows.md#things-to-know) tells how, and what changes then.
 - **A returned flow starts over at each collection**, and holds no handle of the server.
   [Flows of a program](programs/flows.md#things-to-know) tells where to keep a state.
 
@@ -130,6 +131,12 @@ to do instead. [Concepts](concepts.md) explains how Remex works, which most of t
   what it held are lost. [The Ktor transport](transports/ktor.md#things-to-know) tells the limits.
 - **Ktor cannot carry half of a surrogate pair in a string.**
   [The Ktor transport](transports/ktor.md#things-to-know) tells what it becomes.
+
+## Libraries
+
+- **kotlinx-datetime runs on the server**, with its clock and its time zone, and a time zone
+  crosses as its id. [kotlinx-datetime](libraries/kotlinx-datetime.md#things-to-know) tells what
+  each side must know.
 
 ## Build and IDE
 

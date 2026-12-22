@@ -112,7 +112,7 @@ internal class KtorServerTransportImpl<M>(
         }
 
         suspend fun serve(session: WebSocketSession, hello: Handshake) {
-            attach(session, hello) { received -> session.welcome(token, received) }
+            attach(session, hello) { session.welcome(token, it) }
             read(session)
         }
 

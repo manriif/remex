@@ -5,11 +5,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import remex.transport.RemexTransportApi
 import remex.transport.ServerConnection
-import remex.utils.closeable.AtomicCloseableScope
+import remex.utils.closeable.UnsafeCloseableScope
 
 internal class WorkerServerTransportImpl(private val scope: Endpoint) :
     WorkerServerTransport,
-    AtomicCloseableScope() {
+    UnsafeCloseableScope() {
 
     private val accepted = Channel<ServerConnection<Unit>>(Channel.UNLIMITED) { it.close() }
     private val open = mutableListOf<PortConnection>()

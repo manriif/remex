@@ -28,7 +28,7 @@ public class ClientCallbackAdapter<F : Function<*>>(
     @Suppress("UNCHECKED_CAST")
     override fun LeafWriter.write(value: F) {
         writeCallback(value) { function, arguments, returned ->
-            val given = values.map { adapter -> with(adapter) { arguments.read() } }
+            val given = values.map { with(it) { arguments.read() } }
             val result = call(function, given)
 
             (this@ClientCallbackAdapter.result as Adapter<Any?, *>?)?.run {

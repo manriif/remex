@@ -14,7 +14,8 @@ import remex.transport.Writer
  */
 public enum class MessageKind(public val code: UByte) {
 
-    // Client to server, a program by its hash, then its binary if the server misses it
+    // Client to server, a program by its binary when the server asked for binaries, by its hash
+    // otherwise, then its binary if the server misses that hash
     Install(0u),
     Binary(1u),
     Invoke(2u),

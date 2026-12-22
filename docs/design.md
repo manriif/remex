@@ -248,7 +248,8 @@ compiles well, and which the other targets run unchanged.
 
 ## Sessions
 
-A session is the life of one connection, on both sides.
+A session is the life of one connection, on both sides. [Wire format](advanced/wire-format.md)
+lists what each of its messages holds.
 
 - **Handshake.** The client sends the version of the protocol first, so that a server that cannot
   read it stops before decoding anything else. It then lists its services, each by `id`, with the
@@ -257,7 +258,10 @@ A session is the life of one connection, on both sides.
   names of functions cross, only the hashes of their signatures.
 - **Installs.** A client installs a program by the SHA-256 of its binary. The server asks for the
   binary only when it does not hold it, hashes what it decoded itself, so that no client passes one
-  binary off as another, and keeps the last 64 MiB of binaries for all its sessions.
+  binary off as another, and keeps the last 64 MiB of binaries for all its sessions. A server
+  whose cache is empty would miss every hash, and each miss is a round trip. So it says so when it
+  accepts a connection, and that client sends each binary with its install. A local server is
+  always in that case when it starts, since it serves the client that starts with it.
 - **Invocations.** A direct call is an invocation of a small program, which only gives its inputs
   to one function and returns what the function gave. The server recognizes such a program when it
   is installed, and its function then reads its arguments from the message itself. An invocation

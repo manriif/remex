@@ -78,7 +78,8 @@ The metadata is what the transport knows of a client, like the user that a route
 ## Dependencies
 
 A service that uses the composites, the resources or the handles of another service lists it in
-`dependencies`. Its server service and its client service list the matching classes.
+`dependencies`, and so does a service whose functions throw the exceptions of another one. Its
+server service and its client service list the matching classes.
 
 ```kotlin
 // NotesService declares the resource Notebook
@@ -99,8 +100,10 @@ class SearchClientService
 ```
 
 The server service of the dependency binds its markers, so `SearchServerService` takes the
-`FileNotebook` that `NotesServerService` bound. A dependency is how a service builds on another
-one: a service does not extend another service.
+`FileNotebook` that `NotesServerService` bound. A function of `SearchService` that throws an
+exception of the notes crosses as the [fault](faults.md#faults-and-exceptions) of `NotesService`
+that recognizes it. A dependency is how a service builds on another one: a service does not
+extend another service.
 
 ## Libraries
 

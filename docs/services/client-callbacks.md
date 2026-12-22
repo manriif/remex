@@ -85,6 +85,12 @@ that the client recognized, as [Faults](faults.md) tells, and may catch it.
 - **A callback works while its function runs.** A server that keeps a callback and calls it once
   the program or the direct call ended gets a failure, since the client no longer waits for it.
   For events that come later, return a [flow](flows.md) that the client collects.
+- **A lambda parameter is a callback or a lambda of a program, never both.** With the annotation,
+  a direct call gives a Kotlin lambda, and a program only passes one on. Without it, a program
+  writes the lambda, and the function has no direct call, as
+  [Lambdas](lambdas.md#passing-a-lambda) tells. To offer both, declare the function twice under
+  two names, like `restore` above and a `restoreOverwriting` without the annotation. Both reach
+  the server as a Kotlin lambda of the same type, so one implementation calls the other.
 - **A program passes a callback with its exact type.** Kotlin lets a lambda that takes a `Note?`
   stand for one that takes a `Note`, but a program cannot pass it so: the client reads the values
   of a callback as its field declares them. Declare the field of the input with the type that the

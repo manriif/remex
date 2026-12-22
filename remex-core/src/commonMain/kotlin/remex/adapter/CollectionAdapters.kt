@@ -148,7 +148,7 @@ public class MapAdapter<K, V, KR, VR>(
 /**
  * Reads each element of a collection or of a stream with its adapter.
  */
-internal fun <T> LeafCodec<T>.reader(): (LeafReader) -> T = { elements -> elements.read() }
+internal fun <T> LeafCodec<T>.reader(): (LeafReader) -> T = { it.read() }
 
 /**
  * Writes each element of a collection or of a stream with its adapter.

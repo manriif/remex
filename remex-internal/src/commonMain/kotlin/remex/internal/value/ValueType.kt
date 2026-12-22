@@ -347,7 +347,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     public sealed class Elements(id: Byte) : NonNullable<List<List<Leaf?>>>(id) {
 
         override fun Writer.encode(value: List<List<Leaf?>>): Unit =
-            encodeCollection(value) { element -> encodeLeaves(element) }
+            encodeCollection(value) { encodeLeaves(it) }
 
         override fun Reader.decode(): List<List<Leaf?>> = decodeList { decodeLeaves() }
     }

@@ -127,6 +127,10 @@ An older client receives a fault that it does not know as its nearest parent tha
 to a fault of the standard library. A fault that holds a value of a case unknown to the client
 reaches it the same way, as its nearest parent that does not hold that value.
 
+A service may gain a [dependency](environments.md#dependencies), whose faults its functions then
+raise too. A client built before does not list that dependency, so it keeps receiving those
+exceptions as faults of the standard library.
+
 ## Breaking changes
 
 Some changes cannot keep older clients: removing a function that they call, changing the type of

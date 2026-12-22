@@ -102,8 +102,11 @@ class NotesClientService : NotesFaults
 ```
 
 When a server function throws, the server asks each fault of the service whether it recognizes the
-exception. The most specific fault that does wins, then the first one declared. An exception that
-no fault recognizes crosses as the stdlib fault of its Kotlin class, like
+exception. The most specific fault that does wins, then the first one declared. When none does,
+the server asks the faults of the [dependencies](environments.md#dependencies) of the service the
+same way, in the order the service lists them, each one before its own dependencies.
+
+An exception that no fault recognizes crosses as the stdlib fault of its Kotlin class, like
 `IllegalArgumentException`, or of the closest parent of that class. So a server function that
 throws a plain `IllegalArgumentException("Unlucky")` gives its client an
 `IllegalArgumentException` with the same message.

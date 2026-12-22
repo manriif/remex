@@ -93,7 +93,8 @@ Read(id) { index ->
 ```
 
 Only programs call a function that takes a lambda. A direct call has no program to run it, so the
-client gets none for such a function.
+client gets none for such a function. [Client callbacks](client-callbacks.md#things-to-know)
+tells how to offer a direct call next to it.
 
 ## Lambdas that suspend
 

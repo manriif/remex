@@ -52,15 +52,18 @@ val http = HttpClient {
 }
 
 val transport = KtorClientTransport(http, "wss://example.com/remex") {
-    // What each request carries, like a token
-    header(HttpHeaders.Authorization, "Bearer $token")
+    // What each request carries, like a token that the application gets later
+    bearerAuth(tokens.await())
 }
 
 val client = RemexClient(AppClientEnvironment(), transport)
 ```
 
 The client connects at its first call. The last parameter of `KtorClientTransport` builds the
-request of each socket, so the server knows who connects.
+request of each socket, so the server knows who connects. It is a suspend lambda on Ktor's
+`HttpRequestBuilder`. So a transport is created before its token exists, like at the start of an
+application, and the first call waits for it. A socket that resumes the connection runs the
+lambda again, and may carry a newer token.
 
 ## Parameters
 

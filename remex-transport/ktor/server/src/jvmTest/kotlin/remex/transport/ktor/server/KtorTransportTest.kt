@@ -11,6 +11,7 @@ import io.ktor.server.testing.testApplication
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.server.websocket.WebSockets
 import io.ktor.server.websocket.webSocket
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -62,14 +63,14 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
         val served = server.connections.first()
 
         repeat(50) { index -> connection.send { writeInt(index) } }
-        repeat(50) { index -> assertEquals(index, served.receive().readInt()) }
+        repeat(50) { assertEquals(it, served.receive().readInt()) }
 
         sockets.last().cancel()
 
         repeat(50) { index -> connection.send { writeInt(50 + index) } }
         served.send { writeInt(-1) }
 
-        repeat(50) { index -> assertEquals(50 + index, served.receive().readInt()) }
+        repeat(50) { assertEquals(50 + it, served.receive().readInt()) }
         assertEquals(-1, connection.receive().readInt())
         assertEquals(2, sockets.size)
         assertEquals(1, served.metadata)
@@ -89,7 +90,7 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
         repeat(10) { index -> served.send { writeInt(index) } }
         refusing = false
 
-        repeat(10) { index -> assertEquals(index, connection.receive().readInt()) }
+        repeat(10) { assertEquals(it, connection.receive().readInt()) }
         delay(1500.milliseconds)
 
         connection.send { writeInt(-1) }
@@ -245,10 +246,33 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
         assertEquals(1, served.metadata)
     }
 
+    // A request that suspends, like to wait for a token, opens no socket meanwhile. The socket
+    // that resumes the connection runs the request again.
+    @Test
+    fun suspendingRequest() = ktor(user = null) { client, server ->
+        coroutineScope {
+            val connecting = async { client.connect() }
+
+            delay(50.milliseconds)
+            assertTrue(sockets.isEmpty())
+            assertTrue(user.complete("ada"))
+
+            val connection = connecting.await()
+            val served = server.connections.first()
+
+            sockets.last().cancel()
+            connection.send { writeInt(1) }
+
+            assertEquals(1, served.receive().readInt())
+            assertEquals(listOf("ada", "ada"), sockets.map { it.call.request.headers["X-User"] })
+        }
+    }
+
     // The server sockets, which a test drops, and the client the transport opens them with. Each
     // socket gives its number as the metadata of the connection it opens. A refusing server closes
-    // the sockets it gets.
+    // the sockets it gets. The request of each socket waits for the user that it names.
     private val sockets = CopyOnWriteArrayList<DefaultWebSocketServerSession>()
+    private val user = CompletableDeferred<String>()
     private lateinit var http: HttpClient
 
     @Volatile
@@ -257,6 +281,7 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
     private fun ktor(
         resumeTimeout: Duration = 30.seconds,
         idleTimeout: Duration = Duration.INFINITE,
+        user: String? = "ada",
         block: suspend (ClientTransport, KtorServerTransport<Int>) -> Unit
     ) = testApplication {
         val server = KtorServerTransport<Int>(MAX_MESSAGE_SIZE.toLong(), resumeTimeout)
@@ -278,7 +303,11 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
         http = createClient { install(ClientWebSockets) }
 
         val client = KtorClientTransport(http, "/remex", idleTimeout = idleTimeout) {
-            headers.append("X-User", "ada")
+            headers.append("X-User", this@KtorTransportTest.user.await())
+        }
+
+        if (user != null) {
+            val _ = this@KtorTransportTest.user.complete(user)
         }
 
         try {

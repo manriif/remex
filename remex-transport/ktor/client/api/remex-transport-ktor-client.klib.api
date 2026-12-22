@@ -6,4 +6,4 @@
 // - Show declarations: true
 
 // Library unique name: <io.github.manriif.remex:remex-transport-ktor-client>
-final fun remex.transport.ktor.client/KtorClientTransport(io.ktor.client/HttpClient, kotlin/String, kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin/Function1<io.ktor.client.request/HttpRequestBuilder, kotlin/Unit> = ...): remex.transport/ClientTransport // remex.transport.ktor.client/KtorClientTransport|KtorClientTransport(io.ktor.client.HttpClient;kotlin.String;kotlin.time.Duration;kotlin.time.Duration;kotlin.Function1<io.ktor.client.request.HttpRequestBuilder,kotlin.Unit>){}[0]
+final fun remex.transport.ktor.client/KtorClientTransport(io.ktor.client/HttpClient, kotlin/String, kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.coroutines/SuspendFunction1<io.ktor.client.request/HttpRequestBuilder, kotlin/Unit> = ...): remex.transport/ClientTransport // remex.transport.ktor.client/KtorClientTransport|KtorClientTransport(io.ktor.client.HttpClient;kotlin.String;kotlin.time.Duration;kotlin.time.Duration;kotlin.coroutines.SuspendFunction1<io.ktor.client.request.HttpRequestBuilder,kotlin.Unit>){}[0]

@@ -148,7 +148,7 @@ public object RegexMapper : Mapper<Regex, RegexParts> {
 
     override fun unmap(transfer: RegexParts): Regex {
         val options = RegexOptionMapper.Codes.values
-            .filter { code -> transfer.options and (1 shl code) != 0 }
+            .filter { transfer.options and (1 shl it) != 0 }
             .mapTo(mutableSetOf(), RegexOptionMapper::unmap)
 
         return Regex(transfer.pattern, options)

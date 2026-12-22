@@ -4,7 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import remex.transport.ClientConnection
 import remex.transport.ConnectionClosedException
 import remex.transport.RemexTransportApi
-import remex.utils.closeable.AtomicCloseableScope
+import remex.utils.closeable.UnsafeCloseableScope
 
 /**
  * The worker tells when its server listens, so no connection is posted before, and when it
@@ -14,7 +14,7 @@ internal class WorkerClientTransportImpl(
     private val worker: Endpoint,
     private val end: () -> Unit
 ) : WorkerClientTransport,
-    AtomicCloseableScope() {
+    UnsafeCloseableScope() {
 
     private val ready = CompletableDeferred<Unit>()
     private val connections = mutableListOf<PortConnection>()
