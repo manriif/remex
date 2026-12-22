@@ -70,6 +70,14 @@ val size by When {
 }
 ```
 
+The parentheses hold the whole condition. Kotlin gives a body in braces to the expression right
+before it, so a body written after a condition of several parts would belong to its last part
+alone. One pair of parentheses goes around them all:
+
+```kotlin
+((score GreaterThan Literal(100)) And (score LessThan Literal(1000))) { Literal("medium") }
+```
+
 A `When` with a subject reads the subject once, then takes the values that it may equal and the
 ranges or the collections that may hold it:
 

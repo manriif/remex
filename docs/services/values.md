@@ -11,7 +11,8 @@ The parameters and the results of the functions, and the fields of the models, t
 |---|---|---|
 | Builtins | `Boolean`, `Byte`, `Short`, `Int`, `Long`, `Float`, `Double`, `Char`, `String`, `ByteArray`, `Unit` | This document |
 | Types of the standard library | `UByte`, `UShort`, `UInt`, `ULong`, `Duration`, `DurationUnit`, `Instant`, `Uuid`, `Regex`, `RegexOption` | [Composites](composites.md) |
-| Collections | `List`, `Set`, `Map`, `Array`, `Pair`, `Triple` | This document |
+| Collections | `List`, `Set`, `Map`, `Array` | This document |
+| Tuples | `Pair`, `Triple` | This document |
 | Models | Classes marked `@Model`, generic or not | [Models](models.md), [Generics](generics.md) |
 | Types with cases | Sealed hierarchies of models, enums | [Sealed models and enums](sealed-models-and-enums.md) |
 | Composites | Value types that a service maps to a builtin or to a model | [Composites](composites.md) |
@@ -73,6 +74,11 @@ notes and returns the title of one sends one string.
 
 The elements, the keys and the values of a collection are values that cross with it. So a
 collection holds no `Flow`, no `FlowCollector` and no lambda, which live as long as a call.
+
+## Tuples
+
+A `Pair` or a `Triple` crosses as its two or three values, like `window()` above. A direct call
+gets Kotlin's own class. A program reads `First`, `Second` and `Third` on its reference.
 
 ## Things to know
 

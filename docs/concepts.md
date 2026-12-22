@@ -236,4 +236,5 @@ functions. [Server](server.md) tells how to run both kinds.
 | Connect a client to its server | [Transports](transports.md) |
 | Set up the build and the IDE | [Gradle plugin](gradle-plugin.md) |
 | Know the limits before choosing Remex | [Things to know](things-to-know.md) |
+| Shape a library, a service or a program | [Recommendations](recommendations.md) |
 | See how Remex is built | [Design](design.md) |

@@ -11683,7 +11683,7 @@ public final class remex/client/dsl/flow/WhenScope$DefaultImpls {
 	public static fun unaryPlus (Lremex/client/dsl/flow/WhenScope;Lremex/reference/NumberReference;)Lremex/reference/NumberReference;
 }
 
-public abstract interface class remex/client/dsl/literal/LiteralScope : remex/client/dsl/reference/ArrayOperations, remex/client/dsl/reference/BooleanOperations, remex/client/dsl/reference/ByteArrayOperations, remex/client/dsl/reference/ByteOperations, remex/client/dsl/reference/CharOperations, remex/client/dsl/reference/CollectionOperations, remex/client/dsl/reference/CompositeOperations, remex/client/dsl/reference/DoubleOperations, remex/client/dsl/reference/EnumOperations, remex/client/dsl/reference/FloatOperations, remex/client/dsl/reference/IntOperations, remex/client/dsl/reference/ListOperations, remex/client/dsl/reference/LongOperations, remex/client/dsl/reference/MapOperations, remex/client/dsl/reference/NumberOperations, remex/client/dsl/reference/OptionalOperations, remex/client/dsl/reference/PairOperations, remex/client/dsl/reference/SealedOperations, remex/client/dsl/reference/SetOperations, remex/client/dsl/reference/ShortOperations, remex/client/dsl/reference/StringOperations {
+public abstract interface class remex/client/dsl/literal/LiteralScope : remex/client/dsl/reference/ArrayOperations, remex/client/dsl/reference/BooleanOperations, remex/client/dsl/reference/ByteArrayOperations, remex/client/dsl/reference/ByteOperations, remex/client/dsl/reference/CharOperations, remex/client/dsl/reference/CollectionOperations, remex/client/dsl/reference/CompositeOperations, remex/client/dsl/reference/DoubleOperations, remex/client/dsl/reference/EnumOperations, remex/client/dsl/reference/FloatOperations, remex/client/dsl/reference/IntOperations, remex/client/dsl/reference/ListOperations, remex/client/dsl/reference/LongOperations, remex/client/dsl/reference/MapOperations, remex/client/dsl/reference/NumberOperations, remex/client/dsl/reference/OptionalOperations, remex/client/dsl/reference/SealedOperations, remex/client/dsl/reference/SetOperations, remex/client/dsl/reference/ShortOperations, remex/client/dsl/reference/StringOperations, remex/client/dsl/reference/TupleOperations {
 	public fun CompositeLiteral (Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public fun Equals (Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public fun Literal (B)Lremex/reference/ByteReference;
@@ -13722,54 +13722,6 @@ public final class remex/client/dsl/reference/OptionalOperations$DefaultImpls {
 	public static fun ToString (Lremex/client/dsl/reference/OptionalOperations;Lremex/reference/OptionalReference;)Lremex/reference/StringReference;
 }
 
-public abstract interface class remex/client/dsl/reference/PairOperations {
-	public fun Equals (Lremex/reference/PairReference;Lremex/reference/PairReference;)Lremex/reference/BooleanReference;
-	public fun Equals (Lremex/reference/TripleReference;Lremex/reference/TripleReference;)Lremex/reference/BooleanReference;
-	public fun NotEquals (Lremex/reference/PairReference;Lremex/reference/PairReference;)Lremex/reference/BooleanReference;
-	public fun NotEquals (Lremex/reference/TripleReference;Lremex/reference/TripleReference;)Lremex/reference/BooleanReference;
-	public fun Pair (Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/PairReference;
-	public fun To (Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/PairReference;
-	public fun ToList (Lremex/reference/PairReference;)Lremex/reference/ListReference;
-	public fun ToList (Lremex/reference/TripleReference;)Lremex/reference/ListReference;
-	public fun ToString (Lremex/reference/PairReference;)Lremex/reference/StringReference;
-	public fun ToString (Lremex/reference/TripleReference;)Lremex/reference/StringReference;
-	public fun Triple (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/TripleReference;
-	public fun component1 (Lremex/reference/PairReference;)Ljava/lang/Object;
-	public fun component1 (Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public fun component2 (Lremex/reference/PairReference;)Ljava/lang/Object;
-	public fun component2 (Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public fun component3 (Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public fun getFirst (Lremex/reference/PairReference;)Ljava/lang/Object;
-	public fun getFirst (Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public fun getSecond (Lremex/reference/PairReference;)Ljava/lang/Object;
-	public fun getSecond (Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public fun getThird (Lremex/reference/TripleReference;)Ljava/lang/Object;
-}
-
-public final class remex/client/dsl/reference/PairOperations$DefaultImpls {
-	public static fun Equals (Lremex/client/dsl/reference/PairOperations;Lremex/reference/PairReference;Lremex/reference/PairReference;)Lremex/reference/BooleanReference;
-	public static fun Equals (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;Lremex/reference/TripleReference;)Lremex/reference/BooleanReference;
-	public static fun NotEquals (Lremex/client/dsl/reference/PairOperations;Lremex/reference/PairReference;Lremex/reference/PairReference;)Lremex/reference/BooleanReference;
-	public static fun NotEquals (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;Lremex/reference/TripleReference;)Lremex/reference/BooleanReference;
-	public static fun Pair (Lremex/client/dsl/reference/PairOperations;Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/PairReference;
-	public static fun To (Lremex/client/dsl/reference/PairOperations;Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/PairReference;
-	public static fun ToList (Lremex/client/dsl/reference/PairOperations;Lremex/reference/PairReference;)Lremex/reference/ListReference;
-	public static fun ToList (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;)Lremex/reference/ListReference;
-	public static fun ToString (Lremex/client/dsl/reference/PairOperations;Lremex/reference/PairReference;)Lremex/reference/StringReference;
-	public static fun ToString (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;)Lremex/reference/StringReference;
-	public static fun Triple (Lremex/client/dsl/reference/PairOperations;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/TripleReference;
-	public static fun component1 (Lremex/client/dsl/reference/PairOperations;Lremex/reference/PairReference;)Ljava/lang/Object;
-	public static fun component1 (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public static fun component2 (Lremex/client/dsl/reference/PairOperations;Lremex/reference/PairReference;)Ljava/lang/Object;
-	public static fun component2 (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public static fun component3 (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public static fun getFirst (Lremex/client/dsl/reference/PairOperations;Lremex/reference/PairReference;)Ljava/lang/Object;
-	public static fun getFirst (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public static fun getSecond (Lremex/client/dsl/reference/PairOperations;Lremex/reference/PairReference;)Ljava/lang/Object;
-	public static fun getSecond (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
-	public static fun getThird (Lremex/client/dsl/reference/PairOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
-}
-
 public final class remex/client/dsl/reference/ResourceOperationsKt {
 	public static final fun AsHandle (Lremex/reference/ResourceReference;)Lremex/reference/HandleReference;
 }
@@ -14057,6 +14009,54 @@ public abstract class remex/client/dsl/reference/ThrowableReference : remex/clie
 	public abstract fun Is (Lremex/client/fault/Catchable;)Lremex/reference/BooleanReference;
 	public abstract fun getCause ()Lremex/reference/OptionalReference;
 	public abstract fun getMessage ()Lremex/reference/OptionalReference;
+}
+
+public abstract interface class remex/client/dsl/reference/TupleOperations {
+	public fun Equals (Lremex/reference/PairReference;Lremex/reference/PairReference;)Lremex/reference/BooleanReference;
+	public fun Equals (Lremex/reference/TripleReference;Lremex/reference/TripleReference;)Lremex/reference/BooleanReference;
+	public fun NotEquals (Lremex/reference/PairReference;Lremex/reference/PairReference;)Lremex/reference/BooleanReference;
+	public fun NotEquals (Lremex/reference/TripleReference;Lremex/reference/TripleReference;)Lremex/reference/BooleanReference;
+	public fun Pair (Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/PairReference;
+	public fun To (Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/PairReference;
+	public fun ToList (Lremex/reference/PairReference;)Lremex/reference/ListReference;
+	public fun ToList (Lremex/reference/TripleReference;)Lremex/reference/ListReference;
+	public fun ToString (Lremex/reference/PairReference;)Lremex/reference/StringReference;
+	public fun ToString (Lremex/reference/TripleReference;)Lremex/reference/StringReference;
+	public fun Triple (Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/TripleReference;
+	public fun component1 (Lremex/reference/PairReference;)Ljava/lang/Object;
+	public fun component1 (Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public fun component2 (Lremex/reference/PairReference;)Ljava/lang/Object;
+	public fun component2 (Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public fun component3 (Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public fun getFirst (Lremex/reference/PairReference;)Ljava/lang/Object;
+	public fun getFirst (Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public fun getSecond (Lremex/reference/PairReference;)Ljava/lang/Object;
+	public fun getSecond (Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public fun getThird (Lremex/reference/TripleReference;)Ljava/lang/Object;
+}
+
+public final class remex/client/dsl/reference/TupleOperations$DefaultImpls {
+	public static fun Equals (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/PairReference;Lremex/reference/PairReference;)Lremex/reference/BooleanReference;
+	public static fun Equals (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;Lremex/reference/TripleReference;)Lremex/reference/BooleanReference;
+	public static fun NotEquals (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/PairReference;Lremex/reference/PairReference;)Lremex/reference/BooleanReference;
+	public static fun NotEquals (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;Lremex/reference/TripleReference;)Lremex/reference/BooleanReference;
+	public static fun Pair (Lremex/client/dsl/reference/TupleOperations;Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/PairReference;
+	public static fun To (Lremex/client/dsl/reference/TupleOperations;Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/PairReference;
+	public static fun ToList (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/PairReference;)Lremex/reference/ListReference;
+	public static fun ToList (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;)Lremex/reference/ListReference;
+	public static fun ToString (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/PairReference;)Lremex/reference/StringReference;
+	public static fun ToString (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;)Lremex/reference/StringReference;
+	public static fun Triple (Lremex/client/dsl/reference/TupleOperations;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Lremex/reference/TripleReference;
+	public static fun component1 (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/PairReference;)Ljava/lang/Object;
+	public static fun component1 (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public static fun component2 (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/PairReference;)Ljava/lang/Object;
+	public static fun component2 (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public static fun component3 (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public static fun getFirst (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/PairReference;)Ljava/lang/Object;
+	public static fun getFirst (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public static fun getSecond (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/PairReference;)Ljava/lang/Object;
+	public static fun getSecond (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
+	public static fun getThird (Lremex/client/dsl/reference/TupleOperations;Lremex/reference/TripleReference;)Ljava/lang/Object;
 }
 
 public abstract interface class remex/client/fault/Catchable {

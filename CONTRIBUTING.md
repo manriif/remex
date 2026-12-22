@@ -3,8 +3,8 @@
 How to build Remex, test it, and release it, and what a change must come with. The
 [README](README.md) tells what Remex is, and [Design](docs/design.md) how it is built.
 
-Bug reports and pull requests are welcome. For anything beyond a small fix, open an issue first to
-discuss the approach.
+Bug reports are welcome. For anything beyond a small fix, open an issue first to agree on the
+approach. A large pull request without one is strongly discouraged.
 
 Two things make a change harder than it looks.
 

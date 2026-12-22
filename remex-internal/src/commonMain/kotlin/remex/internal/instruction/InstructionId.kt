@@ -22,131 +22,131 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     RequireNotNull(1u, RequireNotNullRuntimeInstruction),
     Require(2u, RequireRuntimeInstruction),
     Echo(3u, EchoRuntimeInstruction),
-    NoWhenBranch(189u, NoWhenBranchRuntimeInstruction),
+    NoWhenBranch(4u, NoWhenBranchRuntimeInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Stack
     ///////////////////////////////////////////////////////////////////////////
 
-    Drop(4u, DropStackInstruction),
-    Dup(5u, DupStackInstruction),
+    Drop(5u, DropStackInstruction),
+    Dup(6u, DupStackInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Literal
     ///////////////////////////////////////////////////////////////////////////
 
-    PushNull(6u, NullLiteralInstruction),
+    PushNull(7u, NullLiteralInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Variable
     ///////////////////////////////////////////////////////////////////////////
 
-    ConstantLoad(7u, ConstantLoadVariableInstruction.Codec),
-    LocalLoad(8u, LocalLoadVariableInstruction.Codec),
-    LocalStore(9u, LocalStoreVariableInstruction.Codec),
-    LocalDeclare(10u, LocalDeclareVariableInstruction.Codec),
-    LocalPull(11u, LocalPullVariableInstruction.Codec),
-    LocalInc(12u, LocalIncVariableInstruction.Codec),
-    LocalDec(13u, LocalDecVariableInstruction.Codec),
-    LocalPush(14u, LocalPushVariableInstruction.Codec),
+    ConstantLoad(8u, ConstantLoadVariableInstruction.Codec),
+    LocalLoad(9u, LocalLoadVariableInstruction.Codec),
+    LocalStore(10u, LocalStoreVariableInstruction.Codec),
+    LocalDeclare(11u, LocalDeclareVariableInstruction.Codec),
+    LocalPull(12u, LocalPullVariableInstruction.Codec),
+    LocalInc(13u, LocalIncVariableInstruction.Codec),
+    LocalDec(14u, LocalDecVariableInstruction.Codec),
+    LocalPush(15u, LocalPushVariableInstruction.Codec),
 
     ///////////////////////////////////////////////////////////////////////////
     // Jump
     ///////////////////////////////////////////////////////////////////////////
 
-    JumpTo(15u, ToJumpInstruction.Codec),
-    JumpIfFalse(16u, IfFalseJumpInstruction.Codec),
-    JumpIfTrue(17u, IfTrueJumpInstruction.Codec),
-    JumpIfNull(18u, IfNullJumpInstruction.Codec),
-    JumpIfNotNull(19u, IfNotNullJumpInstruction.Codec),
-    JumpIfCompare(20u, CompareJumpInstruction.Codec),
-    JumpSwitch(21u, SwitchJumpInstruction.Codec),
+    JumpTo(16u, ToJumpInstruction.Codec),
+    JumpIfFalse(17u, IfFalseJumpInstruction.Codec),
+    JumpIfTrue(18u, IfTrueJumpInstruction.Codec),
+    JumpIfNull(19u, IfNullJumpInstruction.Codec),
+    JumpIfNotNull(20u, IfNotNullJumpInstruction.Codec),
+    JumpIfCompare(21u, CompareJumpInstruction.Codec),
+    JumpSwitch(22u, SwitchJumpInstruction.Codec),
 
     ///////////////////////////////////////////////////////////////////////////
     // Call
     ///////////////////////////////////////////////////////////////////////////
 
-    Call(22u, CallInstruction.Codec),
+    Call(23u, CallInstruction.Codec),
 
     ///////////////////////////////////////////////////////////////////////////
     // Lambda
     ///////////////////////////////////////////////////////////////////////////
 
-    LambdaImportCallback(23u, ImportCallbackLambdaInstruction.Codec),
-    LambdaCreate(24u, CreateLambdaInstruction.Codec),
+    LambdaImportCallback(24u, ImportCallbackLambdaInstruction.Codec),
+    LambdaCreate(25u, CreateLambdaInstruction.Codec),
 
     ///////////////////////////////////////////////////////////////////////////
     // Arithmetic
     ///////////////////////////////////////////////////////////////////////////
 
-    Add(25u, AddArithmeticOperationInstruction),
-    Sub(26u, SubArithmeticOperationInstruction),
-    Mul(27u, MulArithmeticOperationInstruction),
-    Div(28u, DivArithmeticOperationInstruction),
-    Rem(29u, RemArithmeticOperationInstruction),
-    Neg(30u, NegArithmeticOperationInstruction),
-    Inc(31u, IncArithmeticOperationInstruction),
-    Dec(32u, DecArithmeticOperationInstruction),
+    Add(26u, AddArithmeticOperationInstruction),
+    Sub(27u, SubArithmeticOperationInstruction),
+    Mul(28u, MulArithmeticOperationInstruction),
+    Div(29u, DivArithmeticOperationInstruction),
+    Rem(30u, RemArithmeticOperationInstruction),
+    Neg(31u, NegArithmeticOperationInstruction),
+    Inc(32u, IncArithmeticOperationInstruction),
+    Dec(33u, DecArithmeticOperationInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Bitwise
     ///////////////////////////////////////////////////////////////////////////
 
-    And(33u, AndBitwiseOperationInstruction),
-    Or(34u, OrBitwiseOperationInstruction),
-    Xor(35u, XorBitwiseOperationInstruction),
-    Not(36u, NotBitwiseOperationInstruction),
-    Shl(37u, ShlShiftBitwiseOperationInstruction),
-    Shr(38u, ShrShiftBitwiseOperationInstruction),
-    Ushr(39u, UshrShiftBitwiseOperationInstruction),
+    And(34u, AndBitwiseOperationInstruction),
+    Or(35u, OrBitwiseOperationInstruction),
+    Xor(36u, XorBitwiseOperationInstruction),
+    Not(37u, NotBitwiseOperationInstruction),
+    Shl(38u, ShlShiftBitwiseOperationInstruction),
+    Shr(39u, ShrShiftBitwiseOperationInstruction),
+    Ushr(40u, UshrShiftBitwiseOperationInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Comparison
     ///////////////////////////////////////////////////////////////////////////
 
-    Eq(40u, EqComparisonOperationInstruction),
-    Neq(41u, NeqComparisonOperationInstruction),
-    Lt(42u, LtComparisonOperationInstruction),
-    Lte(43u, LteComparisonOperationInstruction),
-    Gt(44u, GtComparisonOperationInstruction),
-    Gte(45u, GteComparisonOperationInstruction),
-    Contains(46u, ContainsComparisonOperationInstruction),
-    ContainsUntil(47u, ContainsUntilComparisonOperationInstruction),
-    CompositeCompare(48u, CompositeComparisonOperationInstruction.Codec),
-    IsNull(49u, IsNullComparisonOperationInstruction),
-    IsNotNull(50u, IsNotNullComparisonOperationInstruction),
+    Eq(41u, EqComparisonOperationInstruction),
+    Neq(42u, NeqComparisonOperationInstruction),
+    Lt(43u, LtComparisonOperationInstruction),
+    Lte(44u, LteComparisonOperationInstruction),
+    Gt(45u, GtComparisonOperationInstruction),
+    Gte(46u, GteComparisonOperationInstruction),
+    Contains(47u, ContainsComparisonOperationInstruction),
+    ContainsUntil(48u, ContainsUntilComparisonOperationInstruction),
+    CompositeCompare(49u, CompositeComparisonOperationInstruction.Codec),
+    IsNull(50u, IsNullComparisonOperationInstruction),
+    IsNotNull(51u, IsNotNullComparisonOperationInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Logical
     ///////////////////////////////////////////////////////////////////////////
 
-    LogicalNot(53u, NotLogicalOperationInstruction),
+    LogicalNot(52u, NotLogicalOperationInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Progression
     ///////////////////////////////////////////////////////////////////////////
 
-    Progression(54u, ProgressionOperationInstruction),
-    ProgressionUntil(55u, ProgressionUntilOperationInstruction),
-    ProgressionDownTo(56u, ProgressionDownToOperationInstruction),
+    Progression(53u, ProgressionOperationInstruction),
+    ProgressionUntil(54u, ProgressionUntilOperationInstruction),
+    ProgressionDownTo(55u, ProgressionDownToOperationInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Size
     ///////////////////////////////////////////////////////////////////////////
 
-    Size(57u, SizeOperationInstruction),
+    Size(56u, SizeOperationInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Get
     ///////////////////////////////////////////////////////////////////////////
 
-    Get(58u, GetOperationInstruction),
+    Get(57u, GetOperationInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // String
     ///////////////////////////////////////////////////////////////////////////
 
-    StringConcat(185u, ConcatStringOperationInstruction),
+    StringConcat(58u, ConcatStringOperationInstruction),
     StringContains(59u, ContainsStringOperationInstruction.Codec),
     StringStartsWith(60u, StartsWithStringOperationInstruction.Codec),
     StringEndsWith(61u, EndsWithStringOperationInstruction.Codec),
@@ -204,135 +204,135 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     TaskIsActive(93u, IsActiveTaskInstruction),
     TaskIsCompleted(94u, IsCompletedTaskInstruction),
     TaskIsCancelled(95u, IsCancelledTaskInstruction),
-    TaskReturnValues(190u, ReturnValuesTaskInstruction.Codec),
-    TaskAwaitValues(191u, AwaitValuesTaskInstruction.Codec),
+    TaskReturnValues(96u, ReturnValuesTaskInstruction.Codec),
+    TaskAwaitValues(97u, AwaitValuesTaskInstruction.Codec),
 
     ///////////////////////////////////////////////////////////////////////////
     // Mutex
     ///////////////////////////////////////////////////////////////////////////
 
-    MutexCreate(96u, CreateMutexInstruction),
-    MutexLock(97u, LockMutexInstruction),
-    MutexUnlock(98u, UnlockMutexInstruction),
+    MutexCreate(98u, CreateMutexInstruction),
+    MutexLock(99u, LockMutexInstruction),
+    MutexUnlock(100u, UnlockMutexInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Time
     ///////////////////////////////////////////////////////////////////////////
 
-    TimeMark(99u, MarkTimeInstruction),
-    TimeElapsed(100u, ElapsedTimeInstruction),
-    TimeDelay(101u, DelayTimeInstruction),
-    TimeDelayDuration(102u, DelayDurationTimeInstruction),
+    TimeMark(101u, MarkTimeInstruction),
+    TimeElapsed(102u, ElapsedTimeInstruction),
+    TimeDelay(103u, DelayTimeInstruction),
+    TimeDelayDuration(104u, DelayDurationTimeInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Stream
     ///////////////////////////////////////////////////////////////////////////
 
-    StreamImport(103u, ImportStreamInstruction.Codec),
-    StreamImportNested(104u, ImportNestedStreamInstruction.Codec),
-    StreamImportCollector(105u, ImportCollectorStreamInstruction.Codec),
-    StreamProduce(106u, ProduceStreamInstruction.Codec),
-    StreamEmit(107u, EmitStreamInstruction.Codec),
-    StreamBuffer(108u, BufferStreamInstruction.Codec),
-    StreamOpen(109u, OpenStreamInstruction),
-    StreamNext(110u, NextStreamInstruction.Codec),
-    StreamPull(111u, PullStreamInstruction.Codec),
-    StreamPullLocal(112u, PullLocalStreamInstruction.Codec),
-    StreamClose(113u, CloseStreamInstruction),
+    StreamImport(105u, ImportStreamInstruction.Codec),
+    StreamImportNested(106u, ImportNestedStreamInstruction.Codec),
+    StreamImportCollector(107u, ImportCollectorStreamInstruction.Codec),
+    StreamProduce(108u, ProduceStreamInstruction.Codec),
+    StreamEmit(109u, EmitStreamInstruction.Codec),
+    StreamBuffer(110u, BufferStreamInstruction.Codec),
+    StreamOpen(111u, OpenStreamInstruction),
+    StreamNext(112u, NextStreamInstruction.Codec),
+    StreamPull(113u, PullStreamInstruction.Codec),
+    StreamPullLocal(114u, PullLocalStreamInstruction.Codec),
+    StreamClose(115u, CloseStreamInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Resource
     ///////////////////////////////////////////////////////////////////////////
 
-    ResourceClose(114u, CloseResourceInstruction),
+    ResourceClose(116u, CloseResourceInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // List
     ///////////////////////////////////////////////////////////////////////////
 
-    ListCreate(115u, CreateListInstruction.Codec),
-    ListOfFlow(116u, ToListInstruction),
-    ListGetOrNull(117u, GetOrNullListInstruction),
-    ListFirst(118u, FirstListInstruction),
-    ListLast(119u, LastListInstruction),
-    ListFirstOrNull(120u, FirstOrNullListInstruction),
-    ListLastOrNull(121u, LastOrNullListInstruction),
-    ListIndexOf(122u, IndexOfListInstruction.Codec),
-    ListLastIndexOf(123u, LastIndexOfListInstruction.Codec),
-    ListContains(124u, ContainsListInstruction.Codec),
-    ListSubList(125u, SubListInstruction),
-    ListPlus(126u, PlusListInstruction),
-    ListPlusElement(127u, PlusElementListInstruction.Codec),
-    ListReversed(128u, ReversedListInstruction),
-    ListEquals(129u, EqualsListInstruction),
-    ListToSet(130u, ToSetInstruction),
-    ListMinus(131u, MinusListInstruction),
-    ListMinusElement(132u, MinusElementListInstruction.Codec),
-    ListCopy(133u, CopyListInstruction),
-    ListSet(134u, SetListInstruction.Codec),
-    ListAdd(135u, AddListInstruction.Codec),
-    ListAddSet(136u, AddSetInstruction.Codec),
-    ListInsert(137u, InsertListInstruction.Codec),
-    ListRemove(138u, RemoveListInstruction.Codec),
-    ListRemoveAt(139u, RemoveAtListInstruction),
-    ListAddAll(140u, AddAllListInstruction),
-    ListRemoveAll(141u, RemoveAllListInstruction),
-    ListRetainAll(142u, RetainAllListInstruction),
-    ListClear(143u, ClearListInstruction),
-    ListFill(144u, FillListInstruction.Codec),
-    ListReplaceAll(145u, ReplaceAllListInstruction),
-    ListSortBy(146u, SortByListInstruction),
-    ListSortByDescending(147u, SortByDescendingListInstruction),
-    ListRankComposite(148u, RankCompositeListInstruction.Codec),
-    ListRequireElement(149u, RequireElementListInstruction),
-    ListMaxIndex(150u, MaxIndexListInstruction),
-    ListMinIndex(151u, MinIndexListInstruction),
-    ListContainsAll(152u, ContainsAllListInstruction),
-    ListDistinctBy(153u, DistinctByListInstruction),
-    ListIntersect(154u, IntersectListInstruction),
-    ListZip(155u, ZipListInstruction),
-    ListChunked(156u, ChunkedListInstruction),
-    ListWindowed(157u, WindowedListInstruction),
-    ListTake(158u, TakeListInstruction),
-    ListTakeLast(159u, TakeLastListInstruction),
-    ListDrop(160u, DropListInstruction),
-    ListDropLast(161u, DropLastListInstruction),
-    ListShuffled(162u, ShuffledListInstruction),
-    ListRandom(163u, RandomListInstruction),
-    ListShuffle(164u, ShuffleListInstruction),
-    ListInsertAll(165u, InsertAllListInstruction),
-    ListSum(186u, SumListInstruction),
-    ListJoinToString(187u, JoinToStringListInstruction),
-    ListWiden(188u, WidenInstruction.Codec),
+    ListCreate(117u, CreateListInstruction.Codec),
+    ListOfFlow(118u, ToListInstruction),
+    ListGetOrNull(119u, GetOrNullListInstruction),
+    ListFirst(120u, FirstListInstruction),
+    ListLast(121u, LastListInstruction),
+    ListFirstOrNull(122u, FirstOrNullListInstruction),
+    ListLastOrNull(123u, LastOrNullListInstruction),
+    ListIndexOf(124u, IndexOfListInstruction.Codec),
+    ListLastIndexOf(125u, LastIndexOfListInstruction.Codec),
+    ListContains(126u, ContainsListInstruction.Codec),
+    ListSubList(127u, SubListInstruction),
+    ListPlus(128u, PlusListInstruction),
+    ListPlusElement(129u, PlusElementListInstruction.Codec),
+    ListReversed(130u, ReversedListInstruction),
+    ListEquals(131u, EqualsListInstruction),
+    ListToSet(132u, ToSetInstruction),
+    ListMinus(133u, MinusListInstruction),
+    ListMinusElement(134u, MinusElementListInstruction.Codec),
+    ListCopy(135u, CopyListInstruction),
+    ListSet(136u, SetListInstruction.Codec),
+    ListAdd(137u, AddListInstruction.Codec),
+    ListAddSet(138u, AddSetInstruction.Codec),
+    ListInsert(139u, InsertListInstruction.Codec),
+    ListRemove(140u, RemoveListInstruction.Codec),
+    ListRemoveAt(141u, RemoveAtListInstruction),
+    ListAddAll(142u, AddAllListInstruction),
+    ListRemoveAll(143u, RemoveAllListInstruction),
+    ListRetainAll(144u, RetainAllListInstruction),
+    ListClear(145u, ClearListInstruction),
+    ListFill(146u, FillListInstruction.Codec),
+    ListReplaceAll(147u, ReplaceAllListInstruction),
+    ListSortBy(148u, SortByListInstruction),
+    ListSortByDescending(149u, SortByDescendingListInstruction),
+    ListRankComposite(150u, RankCompositeListInstruction.Codec),
+    ListRequireElement(151u, RequireElementListInstruction),
+    ListMaxIndex(152u, MaxIndexListInstruction),
+    ListMinIndex(153u, MinIndexListInstruction),
+    ListContainsAll(154u, ContainsAllListInstruction),
+    ListDistinctBy(155u, DistinctByListInstruction),
+    ListIntersect(156u, IntersectListInstruction),
+    ListZip(157u, ZipListInstruction),
+    ListChunked(158u, ChunkedListInstruction),
+    ListWindowed(159u, WindowedListInstruction),
+    ListTake(160u, TakeListInstruction),
+    ListTakeLast(161u, TakeLastListInstruction),
+    ListDrop(162u, DropListInstruction),
+    ListDropLast(163u, DropLastListInstruction),
+    ListShuffled(164u, ShuffledListInstruction),
+    ListRandom(165u, RandomListInstruction),
+    ListShuffle(166u, ShuffleListInstruction),
+    ListInsertAll(167u, InsertAllListInstruction),
+    ListSum(168u, SumListInstruction),
+    ListJoinToString(169u, JoinToStringListInstruction),
+    ListWiden(170u, WidenInstruction.Codec),
 
     ///////////////////////////////////////////////////////////////////////////
     // Map
     ///////////////////////////////////////////////////////////////////////////
 
-    MapCreate(166u, CreateMapInstruction.Codec),
-    MapOfCollection(167u, ToMapInstruction.Codec),
-    MapGet(168u, GetMapInstruction.Codec),
-    MapContainsKey(169u, ContainsKeyMapInstruction.Codec),
-    MapContainsValue(170u, ContainsValueMapInstruction.Codec),
-    MapKeys(171u, KeysMapInstruction),
-    MapValues(172u, ValuesMapInstruction),
-    MapEntries(173u, EntriesMapInstruction.Codec),
-    MapCopy(174u, CopyMapInstruction),
-    MapPlus(175u, PlusMapInstruction),
-    MapPlusEntry(176u, PlusEntryMapInstruction.Codec),
-    MapMinusKey(177u, MinusKeyMapInstruction.Codec),
-    MapMinusKeys(178u, MinusKeysMapInstruction),
-    MapPut(179u, PutMapInstruction.Codec),
-    MapRemove(180u, RemoveMapInstruction.Codec),
-    MapPutAll(181u, PutAllMapInstruction),
+    MapCreate(171u, CreateMapInstruction.Codec),
+    MapOfCollection(172u, ToMapInstruction.Codec),
+    MapGet(173u, GetMapInstruction.Codec),
+    MapContainsKey(174u, ContainsKeyMapInstruction.Codec),
+    MapContainsValue(175u, ContainsValueMapInstruction.Codec),
+    MapKeys(176u, KeysMapInstruction),
+    MapValues(177u, ValuesMapInstruction),
+    MapEntries(178u, EntriesMapInstruction.Codec),
+    MapCopy(179u, CopyMapInstruction),
+    MapPlus(180u, PlusMapInstruction),
+    MapPlusEntry(181u, PlusEntryMapInstruction.Codec),
+    MapMinusKey(182u, MinusKeyMapInstruction.Codec),
+    MapMinusKeys(183u, MinusKeysMapInstruction),
+    MapPut(184u, PutMapInstruction.Codec),
+    MapRemove(185u, RemoveMapInstruction.Codec),
+    MapPutAll(186u, PutAllMapInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Sealed
     ///////////////////////////////////////////////////////////////////////////
 
-    SealedCreate(182u, CreateSealedInstruction.Codec),
-    SealedCase(183u, CaseSealedInstruction.Codec),
-    SealedSwitch(184u, SwitchSealedInstruction.Codec);
+    SealedCreate(187u, CreateSealedInstruction.Codec),
+    SealedCase(188u, CaseSealedInstruction.Codec),
+    SealedSwitch(189u, SwitchSealedInstruction.Codec);
 
     /**
      * An instruction without operands is its own encoding.

@@ -96,13 +96,13 @@ The lines cost bytes in the bytecode of each program, which a release build save
 ## Kotlin versions
 
 The compiler plugin is built with JetBrains' Compiler Plugin DevKit, once for each Kotlin compiler
-that it supports, and all the builds ship in one jar of about 26 MB:
+that it supports, and all the builds ship in one jar of about 29 MB:
 
 | Compiler | Versions |
 |---|---|
 | Kotlin | 2.5.0-Beta1, 2.5.0-Beta2, 2.5.0-RC, 2.5.0-RC2, 2.5.0 |
 | IntelliJ IDEA 2026.2 | 2.4.20-ij262-34, 2.4.20-ij262-52 |
-| IntelliJ IDEA 2026.3 | 2.5.0-ij263-18, 2.5.0-ij263-40, 2.5.0-ij263-56, 2.5.0-ij263-59 |
+| IntelliJ IDEA 2026.3 | 2.5.0-ij263-18, 2.5.0-ij263-40, 2.5.0-ij263-56, 2.5.0-ij263-59, 2.5.0-ij263-78 |
 | Android Studio | 2.4.20-dev-6724 |
 
 A compiler runs the newest build that is not newer than itself. A compiler newer than every build
