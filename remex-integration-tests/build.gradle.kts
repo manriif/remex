@@ -49,6 +49,7 @@ kotlin {
         }
 
         jvmTest.dependencies {
+            implementation(projects.remexInternal)
             implementation(projects.remexTransport.ktor.remexTransportKtorClient)
             implementation(projects.remexTransport.ktor.remexTransportKtorServer)
             implementation(libs.ktor.serverTestHost)
@@ -63,9 +64,12 @@ kotlin {
 // The JVM tests again, over the Ktor transports.
 val jvmTest = tasks.named<Test>("jvmTest")
 
-tasks.register<Test>("jvmKtorTest") {
+@Suppress("TaskMissingDescription")
+val jvmKtorTest = tasks.register<Test>("jvmKtorTest") {
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     testClassesDirs = files(jvmTest.map { it.testClassesDirs })
     classpath = files(jvmTest.map { it.classpath })
     systemProperty("remex.transport", "ktor")
 }
+
+tasks.check { dependsOn(jvmKtorTest) }

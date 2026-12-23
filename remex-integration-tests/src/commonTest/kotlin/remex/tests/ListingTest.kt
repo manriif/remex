@@ -32,4 +32,33 @@ class ListingTest {
             sources
         )
     }
+
+    // A local plus or minus the Int 1 steps in place, when that keeps its type.
+    @Test
+    fun steppedLocals() = roundTrip { client ->
+        val stepped by client.programs.creating(Long.adapter, Long.adapter) { value ->
+            var count by value
+            var letter by Literal('a')
+            var ratio by Literal(2.5)
+
+            count += Literal(1)
+            letter += Literal(1)
+            ratio -= Literal(1)
+
+            count + letter.Code.ToLong() + ratio.ToLong()
+        }
+
+        val codes = stepped.toString().lines().mapNotNull { Code.find(it)?.groupValues?.get(1) }
+        val steps = setOf("Add", "Sub", "Inc", "Dec", "LocalInc", "LocalDec")
+
+        assertEquals(42L + 'b'.code + 1L, stepped(41L))
+
+        assertEquals(
+            listOf("LocalInc", "LocalInc", "LocalDec", "Add", "Add"),
+            codes.filter { it in steps }
+        )
+    }
 }
+
+// The code of an instruction, after its number in the listing.
+private val Code = Regex("""^\s+\d+\s+(\w+)""")

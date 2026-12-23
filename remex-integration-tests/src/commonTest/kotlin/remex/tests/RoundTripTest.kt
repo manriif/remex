@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.tests
 
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +15,7 @@ import remex.client.ClientEnvironmentFactory
 import remex.client.RemexClient
 import remex.client.adapter.adapter
 import remex.client.invocable.await
+import remex.client.invocable.call
 import remex.client.stdlib.dsl.CountOneBits
 import remex.server.RemexServer
 import kotlin.test.Test
@@ -63,7 +66,7 @@ class RoundTripTest {
 
     @Test
     fun call() = roundTrip(RoundTripClientEnvironment()) { client ->
-        val value: Int = 5
+        val value = 5
         assertEquals(2, client.bits(value))
     }
 
@@ -81,7 +84,7 @@ class RoundTripTest {
         }
 
         // The echoes wait for a collector, and complete with the call.
-        val call = greet.call(Unit)
+        val call = greet.call()
 
         call.await()
         assertEquals(listOf("hello"), call.echoes.toList())

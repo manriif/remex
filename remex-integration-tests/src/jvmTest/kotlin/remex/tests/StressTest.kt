@@ -7,10 +7,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import remex.client.RemexClient
 import remex.client.adapter.adapter
+import remex.client.adapter.flow
 import remex.client.stdlib.dsl.Repeat
 import remex.server.RemexServer
+import remex.server.ServerEnvironmentDefinition
+import remex.tests.generic.Box
+import remex.tests.generic.GenericClientEnvironment
+import remex.tests.generic.GenericServerEnvironment
+import remex.tests.generic.echo
 import kotlin.test.Test
 import kotlin.test.assertEquals
+
+private const val SESSIONS = 100
+private const val CALLS = 20
+private const val LARGE = 100_000
+private const val PROGRAMS = 65_536
 
 // A remote server under load, with its default limits, which a usual program stays within.
 class StressTest {
@@ -45,13 +56,13 @@ class StressTest {
         val built by client.programs.creating(Int.adapter, Int.adapter) { count ->
             val numbers by MutableListOf(Int.adapter)
 
-            Repeat(count) { index -> numbers.Add(index) }
+            Repeat(count) { numbers.Add(it) }
             Return(numbers.Size)
         }
 
         val ticks by client.programs.creating(Int.adapter, Int.adapter.flow) { count ->
             Produce(Int.adapter) { collector ->
-                Repeat(count) { index -> collector.Emit(index) }
+                Repeat(count) { collector.Emit(it) }
             }
         }
 
@@ -63,9 +74,28 @@ class StressTest {
         }
     }
 
-    private fun served(block: suspend (TestTransport) -> Unit) = runBlocking(Dispatchers.Default) {
+    // A generic function called directly keeps one program for each set of type arguments, even
+    // when each call builds the adapter of its type argument. A client has 65,536 program
+    // identifiers, which a program per call would use up.
+    @Test
+    fun genericCalls() = served(GenericServerEnvironment()) { transport ->
+        val client = RemexClient(GenericClientEnvironment(), transport)
+
+        try {
+            repeat(PROGRAMS + 1) { index ->
+                assertEquals(index, client.echo(Box.Adapter(Int.adapter), Box(index)).value)
+            }
+        } finally {
+            client.close()
+        }
+    }
+
+    private fun served(
+        environment: ServerEnvironmentDefinition<Unit> = RoundTripServerEnvironment(),
+        block: suspend (TestTransport) -> Unit
+    ) = runBlocking(Dispatchers.Default) {
         val transport = TestTransport()
-        val server = RemexServer.remote(RoundTripServerEnvironment(), transport)
+        val server = RemexServer.remote(environment, transport)
 
         try {
             block(transport)
@@ -75,7 +105,3 @@ class StressTest {
         }
     }
 }
-
-private const val SESSIONS = 100
-private const val CALLS = 20
-private const val LARGE = 100_000

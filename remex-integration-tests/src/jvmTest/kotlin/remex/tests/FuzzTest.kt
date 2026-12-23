@@ -1,3 +1,5 @@
+@file:OptIn(RemexTransportApi::class)
+
 package remex.tests
 
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -10,6 +12,7 @@ import remex.client.stdlib.dsl.Repeat
 import remex.server.RemexServer
 import remex.transport.ClientConnection
 import remex.transport.ClientTransport
+import remex.transport.RemexTransportApi
 import remex.transport.Sink
 import java.util.Collections
 import kotlin.random.Random
@@ -24,11 +27,15 @@ class FuzzTest {
     @Test
     fun mutated() = runBlocking(Dispatchers.Default) {
         val failures = Collections.synchronizedList(mutableListOf<Throwable>())
-        val handler = CoroutineExceptionHandler { _, cause -> failures += cause }
+
+        val handler = CoroutineExceptionHandler { _, cause ->
+            failures += cause
+        }
+
         val transport = TestTransport()
 
         val server = RemexServer.remote(
-            factory = RoundTripServerEnvironment(),
+            environment = RoundTripServerEnvironment(),
             transport = transport,
             coroutineContext = Dispatchers.Default + handler
         )
@@ -137,7 +144,8 @@ class FuzzTest {
 // Keeps the values of each message its connections send, connection by connection.
 private class RecordingTransport(private val transport: ClientTransport) : ClientTransport {
 
-    val sessions = Collections.synchronizedList(mutableListOf<MutableList<List<Any>>>())
+    val sessions: MutableList<MutableList<List<Any>>> =
+        Collections.synchronizedList(mutableListOf<MutableList<List<Any>>>())
 
     override suspend fun connect(): ClientConnection {
         val connection = transport.connect()
@@ -157,7 +165,10 @@ private class RecordingTransport(private val transport: ClientTransport) : Clien
     }
 }
 
-private class RecordingSink(private val sink: Sink, private val values: MutableList<Any>) : Sink {
+internal class RecordingSink(
+    private val sink: Sink,
+    private val values: MutableList<Any>
+) : Sink {
 
     override fun writeBoolean(value: Boolean) = sink.writeBoolean(value).also { values += value }
 

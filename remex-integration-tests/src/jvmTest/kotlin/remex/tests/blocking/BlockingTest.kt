@@ -9,20 +9,24 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import remex.client.RemexClient
 import remex.client.adapter.adapter
+import remex.client.stdlib.dsl.Repeat
 import remex.server.RemexServer
 import remex.tests.TestTransport
 import remex.tests.blocking.dsl.Each
 import remex.tests.blocking.dsl.Hold
 import remex.tests.blocking.dsl.Keep
+import remex.tests.blocking.dsl.Locked
+import remex.tests.blocking.dsl.Owned
 import remex.tests.blocking.dsl.Release
 import remex.tests.blocking.dsl.RunKept
+import remex.tests.blocking.dsl.Steady
 import remex.tests.blocking.dsl.ThreadName
+import remex.tests.blocking.dsl.Tick
 import remex.tests.blocking.dsl.Weight
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit.SECONDS
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class BlockingTest {
@@ -38,9 +42,9 @@ class BlockingTest {
         assertTrue(held(0).isBlocking)
     }
 
-    // The lambdas a blocking function calls run back on the program thread.
+    // The lambdas a blocking function calls run on its thread, like Kotlin lambdas.
     @Test
-    fun lambdasOnProgramThread() = blocking { client, _ ->
+    fun lambdasOnCallingThread() = blocking { client, _ ->
         val threads by client.programs.creating(Int.adapter, String.adapter) { count ->
             var lambda by ""
             val function by Each(count) { _ -> lambda = ThreadName() }
@@ -48,10 +52,46 @@ class BlockingTest {
             Return(function + Literal("|") + lambda)
         }
 
-        val (function, lambda) = threads(2).split("|")
+        val [function, lambda] = threads(2).split("|")
 
         assertTrue(function.isBlocking, function)
-        assertFalse(lambda.isBlocking, lambda)
+        assertTrue(lambda.isBlocking, lambda)
+    }
+
+    // A lock that the thread of a blocking function owns is still held in the lambdas it calls,
+    // and in the blocking calls of their body, like the mutex of a database connection.
+    @Test
+    fun lambdaKeepsThreadLock() = blocking { client, _ ->
+        val owned by client.programs.creating(Int.adapter, Boolean.adapter) { _ ->
+            var owned by false
+            Locked { owned = Owned() }
+
+            Return(owned)
+        }
+
+        assertTrue(owned(0))
+    }
+
+    // While a lambda of a blocking function runs, its program runs nothing else: a task that
+    // ticks beside the call never ticks during the lambda.
+    @Test
+    fun lambdaHoldsProgram() = blocking { client, _ ->
+        val steady by client.programs.creating(Int.adapter, Boolean.adapter) { count ->
+            var steady by true
+
+            val _ = Launch {
+                Repeat(Literal(200)) {
+                    Tick()
+                    Delay(Literal(1L))
+                }
+            }
+
+            val _ = Each(count) { _ -> steady = steady And Steady() }
+
+            Return(steady)
+        }
+
+        assertTrue(steady(5))
     }
 
     // A blocking call in a lambda a blocking function calls runs in place, the lambda never
@@ -60,7 +100,7 @@ class BlockingTest {
     fun blockingInLambda() = blocking { client, _ ->
         val weighted by client.programs.creating(Int.adapter, Int.adapter) { count ->
             var total by 0
-            val _ = Each(count) { number -> total = total + Weight(number) }
+            val _ = Each(count) { total += Weight(it) }
 
             Return(total)
         }
@@ -68,8 +108,8 @@ class BlockingTest {
         assertEquals((0 + 1 + 2) * 10, weighted(3))
     }
 
-    // A kept lambda a later blocking call of its own program runs is handed back to the
-    // program thread, like a lambda the blocking function takes.
+    // A kept lambda that a later blocking call of its own program runs is called on the thread of
+    // that call, like a lambda the blocking function takes.
     @Test
     fun keptLambdaInProgram() = blocking { client, _ ->
         val kept by client.programs.creating(Int.adapter, String.adapter) { offset ->
@@ -83,10 +123,46 @@ class BlockingTest {
             Return(RunKept(Literal(1)).ToString() + "|" + lambda)
         }
 
-        val (result, lambda) = kept(2).split("|")
+        val [result, lambda] = kept(2).split("|")
 
         assertEquals("3", result)
-        assertFalse(lambda.isBlocking, lambda)
+        assertTrue(lambda.isBlocking, lambda)
+    }
+
+    // Once its program ended, a kept lambda still runs on the thread that calls it, so the lock
+    // that this thread owns is held in its body.
+    @Test
+    fun keptLambdaAfterProgram() = blocking { client, _ ->
+        val keep by client.programs.creating(Int.adapter, Int.adapter) { offset ->
+            Keep { value ->
+                val result by If(Owned()) { value + offset }.Else { Literal(-1) }
+                result
+            }
+
+            Return(offset)
+        }
+
+        assertEquals(2, keep(2))
+        assertEquals(3, client.runKept(1))
+    }
+
+    // Once its program ended, the body of a kept lambda that a blocking function calls passes a
+    // lambda of its own to another blocking function, which calls it on the same thread.
+    @Test
+    fun keptLambdaPassesLambda() = blocking { client, _ ->
+        val keep by client.programs.creating(Int.adapter, Int.adapter) { offset ->
+            Keep { value ->
+                var owned by 0
+                val _ = Each(value) { If(Owned()) { owned += Literal(1) } }
+
+                owned + offset
+            }
+
+            Return(offset)
+        }
+
+        assertEquals(2, keep(2))
+        assertEquals(3 + 2, client.runKept(3))
     }
 
     // Cancelling the program of an interruptible blocking call interrupts its thread, like
@@ -121,7 +197,7 @@ class BlockingTest {
         val transport = TestTransport()
         val service = BlockingServerService()
         val server = RemexServer.local(
-            factory = BlockingServerEnvironment { service },
+            environment = BlockingServerEnvironment { service },
             transport = transport,
             blockingDispatcher = dispatcher
         )

@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.tests.blocking
 
 import remex.annotation.Blocking
@@ -9,6 +11,9 @@ import remex.annotation.ServerService
 import remex.annotation.Service
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 @Service(id = "test.BlockingService")
 interface BlockingService {
@@ -25,10 +30,22 @@ interface BlockingService {
 
     fun weight(value: Int): Int
 
-    // Keeps the action, which a later blocking call runs.
+    // Keeps the action, which a later blocking call runs under the lock.
     fun keep(action: (Int) -> Int)
 
     fun runKept(value: Int): Int
+
+    // Runs the action under a lock that its thread owns, like the mutex of a database connection.
+    fun locked(action: () -> Unit)
+
+    // Tells whether the calling thread owns that lock.
+    fun owned(): Boolean
+
+    // Counts a tick of a task that runs beside a blocking call.
+    fun tick()
+
+    // Waits a little, then tells whether no tick came meanwhile.
+    fun steady(): Boolean
 
     // Sleeps until its thread is interrupted, then tells whether it was.
     fun sleepUntilInterrupted(): Boolean
@@ -71,7 +88,29 @@ class BlockingServerService {
     }
 
     @Blocking
-    override fun runKept(value: Int): Int = kept!!(value)
+    override fun runKept(value: Int): Int = lock.withLock { kept!!(value) }
+
+    private val lock = ReentrantLock()
+
+    @Blocking
+    override fun locked(action: () -> Unit) = lock.withLock(action)
+
+    @Blocking
+    override fun owned(): Boolean = lock.isHeldByCurrentThread
+
+    private val ticks = AtomicInteger()
+
+    override fun tick() {
+        ticks.incrementAndGet()
+    }
+
+    @Blocking
+    override fun steady(): Boolean {
+        val before = ticks.get()
+        Thread.sleep(20)
+
+        return ticks.get() == before
+    }
 
     val sleeping = CountDownLatch(1)
     val interrupted = CountDownLatch(1)

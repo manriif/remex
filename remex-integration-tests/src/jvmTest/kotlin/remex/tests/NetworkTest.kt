@@ -1,6 +1,5 @@
 package remex.tests
 
-import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 import io.ktor.server.application.install
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
@@ -34,6 +33,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 // Remex over Ktor's test engine, its sockets dropped while it works. Calls, flows, callbacks
 // and installs go on over the next socket, as if nothing dropped.

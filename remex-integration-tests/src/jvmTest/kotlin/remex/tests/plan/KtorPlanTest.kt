@@ -1,6 +1,5 @@
 package remex.tests.plan
 
-import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 import io.ktor.server.application.install
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
@@ -13,6 +12,7 @@ import remex.transport.ktor.server.KtorServerTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 class KtorPlanTest {
 
@@ -33,7 +33,7 @@ class KtorPlanTest {
         }
 
         val server = RemexServer.remote(
-            PlanServerEnvironment { PaidPlanServerService(paid = it.metadata) },
+            PlanServerEnvironment { PaidPlanServerService(paid = it) },
             transport
         )
 

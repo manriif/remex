@@ -1,7 +1,6 @@
 package remex.tests
 
 import remex.transport.ClientTransport
-import remex.transport.Connection
 import remex.transport.ServerTransport
 import remex.transport.memory.MemoryTransport
 
@@ -9,7 +8,7 @@ import remex.transport.memory.MemoryTransport
 interface TestTransport :
     AutoCloseable,
     ClientTransport,
-    ServerTransport<Connection> {
+    ServerTransport<Unit> {
 
     // The window of its connections.
     val flowWindow: Int
@@ -22,7 +21,7 @@ class MemoryTestTransport(transport: MemoryTransport = MemoryTransport()) :
     TestTransport,
     AutoCloseable by transport,
     ClientTransport by transport,
-    ServerTransport<Connection> by transport {
+    ServerTransport<Unit> by transport {
 
     override val flowWindow: Int = 64
 }

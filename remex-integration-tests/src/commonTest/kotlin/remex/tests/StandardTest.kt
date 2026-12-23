@@ -1,5 +1,12 @@
 package remex.tests
 
+import remex.annotation.Model
+import remex.client.stdlib.dsl.AbsoluteValue
+import remex.client.stdlib.dsl.CheckNotNull
+import remex.client.stdlib.dsl.Literal
+import remex.client.stdlib.dsl.Now
+import remex.client.stdlib.dsl.Repeat
+import remex.client.stdlib.dsl.Require
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -9,25 +16,17 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
-import remex.client.stdlib.dsl.AbsoluteValue
-import remex.client.stdlib.dsl.CheckNotNull
-import remex.client.stdlib.dsl.Literal
-import remex.client.stdlib.dsl.Now
-import remex.client.stdlib.dsl.Repeat
-import remex.client.stdlib.dsl.Require
 
-@ProgramInput
+@Model
 class Count(val value: Int)
 
-@ProgramOutput
+@Model
 class Timed(val value: Int, val measured: Duration, val elapsed: Duration)
 
-@ProgramOutput
+@Model
 class Outcome(val fast: Int?, val slow: Int?)
 
-@ProgramOutput
+@Model
 class Moment(val now: Instant)
 
 // The Kotlin standard functions programs have, run on the server.
@@ -38,7 +37,7 @@ class StandardTest {
         val sum by client.programs.creating(Count, Timed) { count ->
             var sum by 0
 
-            Repeat(count.value) { index -> sum += index }
+            Repeat(count.Value) { sum += it }
 
             Return(Timed(sum.AbsoluteValue, Literal(Duration.ZERO), Literal(Duration.ZERO)))
         }
@@ -49,8 +48,8 @@ class StandardTest {
     @Test
     fun preconditions() = roundTrip { client ->
         val required by client.programs.creating(Count, Timed) { count ->
-            Require(count.value GreaterThan Literal(0))
-            Return(Timed(count.value, Literal(Duration.ZERO), Literal(Duration.ZERO)))
+            Require(count.Value GreaterThan Literal(0))
+            Return(Timed(count.Value, Literal(Duration.ZERO), Literal(Duration.ZERO)))
         }
 
         val checked by client.programs.creating(Count, Timed) { _ ->
@@ -78,9 +77,9 @@ class StandardTest {
     @Test
     fun time() = roundTrip { client ->
         val measured by client.programs.creating(Count, Timed) { count ->
-            val (value, measured) = MeasureTimedValue {
+            val [value, measured] = MeasureTimedValue {
                 Delay(Literal(20.milliseconds))
-                count.value
+                count.Value
             }
 
             val elapsed = MeasureTime { Delay(Literal(20L)) }
@@ -99,11 +98,11 @@ class StandardTest {
     @Test
     fun timeout() = roundTrip { client ->
         val raced by client.programs.creating(Count, Outcome) { count ->
-            val fast = WithTimeoutOrNull(Literal(5_000.milliseconds)) { count.value }
+            val fast = WithTimeoutOrNull(Literal(5_000.milliseconds)) { count.Value }
 
             val slow = WithTimeoutOrNull(Literal(20.milliseconds)) {
                 Delay(Literal(5_000L))
-                count.value
+                count.Value
             }
 
             Return(Outcome(fast, slow))

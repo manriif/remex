@@ -1,3 +1,5 @@
+@file:Suppress("UNUSED_PARAMETER")
+
 package remex.tests
 
 import kotlinx.coroutines.flow.Flow
@@ -6,24 +8,19 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import remex.annotation.ClientEnvironment
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 import remex.annotation.ServerEnvironment
 import remex.client.RemexClient
-import remex.client.invocable.await
 import remex.client.adapter.adapter
+import remex.client.invocable.await
 import remex.client.stdlib.dsl.CoerceIn
 import remex.client.stdlib.dsl.IllegalStateException
 import remex.client.stdlib.dsl.Lowercase
+import remex.client.stdlib.dsl.StartsWith
 import remex.client.stdlib.dsl.Trim
 import remex.server.RemexServer
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import remex.client.stdlib.dsl.Count
-import remex.client.stdlib.dsl.Filter
-import remex.client.stdlib.dsl.Map
-import remex.client.stdlib.dsl.StartsWith
-import remex.client.stdlib.dsl.Take
 
 @ClientEnvironment
 interface MyClientEnvironment
@@ -31,7 +28,7 @@ interface MyClientEnvironment
 @ServerEnvironment
 interface MyServerEnvironment
 
-@ProgramInput
+@Model
 class Order(
     val id: Int,
     val customer: String,
@@ -42,13 +39,13 @@ class Order(
     val receipts: FlowCollector<Receipt>
 )
 
-@ProgramInput
+@Model
 class OrderLine(val product: String, val price: Int, val quantity: Int)
 
-@ProgramOutput
+@Model
 class Receipt(val product: String, val amount: Int)
 
-@ProgramOutput
+@Model
 class Summary(
     val id: Int,
     val customer: String,
@@ -80,8 +77,8 @@ class RemexTest {
 
             // Prices the lines from a task, under the mutex, and sends a receipt for each one.
             val pricing by Launch {
-                For(order.lines) { loop, line ->
-                    val amount by line.price * line.quantity
+                For(order.Lines) { loop, line ->
+                    val amount by line.Price * line.Quantity
 
                     If(amount GreaterThan Literal(500)) {
                         loop.Break()
@@ -91,12 +88,12 @@ class RemexTest {
                         total += amount
                     }
 
-                    order.receipts.Emit(Receipt.Export(line.product, amount))
+                    order.Receipts.Emit(Receipt.Reference(line.Product, amount))
                 }
             }
 
             // Sums the first three doubled quantities above 4.
-            val doubled by order.quantities.Map(Int.adapter) { it * Literal(2) }
+            val doubled by order.Quantities.Map(Int.adapter) { it * Literal(2) }
             val large by doubled.Filter { it GreaterThan Literal(4) }
             val firstThree by large.Take(Literal(3))
 
@@ -105,12 +102,12 @@ class RemexTest {
             }
 
             // Reports how many lines and quantities were sent.
-            val lineCount by order.lines.Count()
-            val texts by order.quantities.Map(String.adapter) { it.ToString() }
-            order.events.EmitAll(texts)
-            order.events.Emit(Literal("lines: ") + lineCount.ToString())
+            val lineCount by order.Lines.Count()
+            val texts by order.Quantities.Map(String.adapter) { it.ToString() }
+            order.Events.EmitAll(texts)
+            order.Events.Emit(Literal("lines: ") + lineCount.ToString())
 
-            val customer by Async { order.customer.Trim().Lowercase() }
+            val customer by Async { order.Customer.Trim().Lowercase() }
 
             pricing.Join()
 
@@ -127,7 +124,7 @@ class RemexTest {
             Do { loop ->
                 attempts += Literal(1)
 
-                Try<Unit> {
+                Try {
                     If(attempts GreaterThanOrEqual Literal(3)) {
                         Throw(IllegalStateException(Literal("too many attempts")))
                     }
@@ -136,18 +133,18 @@ class RemexTest {
                     loop.Continue()
                 }.Catch(IllegalStateException) { throwable ->
                     val error by throwable
-                    val message by error.data.message
-                    order.events.Emit(Literal("giving up: ") + message)
+                    val message by error.Data.Message
+                    order.Events.Emit(Literal("giving up: ") + message)
                     Throw(IllegalStateException(Literal("order failed"), cause = error))
                 }.Finally {
-                    order.events.Emit(Literal("attempt ") + attempts.ToString())
+                    order.Events.Emit(Literal("attempt ") + attempts.ToString())
                 }
 
                 While(total LessThan Literal(400))
             }
 
             For(Literal(3) DownTo Literal(1)) { _, countdown ->
-                order.events.Emit(name + " " + size + " " + countdown.ToString())
+                order.Events.Emit(name + " " + size + " " + countdown.ToString())
             }
 
             report()
@@ -158,11 +155,11 @@ class RemexTest {
 
             Return(
                 Summary(
-                    id = order.id,
+                    id = order.Id,
                     customer = name,
                     total = total,
                     size = size,
-                    note = order.note,
+                    note = order.Note,
                     flagged = count GreaterThan Literal(10)
                 )
             )

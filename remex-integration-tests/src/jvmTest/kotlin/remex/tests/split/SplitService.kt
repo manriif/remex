@@ -1,10 +1,12 @@
+@file:Suppress("unused")
+
 package remex.tests.split
 
 import remex.annotation.Blocking
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
-import remex.annotation.FunctionOutput
 import remex.annotation.HandleBinding
+import remex.annotation.Model
 import remex.annotation.ResourceBinding
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
@@ -34,7 +36,7 @@ interface Account {
     fun threadName(): String
 }
 
-@FunctionOutput
+@Model
 class Snapshot(val account: ServerHandle<Account>, val total: Int)
 
 @Service(id = "test.SplitService", resources = [Ledger::class], handles = [Account::class])
@@ -65,9 +67,8 @@ class MemoryAccount(val ledger: MemoryLedger)
     resources = [ResourceBinding(Ledger::class, MemoryLedger::class)],
     handles = [HandleBinding(Account::class, MemoryAccount::class)]
 )
-class SplitServerService(
-    ledgers: LedgerFunctions = LedgerFunctions()
-) : SplitServerServiceFunctions.Ledger by ledgers,
+class SplitServerService(ledgers: LedgerFunctions = LedgerFunctions()) :
+    SplitServerServiceFunctions.Ledger by ledgers,
     SplitServerServiceFunctions.Account by AccountFunctions() {
 
     override fun open(): MemoryLedger = MemoryLedger()

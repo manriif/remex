@@ -1,3 +1,5 @@
+@file:OptIn(RemexTransportApi::class)
+
 package remex.tests
 
 import kotlinx.coroutines.test.runTest
@@ -6,25 +8,33 @@ import remex.client.adapter.adapter
 import remex.server.RemexServer
 import remex.transport.ClientConnection
 import remex.transport.ClientTransport
+import remex.transport.RemexTransportApi
 import remex.transport.Sink
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class InstallTest {
 
-    // A program crosses once per server. The first session sends its binary after its hash, which
-    // the server missed, a later session only its hash.
+    // A program crosses once per server. A server that holds no program asks the clients that
+    // connect for their binaries, so the first session sends its binary with its install, in no
+    // message more than a later session, which sends the hash of the program that the server
+    // knows. A session whose program the server misses sends the binary once asked, in one
+    // message more.
     @Test
     fun byHash() = runTest {
         val transport = TestTransport()
         val server = RemexServer.local(RoundTripServerEnvironment(), transport)
         val first = CountingTransport(transport)
         val second = CountingTransport(transport)
+        val third = CountingTransport(transport)
 
         try {
             assertEquals(6, doubled(first))
             assertEquals(6, doubled(second))
-            assertEquals(first.sent - 1, second.sent)
+            assertEquals(9, multiplied(third, factor = 3))
+
+            assertEquals(first.sent, second.sent)
+            assertEquals(second.sent + 1, third.sent)
         } finally {
             server.close()
             transport.close()
@@ -55,15 +65,18 @@ private class CountingTransport(private val transport: ClientTransport) : Client
 ///////////////////////////////////////////////////////////////////////////
 
 // Doubles a value with a program of a client over the transport.
-internal suspend fun doubled(transport: ClientTransport): Int {
+internal suspend fun doubled(transport: ClientTransport): Int = multiplied(transport, factor = 2)
+
+// Each factor makes another program, with another binary.
+private suspend fun multiplied(transport: ClientTransport, factor: Int): Int {
     val client = RemexClient(RoundTripClientEnvironment(), transport)
 
-    val doubled by client.programs.creating(Int.adapter, Int.adapter) { value ->
-        Return(value * Literal(2))
+    val multiplied by client.programs.creating(Int.adapter, Int.adapter) { value ->
+        Return(value * Literal(factor))
     }
 
     return try {
-        doubled(3)
+        multiplied(3)
     } finally {
         client.close()
     }

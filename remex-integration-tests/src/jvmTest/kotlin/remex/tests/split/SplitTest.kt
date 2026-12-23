@@ -3,8 +3,8 @@ package remex.tests.split
 import kotlinx.coroutines.test.runTest
 import remex.client.RemexClient
 import remex.client.adapter.adapter
-import remex.server.ServerEnvironmentFactory
 import remex.server.RemexServer
+import remex.server.ServerEnvironmentDefinition
 import remex.tests.TestTransport
 import remex.tests.blocking.blockingDispatcher
 import remex.tests.blocking.isBlocking
@@ -15,7 +15,6 @@ import remex.tests.split.dsl.Open
 import remex.tests.split.dsl.Snapshot
 import remex.tests.split.dsl.ThreadName
 import remex.tests.split.dsl.Total
-import remex.transport.Connection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -32,7 +31,7 @@ class SplitTest {
             ledger.Add(amount)
 
             val snapshot by ledger.Snapshot()
-            Return(snapshot.account.Balance() + ledger.Account().Balance() + ledger.Total())
+            Return(snapshot.Account.Balance() + ledger.Account().Balance() + ledger.Total())
         }
 
         assertEquals(3 * 10, balance(5))
@@ -46,7 +45,7 @@ class SplitTest {
             Return(ledger.ThreadName() + "|" + ledger.Account().ThreadName())
         }
 
-        val (ledger, account) = threads(0).split("|")
+        val [ledger, account] = threads(0).split("|")
 
         assertTrue(ledger.isBlocking, ledger)
         assertFalse(account.isBlocking, account)
@@ -69,7 +68,7 @@ class SplitTest {
     ///////////////////////////////////////////////////////////////////////////
 
     private fun split(
-        environment: ServerEnvironmentFactory<Connection>,
+        environment: ServerEnvironmentDefinition<Unit>,
         block: suspend (RemexClient<SplitClientEnvironment>) -> Unit
     ) = runTest {
         val dispatcher = blockingDispatcher()
