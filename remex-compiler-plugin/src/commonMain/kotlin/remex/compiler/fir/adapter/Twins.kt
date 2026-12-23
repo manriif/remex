@@ -31,14 +31,10 @@ import remex.compiler.fir.service.mapsInCallbacks
  * used is checked where it is used.
  */
 internal data object ModelTwin : Twin(
-    name = Remex.Adapter.referenceName,
     annotation = Remex.Annotation.Model.classId,
     predicate = Remex.Annotation.Model.predicate,
     parentPredicate = Remex.Annotation.Model.parentPredicate
 ) {
-
-    override val nested: List<Twin>
-        get() = listOf(ModelTwin)
 
     override val isConstructible: Boolean
         get() = true
@@ -108,15 +104,10 @@ internal data object ModelTwin : Twin(
  * crosses both ways. The models that it holds do too.
  */
 internal data object FaultTwin : Twin(
-    name = Remex.Adapter.referenceName,
     annotation = Remex.Annotation.Fault.classId,
     predicate = Remex.Annotation.Fault.predicate,
     parentPredicate = Remex.Annotation.Fault.parentPredicate
-) {
-
-    override val nested: List<Twin>
-        get() = listOf(ModelTwin)
-}
+)
 
 ///////////////////////////////////////////////////////////////////////////
 // Descriptor

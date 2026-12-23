@@ -19,7 +19,7 @@ import com.squareup.kotlinpoet.TypeVariableName
 
 /**
  * A program function before its JVM name is known, which overloads with the same erasure need.
- * An extension without parameters is a property, like Int.seconds.
+ * A property of the service is a property, like Int.seconds.
  * Contexts replace those of the service, like an inline function's BlockScope<R>.
  */
 internal class ApiProgram(
@@ -42,7 +42,6 @@ internal class ApiProgram(
      * key maps by identity.
      */
     fun copy(
-        name: String = this.name,
         receiver: ParameterSpec? = this.receiver,
         parameters: List<ParameterSpec> = this.parameters,
         body: CodeBlock = this.body,
@@ -199,34 +198,32 @@ internal class ModelKDoc(text: String?) {
  * A JVM name for each program function that shares its erasure with another one.
  */
 internal fun List<ApiProgram>.jvmNames(): Map<ApiProgram, String> =
-    groupBy { it.erasure }.values
-        .filter { it.size > 1 }
-        .flatMap { clashing ->
-            clashing.mapIndexed { index, program ->
-                program to "${program.name}$$index"
-            }
-        }
-        .toMap()
+    jvmNames(ApiProgram::erasure, ApiProgram::name)
 
 /**
  * The direct calls, each with a JVM name when it shares its erasure with another one, like those
  * of a member that two resources inherit, which only the marker of their receiver tells apart.
  */
 internal fun List<FunSpec>.jvmNamed(): List<FunSpec> {
-    val names = groupBy { it.erasure }.values
-        .filter { it.size > 1 }
-        .flatMap { clashing ->
-            clashing.mapIndexed { index, function ->
-                function to "${function.name}$$index"
-            }
-        }
-        .toMap()
+    val names = jvmNames(FunSpec::erasure, FunSpec::name)
 
     return map { function ->
         val name = names[function] ?: return@map function
         function.toBuilder().addAnnotation(jvmNameAnnotation(name)).build()
     }
 }
+
+// A JVM name for each element that shares its erasure with another one: its name, then its
+// position among them, like read$0 and read$1.
+private fun <T> List<T>.jvmNames(erasure: (T) -> String, name: (T) -> String): Map<T, String> =
+    groupBy(erasure).values
+        .filter { it.size > 1 }
+        .flatMap { clashing ->
+            clashing.mapIndexed { index, element ->
+                element to "${name(element)}$$index"
+            }
+        }
+        .toMap()
 
 private val FunSpec.erasure: String
     get() {

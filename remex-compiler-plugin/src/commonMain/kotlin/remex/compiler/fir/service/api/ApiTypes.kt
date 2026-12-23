@@ -72,7 +72,7 @@ internal fun ConeKotlinType.typeName(session: FirSession): TypeName {
 
 /**
  * A builtin, resource, handle or composite output is returned as its reference, a model output
- * as its Export.
+ * as its twin.
  */
 internal fun ServiceType.programOutput(): TypeName = when (this) {
     None -> UNIT

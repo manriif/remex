@@ -4,7 +4,6 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
-import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
@@ -24,8 +23,6 @@ import org.jetbrains.kotlin.ir.util.companionObject
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
-import org.jetbrains.kotlin.ir.util.parentAsClass
-import org.jetbrains.kotlin.ir.util.primaryConstructor
 import remex.compiler.Remex
 import remex.compiler.Remex.Server.Service.ServerServiceRegistrar
 import remex.compiler.fir.environment.ServerEnvironmentDeclarationExtension
@@ -44,20 +41,10 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
 
         declarations.forEach { declaration ->
             when (declaration) {
-                is IrConstructor -> constructor(declaration)
+                is IrConstructor -> declaration.delegateToAny(pluginContext)
                 is IrSimpleFunction -> invoke(declaration)
                 else -> Unit
             }
-        }
-    }
-
-    // The generated companion delegates to Any.
-    private fun constructor(constructor: IrConstructor) {
-        val owner = constructor.parentAsClass
-
-        constructor.buildBody(pluginContext) {
-            +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
-            +irInstanceInitializerCall(owner)
         }
     }
 

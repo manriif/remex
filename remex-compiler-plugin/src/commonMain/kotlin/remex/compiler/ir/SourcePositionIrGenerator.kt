@@ -142,7 +142,7 @@ internal class SourcePositionIrGenerator(
             val call = variable ?: enclosing ?: return
 
             calls[function] = call
-            body.acceptChildrenVoid(Lines(source, receiver, call, function))
+            body.acceptChildrenVoid(Lines(receiver, call, function))
             body.statements.locate(source, receiver, call, function)
 
             if (name != null || task) {
@@ -169,7 +169,6 @@ internal class SourcePositionIrGenerator(
         // an if or a loop, and its lambdas, like the one of forEach. A function nested in it is a
         // frame of its own.
         private inner class Lines(
-            private val source: Source,
             private val receiver: IrValueParameter,
             private val call: IrVariable,
             private val owner: IrFunction
@@ -189,21 +188,12 @@ internal class SourcePositionIrGenerator(
                 val body = declaration.body as? IrBlockBody ?: return
 
                 if (declaration.isLambda) {
-                    body.acceptChildrenVoid(Lines(source, receiver, call, declaration))
+                    body.acceptChildrenVoid(Lines(receiver, call, declaration))
                     body.statements.locate(source, receiver, call, declaration)
                     return
                 }
 
-                val name = declaration.frameName ?: return
-                val builder = declaration.builder(declaration)
-                val start = builder.enter(source, receiver, name, enclosing = null)
-                val variable = builder.scope.createTemporaryVariable(start, "sourceCall")
-
-                calls[declaration] = variable
-                body.acceptChildrenVoid(Lines(source, receiver, variable, declaration))
-                body.statements.locate(source, receiver, variable, declaration)
-                body.exits(builder, source, receiver, variable)
-                body.statements.add(0, variable)
+                locate(declaration, receiver)
             }
 
             // Only a block the user wrote, others hold the parts of an expression.

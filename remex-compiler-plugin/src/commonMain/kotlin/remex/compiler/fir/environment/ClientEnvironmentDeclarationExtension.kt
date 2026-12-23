@@ -35,12 +35,14 @@ import remex.compiler.Remex.Client.ClientEnvironmentFactory
 import remex.compiler.fir.getsCompanion
 import remex.compiler.fir.isCompanion
 import remex.compiler.fir.isGeneratedBy
+import remex.compiler.fir.outerClass
 import remex.compiler.fir.service.ClientServiceNames
 
 /**
  * Declares the Impl of an environment, with one get per client service stub, and on its companion
- * operator fun invoke(clientService, ...): ClientEnvironmentFactory, with one parameter per listed
- * client service, like a server environment. The builtin ones are created without arguments.
+ * operator fun invoke(clientService, ...): ClientEnvironmentFactory, with one parameter per client
+ * service, the listed ones then those they depend on, like a server environment. The builtin ones
+ * are created without arguments.
  */
 internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
@@ -195,6 +197,7 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
         resolvedSuperTypes.mapNotNull { supertype ->
             val provider = (supertype as? ConeClassLikeType)?.classId ?: return@mapNotNull null
             val clientService = provider.outerClassId ?: return@mapNotNull null
+
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(clientService)
                 ?: return@mapNotNull null
 
@@ -204,7 +207,7 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
             }
         }
 
-    // The client services the environment lists, which its invoke takes.
+    // The client services its invoke takes: the listed ones and those they depend on.
     private fun FirRegularClassSymbol.listedClientServices(): List<ClassId> =
         clientServices() - Remex.Client.Service.builtinClientServices.toSet()
 
@@ -219,11 +222,7 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
 
     // The environment owning this generated declaration or companion.
     private val FirClassSymbol<*>.environment: FirRegularClassSymbol?
-        get() {
-            val outer = classId.outerClassId ?: return null
-            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer)
-            return (symbol as? FirRegularClassSymbol)?.takeIf { it.isEnvironment }
-        }
+        get() = outerClass(session)?.takeIf { it.isEnvironment }
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion

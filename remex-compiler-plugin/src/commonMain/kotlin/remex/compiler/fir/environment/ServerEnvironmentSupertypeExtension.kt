@@ -58,7 +58,7 @@ internal class ServerEnvironmentSupertypeExtension(session: FirSession) :
 private object ServerServicesKey : FirDeclarationDataKey()
 
 /**
- * The server services an environment lists, in order.
+ * The server services an environment lists, then those they depend on, in order.
  */
 internal var FirClassLikeDeclaration.serverServices: List<ClassId>?
         by FirDeclarationDataRegistry.data(ServerServicesKey)

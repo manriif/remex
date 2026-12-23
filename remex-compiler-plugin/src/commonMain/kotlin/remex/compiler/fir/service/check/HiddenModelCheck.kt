@@ -46,8 +46,7 @@ internal object HiddenModelCheck : ServiceCheck {
         // A function is called with the references of its parameters, the defaulted ones left
         // out or not.
         description.functions
-            .filter { !it.operator && it.objectReceiver == null && it.kind == Regular }
-            .filter { it.signature.receiver == null }
+            .filter { !it.operator && it.kind == Regular }
             .forEach { function ->
                 val signature = function.signature
 

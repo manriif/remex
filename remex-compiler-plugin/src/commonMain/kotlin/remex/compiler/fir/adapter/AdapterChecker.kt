@@ -84,7 +84,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val firstSource = declaration.annotationSource(twins.first(), session)
 
         // A sealed model is checked through its cases.
-        if (sealed && !declaration.isInner && declaration.typeParameters.isEmpty()) {
+        if (sealed && !declaration.isInner) {
             checkSealed(declaration, firstSource, twins, session)
             return
         }
@@ -115,7 +115,9 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         session: FirSession
     ) {
         // A model and a fault would generate the same nested class.
-        twins.groupBy { it.name }.values.filter { it.size > 1 }.forEach { [first, second] ->
+        if (twins.size > 1) {
+            val [first, second] = twins
+
             reporter.reportOn(
                 declaration.annotationSource(second, session),
                 RemexErrors.CONFLICTING_MODEL_ANNOTATIONS,
@@ -228,27 +230,24 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val itself = declaration.symbol.typeParameterSymbols.associateWith { it.defaultType }
         val typeParameters = TypeParameters(twins = itself, types = itself)
 
-        val fields = twins.map { it to it.field(type, session, typeParameters) }
+        val fields = twins.map { it.field(type, session, typeParameters) }
 
         // Nothing more is known of a type that no twin maps.
-        if (fields.any { [_, field] -> field == Unsupported }) {
+        if (fields.any { it == Unsupported }) {
             reporter.reportOn(source, RemexErrors.UNSUPPORTED_TYPE, type)
             return
         }
 
-        fields.forEach { [_, field] ->
+        fields.forEach { field ->
             when (field) {
                 HotFlow -> reporter.reportOn(source, RemexErrors.HOT_FLOW)
-
-                is Case -> {
-                    reporter.reportOn(source, RemexErrors.SEALED_CASE_FIELD, field.model)
-                }
+                is Case -> reporter.reportOn(source, RemexErrors.SEALED_CASE_FIELD, field.model)
 
                 is Unannotated -> reporter.reportOn(
                     source,
                     RemexErrors.MISSING_MODEL_ANNOTATION,
                     field.model,
-                    field.allowed.map { it.annotation }
+                    listOf(Remex.Annotation.Model.classId)
                 )
 
                 // The held types of a fault report its streams.
@@ -298,8 +297,6 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         fault: Boolean,
         session: FirSession
     ) {
-        val held = type.heldTypes(session)
-
         // A flow element is read from the flow, it has nothing to emit into.
         val element = flowElement(type, session)
 
@@ -314,6 +311,8 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         if (!fault) {
             return
         }
+
+        val held = type.heldTypes(session)
 
         // A fault outlives the call raising it, so neither it nor its nested models hold a
         // resource.
@@ -388,7 +387,6 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     }
 
     // The element type of a flow or collection type, null for anything else or a builtin element.
-    // A collection travels as a flow.
     private fun flowElement(type: ConeKotlinType, session: FirSession): ConeClassLikeType? {
         val flow = type.fullyExpandedType(session) as? ConeClassLikeType ?: return null
 

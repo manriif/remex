@@ -36,15 +36,19 @@ import remex.compiler.fir.RemexErrors
  * A default runs on the side leaving its parameter out: the client of a direct call, or the
  * server of a program. Neither holds the service, nor a resource or handle as declared. Functions
  * of the same receiver differing only by nullability would clash on the JVM. The members of the
- * markers declared in this module are checked too, their marker being their receiver.
+ * markers that the service lists are checked too, their marker being their receiver, when this
+ * module declares them. Those of a dependency are checked with the dependency, and compared here
+ * only with the functions of the service.
  */
 internal object DefaultCheck : ServiceCheck {
 
-    // A server function, with its receiver and the marker declaring it, if any.
+    // A server function, with its receiver and the marker declaring it, if any. It is the
+    // service's own, unless the marker is one of a dependency.
     private class Served(
         val function: FirNamedFunction,
         val receiver: ConeKotlinType?,
-        val marker: ClassId?
+        val marker: ClassId?,
+        val own: Boolean
     ) {
 
         val types: List<ConeKotlinType>
@@ -73,19 +77,26 @@ internal object DefaultCheck : ServiceCheck {
             .filter { it.origin == FirDeclarationOrigin.Source }
             .distinct()
 
+        val declared = service.description.declaredResources + service.description.declaredHandles
+
         // A marker member and an extension of the service body on its marker are both server
         // functions taking the marker.
         val members = sourceMarkers.flatMap { marker ->
+            val own = marker.classId in declared
+
             marker.fir.declarations.filterIsInstance<FirNamedFunction>().map { function ->
-                checkDefaults(service, function, marker, marker.classId, markers)
-                Served(function, marker.classId.constructClassLikeType(), marker.classId)
+                if (own) {
+                    checkDefaults(service, function, marker, marker.classId, markers)
+                }
+
+                Served(function, marker.classId.constructClassLikeType(), marker.classId, own)
             }
         }
 
         // An inline function has neither, its program functions get JVM names of their own.
         val served = functions
             .filter { !it.hasAnnotation(Remex.Annotation.Inline.classId, session) }
-            .map { Served(it, it.receiverParameter?.typeRef?.coneType, marker = null) }
+            .map { Served(it, it.receiverParameter?.typeRef?.coneType, marker = null, own = true) }
 
         checkErasure(service, served + members)
     }
@@ -133,8 +144,9 @@ internal object DefaultCheck : ServiceCheck {
             listOf(served.function.name.asString()) + erased
         }
 
-        // Exact duplicates are reported as server signature clashes.
-        groups.values.forEach { erased ->
+        // Exact duplicates are reported as server signature clashes. A group without a function
+        // of the service is reported with the dependency.
+        groups.values.filter { group -> group.any { it.own } }.forEach { erased ->
             erased.distinctBy { it.types }.drop(1).forEach { served ->
                 reporter.reportOn(
                     service.sourceOf(served.function.source, served.marker),
@@ -168,9 +180,8 @@ internal object DefaultCheck : ServiceCheck {
                 val symbol = when (element) {
                     is FirThisReceiverExpression -> element.calleeReference.boundSymbol
 
-                    is FirQualifiedAccessExpression -> {
+                    is FirQualifiedAccessExpression ->
                         element.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()
-                    }
 
                     else -> null
                 }

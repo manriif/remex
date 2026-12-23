@@ -17,6 +17,8 @@ interface UnreadableService {
 
     <!UNREADABLE_SIGNATURE!>val Map<String, *>.total: Int<!>
 
+    <!UNREADABLE_SIGNATURE!>fun <T> pick(values: List<*>, fallback: T): T<!>
+
     @Inline
     fun sizeOf(values: List<*>): Int
 }

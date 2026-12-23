@@ -2,7 +2,6 @@ package remex.compiler.ir
 
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
@@ -17,7 +16,6 @@ import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.deepCopyWithSymbols
 import org.jetbrains.kotlin.ir.util.parentAsClass
-import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
@@ -51,12 +49,7 @@ internal class ServiceDefaultsIrGenerator(private val pluginContext: IrPluginCon
     }
 
     private fun implement(defaults: IrClass) {
-        defaults.constructors.forEach { constructor ->
-            constructor.buildBody(pluginContext) {
-                +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
-                +irInstanceInitializerCall(defaults)
-            }
-        }
+        defaults.constructors.forEach { it.delegateToAny(pluginContext) }
 
         val service = defaults.parentAsClass.declaredService() ?: return
 

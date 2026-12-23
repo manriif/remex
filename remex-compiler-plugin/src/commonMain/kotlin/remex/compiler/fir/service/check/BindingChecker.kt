@@ -20,7 +20,7 @@ import remex.compiler.fir.MarkerKind
 import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.declaringFile
 import remex.compiler.fir.service.annotationEntries
-import remex.compiler.fir.service.classLiteral
+import remex.compiler.fir.service.classPair
 import remex.compiler.fir.service.implementedService
 import remex.compiler.Remex.Annotation.HandleBinding as HandleBindingAnnotation
 import remex.compiler.Remex.Annotation.ResourceBinding as ResourceBindingAnnotation
@@ -150,10 +150,8 @@ internal object BindingChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val annotation = ServerServiceAnnotation.classId
 
         return annotationEntries(annotation, argument, position, session).mapNotNull { entry ->
-            val bound = entry.classLiteral(marker, position = 0, file)
-            val kept = entry.classLiteral(type, position = 1, file)
-
-            if (bound == null || kept == null) null else Binding(bound, kept, entry.source)
+            val [bound, kept] = entry.classPair(marker, type, file) ?: return@mapNotNull null
+            Binding(bound, kept, entry.source)
         }
     }
 }

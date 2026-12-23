@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.fir.plugin.createDefaultPrivateConstructor
 import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
-import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -39,6 +38,7 @@ import remex.compiler.fir.adapter.TwinField
 import remex.compiler.fir.getsCompanion
 import remex.compiler.fir.isCompanion
 import remex.compiler.fir.isGeneratedBy
+import remex.compiler.fir.outerClass
 
 internal class ClientServiceDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
@@ -107,7 +107,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         return classLike.symbol
     }
 
-    // The faults interface takes names only, so a service from source needs no resolved arguments.
+    // The stub takes names only, so a service from source needs no resolved arguments.
     override fun getCallableNamesForClass(
         classSymbol: FirClassSymbol<*>,
         context: MemberGenerationContext
@@ -255,7 +255,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         val faults = service.faults.filterIndexed { index, fault ->
             ClientServiceNames.property(fault.name, index.toString()) == callableId.callableName
         }.map { fault ->
-            val model = ServiceType.model(fault.model)
+            val model = ServiceType.Model(fault.model)
             fault.catchable().type(model.model.type(), model.twin.type())
         }
 
@@ -293,11 +293,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
     // The client service owning this generated declaration or companion.
     private val FirClassSymbol<*>.clientService: FirRegularClassSymbol?
-        get() {
-            val outer = classId.outerClassId ?: return null
-            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer)
-            return (symbol as? FirRegularClassSymbol)?.takeIf { it.isClientService }
-        }
+        get() = outerClass(session)?.takeIf { it.isClientService }
 
     private val FirClassSymbol<*>.companion: ClassId
         get() = classId.createNestedClassId(DEFAULT_NAME_FOR_COMPANION_OBJECT)
@@ -322,9 +318,11 @@ private val ArgumentValues: ConeClassLikeType = StandardClassIds.Array.type(
     StandardClassIds.Any.constructClassLikeType(emptyArray(), isMarkedNullable = true)
 )
 
-// The reference that a program holds a value of the type as. A generic function has no
-// invocable of its own, so no type of a type parameter.
-private fun ServiceType.reference(): ConeClassLikeType = when (this) {
+/**
+ * The reference that a program holds a value of the type as. A generic function has no
+ * invocable of its own, so no type of a type parameter.
+ */
+internal fun ServiceType.reference(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
     is ServiceType.Generic -> error("A generic function has no invocable of its own")
     is Builtin -> reference.type()

@@ -64,7 +64,6 @@ import org.jetbrains.kotlin.ir.util.companionObject
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.hasAnnotation
-import org.jetbrains.kotlin.ir.util.isFunction
 import org.jetbrains.kotlin.ir.util.isSubtypeOfClass
 import org.jetbrains.kotlin.ir.util.isSuspendFunction
 import org.jetbrains.kotlin.ir.util.overrides
@@ -115,11 +114,9 @@ internal class ServerCodec(
     private val leaves = finder.findClass(Remex.Adapter.leaves)!!.owner
     private val leafCodec = finder.findClass(Remex.Adapter.LeafCodec.classId)!!.owner
     private val lambdaCall = finder.findClass(Remex.Adapter.lambdaCall)!!.owner
-    private val streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
-    private val flowClass = finder.findClass(Kotlinx.Coroutines.Flow.flow)!!
 
     /**
-     * reader.readInt(), or Model(reader.readInt(), Nested(reader.readNullableString()))
+     * reader.readInt(), or Model.read(reader), the codec of a model.
      * A handle is the resource itself when unwrapped, as a parameter of the server function or in
      * the collections, maps, pairs, triples and flows it takes, and a handle of the server in a
      * model.
@@ -171,7 +168,7 @@ internal class ServerCodec(
             return readPresentLambda(type, reader, callback = true)
         }
 
-        if (owner.classId in streams) {
+        if (owner.classId in Kotlinx.Coroutines.Flow.streams) {
             return stream(type, reader, unwrapped)
         }
 
@@ -217,7 +214,7 @@ internal class ServerCodec(
             val presence = irTemporary(read(presenceType, reader))
 
             val absent = irBlock(resultType = resultType) {
-                +absent(valueType, reader, unwrapped)
+                +absent(valueType, reader)
                 +irNull()
             }
 
@@ -235,7 +232,7 @@ internal class ServerCodec(
 
         return irCall(function.symbol).apply {
             arguments[0] = irGet(reader)
-            arguments[1] = irKClass(pluginContext, type.caseRoot)
+            arguments[1] = irKClass(type.caseRoot)
         }
     }
 
@@ -283,12 +280,14 @@ internal class ServerCodec(
                 val parameter = constructor.parameters[index]
                 val kind = kinds[index]
                 val read = kind.read(fieldType) { read(it, reader, unwrapped = tuple) }
-                val present = resolution(owner, parameter, typeArguments, kind, read, resolved)
+
+                val present = resolution(parameter.type, kind, read) {
+                    defaultOf(owner, parameter, typeArguments, resolved.map(::irGet))
+                }
 
                 val value = known?.let {
-                    ifKnown(it, index, present) {
-                        unknownField(owner, typeArguments, index, reader, resolved)
-                    }
+                    val unknown = unknownField(owner, typeArguments, index, reader, resolved)
+                    irIfThenElse(present.type, isKnown(it, index), present, unknown)
                 }
 
                 resolved += irTemporary(value ?: present)
@@ -332,19 +331,8 @@ internal class ServerCodec(
             }
 
             val kind: FieldKind = if (type.isMarkedNullable()) DefaultedNullable else Defaulted
-
-            val sent = irBlock(resultType = type) {
-                val [read, value] = kind.read(type) { read(it, reader, unwrapped = true) }
-                val presence = read?.let { irTemporary(it) }
-                val field = irTemporary(value)
-                val computed = defaultOf(default, resolved)
-
-                +if (presence != null) {
-                    irIfNull(type, irGet(presence), computed, irGet(field))
-                } else {
-                    irIfNull(type, irGet(field), computed, notNullValue(field))
-                }
-            }
+            val read = kind.read(type) { read(it, reader, unwrapped = true) }
+            val sent = resolution(type, kind, read) { defaultOf(default, resolved) }
 
             val input = if (index >= declared - trailing) {
                 val known = knowsInput(reader, index, declared)
@@ -396,7 +384,10 @@ internal class ServerCodec(
     }
 
     // Reads the leaves of a field: the presence of a defaulted nullable one, then its value.
-    private fun <T> FieldKind.read(type: IrType, read: (IrType) -> T): Pair<T?, T> {
+    private fun FieldKind.read(
+        type: IrType,
+        read: (IrType) -> IrExpression
+    ): Pair<IrExpression?, IrExpression> {
         val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
 
         return when (this) {
@@ -406,16 +397,14 @@ internal class ServerCodec(
         }
     }
 
-    // The value of a field from what it read. A left out defaulted one takes its default from the
-    // fields resolved before it. A defaulted nullable field is left out when its presence is
-    // null, its value may be null.
+    // The value of a field or of an input from what it read. A left out defaulted one takes its
+    // default, computed from what was resolved before it. A defaulted nullable one is left out
+    // when its presence is null, its value may be null.
     private fun IrBuilderWithScope.resolution(
-        owner: IrClass,
-        field: IrValueParameter,
-        typeArguments: List<IrType>,
+        type: IrType,
         kind: FieldKind,
         read: Pair<IrExpression?, IrExpression>,
-        resolved: List<IrValueDeclaration>
+        default: () -> IrExpression
     ): IrExpression {
         val [presenceRead, valueRead] = read
 
@@ -423,15 +412,15 @@ internal class ServerCodec(
             return valueRead
         }
 
-        return irBlock(resultType = field.type) {
+        return irBlock(resultType = type) {
             val presence = presenceRead?.let { irTemporary(it) }
             val value = irTemporary(valueRead)
-            val default = defaultOf(owner, field, typeArguments, resolved.map(::irGet))
+            val computed = default()
 
             +if (presence != null) {
-                irIfNull(field.type, irGet(presence), default, irGet(value))
+                irIfNull(type, irGet(presence), computed, irGet(value))
             } else {
-                irIfNull(field.type, irGet(value), default, notNullValue(value))
+                irIfNull(type, irGet(value), computed, notNullValue(value))
             }
         }
     }
@@ -451,7 +440,7 @@ internal class ServerCodec(
 
         return irTemporary(irCall(leaves.function(KnownFields)).apply {
             arguments[0] = irGet(side)
-            arguments[1] = irKClass(pluginContext, owner)
+            arguments[1] = irKClass(owner)
             arguments[2] = irInt(fields.size)
         })
     }
@@ -467,17 +456,9 @@ internal class ServerCodec(
         }
     }
 
-    // if (known[index]) present else absent, the absent value built only when the field is.
-    private fun IrBuilderWithScope.ifKnown(
-        known: IrValueDeclaration,
-        index: Int,
-        present: IrExpression,
-        absent: () -> IrExpression
-    ): IrExpression = irIfThenElse(present.type, isKnown(known, index), present, absent())
-
     // The value of the field at a position that the client does not know: its default from the
-    // fields resolved before it, or reader.missingField(key, position), which fails, when it has
-    // none.
+    // fields resolved before it, or reader.missingField(Model::class, position), which fails, when
+    // it has none.
     private fun IrBuilderWithScope.unknownField(
         owner: IrClass,
         typeArguments: List<IrType>,
@@ -495,7 +476,7 @@ internal class ServerCodec(
 
         return irCall(missing.symbol).apply {
             arguments[0] = irGet(reader)
-            arguments[1] = irKClass(pluginContext, owner)
+            arguments[1] = irKClass(owner)
             arguments[2] = irInt(position)
         }
     }
@@ -674,7 +655,7 @@ internal class ServerCodec(
     }
 
     /**
-     * writer.writeInt(value), or one write per leaf of the model.
+     * writer.writeInt(value), or Model.write(writer, value), the codec of a model.
      * A nullable value that does not take the null in its own leaf writes its presence first, then
      * itself, or its leaves, all null, when it is absent.
      * A handle is written from the resource itself when unwrapped, like a read.
@@ -721,7 +702,7 @@ internal class ServerCodec(
             return writeCallback(value, type, writer)
         }
 
-        if (owner.classId in streams) {
+        if (owner.classId in Kotlinx.Coroutines.Flow.streams) {
             return writeStream(value, type, writer)
         }
 
@@ -846,7 +827,7 @@ internal class ServerCodec(
         +irIfNull(
             type = pluginContext.irBuiltIns.unitType,
             subject = irGet(held),
-            thenPart = absent(valueType, writer, unwrapped),
+            thenPart = absent(valueType, writer),
             elsePart = write(notNullValue(held), valueType, writer, unwrapped)
         )
     }
@@ -931,7 +912,7 @@ internal class ServerCodec(
 
         return irCall(function.symbol).apply {
             arguments[0] = irGet(writer)
-            arguments[1] = irKClass(pluginContext, type.classOrFail.owner.caseRoot)
+            arguments[1] = irKClass(type.classOrFail.owner.caseRoot)
             arguments[2] = transfer
         }
     }
@@ -972,11 +953,7 @@ internal class ServerCodec(
      * writer writes them null. A flow is passed on its own, since an element of a flow lays it out
      * apart, and a model by the fields that the client knows.
      */
-    fun IrBuilderWithScope.absent(
-        type: IrType,
-        side: IrValueDeclaration,
-        unwrapped: Boolean = false
-    ): IrExpression {
+    fun IrBuilderWithScope.absent(type: IrType, side: IrValueDeclaration): IrExpression {
         argumentOf(type)?.let { argument ->
             val name = if (type.isMarkedNullable()) Codec.absentNullable else Codec.absent
             val unit = pluginContext.irBuiltIns.unitType
@@ -1010,7 +987,7 @@ internal class ServerCodec(
         if (nullable) {
             return irBlock {
                 +absentLeaf(side)
-                +absent(type.makeNotNull(), side, unwrapped)
+                +absent(type.makeNotNull(), side)
             }
         }
 
@@ -1043,7 +1020,7 @@ internal class ServerCodec(
             return absent(mapper.mapperTransfer.defaultType, side)
         }
 
-        return absentModelRecursive(type, side, unwrapped)
+        return absentModelRecursive(type, side)
     }
 
     // side.absent(1), one leaf.
@@ -1053,21 +1030,21 @@ internal class ServerCodec(
             arguments[1] = irInt(1)
         }
 
-    // A model passed in place, or by a function of its own when met again below itself.
+    // A model passed in place, or by a function of its own when met again below itself. Its
+    // leaves pass the same way unwrapped or not, a handle being one leaf either way.
     private fun IrBuilderWithScope.absentModelRecursive(
         type: IrType,
-        side: IrValueDeclaration,
-        unwrapped: Boolean
+        side: IrValueDeclaration
     ): IrExpression {
-        val recursion = Recursion(Access.Absent, type, side.type, unwrapped)
+        val recursion = Recursion(Access.Absent, type, side.type, unwrapped = false)
         val unit = pluginContext.irBuiltIns.unitType
 
         return guarded(
             recursion = recursion,
-            inPlace = { absentModel(type, side, unwrapped) },
+            inPlace = { absentModel(type, side) },
             call = {
                 val function = recursiveFunction(recursion, unit, listOf(side.type)) { [input] ->
-                    +absentModel(type, input, unwrapped)
+                    +absentModel(type, input)
                 }
 
                 recursiveCall(function, type, listOf(irGet(side)))
@@ -1079,25 +1056,19 @@ internal class ServerCodec(
     // none.
     private fun IrBuilderWithScope.absentModel(
         type: IrType,
-        side: IrValueDeclaration,
-        unwrapped: Boolean
+        side: IrValueDeclaration
     ): IrExpression {
         val owner = type.classOrFail.owner
         val kinds = owner.fieldKinds()
-        val tuple = unwrapped && owner.classId in KotlinTuples
         val unit = pluginContext.irBuiltIns.unitType
         val presenceType = pluginContext.irBuiltIns.booleanType.makeNullable()
 
         return irBlock {
-            if (owner.kind == ClassKind.OBJECT) {
-                return@irBlock
-            }
-
             val known = knownFields(owner, side)
 
             fieldTypes(owner, type).forEachIndexed { index, fieldType ->
                 val absent = when (kinds[index]) {
-                    Regular -> absent(fieldType, side, unwrapped = tuple)
+                    Regular -> absent(fieldType, side)
                     Defaulted -> absent(fieldType.makeNullable(), side)
 
                     DefaultedNullable -> irBlock {
@@ -1173,21 +1144,16 @@ internal class ServerCodec(
         return irCall(function, resource.defaultType, 1).apply {
             typeArguments[0] = resource.defaultType
             arguments[0] = irGet(reader)
-            arguments[1] = irKClass(pluginContext, resource)
+            arguments[1] = irKClass(resource)
         }
     }
 
     /**
-     * reader.readNullableLambda { reader.readLambda(...) }, null when the program passes none, or
-     * readCallback for a [callback] of the client.
+     * reader.readNullableLambda { reader.readLambda(...) }, null when the program passes none.
      */
-    fun IrBuilderWithScope.readLambda(
-        type: IrType,
-        reader: IrValueDeclaration,
-        callback: Boolean = false
-    ): IrExpression {
+    fun IrBuilderWithScope.readLambda(type: IrType, reader: IrValueDeclaration): IrExpression {
         if (!type.isMarkedNullable()) {
-            return readPresentLambda(type, reader, callback)
+            return readPresentLambda(type, reader)
         }
 
         val present = type.makeNotNull()
@@ -1198,7 +1164,7 @@ internal class ServerCodec(
         }
 
         val read = irLambda(pluginContext, parent, emptyList(), lambdaType, suspend = false) {
-            +irReturn(readPresentLambda(present, reader, callback))
+            +irReturn(readPresentLambda(present, reader))
         }
 
         return irCall(function.symbol, lambdaType.makeNullable(), 1).apply {
@@ -1343,8 +1309,8 @@ internal class ServerCodec(
 
     private fun bound(type: IrType): IrType = type.serverType(bindings)
 
-    // reader.readFlow { elements -> Element(elements.readInt(), elements.readFlow { ... }) }
-    // reader.readFlowCollector { value, results -> results.writeInt(value.field) ... }
+    // reader.readFlow { elements -> Element.read(elements) }
+    // reader.readFlowCollector { value, results -> Element.write(results, value) }
     private fun IrBuilderWithScope.stream(
         type: IrType,
         reader: IrValueDeclaration,
@@ -1356,8 +1322,7 @@ internal class ServerCodec(
         val collector = owner.owner.classId == Kotlinx.Coroutines.Flow.flowCollector
         val name = if (collector) "readFlowCollector" else "readFlow"
         val function = leafReader.functions.single { it.name.asString() == name }
-        val streamType =
-            if (collector) owner.typeWith(elementType) else flowClass.typeWith(elementType)
+        val streamType = owner.typeWith(elementType)
         val parent = scope.getLocalDeclarationParent()
         val unit = pluginContext.irBuiltIns.unitType
 
@@ -1387,8 +1352,8 @@ internal class ServerCodec(
         }
     }
 
-    // reader.readList { elements -> Element(elements.readInt(), ...) }, or readSet. An array is
-    // read as a list.
+    // reader.readList { elements -> Element.read(elements) }, or readSet. An array is read as a
+    // list.
     private fun IrBuilderWithScope.readCollection(
         type: IrType,
         reader: IrValueDeclaration,
@@ -1449,7 +1414,7 @@ internal class ServerCodec(
         return finder.findClass(primitive)!!.owner.defaultType
     }
 
-    // writer.writeList(value) { element, results -> results.writeInt(element.field) ... }, or
+    // writer.writeList(value) { element, results -> Element.write(results, element) }, or
     // writeSet or writeArray. A list is kept, each element written when a program first reads it.
     private fun IrBuilderWithScope.writeCollection(
         value: IrExpression,
@@ -1477,33 +1442,28 @@ internal class ServerCodec(
             +write(irGet(item), element, results, unwrapped = unwrapped)
         }
 
-        if (!primitive) {
-            return irCall(function.symbol, pluginContext.irBuiltIns.unitType, 1).apply {
-                typeArguments[0] = elementType
-                arguments[0] = irGet(writer)
-                arguments[1] = value
-                arguments[2] = conversion
-            }
+        // A primitive array is written as the typed array of its elements.
+        val written = if (primitive) {
+            irCollectionsCall(
+                name = "toTypedArray",
+                receiver = value,
+                extended = owner.symbol,
+                type = pluginContext.irBuiltIns.arrayClass.typeWith(element),
+                finder = finder
+            )
+        } else {
+            value
         }
 
-        // A primitive array is written as the typed array of its elements.
-        val elements = irCollectionsCall(
-            name = "toTypedArray",
-            receiver = value,
-            extended = owner.symbol,
-            type = pluginContext.irBuiltIns.arrayClass.typeWith(element),
-            finder = finder
-        )
-
-        return irCall(function.symbol, pluginContext.irBuiltIns.unitType, 1).apply {
-            typeArguments[0] = element
+        return irCall(function.symbol, unit, 1).apply {
+            typeArguments[0] = elementType
             arguments[0] = irGet(writer)
-            arguments[1] = elements
+            arguments[1] = written
             arguments[2] = conversion
         }
     }
 
-    // reader.readMap({ entries -> entries.readString() }, { entries -> Value(...) })
+    // reader.readMap({ entries -> entries.readString() }, { entries -> Value.read(entries) })
     private fun IrBuilderWithScope.readMap(
         type: IrType,
         reader: IrValueDeclaration,
@@ -1683,9 +1643,10 @@ internal class ServerCodec(
         substituteTypes(parameters.associateWith { pluginContext.irBuiltIns.anyNType })
     }
 
-    // reader.readSealed(key, first, count) { index, fields -> when (index) { 0 -> Integer(fields
-    // .readLong()) ... else -> ... } }, one branch per case in the order of their indexes, the last
-    // one taking the index the reader left. A nullable read is null below an absent model too.
+    // reader.readSealed(Type::class, first, count) { index, fields -> when (index) { 0 ->
+    // Integer.read(fields) ... else -> ... } }, one branch per case in the order of their indexes,
+    // the last one taking the index the reader left. A nullable read is null below an absent model
+    // too.
     private fun IrBuilderWithScope.readSealed(
         type: IrType,
         reader: IrValueDeclaration,
@@ -1726,7 +1687,7 @@ internal class ServerCodec(
         return irCall(function.symbol, if (nullable) type.makeNullable() else type, 1).apply {
             typeArguments[0] = modelType
             arguments[0] = irGet(reader)
-            arguments[1] = irKClass(pluginContext, model.caseRoot)
+            arguments[1] = irKClass(model.caseRoot)
             arguments[2] = irShort(cases.firstOrNull()?.first ?: 0)
             arguments[3] = irInt(cases.size)
             arguments[4] = read
@@ -1775,7 +1736,7 @@ internal class ServerCodec(
                 irCall(write.symbol, unit, 1).apply {
                     typeArguments[0] = caseType
                     arguments[0] = irGet(writer)
-                    arguments[1] = irKClass(pluginContext, model.caseRoot)
+                    arguments[1] = irKClass(model.caseRoot)
                     arguments[2] = irShort(index)
                     arguments[3] = irImplicitCast(irGet(sealed), caseType)
                     arguments[4] = fields
@@ -1836,14 +1797,14 @@ internal class ServerCodec(
         if (type.classOrFail.owner.isSealedModel) {
             absentLeaf(side)
         } else {
-            absentModel(type, side, unwrapped = false)
+            absentModel(type, side)
         }
 
     // The object holding the codec of a model or of a sealed value: the companion of its class,
     // or an object model itself. Null for a value that the reader and the writer take in place,
     // and for a generic model, a pair or a triple, which have none.
     private fun codecOf(type: IrType, owner: IrClass): IrClass? {
-        val inPlace = type.isLambda || owner.classId in streams ||
+        val inPlace = type.isLambda || owner.classId in Kotlinx.Coroutines.Flow.streams ||
                 owner.classId in KotlinCollections || owner.classId == StandardClassIds.Map ||
                 owner.classId in HandleTypes
 
@@ -1965,10 +1926,8 @@ internal fun IrType.serverType(bindings: Map<IrClass, IrClass>): IrType {
     val container = owner.classId in KotlinCollections ||
             owner.classId in KotlinTuples ||
             owner.classId == StandardClassIds.Map ||
-            owner.classId == Kotlinx.Coroutines.Flow.flow ||
-            owner.classId == Kotlinx.Coroutines.Flow.flowCollector ||
-            type.isFunction() ||
-            type.isSuspendFunction()
+            owner.classId in Kotlinx.Coroutines.Flow.streams ||
+            type.isLambda
 
     val arguments = type.arguments.map { it.typeOrNull ?: return this }
 

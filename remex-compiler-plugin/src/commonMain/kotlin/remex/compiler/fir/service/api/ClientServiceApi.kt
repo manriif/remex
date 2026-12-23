@@ -149,8 +149,6 @@ internal class ClientServiceApi(
     private val inlineScope = Remex.Client.BlockScope.classId.className()
         .parameterizedBy(returnType)
 
-    private val anyScope = Remex.Client.BlockScope.classId.className().parameterizedBy(STAR)
-
     private val inlineExpressionScope = Remex.Client.ExpressionScope.classId.className()
         .parameterizedBy(returnType)
 
@@ -264,7 +262,7 @@ internal class ClientServiceApi(
 
     // The receiver comes first in the input. A resource stands for it in an [inherited] function,
     // so only what else the function passes counts there.
-    private fun ServiceFunction.holdsHandle(inherited: Boolean = false): Boolean {
+    private fun ServiceFunction.holdsHandle(inherited: Boolean): Boolean {
         val input = when (val input = input) {
             is ServiceArguments -> {
                 input.fields.drop(if (inherited) 1 else 0).any { it.second.holdsHandle(session) }
@@ -484,7 +482,12 @@ internal class ClientServiceApi(
 
         val functionPrograms = service.functions.filter { it.crosses() }.flatMap { function ->
             val kdoc = kdoc(ServiceNames.documented(function.name, function.key))
-            programs(function).map { it.copy(annotations = annotations(function), kdoc = kdoc) }
+            val annotations = annotations(function)
+
+            // A program keeps the annotations of its own, like @Suspending.
+            programs(function).map { program ->
+                program.copy(annotations = program.annotations + annotations, kdoc = kdoc)
+            }
         }
 
         val inherited = inheritedPrograms(functionPrograms)
@@ -580,7 +583,7 @@ internal class ClientServiceApi(
     // A generic function takes the adapters of its type arguments first, like
     // name(t: Adapter<T, TReference>, value: T), and makes its invocable of them at each call.
     // The [resource] that inherits the function is its receiver.
-    private fun direct(function: ServiceFunction, resource: ClassId? = null): FunSpec? {
+    private fun direct(function: ServiceFunction, resource: ClassId?): FunSpec? {
         val signature = function.signature
         val generic = signature.typeParameters.isNotEmpty()
 
@@ -703,8 +706,8 @@ internal class ClientServiceApi(
     private fun directCall(
         function: ServiceFunction,
         argument: CodeBlock,
-        adapters: CodeBlock? = null,
-        inherited: CodeBlock? = null
+        adapters: CodeBlock?,
+        inherited: CodeBlock?
     ): CodeBlock {
         val services = if (function.objectReceiver == null) {
             CodeBlock.of("services")
@@ -760,18 +763,11 @@ internal class ClientServiceApi(
     // Programs
     ///////////////////////////////////////////////////////////////////////////
 
-    // The program functions of a service function. The setter of a var sets the property of its
-    // getter, like a Kotlin var, or is SetName where the getter is a function.
+    // The program functions of a service function. The setter of a var has none of its own: the
+    // property of its getter takes its body, like a Kotlin var.
     private fun programs(function: ServiceFunction): List<ApiProgram> {
         if (function.signature.setter) {
-            // Without receiver, the getter is a property too, which takes the body of the setter.
-            if (function.signature.receiver == null) {
-                return emptyList()
-            }
-
-            return accessPrograms(function).filter { !it.property }.map { setter ->
-                setter.copy(name = "Set${setter.name}")
-            }
+            return emptyList()
         }
 
         val setter = service.functions.firstOrNull { other ->
@@ -933,7 +929,7 @@ internal class ClientServiceApi(
             .map { it.second.arguments.first().classId }
             .toSet()
 
-        val references = markers.associateBy { marker ->
+        val references = markers.map { marker ->
             val wrapper = if (marker in service.resources) {
                 Remex.Reference.resource
             } else {
@@ -943,29 +939,16 @@ internal class ClientServiceApi(
             wrapper.className().parameterizedBy(marker.className())
         }
 
-        val receiver = Name.identifier("receiver").asString()
+        val receiver = ServiceNames.receiver.asString()
 
         return programs.filter { it.receiver?.type in references }.map { program ->
             val context = ContextParameter(receiver, program.receiver!!.type)
 
-            val body = if (program.property) {
-                CodeBlock.of("return %N.%N\n", receiver, program.name)
-            } else {
-                val arguments = program.parameters.map { CodeBlock.of("%N", it) }.joinToCode()
-                CodeBlock.of("return %N.%N(%L)\n", receiver, program.name, arguments)
-            }
-
-            val setter = program.setter?.let {
-                statement(CodeBlock.of("%N.%N = value", receiver, program.name))
-            }
-
             // Without receiver, an infix function is no longer one.
-            program.copy(
+            program.calledOn(CodeBlock.of("%N", receiver)).copy(
                 receiver = null,
-                body = body,
                 modifiers = program.modifiers - KModifier.INFIX,
-                contexts = contexts(program.scope) + context,
-                setter = setter
+                contexts = contexts(program.scope) + context
             )
         }
     }
@@ -990,16 +973,22 @@ internal class ClientServiceApi(
         val asHandle = MemberName(callable.packageName.asString(), callable.callableName.asString())
         val handle = CodeBlock.of("%M<%T>()", asHandle, parent)
 
+        return calledOn(handle).copy(receiver = ParameterSpec.unnamed(receiver))
+    }
+
+    // A program that passes its call on to the [target], like target.Name(arguments). A property
+    // reads target.Name, and its setter sets it.
+    private fun ApiProgram.calledOn(target: CodeBlock): ApiProgram {
         val body = if (property) {
-            CodeBlock.of("return %L.%N\n", handle, name)
+            CodeBlock.of("return %L.%N\n", target, name)
         } else {
             val arguments = parameters.map { CodeBlock.of("%N", it) }.joinToCode()
-            CodeBlock.of("return %L.%N(%L)\n", handle, name, arguments)
+            CodeBlock.of("return %L.%N(%L)\n", target, name, arguments)
         }
 
-        val setter = setter?.let { statement(CodeBlock.of("%L.%N = value", handle, name)) }
+        val setter = setter?.let { statement(CodeBlock.of("%L.%N = value", target, name)) }
 
-        return copy(receiver = ParameterSpec.unnamed(receiver), body = body, setter = setter)
+        return copy(body = body, setter = setter)
     }
 
     // scope.InBlock { assignment }: the setter of a property is given an expression scope, and
@@ -1114,11 +1103,14 @@ internal class ClientServiceApi(
         receiver: ParameterSpec?,
         program: (ParameterSpec?, List<ParameterSpec>, CodeBlock?) -> ApiProgram
     ): List<ApiProgram> {
-        val value = function.parameterName.asString()
+        // The plain input is the single parameter, named as declared in the service body.
+        fun single(type: TypeName): List<ApiProgram> {
+            val value = function.signature.values.single().first.asString()
 
-        fun single(type: TypeName) = listOf(
-            program(receiver, listOf(ParameterSpec(value, type)), CodeBlock.of("%N", value))
-        )
+            return listOf(
+                program(receiver, listOf(ParameterSpec(value, type)), CodeBlock.of("%N", value))
+            )
+        }
 
         return when (val input = function.input) {
             ServiceType.None -> listOf(program(receiver, emptyList(), null))
@@ -1135,10 +1127,6 @@ internal class ClientServiceApi(
             }
         }
     }
-
-    // The name of the single parameter a program passes, as declared in the service body.
-    private val ServiceFunction.parameterName: Name
-        get() = signature.values.singleOrNull()?.first ?: ClientServiceNames.value
 
     // What a program gets from a function: the reference of its output. Null when a value has
     // none.
@@ -1211,7 +1199,9 @@ internal class ClientServiceApi(
         }
     }
 
-    // Produce(adapter) { collector -> service.name$index(Signatures.input(values, collector)) }
+    // Produce(adapter) { collector ->
+    //     provider[Service].name$key(Signatures.input(values, collector))
+    // }
     // The collector is the last argument, so programs never pass it.
     private fun flowPrograms(function: ServiceFunction): List<ApiProgram> {
         val generic = function.signature.typeParameters.isNotEmpty()
@@ -1249,7 +1239,7 @@ internal class ClientServiceApi(
 
         val call = CodeBlock.of(
             "%L.%L(%L)",
-            implementation(ClientServiceNames.providerContext.asString()),
+            implementation(),
             invocable(property, adapters),
             function.arguments(arguments)
         )
@@ -1461,7 +1451,7 @@ internal class ClientServiceApi(
         return CodeBlock.of("%N.%N(%L)", property, name, adapters)
     }
 
-    // with(scope) { service.name$index(argument) }
+    // with(scope) { provider[Service].name$key(argument) }
     // A comparison compares the result of compareTo with 0, like LessThan(Literal(0)).
     // Lambdas follow the argument, Unit without one. A generic function takes the invocable its
     // adapters make.
@@ -1481,7 +1471,7 @@ internal class ClientServiceApi(
 
         val call = CodeBlock.of(
             "%L.%L(%L)",
-            implementation(ClientServiceNames.providerContext.asString()),
+            implementation(),
             invocable(property, adapters),
             arguments
         )
@@ -1519,7 +1509,7 @@ internal class ClientServiceApi(
     // gives, read or given like a value of its type argument, nullable like it too.
     private fun programLambda(
         lambda: Pair<Name, SignatureType>,
-        typeArgument: (SignatureType) -> Pair<TypeName, CodeBlock>? = { null }
+        typeArgument: (SignatureType) -> Pair<TypeName, CodeBlock>?
     ): Pair<ParameterSpec, CodeBlock>? {
         val [name, type] = lambda
         val values = type.arguments.dropLast(1)
@@ -1806,10 +1796,6 @@ internal class ClientServiceApi(
         val returns = inline.lambdas.any { !it.crossinline }
         val receiver = values.firstOrNull()?.first?.takeIf { inline.extension }
 
-        if (inline.extension && receiver == null) {
-            return null
-        }
-
         val received = if (receiver != null) 1 else 0
         val given = values.drop(received)
         val rest = given.map { it.first } + lambdas
@@ -1847,7 +1833,7 @@ internal class ClientServiceApi(
 
         val scopeType = when {
             unit && returns -> inlineScope
-            unit -> anyScope
+            unit -> blockScope
             returns -> inlineExpressionScope
             else -> expressionScope
         }
@@ -1877,7 +1863,7 @@ internal class ClientServiceApi(
     // A vararg one takes several lambdas.
     private fun lambda(lambda: ServiceLambda): ParameterSpec {
         val parameters = lambda.values!!.map { ParameterSpec.unnamed(it.typeName(session)) }
-        val scope = if (lambda.crossinline) anyScope else inlineScope
+        val scope = if (lambda.crossinline) blockScope else inlineScope
         val dsl = AnnotationSpec.builder(Remex.Client.BlockDsl.classId.className()).build()
 
         val type = LambdaTypeName.get(scope, parameters, lambda.output!!.typeName(session))
@@ -1906,7 +1892,7 @@ internal class ClientServiceApi(
         val getter = FunSpec.getterBuilder()
             .addStatement(
                 "return %L.%N",
-                implementation(ClientServiceNames.providerContext.asString()),
+                implementation(),
                 ClientServiceNames.property(fault.name, index.toString()).asString()
             )
             .build()
@@ -1921,17 +1907,17 @@ internal class ClientServiceApi(
             .build()
     }
 
-    // context(provider: Provider, scope: BlockScope<*>)
+    // context(provider: Provider, scope: ExpressionScope<*>)
     // fun Fault(fields, cause = null): FaultReference<Model.Reference>
-    // or, without fields:
+    // or, without fields, in a BlockScope<*>:
     // fun Throw(fault: Catchable<Model, Model.Reference>, cause = null): Nothing
     private fun throwable(fault: ServiceFault, index: Int): FunSpec? {
         if (fault.abstract) {
             return null
         }
 
-        val export = ServiceType.model(fault.model).twin
-        val fields = fields(export) ?: return null
+        val twin = ServiceType.Model(fault.model).twin
+        val fields = fields(twin) ?: return null
 
         val throwable = Remex.Client.Dsl.Reference.throwable.className()
         val faultReference = Remex.Client.Dsl.Reference.fault.className()
@@ -1942,14 +1928,14 @@ internal class ClientServiceApi(
         ).defaultValue("null")
             .build()
 
-        // The Export is named in full, the fault property would shadow its class.
-        val exportName = export.asSingleFqName().asString()
+        // The twin is named in full, the fault property would shadow its class.
+        val twinName = twin.asSingleFqName().asString()
 
         val call = CodeBlock.of(
             "%L.%N(%L(%L), %N)",
-            implementation(ClientServiceNames.providerContext.asString()),
+            implementation(),
             ClientServiceNames.property(fault.name, index.toString()).asString(),
-            exportName,
+            twinName,
             fields.map { CodeBlock.of("%N", it) }.joinToCode(),
             cause
         )
@@ -1977,7 +1963,7 @@ internal class ClientServiceApi(
                     scope,
                     ClientServiceNames.throwFunction.asString(),
                     ClientServiceNames.fault.asString(),
-                    exportName,
+                    twinName,
                     cause
                 )
                 .build()
@@ -1990,7 +1976,7 @@ internal class ClientServiceApi(
             .contextParameters(contexts(expressionScope))
             .addParameters(fields)
             .addParameter(cause)
-            .returns(faultReference.parameterizedBy(export.className()))
+            .returns(faultReference.parameterizedBy(twin.className()))
             .addCode("return with(%N) { %L }\n", scope, call)
             .build()
     }
@@ -2131,7 +2117,7 @@ internal class ClientServiceApi(
 
     // context(scope: LiteralScope) fun Literal(value: Type): TypeReference
     // context(scope: LiteralScope) fun Literal(value: Type?): OptionalReference<TypeReference>
-    // The JVM name tells the nullable one apart. Empty when the mapper transfer cannot be read.
+    // The JVM name tells the nullable one apart.
     private fun literals(
         type: ClassId,
         mapper: CodeBlock,
@@ -2613,7 +2599,7 @@ internal class ClientServiceApi(
         }
 
         // The twin of a generic model has the Kotlin type of each type argument, then its twin.
-        val model = ServiceType.model(type.classId)
+        val model = ServiceType.Model(type.classId)
         val twin = model.twin
 
         val interleaved = type.arguments.zip(arguments) { argument, reference ->
@@ -2673,8 +2659,8 @@ internal class ClientServiceApi(
         get() = if (returns == UNIT && !property) blockScope else expressionScope
 
     // provider[Service], the stub of the client service
-    private fun implementation(source: String): CodeBlock =
-        CodeBlock.of("%N[%T]", source, serviceName)
+    private fun implementation(): CodeBlock =
+        CodeBlock.of("%N[%T]", ClientServiceNames.providerContext.asString(), serviceName)
 
     // The constructor parameters of a twin, or null when they cannot be read.
     private fun fields(twin: ClassId): List<ParameterSpec>? {
@@ -2720,7 +2706,7 @@ internal class ClientServiceApi(
             ?: return field to argument(field)
 
         val array = signature.parameters.first { it.first.asString() == field.name }.second
-        val type = array.varargElement
+        val type = array.varargElement ?: return field to argument(field)
 
         return varargParameter(field.name, element, builtinAdapter(type.classId, type.nullable))
     }
@@ -2747,7 +2733,7 @@ internal class ClientServiceApi(
 
     // ConcreteCatchable<Model, Model.Reference>, or Catchable when abstract
     private fun catchable(fault: ServiceFault): TypeName {
-        val model = ServiceType.model(fault.model)
+        val model = ServiceType.Model(fault.model)
 
         return fault.catchable().className()
             .parameterizedBy(model.model.className(), model.twin.className())

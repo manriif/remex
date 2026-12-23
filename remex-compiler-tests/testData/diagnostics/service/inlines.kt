@@ -3,9 +3,12 @@
 package test
 
 import kotlinx.coroutines.flow.Flow
+import remex.annotation.ClientService
 import remex.annotation.Inline
 import remex.annotation.Model
 import remex.annotation.Service
+import remex.client.dsl.BlockScope
+import remex.reference.EnumReference
 
 class Indexed(val index: Int, val value: Char?)
 
@@ -60,4 +63,30 @@ interface InlineService {
 
     <!UNSUPPORTED_INLINE_TYPE!>@Inline
     fun Page<Int>.size(): Int<!>
+
+    // The array of a vararg of bytes is a builtin, which programs pass whole. An unsigned array
+    // has no reference.
+    @Inline
+    fun checksum(vararg bytes: Byte): Int
+
+    <!UNSUPPORTED_INLINE_TYPE!>@Inline
+    fun total(vararg values: <!OPT_IN_USAGE!>UInt<!>): Int<!>
+}
+
+enum class Level { Low, High }
+
+// An enum crosses through the mapper Remex builds for it, which the type of its reference names.
+@Service(id = "test.LevelService")
+interface LevelService {
+
+    @Inline
+    fun Level.same(): Level
+}
+
+@ClientService(LevelService::class)
+class LevelClientService {
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.same(receiver: EnumReference<Level>): EnumReference<Level> =
+        receiver
 }

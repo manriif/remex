@@ -10,7 +10,6 @@ import org.jetbrains.kotlin.ir.builders.irGetObjectValue
 import org.jetbrains.kotlin.ir.builders.irInt
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.expressions.IrExpression
-import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
@@ -24,11 +23,6 @@ import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import remex.compiler.KotlinBuiltins
 import remex.compiler.Remex
-
-/**
- * The mapper object of a composite, and the adapter of its transfer.
- */
-internal class IrComposite(val mapper: IrExpression, val transfer: IrExpression)
 
 /**
  * The transfer of a mapper implementing Mapper<Type, Transfer>.
@@ -167,14 +161,7 @@ private fun IrBuilderWithScope.irSubtypeMapper(
     val subtype = finder.findClass(Remex.Adapter.SubtypeMapper.classId)!!.owner
     val owner = type.classOrFail.owner
     val arguments = listOf(owner.defaultType, mapper.mapperTransfer.defaultType)
-
-    val kClass = IrClassReferenceImpl(
-        startOffset = startOffset,
-        endOffset = endOffset,
-        type = context.irBuiltIns.kClassClass.typeWith(owner.defaultType),
-        symbol = owner.symbol,
-        classType = owner.defaultType
-    )
+    val kClass = irKClass(owner)
 
     return irCallConstructor(subtype.primaryConstructor!!.symbol, arguments).apply {
         this.type = subtype.typeWith(arguments)
@@ -189,26 +176,6 @@ private fun IrBuilderWithScope.irSubtypeMapper(
 internal fun IrClass.mapperClass(type: IrType, finder: DeclarationFinder): IrClass =
     if (mapsSupertypeOf(type)) finder.findClass(Remex.Adapter.SubtypeMapper.classId)!!.owner
     else this
-
-/**
- * A builtin transfer is adapted by BuiltinAdapters, a model transfer by its companion.
- */
-internal fun IrBuilderWithScope.irComposite(
-    type: IrType,
-    mapper: IrClass,
-    finder: DeclarationFinder
-): IrComposite {
-    val transfer = mapper.mapperTransfer
-
-    val adapter = if (transfer.classId in KotlinBuiltins) {
-        irBuiltinAdapter(transfer.name.asString(), finder)
-    } else {
-        val companion = transfer.companionObject()!!
-        irGetObjectValue(companion.defaultType, companion.symbol)
-    }
-
-    return IrComposite(irMapper(mapper, type, finder), adapter)
-}
 
 /**
  * CompositeAdapter<Type, Mapper, Transfer, Reference>(Mapper, transfer adapter)
@@ -230,15 +197,23 @@ internal fun IrBuilderWithScope.irCompositeAdapter(
         finder.findClass(twin)!!.owner
     }
 
+    // A builtin transfer is adapted by BuiltinAdapters, a model transfer by its companion.
+    val transferAdapter = if (builtin >= 0) {
+        irBuiltinAdapter(transfer.name.asString(), finder)
+    } else {
+        val companion = transfer.companionObject()!!
+        irGetObjectValue(companion.defaultType, companion.symbol)
+    }
+
+    val mapperObject = irMapper(mapper, type, finder)
     val mapperType = mapper.mapperType(type)
     val arguments = listOf(type, mapperType, transfer.defaultType, reference.defaultType)
-    val composite = irComposite(type, mapper, finder)
     val constructor = adapter.primaryConstructor!!
 
     return irCallConstructor(constructor.symbol, arguments).apply {
         this.type = adapter.typeWith(arguments)
-        this.arguments[0] = composite.mapper
-        this.arguments[1] = composite.transfer
+        this.arguments[0] = mapperObject
+        this.arguments[1] = transferAdapter
     }
 }
 

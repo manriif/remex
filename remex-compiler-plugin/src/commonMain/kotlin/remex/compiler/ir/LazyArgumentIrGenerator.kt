@@ -2,7 +2,6 @@ package remex.compiler.ir
 
 import org.jetbrains.kotlin.backend.common.IrElementTransformerVoidWithContext
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
-import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irReturn
@@ -77,7 +76,7 @@ internal class LazyArgumentIrGenerator(private val pluginContext: IrPluginContex
 
     // The overloads taking a lazy argument as a lambda, in the place of the first regular
     // parameter of the function they stand for, the other parameters in the same order. The
-    // lambda takes a BlockScope, which every scope of an argument is a supertype of.
+    // lambda takes a BlockScope, which stands for the scope the argument was written with.
     private class Overloads(
         val expression: IrClassSymbol,
         val scope: IrClassSymbol,
@@ -193,12 +192,7 @@ internal class LazyArgumentIrGenerator(private val pluginContext: IrPluginContex
             val returned = receiver.type.argumentsOf(owner, irBuiltIns).first()
             val lambdaScope = overloads.scope.typeWith(returned)
 
-            val builder = DeclarationIrBuilder(
-                generatorContext = pluginContext,
-                symbol = currentScope!!.scope.scopeOwnerSymbol,
-                startOffset = call.startOffset,
-                endOffset = call.endOffset
-            )
+            val builder = currentScope!!.builderAt(pluginContext, call)
 
             val lambda = builder.irLambda(
                 pluginContext = pluginContext,

@@ -45,7 +45,9 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
 
         map.put(
             RemexErrors.INVALID_MODEL,
-            "{0} can only annotate a concrete, non-inner class with a primary constructor.",
+            "{0} can only annotate an object or a non-inner class with a primary constructor. " +
+                    "The class is concrete, unless it is a @Fault. @Model may also annotate a " +
+                    "sealed class or interface.",
             ANNOTATION
         )
 
@@ -403,7 +405,7 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
             RemexErrors.INCOMPATIBLE_DEFERREDS,
             "These values to come are of different types, and each is read as its own type " +
                     "lays it out, so one place cannot hold them. Give their Async the same " +
-                    "type, like Async<SealedReference<Shape>> '{ }'."
+                    "type, like Async<SealedReference<Shape>> { }."
         )
 
         map.put(

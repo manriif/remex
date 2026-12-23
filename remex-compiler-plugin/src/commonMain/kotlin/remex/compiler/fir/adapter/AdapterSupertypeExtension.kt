@@ -50,7 +50,7 @@ internal class AdapterSupertypeExtension(session: FirSession) :
 
         val twins = classLikeDeclaration.twins
         val sealed = symbol.isSealedModel(session)
-        val case = symbol.isSealedCase(session) && !sealed
+        val case = symbol.isSealedCase(session)
         val adapters = twins.map { it.supertype(model, symbol.isAbstractModel, sealed) }
 
         return adapters + listOfNotNull(caseSupertype(model, twins).takeIf { case })

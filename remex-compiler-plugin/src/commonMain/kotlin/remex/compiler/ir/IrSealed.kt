@@ -10,11 +10,10 @@ import org.jetbrains.kotlin.ir.util.hasAnnotation
 import remex.compiler.Remex
 
 /**
- * A sealed model: a sealed class or interface with a model annotation, which is not a fault.
+ * A sealed model: a sealed class or interface with the model annotation, which no fault has.
  */
 internal val IrClass.isSealedModel: Boolean
-    get() = modality == Modality.SEALED && hasAnnotation(ModelAnnotation) &&
-            !hasAnnotation(Remex.Annotation.Fault.classId.asSingleFqName())
+    get() = modality == Modality.SEALED && hasAnnotation(ModelAnnotation)
 
 /**
  * An object model adapts itself, since it has no companion. Any other model has a companion.

@@ -6,7 +6,6 @@ import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
 import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
 import org.jetbrains.kotlin.fir.expressions.FirCall
-import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirGetClassCall
 import org.jetbrains.kotlin.fir.expressions.FirNamedArgumentExpression
@@ -82,7 +81,6 @@ private fun getClassCalls(
 
 private fun FirExpression.unwrapped(): List<FirExpression> = when (this) {
     is FirNamedArgumentExpression -> expression.unwrapped()
-    is FirCollectionLiteral -> argumentList.arguments.flatMap { it.unwrapped() }
     is FirGetClassCall -> listOf(this)
     is FirCall -> argumentList.arguments.flatMap { it.unwrapped() }
     else -> listOf(this)
@@ -142,7 +140,7 @@ internal fun FirExpression.classIdIn(file: FirFile?): ClassId? {
     (type as? ConeClassLikeType)?.lookupTag?.classId?.let { return it }
 
     val names = argument.qualifier() ?: return null
-    return file?.let { names.resolveIn(it, it.moduleData.session) }
+    return file?.let { names.resolveIn(it) }
 }
 
 /**
@@ -157,7 +155,8 @@ internal val FirResolvedQualifier.namedClassId: ClassId?
  * The importing scopes go from the lowest priority to the highest, so an explicit import beats
  * a default one, like remex.stdlib.Error beats kotlin.Error.
  */
-internal fun List<Name>.resolveIn(file: FirFile, session: FirSession): ClassId? {
+internal fun List<Name>.resolveIn(file: FirFile): ClassId? {
+    val session = file.moduleData.session
     val scopes = createImportingScopes(file, session, ScopeSession()).asReversed()
     val classifier = scopes.firstNotNullOfOrNull { it.getSingleClassifier(first()) }
 

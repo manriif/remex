@@ -39,16 +39,10 @@ import remex.compiler.fir.service.compositeMapper
 import remex.compiler.fir.service.isAutomaticMapper
 
 internal sealed class Twin(
-    val name: Name,
     val annotation: ClassId,
     val predicate: LookupPredicate,
     val parentPredicate: DeclarationPredicate,
 ) {
-
-    /**
-     * Twins whose models may be nested in this twin's model.
-     */
-    protected abstract val nested: List<Twin>
 
     /**
      * Twins a program builds, through an invoke operator on the model companion: those of
@@ -64,7 +58,7 @@ internal sealed class Twin(
      * describes its twin. Only a fault may be abstract.
      */
     fun supertype(model: ClassId, abstract: Boolean, sealed: Boolean): ConeClassLikeType {
-        val [modelType, twinType] = types(model, sealed)
+        val [modelType, twinType] = types(model)
 
         return when {
             sealed -> Remex.Adapter.Sealed.adapter.constructClassLikeType(arrayOf(modelType))
@@ -77,12 +71,12 @@ internal sealed class Twin(
      * The single walk of the twin, which a sealed model lacks.
      */
     fun functions(model: ClassId, sealed: Boolean): List<TwinFunction> =
-        if (sealed) emptyList() else listOf(fieldsFunction(types(model, sealed = false).second))
+        if (sealed) emptyList() else listOf(fieldsFunction(types(model).second))
 
     /**
-     * The twin of a model, the sealed reference of a sealed one.
+     * The twin of a model.
      */
-    fun twinType(model: ClassId, sealed: Boolean): ConeClassLikeType = types(model, sealed).second
+    fun twinType(model: ClassId): ConeClassLikeType = types(model).second
 
     /**
      * The supertype and the functions of the adapter of a generic model, whose model and twin
@@ -102,7 +96,7 @@ internal sealed class Twin(
      * The names of the functions of the adapter of a generic [model].
      */
     fun genericFunctionNames(model: ClassId): List<Name> {
-        val [modelType, twinType] = types(model, sealed = false)
+        val [modelType, twinType] = types(model)
         return genericFunctions(modelType, twinType).map { it.name }
     }
 
@@ -113,14 +107,9 @@ internal sealed class Twin(
     fun argumentAdapter(model: ConeKotlinType, twin: ConeKotlinType): ConeClassLikeType =
         Remex.Adapter.adapter.constructClassLikeType(arrayOf(model, twin))
 
-    private fun types(model: ClassId, sealed: Boolean): Pair<ConeClassLikeType, ConeClassLikeType> {
-        val modelType = model.constructClassLikeType()
-
-        if (sealed) {
-            return modelType to Remex.Reference.sealed.constructClassLikeType(arrayOf(modelType))
-        }
-
-        return modelType to model.createNestedClassId(name).constructClassLikeType()
+    private fun types(model: ClassId): Pair<ConeClassLikeType, ConeClassLikeType> {
+        val twin = model.createNestedClassId(Remex.Adapter.referenceName)
+        return model.constructClassLikeType() to twin.constructClassLikeType()
     }
 
     // A defaulted field of a model that says so may be left out, so it travels like a nullable
@@ -262,7 +251,7 @@ internal sealed class Twin(
             return collection(expanded, argument, reference, session, parameters)
         }
 
-        // A nullable stream or collection travels like a nullable model, behind a presence leaf.
+        // A nullable stream travels like a nullable model, behind a presence leaf.
         val stream = stream(expanded, argument, session, parameters)
 
         if (!expanded.isMarkedNullable || stream !is TwinField.Mapped) {
@@ -365,7 +354,7 @@ internal sealed class Twin(
         session: FirSession,
         parameters: TypeParameters
     ): TwinField = when (type.classId) {
-        in Streams -> Stream
+        in Kotlinx.Coroutines.Flow.streams -> Stream
         in Kotlinx.Coroutines.Flow.hot -> HotFlow
         else -> Unsupported
     }
@@ -459,12 +448,12 @@ internal sealed class Twin(
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(expanded.classId)
             ?: return Unsupported
 
-        val twin = nested.firstOrNull { symbol.hasAnnotation(it.annotation, session) }
-            ?: return TwinField.Unannotated(expanded.classId, nested)
+        // A model and a fault only hold models.
+        if (!symbol.hasAnnotation(Remex.Annotation.Model.classId, session)) {
+            return TwinField.Unannotated(expanded.classId)
+        }
 
-        return TwinField.Mapped(
-            expanded.classId.createNestedClassId(twin.name).constructClassLikeType()
-        )
+        return TwinField.Mapped(twinType(expanded.classId))
     }
 
     // The twin of a generic model, of the Kotlin type and the twin of each type argument, like
@@ -477,8 +466,9 @@ internal sealed class Twin(
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(type.classId)
             ?: return Unsupported
 
-        val twin = nested.firstOrNull { symbol.hasAnnotation(it.annotation, session) }
-            ?: return TwinField.Unannotated(type.classId, nested)
+        if (!symbol.hasAnnotation(Remex.Annotation.Model.classId, session)) {
+            return TwinField.Unannotated(type.classId)
+        }
 
         val arguments = type.typeArguments.map { element(it, session, parameters) }
         arguments.firstOrNull { it !is TwinField.Mapped }?.let { return it }
@@ -488,13 +478,10 @@ internal sealed class Twin(
             listOf(parameters.kotlinType(kotlinType, session), (mapped as TwinField.Mapped).type)
         }
 
-        val twinId = type.classId.createNestedClassId(twin.name)
+        val twinId = type.classId.createNestedClassId(Remex.Adapter.referenceName)
         return TwinField.Mapped(twinId.constructClassLikeType(types.flatten().toTypedArray()))
     }
 
-    // A type parameter of a generic model is the type its twin gives it. A nullable one is an
-    // optional of it, travelling behind a presence like a nullable model, whatever its argument.
-    // Null for any other type.
     /**
      * Whether the type is one of the type [parameters] of the model, nullable or not.
      */
@@ -504,6 +491,9 @@ internal sealed class Twin(
         parameters: TypeParameters
     ): Boolean = (type as? ConeTypeParameterType)?.toTypeParameterSymbol(session) in parameters
 
+    // A type parameter of a generic model is the type its twin gives it. A nullable one is an
+    // optional of it, travelling behind a presence like a nullable model, whatever its argument.
+    // Null for any other type.
     private fun typeParameter(
         type: ConeKotlinType,
         session: FirSession,
@@ -531,8 +521,8 @@ internal sealed class Twin(
             return null
         }
 
-        if (nested.none { symbol.hasAnnotation(it.annotation, session) }) {
-            return TwinField.Unannotated(type.classId, nested)
+        if (!symbol.hasAnnotation(Remex.Annotation.Model.classId, session)) {
+            return TwinField.Unannotated(type.classId)
         }
 
         val model = type.classId.constructClassLikeType(isMarkedNullable = type.isMarkedNullable)
@@ -551,18 +541,15 @@ internal sealed class Twin(
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// Primary twin
+// Sealed case
 ///////////////////////////////////////////////////////////////////////////
-
-// The twin programs build and read a model as. A case of a sealed model narrows to it.
-private fun primaryTwin(twins: List<Twin>): Twin? = twins.firstOrNull()
 
 /**
  * SealedCaseType<Model, Twin>, which the companion of a case of a sealed model also implements,
- * with its primary twin.
+ * with the twin that programs build and read the case as.
  */
 internal fun caseSupertype(model: ClassId, twins: List<Twin>): ConeClassLikeType? {
-    val twin = primaryTwin(twins)?.twinType(model, sealed = false) ?: return null
+    val twin = twins.firstOrNull()?.twinType(model) ?: return null
     val arguments = arrayOf<ConeTypeProjection>(model.constructClassLikeType(), twin)
 
     return Remex.Adapter.Sealed.caseType.constructClassLikeType(arguments)
@@ -584,8 +571,6 @@ private val Builtins = KotlinBuiltins.zip(Remex.Reference.builtins).toMap()
 
 private fun optional(type: ConeKotlinType): ConeClassLikeType =
     Remex.Reference.optional.constructClassLikeType(arrayOf(type))
-
-private val Streams = Kotlinx.Coroutines.Flow.streams
 
 /**
  * The types a twin gives the type parameters of a generic model: the twin of each argument, which

@@ -27,7 +27,7 @@ internal object ClientServiceNames {
     val container = Name.identifier("container")
 
     /**
-     * The program-side name of a function or fault, like `Self` for `self`.
+     * The program-side name of a function, like `Self` for `self`.
      */
     fun program(name: Name): Name =
         Name.identifier(name.asString().replaceFirstChar(Char::uppercaseChar))
@@ -73,7 +73,7 @@ internal object ClientServiceNames {
         clientService.packageFqName.child(Name.identifier("dsl"))
 
     /**
-     * The Impl property of a function, by its key, or of a fault, by its position.
+     * The Stub property of a function, by its key, or of a fault, by its position.
      */
     fun property(name: Name, key: String): Name = Name.identifier("$name$$key")
 }

@@ -4,10 +4,12 @@ package test
 
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
+import remex.annotation.RemexGeneratedApi
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
 import remex.client.ClientEnvironmentFactory
+import remex.client.service.ClientStubFactory
 import remex.server.ServerEnvironmentDefinition
 
 @Service(id = "test.CompanionService")
@@ -42,3 +44,14 @@ fun server(): ServerEnvironmentDefinition<Unit> =
     CompanionServerEnvironment { CompanionServerService() }
 
 fun client(): ClientEnvironmentFactory<CompanionClientEnvironment> = CompanionClientEnvironment()
+
+// A client service may declare its own companion too, which receives the generated factory.
+@ClientService(CompanionService::class)
+class FactoryClientService {
+
+    companion object
+}
+
+@OptIn(RemexGeneratedApi::class)
+fun factory(): ClientStubFactory<FactoryClientService, FactoryClientService.Stub> =
+    FactoryClientService

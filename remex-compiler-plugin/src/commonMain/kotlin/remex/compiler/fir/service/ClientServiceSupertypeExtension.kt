@@ -45,10 +45,11 @@ internal class ClientServiceSupertypeExtension(session: FirSession) :
             )
         } else {
             val service = classId.outerClassId ?: return emptyList()
+            val stub = service.createNestedClassId(ClientServiceNames.stub)
 
             listOf(
                 Remex.Client.Service.ClientStubFactory.classId.constructClassLikeType(
-                    arrayOf(service.constructClassLikeType())
+                    arrayOf(service.constructClassLikeType(), stub.constructClassLikeType())
                 )
             )
         }

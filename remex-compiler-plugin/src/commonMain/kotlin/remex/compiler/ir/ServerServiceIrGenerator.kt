@@ -8,7 +8,6 @@ import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.irBoolean
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
-import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetObject
 import org.jetbrains.kotlin.ir.builders.irInt
@@ -67,7 +66,6 @@ import org.jetbrains.kotlin.util.OperatorNameConventions
 import remex.compiler.Kotlinx
 import remex.compiler.Remex
 import remex.compiler.Remex.Server.Service.ServerEntryRegistrars
-import remex.compiler.Remex.Server.Service.ServerServiceDefinition
 import remex.compiler.fir.service.ServerServiceDeclarationExtension
 import remex.compiler.fir.service.ServerServiceNames
 import remex.compiler.fir.service.ServiceNames
@@ -88,21 +86,11 @@ internal class ServerServiceIrGenerator(
 
         declarations.forEach { declaration ->
             when (declaration) {
-                is IrConstructor -> constructor(declaration)
+                is IrConstructor -> declaration.delegateToAny(pluginContext)
                 is IrSimpleFunction -> function(declaration)
                 is IrProperty -> resource(declaration)
                 else -> Unit
             }
-        }
-    }
-
-    // The generated companion delegates to Any.
-    private fun constructor(constructor: IrConstructor) {
-        val owner = constructor.parentAsClass
-
-        constructor.buildBody(pluginContext) {
-            +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
-            +irInstanceInitializerCall(owner)
         }
     }
 
@@ -116,6 +104,12 @@ internal class ServerServiceIrGenerator(
     // fun Resource.asHandle(): ResourceHandle<Marker> = resourceHandle(this), or
     // fun Concrete.asHandle(): ServerHandle<Marker> = serverHandle(this) for a handle.
     private fun asHandle(function: IrSimpleFunction) {
+        // A function of the service may have this name. It is abstract, the server service
+        // implements it.
+        if (function.modality == Modality.ABSTRACT) {
+            return
+        }
+
         val finder = pluginContext.finderForSource(function.file)
         val server = function.returnType.classOrFail.owner.classId == Remex.Handle.serverHandle
         val adapter = Remex.Server.Adapter
@@ -158,7 +152,7 @@ internal class ServerServiceIrGenerator(
             val resource = irCall(helper, type, 1).apply {
                 typeArguments[0] = type
                 arguments[0] = irGet(receiver)
-                arguments[1] = irKClass(pluginContext, type.classOrFail.owner)
+                arguments[1] = irKClass(type.classOrFail.owner)
             }
 
             +irReturn(resource)
@@ -169,18 +163,15 @@ internal class ServerServiceIrGenerator(
     //     registrars.functions.register(receiver, name, signature) { service, reader, writer ->
     //         ...
     //     }
-    //     registrars.faults.register(name, signature, leaves, deconstruct, write)
+    //     registrars.faults.register(name, signature, Model::class, Parent::class, read, write,
+    //         match, reconstruct)
     //     registrars.composites.register(key, { reader -> ... }, order)
-    //     registrars.cases.register(key, name, cases, names)
-    //     registrars.models.register(key, name, fields, names)
+    //     registrars.cases.register(key, Type::class, name, cases, names)
+    //     registrars.models.register(key, Model::class, name, fields, names)
     //     registrars.dependencies.register(id)
     // }
     // Each call gets the instance of the service its session bound.
     private fun register(function: IrSimpleFunction) {
-        if (function.name != ServerServiceDefinition.register) {
-            return
-        }
-
         val serverService = function.parentAsClass.parentAsClass
         val service = serverService.implementedService() ?: return
         val registrars = function.parameters.single { it.kind == Regular }
@@ -566,7 +557,9 @@ internal class ServerServiceIrGenerator(
     // Faults
     ///////////////////////////////////////////////////////////////////////////
 
-    // registrars.faults.register(name, signature, leaves, deconstruct, write)
+    // registrars.faults.register(name, signature, Model::class, Parent::class, read, write, match,
+    // reconstruct), or registerAbstract(name, signature, Model::class, Parent::class, write) for an
+    // abstract fault.
     private fun IrBuilderWithScope.registerFault(
         registration: Registration,
         fault: IrServiceFault
@@ -588,8 +581,8 @@ internal class ServerServiceIrGenerator(
             arguments[0] = faults
             arguments[1] = irString(fault.name.asString())
             arguments[2] = irLong(Signature(service).fault(fault.name.asString(), fault.model))
-            arguments[3] = irKClass(pluginContext, fault.model)
-            arguments[4] = fault.parent?.let { irKClass(pluginContext, it) } ?: irNull()
+            arguments[3] = irKClass(fault.model)
+            arguments[4] = fault.parent?.let { irKClass(it) } ?: irNull()
 
             if (fault.abstract) {
                 arguments[5] = write(function, fault, types, codec)
@@ -602,7 +595,7 @@ internal class ServerServiceIrGenerator(
         }
     }
 
-    // { reader -> Model(reader.read(), ...) }, for the faults programs create.
+    // { reader -> Model.read(reader) }, for the faults programs create.
     private fun IrBuilderWithScope.read(
         parent: IrDeclarationParent,
         fault: IrServiceFault,
@@ -677,7 +670,8 @@ internal class ServerServiceIrGenerator(
         }
     }
 
-    // { model, writer -> writer.write(model.field) ... }
+    // { model, writer -> Model.write(writer, model) }
+    // An abstract fault has no codec, so its fields are written one by one.
     private fun IrBuilderWithScope.write(
         parent: IrDeclarationParent,
         fault: IrServiceFault,
@@ -838,7 +832,7 @@ internal class ServerServiceIrGenerator(
         return irCall(register.symbol).apply {
             arguments[0] = registrar
             arguments[1] = irLong(layout.key)
-            arguments[2] = irKClass(pluginContext, layout.type)
+            arguments[2] = irKClass(layout.type)
             arguments[3] = irString(layout.name)
             arguments[4] = irList(irBuiltIns.longType, keys, finder)
             arguments[5] = irList(irBuiltIns.stringType, names, finder)
@@ -905,7 +899,7 @@ internal class ServerServiceIrGenerator(
         }
     }
 
-    // registrars.functions or registrars.faults, typed by the server service.
+    // registrars.functions, or any other registrar by its name, typed by the server service.
     private fun IrBuilderWithScope.registrar(
         registrars: IrValueParameter,
         property: Name
@@ -913,6 +907,7 @@ internal class ServerServiceIrGenerator(
         val owner = registrars.type.classOrFail.owner
         val getter = owner.getPropertyGetter(property.asString())!!
         val serviceType = (registrars.type as IrSimpleType).arguments.single().typeOrFail
+
         val type = getter.owner.returnType.substitute(
             mapOf(owner.typeParameters.single().symbol to serviceType)
         )

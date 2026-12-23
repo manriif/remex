@@ -18,14 +18,12 @@ import org.jetbrains.kotlin.fir.expressions.FirNamedArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
-import org.jetbrains.kotlin.fir.expressions.UnresolvedExpressionTypeAccess
 import org.jetbrains.kotlin.fir.expressions.impl.FirResolvedArgumentList
 import org.jetbrains.kotlin.fir.extensions.FirSupertypeGenerationExtension.TypeResolveService
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
 import org.jetbrains.kotlin.fir.references.FirNamedReference
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
@@ -57,7 +55,6 @@ import remex.compiler.fir.namedClassId
 import remex.compiler.fir.resolveIn
 import remex.compiler.fir.sealedObjectRoot
 import remex.compiler.fir.sealedObjects
-import remex.compiler.fir.service.FunctionKind.Factory
 import remex.compiler.Remex.Annotation.Composite as CompositeAnnotation
 import remex.compiler.Remex.Annotation.HandleBinding as HandleBindingAnnotation
 import remex.compiler.Remex.Annotation.ResourceBinding as ResourceBindingAnnotation
@@ -171,7 +168,7 @@ internal sealed interface ServiceType : ServiceInput, ServiceOutput {
             else -> Builtins[classId]
                 ?: ancestor(classId, composites, session)
                 ?: automatic(classId, session)
-                ?: model(classId)
+                ?: Model(classId)
         }
 
         // A subtype of a composite crosses through the mapper of its closest one.
@@ -186,8 +183,6 @@ internal sealed interface ServiceType : ServiceInput, ServiceOutput {
             session.automaticMapper(classId)?.let { mapper ->
                 Composite(classId, mapper, session.automaticMapped(classId, mapper))
             }
-
-        fun model(classId: ClassId): Model = Model(classId)
     }
 }
 
@@ -199,9 +194,8 @@ internal sealed interface ServiceType : ServiceInput, ServiceOutput {
  * A function of the service, or of the type that receives it.
  * A factory has its composite as receiver, though its input does not start with it.
  * The object receiver crosses nothing: an object like Clock.System, or a composite's companion
- * for a factory. The server receives it like Kotlin, as the receiver of its function.
- * A function declared in the service body keeps its signature, which the server implements as
- * written.
+ * for a factory. The server takes it as its first parameter, like any receiver.
+ * The function keeps its signature as declared, from which the server function is made.
  */
 internal class ServiceFunction(
     val receiver: ClassId?,
@@ -210,9 +204,9 @@ internal class ServiceFunction(
     val output: ServiceOutput,
     val suspend: Boolean,
     val kind: FunctionKind,
-    val operator: Boolean = false,
-    val flow: Boolean = false,
-    val objectReceiver: ClassId? = null,
+    val operator: Boolean,
+    val flow: Boolean,
+    val objectReceiver: ClassId?,
     val signature: SignatureFunction
 ) {
 
@@ -252,7 +246,7 @@ internal sealed interface FunctionKind {
 
     data object Property : FunctionKind
 
-    data class Factory(val composite: ClassId) : FunctionKind
+    data object Factory : FunctionKind
 }
 
 /**
@@ -339,7 +333,7 @@ internal fun FirClassSymbol<*>.implementedService(session: FirSession): ServiceD
     serviceSymbol(session)?.serviceDescription(session)
 
 /**
- * Names are string literals, readable even when the class literals are not resolved yet.
+ * The names of the implemented service, readable before its annotation arguments are resolved.
  */
 internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): ServiceNames? =
     serviceSymbol(session)?.serviceNames(session)
@@ -393,12 +387,9 @@ internal fun FirClassLikeSymbol<*>.readServiceDescription(
     val ownHandles = service.elements(ServiceAnnotation.handles, position = 5)
         .mapNotNull { it.classIdIn(file) }
 
-    val ownComposites = service.compositeTypes().mapNotNull { composite ->
-        val type = composite.classLiteral(CompositeAnnotation.type, position = 0, file)
-        val mapper = composite.classLiteral(CompositeAnnotation.mapper, position = 1, file)
-
-        if (type == null || mapper == null) null else type to mapper
-    }.toMap()
+    val ownComposites = service.elements(ServiceAnnotation.composites, position = 3)
+        .mapNotNull { it.classPair(CompositeAnnotation.type, CompositeAnnotation.mapper, file) }
+        .toMap()
 
     val dependencyDescriptions = dependencies.filter { it !in visited }.mapNotNull { dependency ->
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(dependency)
@@ -453,21 +444,42 @@ internal fun FirClassLikeSymbol<*>.readServiceDescription(
  * A dependency cycle stops at the server service seen first.
  */
 internal fun FirClassLikeSymbol<*>.resourceBindings(session: FirSession): Map<ClassId, ClassId> =
-    bindings(session, emptySet(), ::ownResourceBindings)
+    bindings(
+        session = session,
+        visited = emptySet(),
+        argument = ServerServiceAnnotation.resources,
+        position = 2,
+        marker = ResourceBindingAnnotation.resource,
+        type = ResourceBindingAnnotation.type
+    )
 
 /**
  * The concrete types a server service binds handle markers to, its dependencies' included.
  */
 internal fun FirClassLikeSymbol<*>.handleBindings(session: FirSession): Map<ClassId, ClassId> =
-    bindings(session, emptySet(), ::ownHandleBindings)
+    bindings(
+        session = session,
+        visited = emptySet(),
+        argument = ServerServiceAnnotation.handles,
+        position = 3,
+        marker = HandleBindingAnnotation.handle,
+        type = HandleBindingAnnotation.type
+    )
 
 private fun FirClassLikeSymbol<*>.bindings(
     session: FirSession,
     visited: Set<ClassId>,
-    listed: (FirExpression, FirFile?) -> List<Pair<ClassId, ClassId>>
+    argument: Name,
+    position: Int,
+    marker: Name,
+    type: Name
 ): Map<ClassId, ClassId> {
     val serverService = annotation(ServerServiceAnnotation.classId, session) ?: return emptyMap()
-    val own = listed(serverService, declaringFile()).toMap()
+    val file = declaringFile()
+
+    val own = serverService.elements(argument, position)
+        .mapNotNull { it.classPair(marker, type, file) }
+        .toMap()
 
     val dependencies = annotationClasses(
         annotation = ServerServiceAnnotation.classId,
@@ -478,33 +490,11 @@ private fun FirClassLikeSymbol<*>.bindings(
 
     return dependencies.filter { it !in visited }.fold(own) { all, dependency ->
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(dependency)
-        symbol?.bindings(session, visited + classId, listed).orEmpty() + all
+        val bound = symbol?.bindings(session, visited + classId, argument, position, marker, type)
+
+        bound.orEmpty() + all
     }
 }
-
-private fun ownHandleBindings(
-    serverService: FirExpression,
-    file: FirFile?
-): List<Pair<ClassId, ClassId>> = serverService
-    .elements(ServerServiceAnnotation.handles, position = 3)
-    .mapNotNull { binding ->
-        val handle = binding.classLiteral(HandleBindingAnnotation.handle, 0, file)
-        val type = binding.classLiteral(HandleBindingAnnotation.type, 1, file)
-
-        if (handle == null || type == null) null else handle to type
-    }
-
-private fun ownResourceBindings(
-    serverService: FirExpression,
-    file: FirFile?
-): List<Pair<ClassId, ClassId>> = serverService
-    .elements(ServerServiceAnnotation.resources, position = 2)
-    .mapNotNull { binding ->
-        val resource = binding.classLiteral(ResourceBindingAnnotation.resource, 0, file)
-        val type = binding.classLiteral(ResourceBindingAnnotation.type, 1, file)
-
-        if (resource == null || type == null) null else resource to type
-    }
 
 ///////////////////////////////////////////////////////////////////////////
 // Dependencies
@@ -627,13 +617,6 @@ private class ServiceTypes(
         return symbol is FirClassSymbol<*> && session.isModel(classId) &&
                 !symbol.isSealedCase(session)
     }
-
-    // Read as declared, resolving it could re-enter the phase asking for it.
-    @OptIn(SymbolInternals::class)
-    fun companion(classId: ClassId): ClassId? {
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
-        return (symbol as? FirRegularClassSymbol)?.companionObjectSymbol?.classId
-    }
 }
 
 // A function or property of the service body. An extension takes its receiver as input, unless
@@ -699,7 +682,7 @@ private fun SignatureFunction.serviceFunction(
     val kind: FunctionKind = when {
         setter && receiver == null -> Regular
         property -> Property
-        composite != null -> Factory(composite)
+        composite != null -> Factory
         receiver != null -> Extension
         else -> Regular
     }
@@ -735,7 +718,7 @@ private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline 
         for ([name, type] in parameters.asReversed()) {
             val lambda = if (name == vararg) type.varargElement else type
 
-            if (!lambda.isFunction) {
+            if (lambda == null || !lambda.isFunction) {
                 break
             }
 
@@ -748,7 +731,7 @@ private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline 
 
     val values = inputs.mapAll { [name, type] ->
         val element = if (name == vararg) {
-            type.varargElement.inlineType(types) ?: return@mapAll null
+            type.varargElement?.let { it.inlineType(types) ?: return@mapAll null }
         } else {
             null
         }
@@ -898,7 +881,7 @@ private fun FirExpression.className(): Name? {
     return when (argument) {
         is FirResolvedQualifier -> argument.namedClassId?.shortClassName
         is FirQualifiedAccessExpression -> (argument.calleeReference as? FirNamedReference)?.name
-        else -> classLiteral()?.shortClassName
+        else -> classIdIn(file = null)?.shortClassName
     }
 }
 
@@ -925,12 +908,8 @@ private fun FirAnnotation.classIdOn(
         ?: return null
 
     val file = declaration.declaringFile() ?: return null
-    return names.resolveIn(file, file.moduleData.session)
+    return names.resolveIn(file)
 }
-
-// The Composite entries of a service.
-private fun FirExpression.compositeTypes(): List<FirExpression> =
-    elements(ServiceAnnotation.composites, position = 3)
 
 // An argument by name, or by position while a source annotation is not resolved yet.
 // Once resolved, only the mapping tells the arguments apart, their positions no longer match.
@@ -967,14 +946,19 @@ internal fun FirExpression.classLiteral(
     file: FirFile?
 ): ClassId? = rawArgument(name, position)?.classIdIn(file)
 
-@OptIn(UnresolvedExpressionTypeAccess::class)
-private fun FirExpression.classLiteral(): ClassId? {
-    val call = this as? FirGetClassCall ?: return null
+/**
+ * The two class literals of an entry of an annotation array, like the marker and the type of a
+ * binding. Null when one of them cannot be read.
+ */
+internal fun FirExpression.classPair(
+    first: Name,
+    second: Name,
+    file: FirFile?
+): Pair<ClassId, ClassId>? {
+    val one = classLiteral(first, position = 0, file) ?: return null
+    val other = classLiteral(second, position = 1, file) ?: return null
 
-    (call.argument as? FirResolvedQualifier)?.namedClassId?.let { return it }
-
-    val kClass = call.coneTypeOrNull as? ConeClassLikeType ?: return null
-    return (kClass.typeArguments.singleOrNull()?.type as? ConeClassLikeType)?.classId
+    return one to other
 }
 
 internal fun ClassId.type(vararg arguments: ConeClassLikeType): ConeClassLikeType =

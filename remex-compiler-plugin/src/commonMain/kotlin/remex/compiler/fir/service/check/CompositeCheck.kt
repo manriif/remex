@@ -16,7 +16,7 @@ import remex.compiler.Remex
 import remex.compiler.fir.Crossing
 import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.service.ancestorMapper
-import remex.compiler.fir.service.classLiteral
+import remex.compiler.fir.service.classPair
 import remex.compiler.Remex.Annotation.Composite as CompositeAnnotation
 import remex.compiler.Remex.Annotation.Service as ServiceAnnotation
 
@@ -33,12 +33,9 @@ internal object CompositeCheck : ServiceCheck {
         val composites = service.description.composites
 
         service.entries(ServiceAnnotation.composites, position = 3).forEach { entry ->
-            val type = entry.classLiteral(CompositeAnnotation.type, position = 0, service.file)
-            val mapper = entry.classLiteral(CompositeAnnotation.mapper, position = 1, service.file)
-
-            if (type == null || mapper == null) {
-                return@forEach
-            }
+            val [type, mapper] = entry
+                .classPair(CompositeAnnotation.type, CompositeAnnotation.mapper, service.file)
+                ?: return@forEach
 
             val ancestor = session.ancestorMapper(type, composites)
 

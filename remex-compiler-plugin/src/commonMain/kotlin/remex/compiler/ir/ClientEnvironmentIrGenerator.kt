@@ -4,7 +4,6 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
-import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
@@ -34,8 +33,6 @@ import remex.compiler.fir.service.ClientServiceNames
  */
 internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginContext) {
 
-    private val irBuiltIns = pluginContext.irBuiltIns
-
     // The client service properties of each Impl, in constructor order.
     private val services = mutableMapOf<IrClass, List<IrProperty>>()
 
@@ -48,7 +45,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
 
         declarations.forEach { declaration ->
             when (declaration) {
-                is IrConstructor -> constructor(declaration)
+                is IrConstructor -> declaration.delegateToAny(pluginContext)
                 is IrSimpleFunction -> function(declaration)
                 else -> Unit
             }
@@ -64,16 +61,6 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
                     DeclarationIrBuilder(pluginContext, field.symbol).irGet(parameter)
                 }
             }
-
-    private fun constructor(constructor: IrConstructor) {
-        val owner = constructor.parentAsClass
-
-        constructor.buildBody(pluginContext) {
-            +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
-
-            +irInstanceInitializerCall(owner)
-        }
-    }
 
     private fun function(function: IrSimpleFunction) {
         when (function.name) {

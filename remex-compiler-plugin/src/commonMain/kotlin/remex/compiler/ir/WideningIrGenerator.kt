@@ -3,7 +3,6 @@ package remex.compiler.ir
 import org.jetbrains.kotlin.backend.common.IrElementTransformerVoidWithContext
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
-import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.IrStatement
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.irBoolean
@@ -212,12 +211,7 @@ internal class WideningIrGenerator(private val pluginContext: IrPluginContext) {
                 return call
             }
 
-            val builder = DeclarationIrBuilder(
-                generatorContext = pluginContext,
-                symbol = currentScope!!.scope.scopeOwnerSymbol,
-                startOffset = call.startOffset,
-                endOffset = call.endOffset
-            )
+            val builder = currentScope!!.builderAt(pluginContext, call)
 
             return builder.irCall(shaped, call.type).apply {
                 typeArguments[0] = call.type
@@ -240,12 +234,7 @@ internal class WideningIrGenerator(private val pluginContext: IrPluginContext) {
                 return value
             }
 
-            val builder = DeclarationIrBuilder(
-                generatorContext = pluginContext,
-                symbol = currentScope!!.scope.scopeOwnerSymbol,
-                startOffset = value.startOffset,
-                endOffset = value.endOffset
-            )
+            val builder = currentScope!!.builderAt(pluginContext, value)
 
             return builder.irCall(widened, place).apply {
                 typeArguments[0] = place
@@ -268,12 +257,7 @@ internal class WideningIrGenerator(private val pluginContext: IrPluginContext) {
                 return array
             }
 
-            val builder = DeclarationIrBuilder(
-                generatorContext = pluginContext,
-                symbol = currentScope!!.scope.scopeOwnerSymbol,
-                startOffset = array.startOffset,
-                endOffset = array.endOffset
-            )
+            val builder = currentScope!!.builderAt(pluginContext, array)
 
             return builder.irCall(widenedElements, type).apply {
                 typeArguments[0] = held

@@ -12,7 +12,6 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.contains
-import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import remex.compiler.KotlinTuples
@@ -22,12 +21,7 @@ import remex.compiler.fir.adapter.Twin
  * A type a value holds, with the types holding it, outermost first: those it is a type argument
  * of, like List for the element of a list, and the models it is a field or a case of.
  */
-internal class HeldType(
-    val type: ConeClassLikeType,
-    val holders: List<ClassId>,
-    // Whether it is the type of a model field.
-    val field: Boolean
-) {
+internal class HeldType(val type: ConeClassLikeType, val holders: List<ClassId>) {
 
     val classId: ClassId
         get() = type.lookupTag.classId
@@ -42,15 +36,15 @@ internal fun ConeKotlinType.heldTypes(session: FirSession): List<HeldType> {
     val held = mutableListOf<HeldType>()
     val entered = mutableSetOf<ClassId>()
 
-    fun visit(type: ConeKotlinType, holders: List<ClassId>, field: Boolean) {
+    fun visit(type: ConeKotlinType, holders: List<ClassId>) {
         val classType = type.fullyExpandedType(session) as? ConeClassLikeType ?: return
         val classId = classType.lookupTag.classId
         val inner = holders + classId
 
-        held += HeldType(classType, holders, field)
+        held += HeldType(classType, holders)
 
         classType.typeArguments.forEach { argument ->
-            argument.type?.let { visit(it, inner, field = false) }
+            argument.type?.let { visit(it, inner) }
         }
 
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
@@ -61,16 +55,16 @@ internal fun ConeKotlinType.heldTypes(session: FirSession): List<HeldType> {
         }
 
         val cases = symbol.sealedInheritors(session)
-        cases.forEach { visit(it.constructClassLikeType(), inner, field = false) }
+        cases.forEach { visit(it.constructClassLikeType(), inner) }
 
         if (cases.isEmpty()) {
             symbol.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty().forEach {
-                visit(it.resolvedReturnType, inner, field = true)
+                visit(it.resolvedReturnType, inner)
             }
         }
     }
 
-    visit(this, holders = emptyList(), field = false)
+    visit(this, holders = emptyList())
     return held
 }
 
@@ -106,18 +100,7 @@ internal fun ConeKotlinType.flattens(model: ClassId, session: FirSession): Boole
             return false
         }
 
-        val parameters = symbol.typeParameterSymbols
-        val arguments = classType.typeArguments.map { it.type }
-
-        val substitution = parameters.zip(arguments).mapNotNull { [parameter, argument] ->
-            argument?.let { parameter to it }
-        }.toMap()
-
-        val substitutor = substitutorByMap(substitution, session)
-
-        return symbol.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty().any {
-            visit(substitutor.substituteOrSelf(it.resolvedReturnType), path + classId)
-        }
+        return classType.fieldTypes(symbol, session).any { visit(it, path + classId) }
     }
 
     return visit(this, emptySet())
@@ -168,18 +151,25 @@ internal fun ConeKotlinType.reinstantiates(
             return false
         }
 
-        val substitution = symbol.typeParameterSymbols.zip(classType.typeArguments)
-            .mapNotNull { [parameter, argument] -> argument.type?.let { parameter to it } }
-            .toMap()
-
-        val substitutor = substitutorByMap(substitution, session)
-
-        return symbol.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty().any {
-            visit(substitutor.substituteOrSelf(it.resolvedReturnType), path + classId)
-        }
+        return classType.fieldTypes(symbol, session).any { visit(it, path + classId) }
     }
 
     return visit(this, emptySet())
+}
+
+// The types of the fields of a model, its type parameters replaced by the arguments of the type.
+private fun ConeClassLikeType.fieldTypes(
+    symbol: FirClassSymbol<*>,
+    session: FirSession
+): List<ConeKotlinType> {
+    val substitution = symbol.typeParameterSymbols.zip(typeArguments)
+        .mapNotNull { [parameter, argument] -> argument.type?.let { parameter to it } }
+        .toMap()
+
+    val substitutor = substitutorByMap(substitution, session)
+    val fields = symbol.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
+
+    return fields.map { substitutor.substituteOrSelf(it.resolvedReturnType) }
 }
 
 // Checkers read annotations resolved, those of a library model included.

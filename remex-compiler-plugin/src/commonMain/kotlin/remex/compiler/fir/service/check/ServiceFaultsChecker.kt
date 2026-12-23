@@ -15,8 +15,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.isSubtypeOf
-import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.service.ServiceDescription
@@ -116,21 +114,16 @@ internal object ServiceFaultsChecker :
         }
     }
 
-    // fun fault(model: Model, cause: Throwable?): Throwable
-    private fun FirTypeScope.reconstruction(fault: ServiceFault): FirNamedFunctionSymbol? =
-        implemented(fault.name, fault.model, StandardClassIds.Throwable)
-
-    // The implemented function of this name whose parameters are of these classes.
-    private fun FirTypeScope.implemented(
-        name: Name,
-        vararg parameters: ClassId
-    ): FirNamedFunctionSymbol? {
+    // The implemented fun fault(model: Model, cause: Throwable?): Throwable, found by the classes
+    // of its parameters.
+    private fun FirTypeScope.reconstruction(fault: ServiceFault): FirNamedFunctionSymbol? {
+        val parameters = listOf(fault.model, StandardClassIds.Throwable)
         var found: FirNamedFunctionSymbol? = null
 
-        processFunctionsByName(name) { function ->
+        processFunctionsByName(fault.name) { function ->
             val classes = function.valueParameterSymbols.map { it.resolvedReturnType.classId }
 
-            if (!function.isAbstract && classes == parameters.toList()) {
+            if (!function.isAbstract && classes == parameters) {
                 found = function
             }
         }

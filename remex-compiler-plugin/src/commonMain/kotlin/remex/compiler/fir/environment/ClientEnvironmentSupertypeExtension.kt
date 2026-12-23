@@ -17,7 +17,8 @@ import remex.compiler.fir.service.ClientServiceNames
 import remex.compiler.fir.service.withDependencies
 
 /**
- * Gives an environment the Provider of each client service it lists, the builtin ones included.
+ * Gives an environment the Provider of each client service it lists and of those they depend on,
+ * the builtin ones included.
  */
 internal class ClientEnvironmentSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {

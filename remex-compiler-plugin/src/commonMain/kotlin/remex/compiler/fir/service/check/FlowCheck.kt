@@ -15,7 +15,6 @@ import remex.compiler.fir.Crossing
 import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.adapter.ModelTwin
 import remex.compiler.fir.adapter.TwinField
-import remex.compiler.fir.service.signatureFunctions
 
 /**
  * A flow function returns its flow, which runs when collected, so it does not suspend, like in
@@ -33,11 +32,9 @@ internal object FlowCheck : ServiceCheck {
 
         // The description takes the elements through a collector, its input ends with it.
         service.description.functions.filter { it.flow }.forEach { function ->
-            val collector = function.inputFields.lastOrNull()?.takeIf { field ->
-                !field.isMarkedNullable && field.classId == Kotlinx.Coroutines.Flow.flowCollector
-            }
+            val collector = function.inputFields.last()
 
-            val element = collector?.typeArguments?.singleOrNull()?.type
+            val element = collector.typeArguments.singleOrNull()?.type
                 ?.fullyExpandedType() as? ConeClassLikeType
 
             // A value of a type parameter crosses like a value of its type argument.
@@ -57,7 +54,9 @@ internal object FlowCheck : ServiceCheck {
             }
         }
 
-        val declared = service.declaration.symbol.signatureFunctions(session, markers = emptyList())
+        val declared = service.description.functions
+            .filter { it.marker == null }
+            .map { it.signature }
 
         declared.forEach { function ->
             val output = function.output

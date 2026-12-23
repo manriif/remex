@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.ir.builders.irAs
 import org.jetbrains.kotlin.ir.builders.irBlock
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
-import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irEquals
 import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irFalse
@@ -57,6 +56,7 @@ import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.classId
+import org.jetbrains.kotlin.ir.util.classIdOrFail
 import org.jetbrains.kotlin.ir.util.companionObject
 import org.jetbrains.kotlin.ir.util.deepCopyWithSymbols
 import org.jetbrains.kotlin.ir.util.defaultType
@@ -69,6 +69,7 @@ import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.util.OperatorNameConventions
@@ -124,12 +125,9 @@ internal class AdapterIrGenerator(
             return
         }
 
-        val owner = declaration.parentAsClass
+        declaration.delegateToAny(pluginContext)
 
-        declaration.buildBody(pluginContext) {
-            +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
-            +irInstanceInitializerCall(owner)
-        }
+        val owner = declaration.parentAsClass
 
         // The adapter of a generic model names its properties like its parameters, and so does
         // its twin for the adapters it keeps.
@@ -180,10 +178,8 @@ internal class AdapterIrGenerator(
             substitution = model.genericSubstitution(model.genericTwin, parameters)
             selfAdapter = self
 
-            argumentAdapters = model.typeParameters.flatMapIndexed { index, parameter ->
-                val name = adapterParameterName(parameter.name)
-                val read = propertyReader(self, owner.properties.single { it.name == name })
-
+            argumentAdapters = owner.argumentAdapters().flatMapIndexed { index, property ->
+                val read = propertyReader(self, property)
                 listOf(parameters[2 * index], parameters[2 * index + 1]).map { it.symbol to read }
             }.toMap()
 
@@ -368,10 +364,7 @@ internal class AdapterIrGenerator(
 
         val arguments = argumentAdapters.mapValues { [parameter, read] ->
             val index = owner.typeParameters.indexOfFirst { it.symbol == parameter } / 2
-            val name = adapterParameterName(model.typeParameters[index].name)
-            val property = owner.properties.single { it.name == name }
-
-            ServerCodec.ArgumentAdapter(property.type, read)
+            ServerCodec.ArgumentAdapter(owner.argumentAdapters()[index].type, read)
         }
 
         declaration.buildBody(pluginContext) {
@@ -398,7 +391,8 @@ internal class AdapterIrGenerator(
     // maps, as its twin types them at any depth: CompositeReference<Type, Mapper>. A callback
     // crosses those of the stdlib, which are not there.
     private fun IrClass.fieldComposites(): Map<IrClass, IrClass> {
-        val twin = declarations.filterIsInstance<IrClass>().firstOrNull { it.name in twinNames }
+        val twin = declarations.filterIsInstance<IrClass>()
+            .firstOrNull { it.name == Remex.Adapter.referenceName }
             ?: return emptyMap()
 
         val composites = mutableMapOf<IrClass, IrClass>()
@@ -470,7 +464,7 @@ internal class AdapterIrGenerator(
         val cases = model.sealedCases().map { [index, caseClass] ->
             irCallConstructor(constructor.symbol, emptyList()).apply {
                 arguments[0] = irShort(index)
-                arguments[1] = irKClass(pluginContext, caseClass)
+                arguments[1] = irKClass(caseClass)
                 arguments[2] = irGetObject(caseClass.adapterObject!!.symbol)
             }
         }
@@ -506,7 +500,7 @@ internal class AdapterIrGenerator(
         }
 
         val element = modelType.makeNotNull().typeArgument
-        val elements = elementAdapter(stream, modelType, finder)
+        val elements = adapterOf(stream.typeArgument, element, finder)
         val typeArguments = listOf(element, stream.typeArgument)
 
         val adapterId = when (modelType.classOrFail.owner.classId) {
@@ -603,7 +597,8 @@ internal class AdapterIrGenerator(
         finder: DeclarationFinder
     ): IrExpression {
         val array = modelType.makeNotNull()
-        val element = modelElementOf(array, finder)
+        val primitive = KotlinPrimitiveArrays.getValue(array.classOrFail.owner.classIdOrFail)
+        val element = finder.findClass(primitive)!!.owner.defaultType
         val adapter = finder.findClass(Remex.Adapter.arrayAdapter)!!.owner
         val typeArguments = listOf(array, element, stream.typeArgument)
 
@@ -615,47 +610,11 @@ internal class AdapterIrGenerator(
         }
     }
 
-    // The element type of a model collection: its type argument, or the builtin of a primitive
-    // array.
-    private fun modelElementOf(modelType: IrType, finder: DeclarationFinder): IrType {
-        val primitive = KotlinPrimitiveArrays[modelType.classOrNull?.owner?.classId]
-            ?: return modelType.makeNotNull().typeArgument
-
-        return finder.findClass(primitive)!!.owner.defaultType
-    }
-
     private val IrType.isPrimitiveArray: Boolean
         get() = classOrNull?.owner?.classId in KotlinPrimitiveArrays
 
     private val resourceAdapter = Remex.Adapter.ResourceAdapter.classId
     private val handleAdapter = Remex.Adapter.HandleAdapter.classId
-
-    // The adapter of the elements of a stream: a model's companion, a builtin adapter, or the
-    // adapter of a nested collection.
-    private fun IrBuilderWithScope.elementAdapter(
-        stream: IrType,
-        modelType: IrType,
-        finder: DeclarationFinder
-    ): IrExpression {
-        val element = stream.typeArgument
-        val modelElement = modelElementOf(modelType, finder)
-
-        return adapterOf(element, modelElement, finder)
-    }
-
-    // The adapters of the keys, then of the values, of a map.
-    private fun IrBuilderWithScope.mapAdapters(
-        map: IrType,
-        modelType: IrType,
-        finder: DeclarationFinder
-    ): List<IrExpression> {
-        val parts = (map as IrSimpleType).arguments.map { it.typeOrFail }
-        val modelParts = (modelType.makeNotNull() as IrSimpleType).arguments.map { it.typeOrFail }
-
-        return parts.zip(modelParts) { part, modelPart ->
-            adapterOf(part, modelPart, finder)
-        }
-    }
 
     // The adapter of an element, or of a key or a value of a map, from its twin and model types.
     private fun IrBuilderWithScope.adapterOf(
@@ -688,7 +647,7 @@ internal class AdapterIrGenerator(
         element.isHandle -> irMarkedAdapter(handleAdapter, element.typeArgument, finder)
         element.isClientCallback -> clientCallbackAdapter(modelElement.makeNotNull(), finder)
         element.isStream -> irStreamAdapter(element, modelElement, finder)
-        else -> adapter(element, deep = true, finder) ?: builtinAdapter(modelElement, finder)
+        else -> adapter(element, finder) ?: builtinAdapter(modelElement, finder)
     }
 
     // ClientCallbackAdapter(listOf(adapters), result adapter, { callback, values ->
@@ -809,32 +768,17 @@ internal class AdapterIrGenerator(
         return irOptional(valueType, reference, adapter(), finder)
     }
 
-    // DefaultedAdapter<Value, Reference>(adapter), the adapter of a nullable value that a program
-    // may leave out, from the one of its nullable type.
-    private fun IrBuilderWithScope.irDefaulted(
-        valueType: IrType,
-        reference: IrType,
-        adapter: IrExpression,
-        finder: DeclarationFinder
-    ): IrExpression {
-        val defaulted = finder.findClass(Remex.Adapter.defaultedAdapter)!!.owner
-        val typeArguments = listOf(valueType, reference)
-
-        return irCallConstructor(defaulted.primaryConstructor!!.symbol, typeArguments).apply {
-            this.type = defaulted.typeWith(typeArguments)
-            arguments[0] = adapter
-        }
-    }
-
     // OptionalAdapter<Value, Reference>(adapter), the adapter of a nullable value from the one of
-    // what it holds.
+    // what it holds. DefaultedAdapter is the [wrapper] of a nullable value that a program may
+    // leave out, from the adapter of its nullable type.
     private fun IrBuilderWithScope.irOptional(
         valueType: IrType,
         reference: IrType,
         adapter: IrExpression,
-        finder: DeclarationFinder
+        finder: DeclarationFinder,
+        wrapper: ClassId = Remex.Adapter.OptionalAdapter.classId
     ): IrExpression {
-        val optional = finder.findClass(Remex.Adapter.OptionalAdapter.classId)!!.owner
+        val optional = finder.findClass(wrapper)!!.owner
         val typeArguments = listOf(valueType, reference)
 
         return irCallConstructor(optional.primaryConstructor!!.symbol, typeArguments).apply {
@@ -867,7 +811,11 @@ internal class AdapterIrGenerator(
         val [key, value] = (map as IrSimpleType).arguments.map { it.typeOrFail }
         val modelMap = modelType.makeNotNull()
         val [modelKey, modelValue] = (modelMap as IrSimpleType).arguments.map { it.typeOrFail }
-        val adapters = mapAdapters(map, modelMap, finder)
+
+        val adapters = listOf(
+            adapterOf(key, modelKey, finder),
+            adapterOf(value, modelValue, finder)
+        )
 
         val adapter = finder.findClass(Remex.Adapter.mapAdapter)!!.owner
         val typeArguments = listOf(modelKey, modelValue, key, value)
@@ -1003,7 +951,12 @@ internal class AdapterIrGenerator(
             val defaulted = type.isDefaultedOptional
             val held = if (defaulted) type.typeArgument else type
             val crossed = adapterOf(held, crossing, finder)
-            val adapter = if (defaulted) irDefaulted(crossing, held, crossed, finder) else crossed
+
+            val adapter = if (defaulted) {
+                irOptional(crossing, held, crossed, finder, Remex.Adapter.defaultedAdapter)
+            } else {
+                crossed
+            }
 
             irCall(members.single { it.name == names.field }.symbol, type, 1).apply {
                 typeArguments[0] = type
@@ -1051,58 +1004,6 @@ internal class AdapterIrGenerator(
     private val IrDeclaration.isGenerated: Boolean
         get() = isGeneratedBy(AdapterDeclarationExtension.Key)
 
-    // Int for IntReference, OptionalInt for its optional, null for a model. The value of a
-    // defaulted nullable field is given even when null.
-    private fun IrType.leaf(): String? {
-        val classId = classOrNull?.owner?.classId ?: return null
-
-        if (isDefaultedOptional) {
-            return DEFAULTED
-        }
-
-        if (isOptionalModel) {
-            return OPTIONAL_MODEL
-        }
-
-        if (classId == Remex.Reference.optional) {
-            return innerType?.leaf()?.let { "Optional$it" }
-        }
-
-        if (classId == Remex.Reference.resource) {
-            return RESOURCE
-        }
-
-        if (classId == Remex.Reference.handle) {
-            return HANDLE
-        }
-
-        CollectionLeaves[classId]?.let { return it }
-
-        if (classId == Remex.Reference.map) {
-            return MAP
-        }
-
-        if (classId == Remex.Reference.flow) {
-            return FLOW
-        }
-
-        if (classId == Remex.Reference.flowCollector) {
-            return FLOW_COLLECTOR
-        }
-
-        if (classId == Remex.Reference.clientCallback) {
-            return CLIENT_CALLBACK
-        }
-
-        if (isComposite) {
-            return COMPOSITE
-        }
-
-        val index = Remex.Reference.builtins.indexOf(classId).takeIf { it >= 0 } ?: return null
-
-        return KotlinBuiltins[index].shortClassName.asString()
-    }
-
     // The property of a twin for a field of its model.
     private fun IrClass.twinProperty(field: Name): IrProperty =
         properties.single { it.name == Remex.Adapter.twinProperty(field) }
@@ -1123,28 +1024,17 @@ internal class AdapterIrGenerator(
     private val IrType.typeArgument: IrType
         get() = (this as IrSimpleType).arguments.single().typeOrFail
 
-    // The companion of the model whose twin this type holds, if any. The twin of a generic model
+    // The companion of the model whose twin this type is, if any. The twin of a generic model
     // has an adapter built from those of its type arguments, and a type parameter of the twin
     // the adapter its own adapter was given.
-    // A deep lookup also searches the elements of flows and flow collectors.
-    private fun IrBuilderWithScope.adapter(
-        type: IrType,
-        deep: Boolean,
-        finder: DeclarationFinder
-    ): IrExpression? {
-        val element = if (deep) {
-            generateSequence(type) { inner -> inner.innerType.takeIf { !inner.isTwin } }.last()
-        } else {
-            type
-        }
+    private fun IrBuilderWithScope.adapter(type: IrType, finder: DeclarationFinder): IrExpression? {
+        argumentAdapter(type)?.let { return it }
 
-        argumentAdapter(element)?.let { return it }
-
-        val twin = element.classOrNull?.owner?.takeIf { element.isTwin } ?: return null
+        val twin = type.classOrNull?.owner?.takeIf { type.isTwin } ?: return null
         val model = twin.parent as? IrClass ?: return null
 
         if (model.typeParameters.isNotEmpty()) {
-            return genericAdapter(element, model, finder)
+            return genericAdapter(type, model, finder)
         }
 
         val companion = model.adapterObject ?: return null
@@ -1152,7 +1042,7 @@ internal class AdapterIrGenerator(
     }
 
     private val IrType.isTwin: Boolean
-        get() = classOrNull?.owner?.name in twinNames
+        get() = classOrNull?.owner?.name == Remex.Adapter.referenceName
 
     // adapter.t, the adapter given for a type parameter of the twin of a generic model.
     private fun IrBuilderWithScope.argumentAdapter(type: IrType): IrExpression? {
@@ -1318,15 +1208,13 @@ internal class AdapterIrGenerator(
 
     // The twin of a generic model, its only one.
     private val IrClass.genericTwin: IrClass
-        get() = declarations.filterIsInstance<IrClass>().first { it.name in twinNames }
+        get() = declarations.filterIsInstance<IrClass>()
+            .first { it.name == Remex.Adapter.referenceName }
 
     // A twin of a generic model, which takes and keeps the adapters of its type arguments.
     private val IrClass.isGenericTwin: Boolean
-        get() = isGenerated && name in twinNames &&
+        get() = isGenerated && name == Remex.Adapter.referenceName &&
                 (parent as? IrClass)?.typeParameters?.isNotEmpty() == true
-
-    private fun adapterParameterName(name: Name): Name =
-        Name.identifier(name.asString().replaceFirstChar(Char::lowercaseChar))
 
     ///////////////////////////////////////////////////////////////////////////
     // Composites
@@ -1335,27 +1223,10 @@ internal class AdapterIrGenerator(
     private val IrType.isOptional: Boolean
         get() = classOrNull?.owner?.classId == Remex.Reference.optional
 
-    // A nullable model, composite or handle, which travels behind a presence leaf.
-    // The optional value of a defaulted nullable field does too.
+    // A nullable value that travels behind a presence leaf: any but a builtin, whose own leaf
+    // takes the null.
     private val IrType.isOptionalModel: Boolean
-        get() {
-            if (!isOptional) {
-                return false
-            }
-
-            val inner = innerType ?: return true
-            val leaf = inner.leaf()
-
-            val streams = setOf(FLOW, FLOW_COLLECTOR, CLIENT_CALLBACK)
-
-            val held = buildSet {
-                addAll(setOf(COMPOSITE, RESOURCE, HANDLE, MAP))
-                addAll(streams)
-                addAll(CollectionLeaves.values)
-            }
-
-            return leaf == null || leaf in held || inner.isOptional
-        }
+        get() = isOptional && innerType?.classOrNull?.owner?.classId !in Remex.Reference.builtins
 
     // The optional value of a defaulted nullable field, given even when null.
     private val IrType.isDefaultedOptional: Boolean
@@ -1370,7 +1241,7 @@ internal class AdapterIrGenerator(
         )
 
     private val IrType.isCollection: Boolean
-        get() = classOrNull?.owner?.classId in CollectionLeaves
+        get() = classOrNull?.owner?.classId in CollectionReferences
 
     private val IrType.isMap: Boolean
         get() = classOrNull?.owner?.classId == Remex.Reference.map
@@ -1390,7 +1261,6 @@ internal class AdapterIrGenerator(
     private val IrType.isTuple: Boolean
         get() = classOrNull?.owner?.classId in KotlinTuples.values
 
-    // From CompositeReference<Type, Mapper>.
     // BuiltinAdapters.Int or BuiltinAdapters.NullableInt, the adapter of a builtin element.
     private fun IrBuilderWithScope.builtinAdapter(
         element: IrType,
@@ -1406,34 +1276,13 @@ internal class AdapterIrGenerator(
 
     private companion object {
 
-        const val MODEL = "Model"
-        const val RESOURCE = "Resource"
-        const val COMPOSITE = "Composite"
-        const val OPTIONAL_MODEL = "OptionalModel"
-        const val DEFAULTED = "Defaulted"
-        const val MAP = "Map"
-        const val HANDLE = "Handle"
-        const val FLOW = "Flow"
-        const val FLOW_COLLECTOR = "FlowCollector"
-        const val CLIENT_CALLBACK = "ClientCallback"
-
         /**
-         * The leaf of each collection reference, which names its adapter functions.
+         * The references of the collections.
          */
-        val CollectionLeaves = mapOf(
-            Remex.Reference.list to "List",
-            Remex.Reference.set to "Set",
-            Remex.Reference.array to "Array"
-        )
-
-        /**
-         * The Kotlin type of each collection reference.
-         */
-        val KotlinCollectionReferences = mapOf(
-            Remex.Reference.list to StandardClassIds.List,
-            Remex.Reference.set to StandardClassIds.Set,
-            Remex.Reference.array to StandardClassIds.Array,
-            Remex.Reference.map to StandardClassIds.Map
+        val CollectionReferences = setOf(
+            Remex.Reference.list,
+            Remex.Reference.set,
+            Remex.Reference.array
         )
     }
 
@@ -1442,12 +1291,6 @@ internal class AdapterIrGenerator(
         Remex.Adapter.leafReader,
         Remex.Adapter.leafWriter,
         Remex.Adapter.leaves
-    )
-
-    private val twinNames = setOf(
-        Remex.Adapter.referenceName,
-        Remex.Adapter.referenceName,
-        Remex.Adapter.referenceName
     )
 
     private val IrType.innerType: IrType?

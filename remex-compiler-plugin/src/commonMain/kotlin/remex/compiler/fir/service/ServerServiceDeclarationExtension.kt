@@ -4,10 +4,6 @@ import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
-import org.jetbrains.kotlin.fir.expressions.FirAnnotation
-import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
-import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotationArgumentMapping
-import org.jetbrains.kotlin.fir.expressions.builder.buildLiteralExpression
 import org.jetbrains.kotlin.fir.extensions.ExperimentalTopLevelDeclarationsGenerationApi
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
@@ -20,19 +16,14 @@ import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
 import org.jetbrains.kotlin.fir.plugin.createTopLevelClass
-import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
-import org.jetbrains.kotlin.fir.types.typeContext
-import org.jetbrains.kotlin.fir.types.withNullability
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.JvmStandardClassIds
@@ -40,7 +31,6 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.types.ConstantValueKind
 import remex.compiler.Remex
 import remex.compiler.Remex.Annotation.ServerService
 import remex.compiler.Remex.Server.Service.ServerEntryRegistrars
@@ -48,6 +38,7 @@ import remex.compiler.Remex.Server.Service.ServerServiceDefinition
 import remex.compiler.fir.getsCompanion
 import remex.compiler.fir.isCompanion
 import remex.compiler.fir.isGeneratedBy
+import remex.compiler.fir.outerClass
 
 /**
  * Declares the interfaces a server service implements: its functions, those of each marker, and
@@ -326,21 +317,16 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         }
 
         val prefix = if (server) "getValueOf" else "getResourceOf"
-        val jvmName = jvmName("$prefix${marker.shortClassName}")
+
+        val jvmName = stringAnnotation(
+            classId = JvmStandardClassIds.Annotations.JvmName,
+            argument = Name.identifier("name"),
+            value = "$prefix${marker.shortClassName}"
+        )
+
         property.getter?.replaceAnnotations(listOf(jvmName))
 
         return property.symbol
-    }
-
-    // @JvmName(name)
-    private fun jvmName(name: String): FirAnnotation = buildAnnotation {
-        annotationTypeRef = JvmStandardClassIds.Annotations.JvmName.constructClassLikeType()
-            .toFirResolvedTypeRef()
-
-        argumentMapping = buildAnnotationArgumentMapping {
-            mapping[Name.identifier("name")] =
-                buildLiteralExpression(null, ConstantValueKind.String, name, setType = true)
-        }
     }
 
     // override fun register(registrars: ServerEntryRegistrars<ServerService>)
@@ -365,9 +351,10 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
 
     // fun name(receiver: Receiver, parameters): Output, abstract, from a function of the service
     // body or a property with a receiver. Taking the receiver as a parameter keeps the
-    // implementation from shadowing the function it mirrors, like String.trim(). A marker on top
-    // is bound to its concrete type, like in annotated functions, and is held through its handle
-    // below. A flow function returns its flow, which the server collects into the caller.
+    // implementation from shadowing the function it mirrors, like String.trim(). A marker is
+    // bound to its concrete type, in the collections, tuples, maps, flows and lambdas it is part
+    // of too. A model keeps its handles. A flow function returns its flow, which the server
+    // collects into the caller.
     private fun signature(
         owner: FirClassSymbol<*>,
         function: SignatureFunction,
@@ -376,13 +363,8 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     ): FirNamedFunctionSymbol {
         // A generic function keeps its type parameters, the server holding their values as they
         // are.
-        fun SignatureType.bound(parameters: List<FirTypeParameterRef>): ConeKotlinType {
-            val types = parameters.associate { it.symbol.name to it.symbol.toConeType() }
-
-            return server(bindings, service.resources, service.handles) { name, nullable ->
-                types.getValue(name).withNullability(nullable, session.typeContext)
-            }
-        }
+        fun SignatureType.bound(parameters: List<FirTypeParameterRef>): ConeKotlinType =
+            server(bindings, service.resources, service.handles, parameters.byName(session))
 
         val output = function.output
 
@@ -466,11 +448,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
 
     // The server service owning this companion.
     private val FirClassSymbol<*>.serverService: FirRegularClassSymbol?
-        get() {
-            val outer = classId.outerClassId ?: return null
-            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer)
-            return (symbol as? FirRegularClassSymbol)?.takeIf { it.isServerService }
-        }
+        get() = outerClass(session)?.takeIf { it.isServerService }
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion

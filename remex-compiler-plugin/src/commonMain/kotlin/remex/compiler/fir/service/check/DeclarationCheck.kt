@@ -19,11 +19,11 @@ import remex.compiler.fir.service.genericProperties
 import remex.compiler.fir.service.unreadableMembers
 
 /**
- * Extensions and properties need a receiver, which cannot be left out. Remex closes resources
- * itself. The server takes the receiver as a first parameter named receiver, so a declaration
- * cannot use that name, nor take the same parameters as another of its name. A generic function
- * takes the adapters of its type arguments, which a property or an operator has no room for. A
- * service offers the abstract members of its own body only, so it cannot inherit others.
+ * Remex closes resources itself. The server takes the receiver as a first parameter named
+ * receiver, so a declaration cannot use that name, nor take the same parameters as another of its
+ * name. A generic function takes the adapters of its type arguments, which a property or an
+ * operator has no room for. A service offers the abstract members of its own body only, so it
+ * cannot inherit others.
  */
 internal object DeclarationCheck : ServiceCheck {
 

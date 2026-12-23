@@ -3,14 +3,10 @@ package remex.compiler.ir
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
-import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
-import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
-import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irBoolean
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
-import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetField
@@ -19,19 +15,15 @@ import org.jetbrains.kotlin.ir.builders.irGetObjectValue
 import org.jetbrains.kotlin.ir.builders.irLong
 import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irReturn
+import org.jetbrains.kotlin.ir.builders.irSamConversion
 import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrField
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
-import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
-import org.jetbrains.kotlin.ir.expressions.IrTypeOperator
-import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
-import org.jetbrains.kotlin.ir.expressions.impl.IrTypeOperatorCallImpl
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
@@ -52,7 +44,6 @@ import org.jetbrains.kotlin.ir.util.properties
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.SpecialNames
 import remex.compiler.Remex
 import remex.compiler.Remex.Client.Service.ClientEntryRegistrars
 import remex.compiler.fir.service.ClientServiceDeclarationExtension
@@ -81,7 +72,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
         declarations.forEach { declaration ->
             when (declaration) {
-                is IrConstructor -> constructor(declaration)
+                is IrConstructor -> declaration.delegateToAny(pluginContext)
                 is IrSimpleFunction -> function(declaration)
                 else -> Unit
             }
@@ -157,7 +148,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         )
 
         val register = functionsRegistrar.type.classOrFail.owner.functions.single { candidate ->
-            candidate.name == Remex.Client.FunctionRegistrar.register
+            candidate.name == Remex.Client.register
         }
 
         val receiver = function.receiver?.name?.asString()
@@ -191,7 +182,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ): IrExpression {
         val functionsRegistrar = registrar(registrars, ClientEntryRegistrars.functions)
         val owner = functionsRegistrar.type.classOrFail.owner
-        val name = Remex.Client.FunctionRegistrar.registerGeneric
+        val name = Remex.Client.registerGeneric
         val register = owner.functions.single { it.name == name }
         val declared = function.declared
         val signature = declared.signature(function.receiver, function.name, service, finder)
@@ -223,9 +214,9 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val faultsRegistrar = registrar(registrars, ClientEntryRegistrars.faults)
 
         val name = if (fault.abstract) {
-            Remex.Client.Fault.FaultRegistrar.registerAbstract
+            Remex.Client.registerAbstract
         } else {
-            Remex.Client.Fault.FaultRegistrar.register
+            Remex.Client.register
         }
 
         val register = faultsRegistrar.type.classOrFail.owner.functions.single { it.name == name }
@@ -236,8 +227,8 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             arguments[0] = faultsRegistrar
             arguments[1] = irString(fault.name.asString())
             arguments[2] = irLong(Signature(service).fault(fault.name.asString(), model))
-            arguments[3] = irKClass(pluginContext, model)
-            arguments[4] = fault.parent?.let { irKClass(pluginContext, it) } ?: irNull()
+            arguments[3] = irKClass(model)
+            arguments[4] = fault.parent?.let { irKClass(it) } ?: irNull()
             arguments[5] = irGetObjectValue(companion.defaultType, companion.symbol)
 
             if (!fault.abstract) {
@@ -258,47 +249,29 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ): IrExpression {
         val reconstructor = finder.findClass(Remex.Client.Fault.reconstructor)!!
         val throwable = irBuiltIns.throwableType
-        val cause = throwable.makeNullable()
 
-        val lambda = pluginContext.irFactory.buildFun {
-            name = SpecialNames.ANONYMOUS
-            origin = IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA
-            visibility = DescriptorVisibilities.LOCAL
-            returnType = throwable
-        }.apply {
-            parent = field
+        val parameters = listOf(
+            ClientServiceNames.model to model.defaultType,
+            ClientServiceNames.cause to throwable.makeNullable()
+        )
 
-            val modelParameter = addValueParameter(ClientServiceNames.model, model.defaultType)
-            val causeParameter = addValueParameter(ClientServiceNames.cause, cause)
-
-            buildBody(pluginContext) {
-                val rebuilt = irCall(reconstruction.symbol).apply {
-                    arguments[0] = service(stub)
-                    arguments[1] = irGet(modelParameter)
-                    arguments[2] = irGet(causeParameter)
-                }
-
-                +irReturn(rebuilt)
+        val lambda = irLambda(
+            pluginContext = pluginContext,
+            parent = field,
+            parameters = parameters,
+            returnType = throwable,
+            suspend = false
+        ) { [modelParameter, causeParameter] ->
+            val rebuilt = irCall(reconstruction.symbol).apply {
+                arguments[0] = service(stub)
+                arguments[1] = irGet(modelParameter)
+                arguments[2] = irGet(causeParameter)
             }
+
+            +irReturn(rebuilt)
         }
 
-        val functionType = irBuiltIns.functionN(2).typeWith(model.defaultType, cause, throwable)
-        val reconstructorType = reconstructor.typeWith(model.defaultType)
-
-        return IrTypeOperatorCallImpl(
-            startOffset = startOffset,
-            endOffset = endOffset,
-            type = reconstructorType,
-            operator = IrTypeOperator.SAM_CONVERSION,
-            typeOperand = reconstructorType,
-            argument = IrFunctionExpressionImpl(
-                startOffset = startOffset,
-                endOffset = endOffset,
-                type = functionType,
-                function = lambda,
-                origin = IrStatementOrigin.LAMBDA
-            )
-        )
+        return irSamConversion(lambda, reconstructor.typeWith(model.defaultType))
     }
 
     // { throwable -> this@Stub.service.fault(throwable) }
@@ -326,20 +299,6 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Constructors
-    ///////////////////////////////////////////////////////////////////////////
-
-    // The stub and the generated companion delegate to Any.
-    private fun constructor(constructor: IrConstructor) {
-        val owner = constructor.parentAsClass
-
-        constructor.buildBody(pluginContext) {
-            +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
-            +irInstanceInitializerCall(owner)
-        }
-    }
-
     // this@Stub.service, the client service instance
     private fun IrBuilderWithScope.service(stub: IrClass): IrExpression {
         val getter = stub.getPropertyGetter(ClientServiceNames.service.asString())!!
@@ -351,15 +310,8 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ///////////////////////////////////////////////////////////////////////////
 
     private fun function(function: IrSimpleFunction) {
-        if (function.body != null || function.modality == ABSTRACT) {
-            return
-        }
-
-        val parent = function.parent
-        val isCreate = function.name == Remex.Client.Service.ClientStubFactory.create
-
-        if (parent is IrClass && isCreate) {
-            create(function, parent)
+        if (function.name == Remex.Client.Service.ClientStubFactory.create) {
+            create(function, function.parentAsClass)
         }
     }
 
@@ -394,7 +346,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // registrars.composites.register(key, Mapper), so programs ask the server for its text.
+    // registrars.composites.register(key, name, Mapper), so programs ask the server for its text.
     private fun IrBuilderWithScope.registerComposite(
         registrars: IrValueParameter,
         type: IrClass,
@@ -402,7 +354,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ): IrExpression {
         val composites = registrar(registrars, ClientEntryRegistrars.composites)
         val owner = composites.type.classOrFail.owner
-        val name = Remex.Client.CompositeRegistrar.register
+        val name = Remex.Client.register
         val register = owner.functions.single { it.name == name }
         val mapper = service.composites.getValue(type)
 
@@ -423,7 +375,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ): IrExpression {
         val registrar = registrar(registrars, ClientEntryRegistrars.cases)
         val owner = registrar.type.classOrFail.owner
-        val register = owner.functions.single { it.name == Remex.Client.CaseRegistrar.register }
+        val register = owner.functions.single { it.name == Remex.Client.register }
         val keys = cases.entries.map { irLong(it.key) }
 
         return irCall(register.symbol).apply {
@@ -442,7 +394,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ): IrExpression {
         val registrar = registrar(registrars, ClientEntryRegistrars.models)
         val owner = registrar.type.classOrFail.owner
-        val register = owner.functions.single { it.name == Remex.Client.ModelRegistrar.register }
+        val register = owner.functions.single { it.name == Remex.Client.register }
         val keys = model.entries.map { irLong(it.key) }
 
         return irCall(register.symbol).apply {
@@ -523,7 +475,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     private val IrDeclaration.isGenerated: Boolean
         get() = isGeneratedBy(ClientServiceDeclarationExtension.Key)
 
-    // registrars.functions or registrars.faults
+    // registrars.functions, or any other registrar by its name
     private fun IrBuilderWithScope.registrar(
         registrars: IrValueParameter,
         property: Name

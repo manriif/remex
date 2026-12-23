@@ -19,13 +19,14 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeAttributes
-import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionIn
 import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionOut
 import org.jetbrains.kotlin.fir.types.ConeStarProjection
 import org.jetbrains.kotlin.fir.types.ConeTypeProjection
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
+import org.jetbrains.kotlin.fir.types.typeContext
+import org.jetbrains.kotlin.fir.types.withNullability
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
@@ -38,9 +39,9 @@ import remex.compiler.fir.isGeneratedBy
 
 /**
  * Declares the interface of the inline functions a client service writes, which it implements:
- * context(_: Provider) fun <R> BlockScope<R>.name(values, lambdas): Output, abstract.
- * It exists from the first compilation, so the client service overrides it without the API task.
- * Top-level, since an interface nested in the client service could not be its supertype.
+ * context(provider: Provider) fun <Return> BlockScope<Return>.name(values, lambdas): Output,
+ * abstract. It exists from the first compilation, so the client service overrides it without the
+ * API task. Top-level, since an interface nested in the client service could not be its supertype.
  */
 internal class ClientServiceInlinesExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
@@ -215,7 +216,7 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
                 is InlineType.Parameter -> named.getValue(type.name)
                 InlineType.Unit -> StandardClassIds.Unit.constructClassLikeType()
                 is InlineType.Model -> type.reference(session)
-                is InlineType.Value -> value(type.type)
+                is InlineType.Value -> type.type.reference()
 
                 is InlineType.Comparable -> {
                     val star = arrayOf<ConeTypeProjection>(ConeStarProjection)
@@ -235,7 +236,7 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
                 reference
             }
 
-            return if (nullable) optional.withNullability(nullable = true) else optional
+            return if (nullable) optional.withNullability(true, session.typeContext) else optional
         }
 
         private fun argument(argument: InlineArgument): ConeTypeProjection {
@@ -252,30 +253,6 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
                 Variance.INVARIANT -> type
             }
         }
-
-        private fun value(type: ServiceType): ConeKotlinType = when (type) {
-            is ServiceType.Builtin -> type.reference.constructClassLikeType()
-            is ServiceType.Resource -> Remex.Reference.resource.type(type.type.type())
-            is ServiceType.Handle -> Remex.Reference.handle.type(type.type.type())
-
-            is ServiceType.Composite -> {
-                Remex.Reference.composite.type(type.type.type(), type.mapper.type())
-            }
-
-            ServiceType.None, is ServiceType.Model, is ServiceType.Generic -> {
-                error("$type has no reference")
-            }
-        }
-
-        private fun ConeKotlinType.withNullability(nullable: Boolean): ConeKotlinType {
-            val type = this as ConeClassLikeType
-
-            return type.lookupTag.classId.constructClassLikeType(
-                typeArguments = type.typeArguments,
-                isMarkedNullable = nullable,
-                attributes = type.attributes
-            )
-        }
     }
 
     private fun clientServices(): List<FirRegularClassSymbol> = session.predicateBasedProvider
@@ -285,7 +262,7 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
     // The client service of this generated interface.
     private val FirClassSymbol<*>.inlinesOf: FirRegularClassSymbol?
         get() {
-            if (!isGeneratedBy(Key) || classId.isNestedClass) {
+            if (!isGeneratedBy(Key)) {
                 return null
             }
 

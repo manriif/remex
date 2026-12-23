@@ -36,7 +36,7 @@ internal sealed interface TwinField {
     data class Case(val model: ClassId) : TwinField
 
     /**
-     * A model without one of the annotations its position allows.
+     * A class that a model or a fault holds, without the model annotation.
      */
-    data class Unannotated(val model: ClassId, val allowed: List<Twin>) : TwinField
+    data class Unannotated(val model: ClassId) : TwinField
 }

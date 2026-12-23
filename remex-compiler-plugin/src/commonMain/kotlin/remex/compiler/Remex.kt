@@ -47,21 +47,18 @@ internal object Remex {
 
         object HandleBinding {
 
-            val classId = ClassId(fqn, Name.identifier("HandleBinding"))
             val handle = Name.identifier("handle")
             val type = Name.identifier("type")
         }
 
         object Composite {
 
-            val classId = ClassId(fqn, Name.identifier("Composite"))
             val type = Name.identifier("type")
             val mapper = Name.identifier("mapper")
         }
 
         object ResourceBinding {
 
-            val classId = ClassId(fqn, Name.identifier("ResourceBinding"))
             val resource = Name.identifier("resource")
             val type = Name.identifier("type")
         }
@@ -114,7 +111,7 @@ internal object Remex {
         }
 
         /**
-         * Stands for the type parameter of an inline function. No such class exists.
+         * Stands for a type parameter in a signature. No such class exists.
          */
         object TypeParameter {
 
@@ -159,7 +156,6 @@ internal object Remex {
 
             val classId = ClassId(fqn, Name.identifier("ServerEnvironment"))
             val predicate = predicateFor(classId)
-            val services = Name.identifier("services")
         }
 
         object Model {
@@ -232,8 +228,6 @@ internal object Remex {
         val nullableSealedAdapter = ClassId(fqn, Name.identifier("NullableSealedAdapter"))
         val clientCallbackAdapter = ClassId(fqn, Name.identifier("ClientCallbackAdapter"))
 
-        // The descriptors of what a lambda gives back.
-
         /**
          * The adapter of a type, which every kind and every generated companion implements.
          */
@@ -297,7 +291,6 @@ internal object Remex {
         object ResourceAdapter {
 
             val classId = ClassId(fqn, Name.identifier("ResourceAdapter"))
-            val of = Name.identifier("of")
         }
 
         object HandleAdapter {
@@ -326,7 +319,6 @@ internal object Remex {
         object Sealed {
 
             val twin = ClassId(fqn, Name.identifier("SealedTwin"))
-            val type = ClassId(fqn, Name.identifier("SealedType"))
             val caseType = ClassId(fqn, Name.identifier("SealedCaseType"))
             val case = ClassId(fqn, Name.identifier("SealedCase"))
             val adapter = ClassId(fqn, Name.identifier("SealedAdapter"))
@@ -334,9 +326,6 @@ internal object Remex {
             val caseTypeFunction = Name.identifier("caseType")
         }
 
-        /**
-         * A twin lays itself out through a scope.
-         */
         /**
          * What describes a twin: its single walk, and the scope that receives its fields.
          */
@@ -573,7 +562,6 @@ internal object Remex {
         object ClientEnvironmentFactory {
 
             val classId = ClassId(fqn, Name.identifier("ClientEnvironmentFactory"))
-            val create = Name.identifier("create")
         }
 
         object BlockScope {
@@ -622,10 +610,7 @@ internal object Remex {
 
         object LoopControl {
 
-            val classId = ClassId(
-                Dsl.fqn.child(Name.identifier("flow")),
-                Name.identifier("LoopControl")
-            )
+            val classId = ClassId(Dsl.Flow.fqn, Name.identifier("LoopControl"))
         }
 
         object NullLiterals {
@@ -649,7 +634,6 @@ internal object Remex {
             val fqn = Client.fqn.child(Name.identifier("invocable"))
 
             val classId = ClassId(fqn, Name.identifier("Invocable"))
-            val invoke = Name.identifier("invoke")
         }
 
         object Stream {
@@ -673,7 +657,6 @@ internal object Remex {
             object ServiceContainer {
 
                 val classId = ClassId(fqn, Name.identifier("ServiceContainer"))
-                val services = Name.identifier("services")
             }
 
             object ClientStubFactory {
@@ -704,11 +687,13 @@ internal object Remex {
             }
         }
 
-        object FunctionRegistrar {
-
-            val register = Name.identifier("register")
-            val registerGeneric = Name.identifier("registerGeneric")
-        }
+        /**
+         * The register function of ClientFunctionRegistrar, ClientFaultRegistrar,
+         * ClientCompositeRegistrar, ClientCaseRegistrar and ClientModelRegistrar.
+         */
+        val register = Name.identifier("register")
+        val registerAbstract = Name.identifier("registerAbstract")
+        val registerGeneric = Name.identifier("registerGeneric")
 
         object GenericFunction {
 
@@ -727,30 +712,9 @@ internal object Remex {
             )
         }
 
-        object CompositeRegistrar {
-
-            val register = Name.identifier("register")
-        }
-
-        object CaseRegistrar {
-
-            val register = Name.identifier("register")
-        }
-
-        object ModelRegistrar {
-
-            val register = Name.identifier("register")
-        }
-
         object Fault {
 
             val fqn = Client.fqn.child(Name.identifier("fault"))
-
-            object FaultRegistrar {
-
-                val register = Name.identifier("register")
-                val registerAbstract = Name.identifier("registerAbstract")
-            }
 
             val reconstructor = ClassId(fqn, Name.identifier("FaultReconstructor"))
             val catchable = ClassId(fqn, Name.identifier("Catchable"))

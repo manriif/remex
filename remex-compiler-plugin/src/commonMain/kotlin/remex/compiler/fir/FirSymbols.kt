@@ -1,7 +1,9 @@
 package remex.compiler.fir
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
@@ -28,3 +30,11 @@ internal fun FirClassSymbol<*>.getsCompanion(key: GeneratedDeclarationKey): Bool
  */
 internal val FirClassSymbol<*>.isCompanion: Boolean
     get() = this is FirRegularClassSymbol && rawStatus.isCompanion
+
+/**
+ * The class this one is nested in, or null.
+ */
+internal fun FirClassSymbol<*>.outerClass(session: FirSession): FirRegularClassSymbol? {
+    val outer = classId.outerClassId ?: return null
+    return session.symbolProvider.getClassLikeSymbolByClassId(outer) as? FirRegularClassSymbol
+}

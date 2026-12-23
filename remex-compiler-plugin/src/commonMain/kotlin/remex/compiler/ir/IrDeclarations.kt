@@ -1,6 +1,7 @@
 package remex.compiler.ir
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
+import org.jetbrains.kotlin.backend.common.ScopeWithIr
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
@@ -16,6 +17,7 @@ import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
+import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irVararg
 import org.jetbrains.kotlin.ir.declarations.IrClass
@@ -47,6 +49,8 @@ import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.TypeRemapper
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.isSubtypeOfClass
+import org.jetbrains.kotlin.ir.util.parentAsClass
+import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.remapTypes
 import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
@@ -106,6 +110,32 @@ internal fun IrFunction.buildBody(
     block: IrBlockBodyBuilder.() -> Unit
 ) {
     body = DeclarationIrBuilder(pluginContext, symbol).irBlockBody(body = block)
+}
+
+/**
+ * A builder of the code that replaces the [element] in this scope, at the offsets of the element.
+ */
+internal fun ScopeWithIr.builderAt(
+    pluginContext: IrPluginContext,
+    element: IrElement
+) = DeclarationIrBuilder(
+    generatorContext = pluginContext,
+    symbol = scope.scopeOwnerSymbol,
+    startOffset = element.startOffset,
+    endOffset = element.endOffset
+)
+
+/**
+ * Gives the constructor of a generated class that extends nothing its body: it delegates to Any,
+ * then runs the initializers of its class.
+ */
+internal fun IrConstructor.delegateToAny(pluginContext: IrPluginContext) {
+    val owner = parentAsClass
+
+    buildBody(pluginContext) {
+        +irDelegatingConstructorCall(pluginContext.irBuiltIns.anyClass.owner.primaryConstructor!!)
+        +irInstanceInitializerCall(owner)
+    }
 }
 
 /**
@@ -192,14 +222,13 @@ internal fun IrBuilderWithScope.irLambda(
 /**
  * Model::class, star projected for a generic class, whose type parameters no caller holds.
  */
-internal fun IrBuilderWithScope.irKClass(pluginContext: IrPluginContext, irClass: IrClass) =
-    IrClassReferenceImpl(
-        startOffset = startOffset,
-        endOffset = endOffset,
-        type = pluginContext.irBuiltIns.kClassClass.typeWith(irClass.symbol.starProjectedType),
-        symbol = irClass.symbol,
-        classType = irClass.symbol.starProjectedType
-    )
+internal fun IrBuilderWithScope.irKClass(irClass: IrClass) = IrClassReferenceImpl(
+    startOffset = startOffset,
+    endOffset = endOffset,
+    type = context.irBuiltIns.kClassClass.typeWith(irClass.symbol.starProjectedType),
+    symbol = irClass.symbol,
+    classType = irClass.symbol.starProjectedType
+)
 
 /**
  * list.toTypedArray(), an array of the element type.

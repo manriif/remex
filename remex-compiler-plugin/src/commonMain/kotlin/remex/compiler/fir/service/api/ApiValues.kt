@@ -60,18 +60,7 @@ internal fun ApiProgram.withValues(): ApiProgram? {
         call(values)
     )
 
-    return ApiProgram(
-        name = name,
-        receiver = receiver,
-        parameters = values.map { it.spec },
-        returns = returns,
-        body = body,
-        modifiers = modifiers,
-        typeVariables = typeVariables,
-        contexts = contexts,
-        annotations = annotations,
-        kdoc = kdoc
-    )
+    return copy(parameters = values.map { it.spec }, body = body)
 }
 
 // The program called with the references, those after a vararg passed by name, on the receiver.

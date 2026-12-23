@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
 import org.jetbrains.kotlin.fir.plugin.createCompanionObject
 import org.jetbrains.kotlin.fir.plugin.createDefaultPrivateConstructor
 import org.jetbrains.kotlin.fir.plugin.createMemberFunction
-import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
@@ -32,11 +31,12 @@ import remex.compiler.Remex.Annotation.ServerEnvironment
 import remex.compiler.fir.getsCompanion
 import remex.compiler.fir.isCompanion
 import remex.compiler.fir.isGeneratedBy
+import remex.compiler.fir.outerClass
 
 /**
  * Declares operator fun invoke(serverService, ...): ServerEnvironmentDefinition on the companion
- * of an environment, with one parameter per listed server service: how a session gets its
- * instance from the metadata of its connection.
+ * of an environment, with one parameter per server service, the listed ones then those they
+ * depend on: how a session gets its instance from the metadata of its connection.
  */
 internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
@@ -152,11 +152,7 @@ internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
 
     // The environment owning this companion.
     private val FirClassSymbol<*>.environment: FirRegularClassSymbol?
-        get() {
-            val outer = classId.outerClassId ?: return null
-            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer)
-            return (symbol as? FirRegularClassSymbol)?.takeIf { it.isEnvironment }
-        }
+        get() = outerClass(session)?.takeIf { it.isEnvironment }
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion

@@ -29,9 +29,11 @@ import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.typeContext
 import org.jetbrains.kotlin.fir.types.withNullability
 import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.text
 import org.jetbrains.kotlin.types.ConstantValueKind
 import remex.compiler.Remex.Annotation.KDoc
 import remex.compiler.Remex.Annotation.Service
@@ -165,11 +167,7 @@ internal class ServiceDeclarationExtension(session: FirSession) :
                 return wire(resources = emptyList(), handles = emptyList())
             }
 
-            val types = parameters.associate { it.symbol.name to it.symbol.toConeType() }
-
-            return server(emptyMap(), emptyList(), emptyList()) { name, nullable ->
-                types.getValue(name).withNullability(nullable, session.typeContext)
-            }
+            return server(emptyMap(), emptyList(), emptyList(), parameters.byName(session))
         }
 
         return createMemberFunction(
@@ -195,30 +193,20 @@ internal class ServiceDeclarationExtension(session: FirSession) :
         val unit = StandardClassIds.Unit.constructClassLikeType()
         val function = createMemberFunction(owner, Key, name, unit) { modality = ABSTRACT }
 
-        function.replaceAnnotations(listOf(kdoc(kdoc)))
+        function.replaceAnnotations(listOf(stringAnnotation(KDoc.classId, KDoc.text, kdoc)))
         return function.symbol
-    }
-
-    // @KDoc(text)
-    private fun kdoc(text: String): FirAnnotation = buildAnnotation {
-        annotationTypeRef = KDoc.classId.constructClassLikeType().toFirResolvedTypeRef()
-
-        argumentMapping = buildAnnotationArgumentMapping {
-            mapping[KDoc.text] =
-                buildLiteralExpression(null, ConstantValueKind.String, text, setType = true)
-        }
     }
 
     // The KDoc of each documented function, inline function and fault class of the service, by
     // the name of its Documentation member. A fault class compiled elsewhere has no source.
     private fun ServiceDescription.documented(): Map<Name, String> = buildMap {
         functions.forEach { function ->
-            val kdoc = function.source?.kdoc ?: return@forEach
+            val kdoc = function.source.kdoc ?: return@forEach
             put(ServiceNames.documented(function.name, function.key), kdoc)
         }
 
         inlines.forEach { inline ->
-            val kdoc = inline.source?.kdoc ?: return@forEach
+            val kdoc = inline.source.kdoc ?: return@forEach
             put(ServiceNames.documented(inline.name, inline.key), kdoc)
         }
 
@@ -300,6 +288,37 @@ internal class ServiceDeclarationExtension(session: FirSession) :
 }
 
 ///////////////////////////////////////////////////////////////////////////
+// Declarations
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * An annotation with a single string argument, like @JvmName(name).
+ */
+internal fun stringAnnotation(classId: ClassId, argument: Name, value: String): FirAnnotation =
+    buildAnnotation {
+        annotationTypeRef = classId.constructClassLikeType().toFirResolvedTypeRef()
+
+        argumentMapping = buildAnnotationArgumentMapping {
+            mapping[argument] =
+                buildLiteralExpression(null, ConstantValueKind.String, value, setType = true)
+        }
+    }
+
+/**
+ * The type parameters of a declaration being built, by their name, as [SignatureType.server]
+ * reads those of a generic function.
+ */
+internal fun List<FirTypeParameterRef>.byName(
+    session: FirSession
+): (name: Name, nullable: Boolean) -> ConeKotlinType {
+    val types = associate { it.symbol.name to it.symbol.toConeType() }
+
+    return { name, nullable ->
+        types.getValue(name).withNullability(nullable, session.typeContext)
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
 // KDoc
 ///////////////////////////////////////////////////////////////////////////
 
@@ -308,9 +327,12 @@ private const val KDOC_END = "*/"
 
 // The KDoc a declaration starts with, since the parser binds it to the declaration, without its
 // delimiters and the stars starting its lines.
-private val KtSourceElement.kdoc: String?
+// The receiver is nullable so that `text` is the extension on every compiler. Kotlin 2.5 adds a
+// member of that name, which the 2.4.20 compilers of the plugin do not have. On a receiver that
+// is not null, the IDE shows the import of the extension as unused, and removing it breaks them.
+private val KtSourceElement?.kdoc: String?
     get() {
-        // Some compilers give a nullable text. A null one reads "null", which starts no KDoc.
+        // A null text reads "null", which starts no KDoc.
         val text = text.toString().takeIf { it.startsWith(KDOC_START) } ?: return null
         val end = text.indexOf(KDOC_END).takeIf { it >= 0 } ?: return null
 

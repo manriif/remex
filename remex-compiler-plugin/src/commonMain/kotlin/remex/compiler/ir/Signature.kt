@@ -28,7 +28,6 @@ import java.security.MessageDigest
 
 /**
  * The wire types of a function or fault, hashed so that client and server compare one number.
- * A builtin used directly is a single leaf named self, as its adapter describes it.
  * A resource handle field is named by its marker. A composite the service declares is its transfer,
  * whatever its type holds, so its cases may differ between both sides until one crosses. So may
  * those of an enum or a sealed hierarchy and the fields of a model, named without them: the
@@ -61,7 +60,7 @@ internal class Signature(private val service: IrService) {
     }
 
     fun fault(name: String, model: IrClass): Long =
-        hash("fault $name(${root(model)})")
+        hash("fault $name(${model(model, model.defaultType)})")
 
     /**
      * A composite the service declares, by its type, its mapper and its transfer, so that both
@@ -85,12 +84,6 @@ internal class Signature(private val service: IrService) {
      * The key of a model, unique in its service.
      */
     fun modelKey(type: IrClass): Long = hash("model ${service.id} ${name(type)}")
-
-    private fun root(type: IrClass?): String = when {
-        type == null -> "Unit"
-        type.classId in KotlinBuiltins -> "{self:${type.name}}"
-        else -> model(type, type.defaultType)
-    }
 
     // A nullable field travels behind a presence, whatever it holds.
     private fun field(type: IrType): String {

@@ -66,6 +66,7 @@ import kotlin.Suppress
 import kotlin.Unit
 import kotlin.jvm.JvmName
 import remex.`annotation`.RemexGeneratedApi
+import remex.`annotation`.Suspending
 import remex.`annotation`.TypeArgumentAdapter
 import remex.adapter.Adapter
 import remex.adapter.BuiltinAdapters
@@ -102,6 +103,7 @@ public fun Twice(`value`: IntReference): IntReference {
   return with(scope) { provider[ApiClientService].`twice$72109b6f`(`value`) }
 }
 
+@Suspending
 context(provider: ApiClientService.Provider, scope: ExpressionScope<*>)
 public fun Search(text: StringReference, limit: OptionalReference<IntReference>): Page.Reference {
   return with(scope) { provider[ApiClientService].`search$81fa06ac`(ApiClientServiceSignatures.search81fa06acInput(text, limit)) }

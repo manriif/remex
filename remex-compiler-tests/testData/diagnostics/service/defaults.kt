@@ -2,13 +2,15 @@
 
 package test
 
+import remex.annotation.ClientService
 import remex.annotation.Inline
 import remex.annotation.Service
+import remex.client.dsl.BlockScope
 
 interface Connection
 
 // Defaults read the receiver and the earlier parameters. They run on the side leaving them out,
-// which holds neither the service nor a resource as declared. Only inline functions are generic.
+// which holds neither the service nor a resource as declared.
 @Service(id = "test.DefaultsService", resources = [Connection::class])
 interface DefaultsService {
 
@@ -26,4 +28,20 @@ interface DefaultsService {
 
     @Inline
     fun <T> echoed(value: T): T
+}
+
+// A defaulted value of an inline function is null when the program leaves it out, one of a type
+// parameter included.
+@Service(id = "test.InlineDefaultsService")
+interface InlineDefaultsService {
+
+    @Inline
+    fun <T> pick(first: T, second: T = first): T
+}
+
+@ClientService(InlineDefaultsService::class)
+class InlineDefaultsClientService {
+
+    context(provider: Provider)
+    override fun <R, T> BlockScope<R>.pick(first: T, second: T?): T = second ?: first
 }

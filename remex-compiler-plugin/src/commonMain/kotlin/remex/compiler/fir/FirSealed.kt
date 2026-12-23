@@ -178,5 +178,5 @@ private fun FirTypeRef.declaredClassId(declaration: FirRegularClassSymbol): Clas
     }
 
     val file = declaration.declaringFile() ?: return null
-    return names.resolveIn(file, file.moduleData.session)
+    return names.resolveIn(file)
 }

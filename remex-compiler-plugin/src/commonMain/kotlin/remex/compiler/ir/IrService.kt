@@ -44,7 +44,7 @@ import remex.compiler.fir.service.isStandard
  * A function of a @Service, read from IR.
  * An extension or a property has the type it is called on as receiver.
  * The object receiver crosses nothing, the server function is called on it.
- * A function declared in the service body keeps its declaration.
+ * It keeps its declaration, of the service body or of one of its markers.
  */
 internal class IrServiceFunction(
     val receiver: IrClass?,
