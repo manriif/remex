@@ -30,9 +30,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
-import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
-import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.types.typeContext
 import org.jetbrains.kotlin.fir.types.withNullability
 import org.jetbrains.kotlin.name.CallableId
@@ -45,14 +43,16 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.ConstantValueKind
 import remex.compiler.Remex
 import remex.compiler.Remex.Annotation.ServerService
-import remex.compiler.Remex.Server.Service.ServerServiceFactory
-import remex.compiler.Remex.Server.Service.ServerServiceRegistrars
+import remex.compiler.Remex.Server.Service.ServerEntryRegistrars
+import remex.compiler.Remex.Server.Service.ServerServiceDefinition
 import remex.compiler.fir.getsCompanion
 import remex.compiler.fir.isCompanion
 import remex.compiler.fir.isGeneratedBy
 
-// Declares the interfaces a server service implements: its functions, those of each marker, and
-// its handle helpers. Also its factory companion, which registers the entries of an instance.
+/**
+ * Declares the interfaces a server service implements: its functions, those of each marker, and
+ * its handle helpers. Also its definition companion, which registers the entries of an instance.
+ */
 internal class ServerServiceDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
@@ -127,7 +127,8 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         val serverService = owner.classId.constructClassLikeType()
 
         return createCompanionObject(owner, Key) {
-            superType(ServerServiceFactory.classId.constructClassLikeType(arrayOf(serverService)))
+            val definition = ServerServiceDefinition.classId
+            superType(definition.constructClassLikeType(arrayOf(serverService)))
         }.symbol
     }
 
@@ -154,7 +155,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         classSymbol: FirClassSymbol<*>,
         context: MemberGenerationContext
     ): Set<Name> {
-        classSymbol.declaring?.let { (serverService, marker) ->
+        classSymbol.declaring?.let { [serverService, marker] ->
             val names = serverService.implementedServiceNames(session) ?: return emptySet()
             return names.members[marker].orEmpty()
         }
@@ -174,10 +175,13 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
             return emptySet()
         }
 
-        return setOfNotNull(INIT.takeIf { classSymbol.isGenerated }, ServerServiceFactory.install)
+        return setOfNotNull(
+            INIT.takeIf { classSymbol.isGenerated },
+            ServerServiceDefinition.register
+        )
     }
 
-    // The interface functions of this name, the helpers, or the companion install.
+    // The interface functions of this name, the helpers, or the register function of the companion.
     override fun generateFunctions(
         callableId: CallableId,
         context: MemberGenerationContext?
@@ -185,7 +189,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         val owner = context?.owner ?: return emptyList()
         val name = callableId.callableName
 
-        owner.declaring?.let { (serverService, marker) ->
+        owner.declaring?.let { [serverService, marker] ->
             val service = serverService.implementedService(session) ?: return emptyList()
             val bindings = serverService.bindings()
 
@@ -201,18 +205,19 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
                 return emptyList()
             }
 
-            val resourceHandles = serverService.resourceBindings(session).map {
-                (marker, resource) -> asHandle(owner, marker, resource, Remex.Resource.handle)
-            }
+            val resourceHandles = serverService.resourceBindings(session)
+                .map { [marker, resource] ->
+                    asHandle(owner, marker, resource, Remex.Handle.resourceHandle)
+                }
 
-            val serverHandles = serverService.handleBindings(session).map {
-                (marker, type) -> asHandle(owner, marker, type, Remex.Handle.serverHandle)
+            val serverHandles = serverService.handleBindings(session).map { [marker, type] ->
+                asHandle(owner, marker, type, Remex.Handle.serverHandle)
             }
 
             return resourceHandles + serverHandles
         }
 
-        return listOfNotNull(install(owner, callableId))
+        return listOfNotNull(register(owner, callableId))
     }
 
     // The resource of each handle the server service may hold, read by bound marker, and the
@@ -225,19 +230,21 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
 
         owner.handlesOf?.let { serverService ->
             return when (callableId.callableName) {
-                ServerServiceNames.resource -> serverService.resourceBindings(session).map {
-                    (marker, resource) -> held(owner, marker, resource, Remex.Resource.handle)
-                }
+                ServerServiceNames.resource -> serverService.resourceBindings(session)
+                    .map { [marker, resource] ->
+                        held(owner, marker, resource, Remex.Handle.resourceHandle)
+                    }
 
-                ServerServiceNames.value -> serverService.handleBindings(session).map {
-                    (marker, type) -> held(owner, marker, type, Remex.Handle.serverHandle)
-                }
+                ServerServiceNames.value -> serverService.handleBindings(session)
+                    .map { [marker, type] ->
+                        held(owner, marker, type, Remex.Handle.serverHandle)
+                    }
 
                 else -> emptyList()
             }
         }
 
-        val (serverService, marker) = owner.declaring ?: return emptyList()
+        val [serverService, marker] = owner.declaring ?: return emptyList()
 
         if (marker != null) {
             return emptyList()
@@ -336,16 +343,19 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         }
     }
 
-    // override fun install(registrars: ServerServiceRegistrars<ServerService>)
-    private fun install(owner: FirClassSymbol<*>, callableId: CallableId): FirNamedFunctionSymbol? {
+    // override fun register(registrars: ServerEntryRegistrars<ServerService>)
+    private fun register(
+        owner: FirClassSymbol<*>,
+        callableId: CallableId
+    ): FirNamedFunctionSymbol? {
         val serverService = owner.serverService ?: return null
 
-        if (!owner.isCompanion || callableId.callableName != ServerServiceFactory.install) {
+        if (!owner.isCompanion || callableId.callableName != ServerServiceDefinition.register) {
             return null
         }
 
         val returnType = StandardClassIds.Unit.constructClassLikeType()
-        val registrars = ServerServiceRegistrars.classId.type(serverService.classId.type())
+        val registrars = ServerEntryRegistrars.classId.type(serverService.classId.type())
 
         return createMemberFunction(owner, Key, callableId.callableName, returnType) {
             status { isOverride = true }
@@ -386,7 +396,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
                 valueParameter(ServiceNames.receiver, { receiver.bound(it) })
             }
 
-            function.parameters.forEach { (name, type) ->
+            function.parameters.forEach { [name, type] ->
                 valueParameter(name, { type.bound(it) }, isVararg = name == function.vararg)
             }
         }.symbol
@@ -461,6 +471,10 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer)
             return (symbol as? FirRegularClassSymbol)?.takeIf { it.isServerService }
         }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
     companion object Key : GeneratedDeclarationKey()
 }

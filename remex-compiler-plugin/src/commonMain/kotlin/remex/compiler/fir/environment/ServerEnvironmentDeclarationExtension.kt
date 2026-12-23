@@ -33,9 +33,11 @@ import remex.compiler.fir.getsCompanion
 import remex.compiler.fir.isCompanion
 import remex.compiler.fir.isGeneratedBy
 
-// Declares operator fun invoke(serverService, ...): ServerEnvironmentFactory on the companion
-// of an environment, with one parameter per listed server service: how a session gets its
-// instance from its connection.
+/**
+ * Declares operator fun invoke(serverService, ...): ServerEnvironmentDefinition on the companion
+ * of an environment, with one parameter per listed server service: how a session gets its
+ * instance from the metadata of its connection.
+ */
 internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
@@ -108,25 +110,21 @@ internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
         // Resolving the supertypes reads the services, see ServerEnvironmentSupertypeExtension.
         val _ = environment.resolvedSuperTypes
         val serverServices = environment.fir.serverServices.orEmpty()
-        val factory = Remex.Server.ServerEnvironmentFactory
+        val definition = Remex.Server.ServerEnvironmentDefinition
 
-        // operator fun <C : Connection> invoke(service: (C) -> Service = ...):
-        //     ServerEnvironmentFactory<C>
+        // operator fun <M> invoke(service: (M) -> Service = ...): ServerEnvironmentDefinition<M>
         val invoke = createMemberFunction(owner, Key, callableId.callableName, { parameters ->
-            factory.classId.constructClassLikeType(arrayOf(parameters.single().connection))
+            definition.classId.constructClassLikeType(arrayOf(parameters.single().metadata))
         }) {
             status { isOperator = true }
-
-            typeParameter(ServerEnvironmentNames.connection) {
-                bound { factory.connection.constructClassLikeType() }
-            }
+            typeParameter(ServerEnvironmentNames.metadata)
 
             serverServices.forEach { serverService ->
                 val service = serverService.constructClassLikeType()
 
                 valueParameter(
                     environmentParameter(serverService),
-                    { parameters -> provider(parameters.single().connection, service) },
+                    { provider(it.single().metadata, service) },
                     hasDefaultValue = session.isConstructible(serverService)
                 )
             }
@@ -139,12 +137,12 @@ internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
-    private val FirTypeParameterRef.connection: ConeKotlinType
+    private val FirTypeParameterRef.metadata: ConeKotlinType
         get() = symbol.toConeType()
 
-    // How a session gets its instance of the service: (C) -> Service.
-    private fun provider(connection: ConeKotlinType, service: ConeKotlinType): ConeKotlinType =
-        StandardClassIds.FunctionN(1).constructClassLikeType(arrayOf(connection, service))
+    // How a session gets its instance of the service: (M) -> Service.
+    private fun provider(metadata: ConeKotlinType, service: ConeKotlinType): ConeKotlinType =
+        StandardClassIds.FunctionN(1).constructClassLikeType(arrayOf(metadata, service))
 
     private val FirClassSymbol<*>.isEnvironment: Boolean
         get() = session.predicateBasedProvider.matches(ServerEnvironment.predicate, this)
@@ -159,6 +157,10 @@ internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer)
             return (symbol as? FirRegularClassSymbol)?.takeIf { it.isEnvironment }
         }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
     companion object Key : GeneratedDeclarationKey()
 }

@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.compiler
 
 import org.jetbrains.kotlin.compiler.plugin.AbstractCliOption
@@ -45,13 +47,11 @@ internal class RemexCommandLineProcessor : DevKitCLP {
             RemexOptions.API_OUTPUT -> configuration.put(RemexOptions.apiOutput, value)
             RemexOptions.API_SOURCE -> configuration.add(RemexOptions.apiSources, value)
 
-            RemexOptions.SOURCE_POSITIONS -> {
+            RemexOptions.SOURCE_POSITIONS ->
                 configuration.put(RemexOptions.sourcePositions, value.toBooleanStrict())
-            }
 
-            RemexOptions.GENERATED_SOURCES -> {
+            RemexOptions.GENERATED_SOURCES ->
                 configuration.put(RemexOptions.generatedSources, value)
-            }
         }
     }
 }

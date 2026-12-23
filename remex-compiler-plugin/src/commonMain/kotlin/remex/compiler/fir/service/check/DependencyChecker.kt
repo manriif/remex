@@ -20,8 +20,10 @@ import remex.compiler.fir.service.annotationEntries
 import remex.compiler.fir.service.implementedService
 import remex.compiler.fir.service.withDependencies
 
-// A client or server service names one implementation per service its service depends on.
-// An environment gets each service from one class only, the listed ones and their dependencies.
+/**
+ * A client or server service names one implementation per service its service depends on.
+ * An environment gets each service from one class only, the listed ones and their dependencies.
+ */
 internal object DependencyChecker : FirDeclarationChecker<FirRegularClass>(Common) {
 
     private val Implementations = listOf(
@@ -80,12 +82,12 @@ internal object DependencyChecker : FirDeclarationChecker<FirRegularClass>(Commo
             entry.classIdIn(file)?.let { it to entry.source }
         }
 
-        val services = provided.associate { (implementation, _) ->
+        val services = provided.associate { [implementation, _] ->
             implementation to implementation.implemented(annotation, session)
         }
 
-        provided.filter { (implementation, _) -> services[implementation] !in required }
-            .forEach { (implementation, written) ->
+        provided.filter { [implementation, _] -> services[implementation] !in required }
+            .forEach { [implementation, written] ->
                 reporter.reportOn(written, RemexErrors.UNDECLARED_DEPENDENCY, implementation)
             }
 
@@ -123,7 +125,7 @@ internal object DependencyChecker : FirDeclarationChecker<FirRegularClass>(Commo
     private fun reportConflicts(services: Map<ClassId, ClassId?>, source: KtSourceElement?) {
         val byService = services.entries.groupBy({ it.value }, { it.key })
 
-        byService.forEach { (service, implementations) ->
+        byService.forEach { [service, implementations] ->
             if (service != null && implementations.size > 1) {
                 reporter.reportOn(
                     source,

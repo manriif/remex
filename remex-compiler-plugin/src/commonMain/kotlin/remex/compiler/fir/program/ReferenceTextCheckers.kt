@@ -5,19 +5,28 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirFunctionCallChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirStringConcatenationCallChecker
-import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirStringConcatenationCall
+import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
-import org.jetbrains.kotlin.fir.types.isString
-import org.jetbrains.kotlin.fir.types.resolvedType
+import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
+import org.jetbrains.kotlin.fir.references.toResolvedCallableSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirFunctionSymbol
+import org.jetbrains.kotlin.fir.types.isAnyOrNullableAny
+import org.jetbrains.kotlin.fir.types.lowerBoundIfFlexible
+import org.jetbrains.kotlin.fir.types.varargElementType
+import org.jetbrains.kotlin.fir.unwrapSubstitutionOverrides
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import remex.compiler.Remex
 import remex.compiler.fir.RemexErrors
 
 // A reference stands for a value of the running program, so it has no Kotlin text while the
 // program is built. ToString() gives its text inside the program.
 
-// reference.toString() and "text" + reference.
+/**
+ * reference.toString(), and a reference passed where a function outside Remex takes Any, which
+ * turns it into text, like "text" + reference, println(reference) or append(reference).
+ */
 internal object ReferenceToStringChecker : FirFunctionCallChecker(Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -30,20 +39,47 @@ internal object ReferenceToStringChecker : FirFunctionCallChecker(Common) {
             if (receiver?.isReference() == true) {
                 reporter.reportOn(receiver.source, RemexErrors.REFERENCE_TO_STRING)
             }
+
+            return
         }
 
-        if (name == OperatorNameConventions.PLUS) {
-            val text = expression.dispatchReceiver?.resolvedType?.isString == true
+        // ReferenceEqualsChecker reports a.equals(b).
+        if (name == OperatorNameConventions.EQUALS) {
+            return
+        }
 
-            if (text) {
-                expression.arguments.filter { it.isReference() }
-                    .forEach { reporter.reportOn(it.source, RemexErrors.REFERENCE_TO_STRING) }
+        val callee = expression.calleeReference.toResolvedCallableSymbol()
+        val function = callee as? FirFunctionSymbol<*> ?: return
+
+        if (function.callableId.packageName.startsWith(Remex.fqn)) {
+            return
+        }
+
+        // Any through a type argument, like in MutableList<Any>.add, holds the reference as it is.
+        val declared = function.unwrapSubstitutionOverrides().valueParameterSymbols
+
+        expression.resolvedArgumentMapping?.forEach { [argument, parameter] ->
+            val index = function.valueParameterSymbols.indexOf(parameter.symbol)
+            val symbol = declared.getOrNull(index) ?: parameter.symbol
+            val type = symbol.resolvedReturnType
+
+            val element = if (symbol.isVararg) type.varargElementType() else type
+
+            if (!element.lowerBoundIfFlexible().isAnyOrNullableAny) {
+                return@forEach
             }
+
+            val values = (argument as? FirVarargArgumentsExpression)?.arguments ?: listOf(argument)
+
+            values.filter { it.isReference() }
+                .forEach { reporter.reportOn(it.source, RemexErrors.REFERENCE_TO_STRING) }
         }
     }
 }
 
-// "$reference" and "${reference}".
+/**
+ * "$reference" and "${reference}".
+ */
 internal object ReferenceTemplateChecker : FirStringConcatenationCallChecker(Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -52,6 +88,3 @@ internal object ReferenceTemplateChecker : FirStringConcatenationCallChecker(Com
             .forEach { reporter.reportOn(it.source, RemexErrors.REFERENCE_TO_STRING) }
     }
 }
-
-context(context: CheckerContext)
-private fun FirExpression.isReference(): Boolean = resolvedType.isReference(context.session)

@@ -1,13 +1,6 @@
 package remex.compiler.fir.service
 
 import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
-import org.jetbrains.kotlin.fir.types.FirUserTypeRef
-import remex.compiler.fir.heldFields
-import remex.compiler.fir.isSealedModel
-import remex.compiler.fir.sealedObjectRoot
-import remex.compiler.fir.sealedObjects
-import remex.compiler.Remex.Annotation.HandleBinding as HandleBindingAnnotation
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.caches.getValue
@@ -15,6 +8,7 @@ import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
@@ -38,6 +32,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.FirUserTypeRef
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.type
@@ -53,13 +48,18 @@ import remex.compiler.fir.classIdIn
 import remex.compiler.fir.classLiteral
 import remex.compiler.fir.declaringFile
 import remex.compiler.fir.faultParent
-import remex.compiler.fir.isCompanion
+import remex.compiler.fir.heldFields
 import remex.compiler.fir.isAbstractModel
+import remex.compiler.fir.isCompanion
+import remex.compiler.fir.isSealedCase
+import remex.compiler.fir.isSealedModel
 import remex.compiler.fir.namedClassId
 import remex.compiler.fir.resolveIn
+import remex.compiler.fir.sealedObjectRoot
+import remex.compiler.fir.sealedObjects
 import remex.compiler.fir.service.FunctionKind.Factory
 import remex.compiler.Remex.Annotation.Composite as CompositeAnnotation
-import remex.compiler.Remex.Annotation.FunctionTransfer as FunctionTransferAnnotation
+import remex.compiler.Remex.Annotation.HandleBinding as HandleBindingAnnotation
 import remex.compiler.Remex.Annotation.ResourceBinding as ResourceBindingAnnotation
 import remex.compiler.Remex.Annotation.ServerService as ServerServiceAnnotation
 import remex.compiler.Remex.Annotation.Service as ServiceAnnotation
@@ -68,44 +68,86 @@ import remex.compiler.Remex.Annotation.Service as ServiceAnnotation
 // Types
 ///////////////////////////////////////////////////////////////////////////
 
-// How a function input or output is passed: nothing, a builtin, a model with its twins, a
-// resource the server keeps, or a composite crossing as its transfer.
-internal sealed interface ServiceType {
+/**
+ * What a function takes: nothing, one plain value, or its arguments.
+ */
+internal sealed interface ServiceInput
+
+/**
+ * What a function gives: nothing, one plain value, or a value of any other type.
+ */
+internal sealed interface ServiceOutput
+
+/**
+ * What a function takes when that is not one plain value: its receiver, unless it is an object,
+ * its parameters but the lambdas, then the collector of a flow. Each crosses by itself, through
+ * the adapter of its type.
+ *
+ * @property fields the wire type of each, by its name
+ * @property defaults the default of each defaulted parameter, which its generated function
+ * computes
+ * @property written the type of each as declared, where a type parameter keeps its name
+ */
+internal class ServiceArguments(
+    val fields: List<Pair<Name, ConeClassLikeType>>,
+    val defaults: Map<Name, ServiceDefault>,
+    val written: List<Pair<Name, SignatureType>>
+) : ServiceInput
+
+/**
+ * A result that is no single plain type, like a list, a nullable value or a sealed one, which
+ * crosses through the adapter of its wire [type].
+ */
+internal data class ServiceValue(val type: ConeClassLikeType) : ServiceOutput
+
+/**
+ * How one plain value is passed: nothing, a builtin, a model with its twin, a resource the server
+ * keeps, or a composite crossing as its transfer.
+ */
+internal sealed interface ServiceType : ServiceInput, ServiceOutput {
 
     data object None : ServiceType
 
     data class Builtin(val value: ClassId, val reference: ClassId) : ServiceType
 
-    // A transfer model has a single twin for both directions.
-    data class Model(val model: ClassId, val transfer: Boolean) : ServiceType {
+    /**
+     * A model, which a program holds as its twin.
+     */
+    data class Model(val model: ClassId) : ServiceType {
 
-        val import: ClassId
-            get() = twin(Remex.Adapter.importName)
-
-        val export: ClassId
-            get() = twin(Remex.Adapter.exportName)
-
-        private fun twin(name: Name): ClassId =
-            model.createNestedClassId(if (transfer) Remex.Adapter.transferName else name)
+        val twin: ClassId
+            get() = model.createNestedClassId(Remex.Adapter.referenceName)
     }
 
-    // The client holds a handle, the server the resource itself.
+    /**
+     * The client holds a handle, the server the resource itself.
+     */
     data class Resource(val type: ClassId) : ServiceType
 
-    // An object the server owns. Only programs hold it, it never leaves the server.
+    /**
+     * An object the server owns. Only programs hold it, it never leaves the server.
+     */
     data class Handle(val type: ClassId) : ServiceType
 
-    // A value of a type parameter of a generic function, of any type the call gives it. The server
-    // holds it without knowing its type.
+    /**
+     * A value of a type parameter of a generic function, of any type the call gives it. The server
+     * holds it without knowing its type.
+     */
     data class Generic(val parameter: Name) : ServiceType
 
-    // Both sides hold the value itself, its mapper turns it into a transfer and back. The mapper
-    // of a sealed hierarchy of objects maps its root, which a subtype crosses as.
+    /**
+     * Both sides hold the value itself, its mapper turns it into a transfer and back. The mapper
+     * of a sealed hierarchy of objects maps its root, which a subtype crosses as.
+     */
     data class Composite(
         val type: ClassId,
         val mapper: ClassId,
         val mapped: ClassId = type
     ) : ServiceType
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
     companion object {
 
@@ -129,7 +171,7 @@ internal sealed interface ServiceType {
             else -> Builtins[classId]
                 ?: ancestor(classId, composites, session)
                 ?: automatic(classId, session)
-                ?: model(classId, session)
+                ?: model(classId)
         }
 
         // A subtype of a composite crosses through the mapper of its closest one.
@@ -145,12 +187,7 @@ internal sealed interface ServiceType {
                 Composite(classId, mapper, session.automaticMapped(classId, mapper))
             }
 
-        fun model(classId: ClassId, session: FirSession): Model {
-            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
-            val transfer = symbol?.hasAnnotation(FunctionTransferAnnotation.classId, session)
-
-            return Model(classId, transfer == true)
-        }
+        fun model(classId: ClassId): Model = Model(classId)
     }
 }
 
@@ -158,24 +195,25 @@ internal sealed interface ServiceType {
 // Description
 ///////////////////////////////////////////////////////////////////////////
 
-// A function of the service, or of the type that receives it.
-// A factory has its composite as receiver, though its input does not start with it.
-// The object receiver crosses nothing: an object like Clock.System, or a composite's companion
-// for a factory. The server receives it like Kotlin, as the receiver of its function.
-// A function declared in the service body keeps its signature, which the server implements as
-// written.
+/**
+ * A function of the service, or of the type that receives it.
+ * A factory has its composite as receiver, though its input does not start with it.
+ * The object receiver crosses nothing: an object like Clock.System, or a composite's companion
+ * for a factory. The server receives it like Kotlin, as the receiver of its function.
+ * A function declared in the service body keeps its signature, which the server implements as
+ * written.
+ */
 internal class ServiceFunction(
     val receiver: ClassId?,
     val name: Name,
-    val input: ServiceType,
-    val output: ServiceType,
+    val input: ServiceInput,
+    val output: ServiceOutput,
     val suspend: Boolean,
     val kind: FunctionKind,
     val operator: Boolean = false,
     val flow: Boolean = false,
     val objectReceiver: ClassId? = null,
-    val signature: SignatureFunction,
-    val models: SignatureModels? = null
+    val signature: SignatureFunction
 ) {
 
     val key: String
@@ -188,40 +226,24 @@ internal class ServiceFunction(
         get() = signature.marker
 }
 
-// The models Remex synthesizes for a function of the service body whose input or output is not
-// a single plain type. Null when that side crosses as it is.
-internal class SignatureModels(val input: SignatureModel?, val output: SignatureModel?)
-
-// A synthesized model with the wire types of its fields. An output model wraps one value.
-// A defaulted field takes the default its generated function computes. The model of a generic
-// function is generic in the type parameters its fields hold, as written.
-internal class SignatureModel(
-    val model: ClassId,
-    val fields: List<Pair<Name, ConeClassLikeType>>,
-    val defaults: Map<Name, ServiceDefault> = emptyMap(),
-    val written: List<Pair<Name, SignatureType>> = emptyList(),
-    val typeParameters: List<Name> = emptyList()
-) {
-
-    val value: ConeClassLikeType
-        get() = fields.single().second
-}
-
-// The function computing the default of a parameter, generated in the Defaults object of the
-// service, and the earlier inputs it reads. Those holding a resource or handle are not read,
-// neither side has them as declared.
+/**
+ * The function computing the default of a parameter, generated in the Defaults object of the
+ * service, and the earlier inputs it reads. Those holding a resource or handle are not read,
+ * neither side has them as declared. It is generic in the type parameters of its function that
+ * its types hold, in declaration order.
+ */
 internal class ServiceDefault(
     val parameter: Name,
     val function: CallableId,
-    val parameters: List<Name>
+    val parameters: List<Name>,
+    val typeParameters: List<Name>
 )
 
-// A function the client service writes with the program DSL. The server never sees it.
-// An extension has the type it is called on as receiver, its first value. The values are null
-// when one of them has no reference.
-// How programs call a function. An extension is called on its input, or on the first field of
-// its input model. A property is read on its input. A factory is called on its composite's
-// companion and creates it.
+/**
+ * How programs call a function. An extension is called on its input, or on the first of its
+ * arguments. A property is read on its input. A factory is called on its composite's companion
+ * and creates it.
+ */
 internal sealed interface FunctionKind {
 
     data object Regular : FunctionKind
@@ -233,7 +255,9 @@ internal sealed interface FunctionKind {
     data class Factory(val composite: ClassId) : FunctionKind
 }
 
-// A fault model, its parent fault, and whether it is an abstract group.
+/**
+ * A fault model, its parent fault, and whether it is an abstract group.
+ */
 internal class ServiceFault(
     val name: Name,
     val model: ClassId,
@@ -246,8 +270,10 @@ internal class ServiceFault(
         if (abstract) Remex.Client.Fault.catchable else Remex.Client.Fault.concreteCatchable
 }
 
-// The resources, handles and composites, by type with their mapper, are those of the service and
-// of the services it depends on. The declared ones are the service's own.
+/**
+ * The resources, handles and composites, by type with their mapper, are those of the service and
+ * of the services it depends on. The declared ones are the service's own.
+ */
 internal class ServiceDescription(
     val functions: List<ServiceFunction>,
     val inlines: List<ServiceInline>,
@@ -261,7 +287,9 @@ internal class ServiceDescription(
     val dependencies: List<ClassId>
 )
 
-// The id of the service a client or server service names in its annotation, read as written.
+/**
+ * The id of the service a client or server service names in its annotation, read as written.
+ */
 internal fun FirClassSymbol<*>.implementedServiceId(session: FirSession): ClassId? {
     val annotations = listOf(
         Remex.Annotation.ServerService.classId,
@@ -278,7 +306,9 @@ internal fun FirClassSymbol<*>.implementedServiceId(session: FirSession): ClassI
     }
 }
 
-// The Faults interface of the service a client or server service names, in the supertype phase.
+/**
+ * The Faults interface of the service a client or server service names, in the supertype phase.
+ */
 internal fun TypeResolveService.faults(
     declaration: FirClassLikeDeclaration,
     annotation: ClassId,
@@ -295,7 +325,9 @@ internal fun TypeResolveService.faults(
     return service?.classId?.let { ServiceNames.faults(it).constructClassLikeType() }
 }
 
-// The service a client or server service names in its annotation.
+/**
+ * The service a client or server service names in its annotation.
+ */
 internal fun FirClassSymbol<*>.serviceSymbol(session: FirSession): FirClassLikeSymbol<*>? {
     val service = implementedServiceId(session) ?: return null
 
@@ -304,9 +336,11 @@ internal fun FirClassSymbol<*>.serviceSymbol(session: FirSession): FirClassLikeS
 }
 
 internal fun FirClassSymbol<*>.implementedService(session: FirSession): ServiceDescription? =
-    session.serviceCache.implementations.getValue(this)
+    serviceSymbol(session)?.serviceDescription(session)
 
-// Names are string literals, readable even when the class literals are not resolved yet.
+/**
+ * Names are string literals, readable even when the class literals are not resolved yet.
+ */
 internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): ServiceNames? =
     serviceSymbol(session)?.serviceNames(session)
 
@@ -324,7 +358,7 @@ internal fun FirClassLikeSymbol<*>.readServiceNames(session: FirSession): Servic
     val signatures = signatureFunctions(session, markers)
     val functions = signatures.map { it.name to it.key }
 
-    val members = signatures.groupBy { it.marker }.mapValues { (_, declared) ->
+    val members = signatures.groupBy { it.marker }.mapValues { [_, declared] ->
         declared.mapTo(mutableSetOf()) { it.name }
     }
 
@@ -338,15 +372,14 @@ internal fun FirClassLikeSymbol<*>.readServiceNames(session: FirSession): Servic
 internal fun FirClassLikeSymbol<*>.serviceDescription(session: FirSession): ServiceDescription? =
     session.serviceCache.descriptions.getValue(this)
 
-// Annotations are read as written, their class literals resolved in the file declaring them.
-// Resolving their arguments would break the IDE, which resolves declarations lazily.
-// A dependency cycle stops at the service seen first.
-// The models synthesized for functions of the service body belong to the client service owning
-// the description, the service itself otherwise.
+/**
+ * Annotations are read as written, their class literals resolved in the file declaring them.
+ * Resolving their arguments would break the IDE, which resolves declarations lazily.
+ * A dependency cycle stops at the service seen first.
+ */
 internal fun FirClassLikeSymbol<*>.readServiceDescription(
     session: FirSession,
-    visited: Set<ClassId> = emptySet(),
-    owner: ClassId = classId
+    visited: Set<ClassId> = emptySet()
 ): ServiceDescription? {
     val service = annotation(ServiceAnnotation.classId, session) ?: return null
     val file = declaringFile()
@@ -376,8 +409,7 @@ internal fun FirClassLikeSymbol<*>.readServiceDescription(
     val stdlibComposites = if (classId == Remex.Stdlib.service) {
         emptyMap()
     } else {
-        val stdlib = session.symbolProvider.getClassLikeSymbolByClassId(Remex.Stdlib.service)
-        stdlib?.serviceDescription(session)?.declaredComposites.orEmpty()
+        session.stdlibComposites()
     }
 
     val resources = ownResources + dependencyDescriptions.flatMap { it.resources }
@@ -395,12 +427,8 @@ internal fun FirClassLikeSymbol<*>.readServiceDescription(
     val faults = service.elements(ServiceAnnotation.faults, position = 1)
         .mapNotNull { it.serviceFault(session, file) }
 
-    val signatures = ClientServiceNames.signatures(owner)
     val markers = ownResources + ownHandles
-
-    val functions = signatureFunctions(session, markers).map { function ->
-        function.serviceFunction(types, signatures, classId)
-    }
+    val functions = signatureFunctions(session, markers).map { it.serviceFunction(types, classId) }
 
     return ServiceDescription(
         functions = functions,
@@ -420,12 +448,16 @@ internal fun FirClassLikeSymbol<*>.readServiceDescription(
 // Resource bindings
 ///////////////////////////////////////////////////////////////////////////
 
-// The concrete types a server service binds resource markers to, its dependencies' included.
-// A dependency cycle stops at the server service seen first.
+/**
+ * The concrete types a server service binds resource markers to, its dependencies' included.
+ * A dependency cycle stops at the server service seen first.
+ */
 internal fun FirClassLikeSymbol<*>.resourceBindings(session: FirSession): Map<ClassId, ClassId> =
     bindings(session, emptySet(), ::ownResourceBindings)
 
-// The concrete types a server service binds handle markers to, its dependencies' included.
+/**
+ * The concrete types a server service binds handle markers to, its dependencies' included.
+ */
 internal fun FirClassLikeSymbol<*>.handleBindings(session: FirSession): Map<ClassId, ClassId> =
     bindings(session, emptySet(), ::ownHandleBindings)
 
@@ -478,7 +510,9 @@ private fun ownResourceBindings(
 // Dependencies
 ///////////////////////////////////////////////////////////////////////////
 
-// The classes of an annotation argument of a declaration, which may come from another file.
+/**
+ * The classes of an annotation argument of a declaration, which may come from another file.
+ */
 internal fun FirClassLikeSymbol<*>.annotationClasses(
     annotation: ClassId,
     argument: Name,
@@ -492,8 +526,10 @@ internal fun FirClassLikeSymbol<*>.annotationClasses(
     return entries.mapNotNull { it.classIdIn(file) }
 }
 
-// The expressions of an annotation argument, as written, like each class literal of an array.
-// A vararg argument is several arguments as written.
+/**
+ * The expressions of an annotation argument, as written, like each class literal of an array.
+ * A vararg argument is several arguments as written.
+ */
 internal fun FirClassLikeSymbol<*>.annotationEntries(
     annotation: ClassId,
     argument: Name,
@@ -517,7 +553,9 @@ internal fun FirClassLikeSymbol<*>.annotationEntries(
     }
 }
 
-// The client or server services an environment lists, then those they depend on, each once.
+/**
+ * The client or server services an environment lists, then those they depend on, each once.
+ */
 internal fun FirSession.withDependencies(
     listed: List<ClassId>,
     annotation: ClassId
@@ -582,6 +620,14 @@ private class ServiceTypes(
         return (symbol as? FirRegularClassSymbol)?.isCompanion == true
     }
 
+    // A class marked @Model that a signature names. A case is passed as its sealed class.
+    fun isDeclaredModel(classId: ClassId): Boolean {
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
+
+        return symbol is FirClassSymbol<*> && session.isModel(classId) &&
+                !symbol.isSealedCase(session)
+    }
+
     // Read as declared, resolving it could re-enter the phase asking for it.
     @OptIn(SymbolInternals::class)
     fun companion(classId: ClassId): ClassId? {
@@ -592,78 +638,61 @@ private class ServiceTypes(
 
 // A function or property of the service body. An extension takes its receiver as input, unless
 // it is called on an object, which crosses nothing. A factory is called on the companion of the
-// composite it creates. An input or output that is not a single plain type crosses through a
-// model synthesized in the signatures object, named by function and key. A flow function
-// emits into the collector its input ends with, and outputs nothing.
+// composite it creates. An input that is not one plain value crosses as arguments, an output
+// that is no single plain type as a value. A flow function emits into the collector its input
+// ends with, and outputs nothing.
 private fun SignatureFunction.serviceFunction(
     types: ServiceTypes,
-    signatures: ClassId,
     service: ClassId
 ): ServiceFunction {
     val session = types.session
 
     fun SignatureType.wire() = wire(types.resources, types.handles)
 
-    val inputModel = if (isPlainInput(session)) {
+    val arguments = if (isPlainInput(session)) {
         null
     } else {
         val fields = inputFields(session)
 
-        val defaults = fields.filter { it.first in defaulted }.associate { (parameter, _) ->
+        val defaults = fields.filter { it.first in defaulted }.associate { [parameter, type] ->
             val earlier = fields.takeWhile { it.first != parameter }
                 .filter { !it.second.holdsMarker(types.resources + types.handles) }
-                .map { it.first }
 
             val function = CallableId(
                 ServiceNames.defaults(service),
                 ServiceNames.default(name, key, parameter)
             )
 
-            parameter to ServiceDefault(parameter, function, earlier)
+            val held = heldTypeParameters(earlier.map { it.second } + type)
+            parameter to ServiceDefault(parameter, function, earlier.map { it.first }, held)
         }
 
-        SignatureModel(
-            model = ClientServiceNames.signatureInput(signatures, name, key),
-            fields = fields.map { (name, type) -> name to type.wire() },
+        ServiceArguments(
+            fields = fields.map { [name, type] -> name to type.wire() },
             defaults = defaults,
-            written = fields,
-            typeParameters = heldTypeParameters(fields.map { it.second })
+            written = fields
         )
     }
 
-    // A sealed output is one leaf of its case, a field of the synthesized model.
+    // A sealed output is one leaf of its case, which crosses through its companion.
     val outputSymbol = session.symbolProvider.getClassLikeSymbolByClassId(output.classId)
     val sealedOutput = (outputSymbol as? FirClassSymbol<*>)?.isSealedModel(session) == true
 
-    val outputModel = if (isPlainOutput && !sealedOutput || flow) {
-        null
-    } else {
-        SignatureModel(
-            model = ClientServiceNames.signatureOutput(signatures, name, key),
-            fields = listOf(ClientServiceNames.value to output.wire()),
-            written = listOf(ClientServiceNames.value to output),
-            typeParameters = heldTypeParameters(listOf(output))
-        )
-    }
-
     val written = receiver?.classId
     val objectReceiver = written?.takeIf(types::isObject)
+
     val composite = objectReceiver?.takeIf { types.isCompanion(it) }?.outerClassId
         ?.takeIf { it in types.composites }
+
     val receiver = composite ?: written
     val plainInput = values.singleOrNull()?.second ?: this.receiver
-    val generic = typeParameters.isNotEmpty()
 
-    // The synthesized input of a generic function is generic too, a transfer model, the only
-    // generic model a function takes.
-    val input = inputModel?.let { ServiceType.Model(it.model, transfer = generic) }
-        ?: plainInput?.let(types::of)
-        ?: None
+    val input = arguments ?: plainInput?.let(types::of) ?: ServiceType.None
 
     val output = when {
-        flow -> None
-        outputModel != null -> ServiceType.Model(outputModel.model, transfer = false)
-        else -> types.of(output)
+        flow -> ServiceType.None
+        isPlainOutput && !sealedOutput -> types.of(output)
+        else -> ServiceValue(output.wire())
     }
 
     // The setter of a property without receiver takes the value like a regular function.
@@ -675,9 +704,6 @@ private fun SignatureFunction.serviceFunction(
         else -> Regular
     }
 
-    val models = SignatureModels(inputModel, outputModel)
-        .takeIf { inputModel != null || outputModel != null }
-
     return ServiceFunction(
         receiver = receiver,
         name = name,
@@ -688,8 +714,7 @@ private fun SignatureFunction.serviceFunction(
         operator = operator,
         flow = flow,
         objectReceiver = objectReceiver,
-        signature = this,
-        models = models
+        signature = this
     )
 }
 
@@ -707,7 +732,7 @@ private fun SignatureFunction.heldTypeParameters(types: List<SignatureType>): Li
 private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline {
     // The trailing lambdas by their function type, a vararg of them by the type of its elements.
     val lambdaParameters = buildList {
-        for ((name, type) in parameters.asReversed()) {
+        for ([name, type] in parameters.asReversed()) {
             val lambda = if (name == vararg) type.varargElement else type
 
             if (!lambda.isFunction) {
@@ -721,7 +746,7 @@ private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline 
     val valueParameters = parameters.dropLast(lambdaParameters.size)
     val inputs = listOfNotNull(receiver?.let { ServiceNames.receiver to it }) + valueParameters
 
-    val values = inputs.mapAll { (name, type) ->
+    val values = inputs.mapAll { [name, type] ->
         val element = if (name == vararg) {
             type.varargElement.inlineType(types) ?: return@mapAll null
         } else {
@@ -733,7 +758,7 @@ private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline 
         }
     }
 
-    val lambdas = lambdaParameters.map { (name, type) ->
+    val lambdas = lambdaParameters.map { [name, type] ->
         ServiceLambda(
             name = name,
             values = type.arguments.dropLast(1).mapAll { it.inlineType(types) },
@@ -775,8 +800,7 @@ private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline 
     )
 }
 
-// The reference programs hold for a type, null when it has none. Only a builtin, a type parameter
-// or a container may be nullable.
+// The reference programs hold for a type, null when it has none.
 private fun SignatureType.inlineType(types: ServiceTypes): InlineType? {
     parameter?.let { return InlineType.Parameter(it, nullable) }
 
@@ -794,7 +818,7 @@ private fun SignatureType.inlineType(types: ServiceTypes): InlineType? {
         val symbol = types.session.symbolProvider.getClassLikeSymbolByClassId(reference)
         val declared = (symbol as? FirRegularClassSymbol)?.typeParameterSymbols.orEmpty()
 
-        val inlineArguments = arguments.withIndex().toList().mapAll { (index, argument) ->
+        val inlineArguments = arguments.withIndex().toList().mapAll { [index, argument] ->
             val redundant = declared.getOrNull(index)?.variance == argument.variance
             val variance = if (redundant) INVARIANT else argument.variance
 
@@ -820,13 +844,16 @@ private fun SignatureType.inlineType(types: ServiceTypes): InlineType? {
     }
 
     return when (val type = types.of(classId)) {
-        is Builtin -> InlineType.Value(type, nullable)
-
-        is ServiceType.Composite, is ServiceType.Resource, is ServiceType.Handle -> {
-            InlineType.Value(type, nullable = false).takeIf { !nullable }
+        is Builtin, is ServiceType.Composite, is ServiceType.Resource, is ServiceType.Handle -> {
+            InlineType.Value(type, nullable)
         }
 
-        None, is ServiceType.Model, is ServiceType.Generic -> null
+        is ServiceType.Model -> {
+            InlineType.Model(classId.constructClassLikeType(isMarkedNullable = nullable))
+                .takeIf { types.isDeclaredModel(classId) }
+        }
+
+        None, is ServiceType.Generic -> null
     }
 }
 
@@ -850,8 +877,10 @@ private fun FirExpression.serviceFault(
     )
 }
 
-// A fault is named after its class, like `paymentRefused` for PaymentRefused.
-// A leading acronym is lowered like Kotlin does, `sqLiteException` for SQLiteException.
+/**
+ * A fault is named after its class, like `paymentRefused` for PaymentRefused.
+ * A leading acronym is lowered like Kotlin does, `sqLiteException` for SQLiteException.
+ */
 internal fun faultName(className: Name): Name {
     val name = className.asString()
     val capitals = name.takeWhile(Char::isUpperCase).length
@@ -873,8 +902,10 @@ private fun FirExpression.className(): Name? {
     }
 }
 
-// The annotation as written. Remex's annotations resolve with the compiler required ones, so
-// reading them never resolves a declaration further than an early phase allows.
+/**
+ * The annotation as written. Remex's annotations resolve with the compiler required ones, so
+ * reading them never resolves a declaration further than an early phase allows.
+ */
 internal fun FirClassLikeSymbol<*>.annotation(
     classId: ClassId,
     session: FirSession
@@ -927,7 +958,9 @@ private fun FirExpression.rawArgument(name: Name, position: Int): FirExpression?
 internal fun FirExpression.elements(name: Name, position: Int): List<FirExpression> =
     (rawArgument(name, position) as? FirCollectionLiteral)?.argumentList?.arguments.orEmpty()
 
-// A class literal argument, resolved in the scope of the file declaring the annotation.
+/**
+ * A class literal argument, resolved in the scope of the file declaring the annotation.
+ */
 internal fun FirExpression.classLiteral(
     name: Name,
     position: Int,
@@ -947,13 +980,15 @@ private fun FirExpression.classLiteral(): ClassId? {
 internal fun ClassId.type(vararg arguments: ConeClassLikeType): ConeClassLikeType =
     constructClassLikeType(arrayOf(*arguments))
 
-// The Kotlin type of a function input or output. The client holds a resource by its handle.
+/**
+ * The Kotlin type of a function input or output. The client holds a resource by its handle.
+ */
 internal fun ServiceType.value(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
     is ServiceType.Generic -> error("A generic function has no invocable of its own")
     is Builtin -> value.type()
     is Model -> model.type()
-    is Resource -> Remex.Resource.handle.type(type.type())
+    is Resource -> Remex.Handle.resourceHandle.type(type.type())
     is Handle -> Remex.Handle.serverHandle.type(type.type())
     is Composite -> type.type()
 }
@@ -989,8 +1024,8 @@ internal fun FirSession.readVisibleComposites(): Map<ClassId, ClassId> {
         )
     )
 
-    val implemented = sides.flatMap { (predicate, annotation, environments) ->
-        val (environmentPredicate, environment) = environments
+    val implemented = sides.flatMap { [predicate, annotation, environments] ->
+        val [environmentPredicate, environment] = environments
 
         val declaredImplementations = predicateBasedProvider.getSymbolsByPredicate(predicate)
             .filterIsInstance<FirClassLikeSymbol<*>>()
@@ -1035,17 +1070,41 @@ internal fun FirSession.readVisibleComposites(): Map<ClassId, ClassId> {
     }
 }
 
-// The mapper of a composite the module sees, the one of its closest declared supertype, or the
-// automatic mapper of an enum or of a sealed hierarchy of objects no composite maps.
+/**
+ * The mapper of a composite the module sees, the one of its closest declared supertype, or the
+ * automatic mapper of an enum or of a sealed hierarchy of objects no composite maps.
+ */
 internal fun FirSession.compositeMapper(classId: ClassId): ClassId? {
     val composites = visibleComposites()
 
     return composites[classId] ?: ancestorMapper(classId, composites) ?: automaticMapper(classId)
 }
 
-// The mapper of the closest supertype mapped by a composite, so a subtype crosses like it, as
-// Kotlin passes a subtype where its supertype is expected. Two composites at the same distance
-// leave it unmapped. A builtin is never mapped through a supertype.
+/**
+ * The composites of the stdlib, which every service may use.
+ */
+internal fun FirSession.stdlibComposites(): Map<ClassId, ClassId> {
+    val stdlib = symbolProvider.getClassLikeSymbolByClassId(Remex.Stdlib.service)
+    return stdlib?.serviceDescription(this)?.declaredComposites.orEmpty()
+}
+
+/**
+ * Whether a callback of the client crosses a value of [classId] through [mapper]. Its adapter is
+ * built with the model holding it, which no service owns, so it knows only the composites of the
+ * stdlib and the automatic mappers of an enum or of a sealed hierarchy of objects.
+ */
+internal fun FirSession.mapsInCallbacks(classId: ClassId, mapper: ClassId?): Boolean {
+    val stdlib = stdlibComposites()
+    val known = stdlib[classId] ?: ancestorMapper(classId, stdlib) ?: automaticMapper(classId)
+
+    return mapper != null && mapper == known
+}
+
+/**
+ * The mapper of the closest supertype mapped by a composite, so a subtype crosses like it, as
+ * Kotlin passes a subtype where its supertype is expected. Two composites at the same distance
+ * leave it unmapped. A builtin is never mapped through a supertype.
+ */
 internal fun FirSession.ancestorMapper(
     classId: ClassId,
     composites: Map<ClassId, ClassId>
@@ -1075,16 +1134,20 @@ private fun FirSession.directSupertypes(classId: ClassId): List<ClassId> {
     return symbol?.resolvedSuperTypes.orEmpty().mapNotNull { it.classId }
 }
 
-// EnumMapper for an enum, SealedObjectMapper for a sealed hierarchy of objects. Remex builds
-// both from the type, so they are generic.
+/**
+ * EnumMapper for an enum, SealedObjectMapper for a sealed hierarchy of objects. Remex builds
+ * both from the type, so they are generic.
+ */
 internal fun FirSession.automaticMapper(classId: ClassId): ClassId? = when {
     isEnum(classId) -> Remex.Adapter.EnumMapper.classId
     sealedObjects(classId) != null -> Remex.Adapter.SealedObjectMapper.classId
     else -> null
 }
 
-// The type an automatic mapper maps: the enum itself, or the root of a sealed hierarchy of
-// objects.
+/**
+ * The type an automatic mapper maps: the enum itself, or the root of a sealed hierarchy of
+ * objects.
+ */
 internal fun FirSession.automaticMapped(classId: ClassId, mapper: ClassId): ClassId =
     if (mapper == Remex.Adapter.SealedObjectMapper.classId) sealedObjectRoot(classId) else classId
 
@@ -1092,20 +1155,26 @@ internal val ClassId.isAutomaticMapper: Boolean
     get() = this == Remex.Adapter.EnumMapper.classId ||
             this == Remex.Adapter.SealedObjectMapper.classId
 
-// Read from its raw kind, which needs no resolution.
+/**
+ * Read from its raw kind, which needs no resolution.
+ */
 internal fun FirSession.isEnum(classId: ClassId): Boolean {
     val symbol = symbolProvider.getClassLikeSymbolByClassId(classId)
     return (symbol as? FirRegularClassSymbol)?.classKind == ClassKind.ENUM_CLASS
 }
 
-// An enum whose values never exist, since it declares no entry.
+/**
+ * An enum whose values never exist, since it declares no entry.
+ */
 @OptIn(DirectDeclarationsAccess::class)
 internal fun FirSession.isEnumWithoutEntries(classId: ClassId): Boolean {
     val symbol = symbolProvider.getClassLikeSymbolByClassId(classId) as? FirRegularClassSymbol
     return isEnum(classId) && symbol?.declarationSymbols?.none { it is FirEnumEntrySymbol } == true
 }
 
-// The transfer of a mapper implementing Mapper<Type, Transfer>.
+/**
+ * The transfer of a mapper implementing Mapper<Type, Transfer>.
+ */
 internal fun ClassId.mapperTransfer(session: FirSession): ClassId? {
     val mapper = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
 
@@ -1120,8 +1189,10 @@ internal fun ClassId.mapperTransfer(session: FirSession): ClassId? {
 // Handles
 ///////////////////////////////////////////////////////////////////////////
 
-// Whether a value of the type holds a handle, anywhere in its models, sealed cases, collections
-// and maps. Only programs pass it, since it never leaves the server.
+/**
+ * Whether a value of the type holds a handle, anywhere in its models, sealed cases, collections
+ * and maps. Only programs pass it, since it never leaves the server.
+ */
 internal fun ServiceType.holdsHandle(session: FirSession): Boolean = when (this) {
     is Handle -> true
     is Model -> model.holdsHandle(session, emptySet())

@@ -1,8 +1,7 @@
 package remex.compiler.fir.adapter
 
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
-import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeProjection
@@ -10,66 +9,86 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.util.OperatorNameConventions
+import remex.compiler.KotlinBuiltins
 import remex.compiler.Kotlinx
 import remex.compiler.Remex
+import remex.compiler.fir.service.compositeMapper
+import remex.compiler.fir.service.isModel
+import remex.compiler.fir.service.mapsInCallbacks
 
 ///////////////////////////////////////////////////////////////////////////
-// Import
+// Model
 ///////////////////////////////////////////////////////////////////////////
 
-internal sealed class ImportTwin(
-    annotation: ClassId,
-    predicate: LookupPredicate,
-    parentPredicate: DeclarationPredicate,
-    private val adapter: ClassId,
-    private val importer: ClassId,
-) : Twin(Remex.Adapter.importName, annotation, predicate, parentPredicate) {
+/**
+ * The twin of a model, its `Reference`, whose fields are references. A program builds it and
+ * reads it, and its companion adapts the model both ways.
+ *
+ * It may hold flows, flow collectors, callbacks and handles. Where a model that holds one may be
+ * used is checked where it is used.
+ */
+internal data object ModelTwin : Twin(
+    name = Remex.Adapter.referenceName,
+    annotation = Remex.Annotation.Model.classId,
+    predicate = Remex.Annotation.Model.predicate,
+    parentPredicate = Remex.Annotation.Model.parentPredicate
+) {
 
-    // The twin of the elements a flow collector field holds.
-    protected abstract val collected: Twin
+    override val nested: List<Twin>
+        get() = listOf(ModelTwin)
 
-    override val holdsFlows: Boolean get() = true
+    override val isConstructible: Boolean
+        get() = true
 
     // A callback of the client, which the server calls back. Its values leave the server like an
-    // output, and its result comes in like an input.
-    override fun callback(type: ConeClassLikeType, session: FirSession): TwinField {
+    // output, and its result comes in like an input. A nullable one sits behind its presence.
+    // One taking or giving a value of a type parameter has the Kotlin type of its argument.
+    override fun callback(
+        type: ConeClassLikeType,
+        session: FirSession,
+        parameters: TypeParameters
+    ): TwinField {
         val arguments = type.typeArguments.map { it.type ?: return Unsupported }
         val result = arguments.last()
         val unit = (result as? ConeClassLikeType)?.lookupTag?.classId == StandardClassIds.Unit
-
         val values = arguments.dropLast(1)
 
-        val supported = values.all { FunctionOutputTwin.field(it, session) is Mapped } &&
-                (unit || FunctionInputTwin.field(result, session) is Mapped)
+        fun ConeKotlinType.crosses(): Boolean =
+            isTypeParameter(this, session, parameters) || crossesCallbacks(session)
 
-        if (!supported) {
+        if (!values.all { it.crosses() } || !unit && !result.crosses()) {
             return Unsupported
         }
 
-        return TwinField.Mapped(
-            Remex.Reference.clientCallback.constructClassLikeType(arrayOf(type))
-        )
+        val kotlinTypes = arguments.map { parameters.kotlinType(it, session) }
+        val function = type.lookupTag.classId.constructClassLikeType(kotlinTypes.toTypedArray())
+        val callback = Remex.Reference.clientCallback.constructClassLikeType(arrayOf(function))
+
+        if (!type.isMarkedNullable) {
+            return TwinField.Mapped(callback)
+        }
+
+        val optional = Remex.Reference.optional.constructClassLikeType(arrayOf(callback))
+        return TwinField.Mapped(optional)
     }
 
-    // Collected elements flow out of the invocation.
+    // A flow and a flow collector, each of the twin of its elements.
     override fun stream(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
         session: FirSession,
         parameters: TypeParameters
     ): TwinField {
-        val (wrapper, element) = when (type.classId) {
-            Kotlinx.Coroutines.Flow.flow -> {
-                Remex.Reference.flow to element(argument, session, parameters)
-            }
-
-            Kotlinx.Coroutines.Flow.flowCollector -> {
-                Remex.Reference.flowCollector to collected.element(argument, session, parameters)
-            }
-
+        val wrapper = when (type.classId) {
+            Kotlinx.Coroutines.Flow.flow -> Remex.Reference.flow
+            Kotlinx.Coroutines.Flow.flowCollector -> Remex.Reference.flowCollector
             else -> return super.stream(type, argument, session, parameters)
         }
+
+        val element = element(argument, session, parameters)
 
         if (element !is Mapped) {
             return element
@@ -77,264 +96,158 @@ internal sealed class ImportTwin(
 
         return TwinField.Mapped(wrapper.constructClassLikeType(arrayOf(element.type)))
     }
-
-    override fun supertypes(
-        model: ConeClassLikeType,
-        twin: ConeClassLikeType
-    ): List<ConeClassLikeType> = listOf(
-        adapter.constructClassLikeType(arrayOf(model, twin))
-    )
-
-    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
-        listOf(createFunction(importer, model, twin))
-
-    override fun argumentAdapter(model: ConeKotlinType, twin: ConeKotlinType): ConeClassLikeType =
-        adapter.constructClassLikeType(arrayOf(model, twin))
-}
-
-internal data object FunctionInputTwin : ImportTwin(
-    annotation = Remex.Annotation.FunctionInput.classId,
-    predicate = Remex.Annotation.FunctionInput.predicate,
-    parentPredicate = Remex.Annotation.FunctionInput.parentPredicate,
-    adapter = Remex.Adapter.ImportAdapter.classId,
-    importer = Remex.Adapter.Importer.classId,
-) {
-
-    override val nested: List<Twin> get() = listOf(FunctionInputTwin, FunctionTransferTwin)
-
-    override val isConstructible: Boolean get() = true
-
-    override val keepsHandles: Boolean get() = true
-
-    override val defaultedOptional: Boolean get() = true
-
-    override val collected: Twin get() = FunctionOutputTwin
-
-    override fun supertypes(
-        model: ConeClassLikeType,
-        twin: ConeClassLikeType
-    ): List<ConeClassLikeType> =
-        super.supertypes(model, twin) + Remex.Adapter.Descriptor.classId.constructClassLikeType(
-            arrayOf(twin)
-        )
-
-    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
-        super.functions(model, twin) + descriptorFunction(twin)
-}
-
-internal data object ProgramInputTwin : ImportTwin(
-    annotation = Remex.Annotation.ProgramInput.classId,
-    predicate = Remex.Annotation.ProgramInput.predicate,
-    parentPredicate = Remex.Annotation.ProgramInput.parentPredicate,
-    adapter = Remex.Client.Adapter.ReferenceImportAdapter.classId,
-    importer = Remex.Client.Adapter.ReferenceImporter.classId,
-) {
-
-    override val nested: List<Twin> get() = listOf(ProgramInputTwin, ProgramTransferTwin)
-
-    override val collected: Twin get() = ProgramOutputTwin
-
-    override val isConstructible: Boolean get() = true
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// Export
+// Fault
 ///////////////////////////////////////////////////////////////////////////
 
-internal sealed class ExportTwin(
-    annotation: ClassId,
-    predicate: LookupPredicate,
-    parentPredicate: DeclarationPredicate,
-) : Twin(Remex.Adapter.exportName, annotation, predicate, parentPredicate) {
-
-    override val nested: List<Twin>
-        get() = listOf(FunctionOutputTwin, ProgramOutputTwin, FunctionTransferTwin)
-
-    override fun supertypes(
-        model: ConeClassLikeType,
-        twin: ConeClassLikeType
-    ): List<ConeClassLikeType> = listOf(
-        Remex.Adapter.ExportAdapter.classId.constructClassLikeType(arrayOf(twin, model))
-    )
-
-    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
-        exportFunctions(model, twin)
-
-    override fun argumentAdapter(model: ConeKotlinType, twin: ConeKotlinType): ConeClassLikeType =
-        Remex.Adapter.ExportAdapter.classId.constructClassLikeType(arrayOf(twin, model))
-}
-
-internal data object FunctionOutputTwin : ExportTwin(
-    annotation = Remex.Annotation.FunctionOutput.classId,
-    predicate = Remex.Annotation.FunctionOutput.predicate,
-    parentPredicate = Remex.Annotation.FunctionOutput.parentPredicate,
-) {
-
-    override val keepsHandles: Boolean get() = true
-}
-
-internal data object ProgramOutputTwin : ExportTwin(
-    annotation = Remex.Annotation.ProgramOutput.classId,
-    predicate = Remex.Annotation.ProgramOutput.predicate,
-    parentPredicate = Remex.Annotation.ProgramOutput.parentPredicate,
-) {
-
-    override val nested: List<Twin> get() = super.nested + ProgramTransferTwin
-
-    override val isConstructible: Boolean get() = true
-
-    override val holdsFlows: Boolean get() = true
-
-    // A program returns flows, which the server runs again at each collection.
-    override fun stream(
-        type: ConeClassLikeType,
-        argument: ConeTypeProjection,
-        session: FirSession,
-        parameters: TypeParameters
-    ): TwinField {
-        if (type.classId != Kotlinx.Coroutines.Flow.flow) {
-            return super.stream(type, argument, session, parameters)
-        }
-
-        val element = element(argument, session, parameters)
-
-        if (element !is TwinField.Mapped) {
-            return element
-        }
-
-        val flow = Remex.Reference.flow.constructClassLikeType(arrayOf(element.type))
-        return TwinField.Mapped(flow)
-    }
-}
-
-// A fault model. It may be abstract, as a group that programs catch but never create.
-// The server sends a concrete one and the client sends it back for its failing streams, so it is
-// transferred both ways. Its nested models are transferred too.
-internal data object FaultTwin : ExportTwin(
+/**
+ * A fault model. It may be abstract, as a group that programs catch but never create.
+ * The server sends a concrete one and the client sends it back for its failing streams, so it
+ * crosses both ways. The models that it holds do too.
+ */
+internal data object FaultTwin : Twin(
+    name = Remex.Adapter.referenceName,
     annotation = Remex.Annotation.Fault.classId,
     predicate = Remex.Annotation.Fault.predicate,
-    parentPredicate = Remex.Annotation.Fault.parentPredicate,
+    parentPredicate = Remex.Annotation.Fault.parentPredicate
 ) {
 
-    override val nested: List<Twin> get() = listOf(FunctionTransferTwin)
+    override val nested: List<Twin>
+        get() = listOf(ModelTwin)
+}
 
-    override fun supertypes(
-        model: ConeClassLikeType,
-        twin: ConeClassLikeType
-    ): List<ConeClassLikeType> = listOf(
-        Remex.Adapter.TransferAdapter.classId.constructClassLikeType(arrayOf(model, twin))
+///////////////////////////////////////////////////////////////////////////
+// Descriptor
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * TwinDescriptor<Twin>, which the companion of a model implements, and the adapter of a generic
+ * one. A sealed model has no twin to describe.
+ */
+internal fun descriptorSupertype(twin: ConeClassLikeType): ConeClassLikeType =
+    Remex.Adapter.TwinDescriptor.classId.constructClassLikeType(arrayOf(twin))
+
+/**
+ * fields(scope: FieldScope, twin: Twin?): Twin, the single walk of a twin.
+ */
+internal fun fieldsFunction(twin: ConeClassLikeType): TwinFunction {
+    val scope = Remex.Adapter.TwinDescriptor.fieldScope.constructClassLikeType()
+
+    val nullable = twin.lookupTag.classId.constructClassLikeType(
+        typeArguments = twin.typeArguments,
+        isMarkedNullable = true
     )
 
-    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> {
-        val create = createFunction(Remex.Adapter.Importer.classId, model, twin)
-        return listOf(create, descriptorFunction(twin)) + exportFunctions(model, twin)
-    }
-
-    override fun abstractSupertypes(
-        model: ConeClassLikeType,
-        twin: ConeClassLikeType
-    ): List<ConeClassLikeType> = listOf(
-        Remex.Adapter.ExportDescriptor.classId.constructClassLikeType(arrayOf(twin))
+    return TwinFunction(
+        name = Remex.Adapter.TwinDescriptor.fields,
+        receiver = null,
+        returnType = twin,
+        parameters = mapOf(
+            Remex.Adapter.TwinDescriptor.scope to scope,
+            Remex.Adapter.TwinDescriptor.twin to nullable
+        )
     )
-
-    override fun abstractFunctions(
-        model: ConeClassLikeType,
-        twin: ConeClassLikeType
-    ): List<TwinFunction> = listOf(describeFunction(twin))
 }
 
-///////////////////////////////////////////////////////////////////////////
-// Transfer
-///////////////////////////////////////////////////////////////////////////
-
-// A single twin for a model that is both imported and exported. It cannot hold streams.
-internal sealed class TransferTwin(
-    annotation: ClassId,
-    predicate: LookupPredicate,
-    parentPredicate: DeclarationPredicate,
-    private val adapter: ClassId,
-) : Twin(Remex.Adapter.transferName, annotation, predicate, parentPredicate) {
-
-    override val nested: List<Twin> get() = listOf(this)
-
-    override fun supertypes(
-        model: ConeClassLikeType,
-        twin: ConeClassLikeType
-    ): List<ConeClassLikeType> = listOf(
-        adapter.constructClassLikeType(arrayOf(model, twin))
+/**
+ * equals(other: Any?): Boolean and hashCode(): Int of the adapter of a generic model, which
+ * compare the adapters of its type arguments. So two adapters of the same types are one key, like
+ * the companion of a model that is not generic.
+ */
+internal fun equalityFunctions(): List<TwinFunction> = listOf(
+    TwinFunction(
+        name = OperatorNameConventions.EQUALS,
+        receiver = null,
+        returnType = StandardClassIds.Boolean.constructClassLikeType(),
+        parameters = mapOf(
+            Name.identifier("other") to
+                    StandardClassIds.Any.constructClassLikeType(isMarkedNullable = true)
+        )
+    ),
+    TwinFunction(
+        name = OperatorNameConventions.HASH_CODE,
+        receiver = null,
+        returnType = StandardClassIds.Int.constructClassLikeType()
     )
-
-    override fun argumentAdapter(model: ConeKotlinType, twin: ConeKotlinType): ConeClassLikeType =
-        adapter.constructClassLikeType(arrayOf(model, twin))
-}
-
-internal data object FunctionTransferTwin : TransferTwin(
-    annotation = Remex.Annotation.FunctionTransfer.classId,
-    predicate = Remex.Annotation.FunctionTransfer.predicate,
-    parentPredicate = Remex.Annotation.FunctionTransfer.parentPredicate,
-    adapter = Remex.Adapter.TransferAdapter.classId,
-) {
-
-    override val isConstructible: Boolean get() = true
-
-    override val keepsHandles: Boolean get() = true
-
-    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> {
-        val create = createFunction(Remex.Adapter.Importer.classId, model, twin)
-        return listOf(create, descriptorFunction(twin)) + exportFunctions(model, twin)
-    }
-}
-
-internal data object ProgramTransferTwin : TransferTwin(
-    annotation = Remex.Annotation.ProgramTransfer.classId,
-    predicate = Remex.Annotation.ProgramTransfer.predicate,
-    parentPredicate = Remex.Annotation.ProgramTransfer.parentPredicate,
-    adapter = Remex.Client.Adapter.ReferenceTransferAdapter.classId,
-) {
-
-    override val isConstructible: Boolean get() = true
-
-    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
-        listOf(createFunction(Remex.Client.Adapter.ReferenceImporter.classId, model, twin)) +
-                exportFunctions(model, twin)
-}
-
-///////////////////////////////////////////////////////////////////////////
-// Functions
-///////////////////////////////////////////////////////////////////////////
-
-// Importer<Model>.create(): Twin
-private fun createFunction(
-    importer: ClassId,
-    model: ConeClassLikeType,
-    twin: ConeClassLikeType
-) = TwinFunction(
-    name = Remex.Adapter.ImportAdapter.create.callableName,
-    receiver = importer.constructClassLikeType(arrayOf(model)),
-    returnType = twin
 )
 
-// DescriptorScope<Twin>.describe()
-private fun descriptorFunction(twin: ConeClassLikeType) = TwinFunction(
-    name = Remex.Adapter.Descriptor.describe.callableName,
-    receiver = Remex.Adapter.DescriptorScope.classId.constructClassLikeType(arrayOf(twin)),
+///////////////////////////////////////////////////////////////////////////
+// Codec
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * LeafReader.read(): Model, LeafWriter.write(value: Model) and Leaves.absent(), the codec of a
+ * model. A [sealed] one takes the null in its own leaf, so it overrides the nullable functions
+ * too.
+ */
+internal fun codecFunctions(model: ClassId, sealed: Boolean): List<TwinFunction> {
+    val names = Remex.Adapter.LeafCodec
+    val type = model.constructClassLikeType()
+
+    val functions = listOf(
+        readFunction(type, names.read),
+        writeFunction(type, names.write),
+        absentFunction(names.absent)
+    )
+
+    if (!sealed) {
+        return functions
+    }
+
+    val nullable = model.constructClassLikeType(isMarkedNullable = true)
+
+    return functions + listOf(
+        readFunction(nullable, names.readNullable),
+        writeFunction(nullable, names.writeNullable),
+        absentFunction(names.absentNullable)
+    )
+}
+
+/**
+ * LeafReader.read(): Model<T>, LeafWriter.write(value: Model<T>) and Leaves.absent(), the codec
+ * of the adapter of a generic model, which reads and writes its values through the adapters of
+ * its type arguments.
+ */
+internal fun genericCodecFunctions(model: ConeKotlinType): List<TwinFunction> = listOf(
+    readFunction(model, Remex.Adapter.LeafCodec.read),
+    writeFunction(model, Remex.Adapter.LeafCodec.write),
+    absentFunction(Remex.Adapter.LeafCodec.absent)
+)
+
+private fun readFunction(type: ConeKotlinType, name: Name) = TwinFunction(
+    name = name,
+    receiver = Remex.Adapter.leafReader.constructClassLikeType(),
+    returnType = type
+)
+
+private fun writeFunction(type: ConeKotlinType, name: Name) = TwinFunction(
+    name = name,
+    receiver = Remex.Adapter.leafWriter.constructClassLikeType(),
+    returnType = StandardClassIds.Unit.constructClassLikeType(),
+    parameters = mapOf(Remex.Adapter.LeafCodec.value to type)
+)
+
+private fun absentFunction(name: Name) = TwinFunction(
+    name = name,
+    receiver = Remex.Adapter.leaves.constructClassLikeType(),
     returnType = StandardClassIds.Unit.constructClassLikeType()
 )
 
-// Exporter<Twin>.describe(): Twin
-private fun describeFunction(twin: ConeClassLikeType) = TwinFunction(
-    name = Remex.Adapter.ExportDescriptor.describe.callableName,
-    receiver = Remex.Adapter.Exporter.classId.constructClassLikeType(arrayOf(twin)),
-    returnType = twin
-)
+///////////////////////////////////////////////////////////////////////////
+// Callbacks
+///////////////////////////////////////////////////////////////////////////
 
-// Exporter<Twin>.describe(): Twin and Converter.convert(export: Twin): Model
-private fun exportFunctions(model: ConeClassLikeType, twin: ConeClassLikeType) = listOf(
-    describeFunction(twin),
-    TwinFunction(
-        name = Remex.Adapter.ExportAdapter.convert.callableName,
-        receiver = Remex.Adapter.Converter.classId.constructClassLikeType(),
-        returnType = model,
-        parameters = mapOf(Remex.Adapter.ExportAdapter.export to twin)
-    )
-)
+// A value of a callback that the twin carries: a builtin, a model, or a value of a composite that
+// the client maps without a service, like an enum.
+private fun ConeKotlinType.crossesCallbacks(session: FirSession): Boolean {
+    val expanded = fullyExpandedType(session) as? ConeClassLikeType ?: return false
+    val classId = expanded.lookupTag.classId
+    val plain = expanded.typeArguments.isEmpty()
+
+    val mapped = plain && session.mapsInCallbacks(classId, session.compositeMapper(classId))
+    val known = classId in KotlinBuiltins || plain && session.isModel(classId) || mapped
+
+    return known && ModelTwin.field(expanded, session) is TwinField.Mapped
+}

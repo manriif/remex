@@ -5,15 +5,23 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirPropertyChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.ExpressionCheckers
+import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirEqualityOperatorCallChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirFunctionCallChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirPropertyAccessExpressionChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirStringConcatenationCallChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirThisReceiverExpressionChecker
+import org.jetbrains.kotlin.fir.analysis.checkers.expression.FirVariableAssignmentChecker
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import remex.compiler.fir.adapter.AdapterChecker
+import remex.compiler.fir.program.AdapterArgumentChecker
+import remex.compiler.fir.program.ExhaustiveWhenChecker
+import remex.compiler.fir.program.ExpressionAssignmentChecker
 import remex.compiler.fir.program.OuterScopeChecker
+import remex.compiler.fir.program.ProgramTypeChecker
 import remex.compiler.fir.program.ReevaluatedReferenceChecker
+import remex.compiler.fir.program.ReferenceEqualityChecker
+import remex.compiler.fir.program.ReferenceEqualsChecker
 import remex.compiler.fir.program.ReferenceTemplateChecker
 import remex.compiler.fir.program.ReferenceToStringChecker
 import remex.compiler.fir.program.SuspendingCallChecker
@@ -48,15 +56,25 @@ internal class RemexCheckersExtension(session: FirSession) :
     override val expressionCheckers: ExpressionCheckers = object : ExpressionCheckers() {
         override val functionCallCheckers: Set<FirFunctionCallChecker> = setOf(
             ReferenceToStringChecker,
+            ReferenceEqualsChecker,
             SuspendingCallChecker,
-            ValueKindChecker
+            ValueKindChecker,
+            ProgramTypeChecker,
+            AdapterArgumentChecker,
+            ExhaustiveWhenChecker
         )
 
         override val stringConcatenationCallCheckers: Set<FirStringConcatenationCallChecker> =
             setOf(ReferenceTemplateChecker)
 
+        override val equalityOperatorCallCheckers: Set<FirEqualityOperatorCallChecker> =
+            setOf(ReferenceEqualityChecker)
+
         override val thisReceiverExpressionCheckers: Set<FirThisReceiverExpressionChecker> =
             setOf(OuterScopeChecker)
+
+        override val variableAssignmentCheckers: Set<FirVariableAssignmentChecker> =
+            setOf(ExpressionAssignmentChecker)
 
         override val propertyAccessExpressionCheckers: Set<FirPropertyAccessExpressionChecker> =
             setOf(TaskCrossingChecker)

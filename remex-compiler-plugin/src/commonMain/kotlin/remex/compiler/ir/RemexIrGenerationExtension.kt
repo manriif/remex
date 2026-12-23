@@ -17,7 +17,15 @@ internal class RemexIrGenerationExtension(
             SourcePositionIrGenerator(pluginContext, generatedSources).generate(moduleFragment)
         }
 
-        val adapters = AdapterIrGenerator(pluginContext)
+        // Before the lazy arguments, so a value widened as an argument moves widened.
+        WideningIrGenerator(pluginContext).generate(moduleFragment)
+
+        // After the positions, which a moved argument keeps.
+        LazyArgumentIrGenerator(pluginContext).generate(moduleFragment)
+
+        // The caches join their objects last, once nothing walks the declarations anymore.
+        val caches = AdapterCaches(pluginContext)
+        val adapters = AdapterIrGenerator(pluginContext, caches)
 
         moduleFragment.acceptChildrenVoid(adapters)
         adapters.addCaches()
@@ -28,7 +36,8 @@ internal class RemexIrGenerationExtension(
 
         ClientServiceIrGenerator(pluginContext).generate(generated)
         ClientEnvironmentIrGenerator(pluginContext).generate(generated)
-        ServerServiceIrGenerator(pluginContext).generate(generated)
+        ServerServiceIrGenerator(pluginContext, caches).generate(generated)
         ServerEnvironmentIrGenerator(pluginContext).generate(generated)
+        caches.add()
     }
 }

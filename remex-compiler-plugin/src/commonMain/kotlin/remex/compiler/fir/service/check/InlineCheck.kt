@@ -5,7 +5,9 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import remex.compiler.fir.RemexErrors
 
-// An inline function takes and returns types with a reference in programs.
+/**
+ * An inline function takes and returns types with a reference in programs.
+ */
 internal object InlineCheck : ServiceCheck {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

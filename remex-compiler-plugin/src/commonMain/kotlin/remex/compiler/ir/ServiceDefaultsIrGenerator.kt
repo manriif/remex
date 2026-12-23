@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrGetValue
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetValueImpl
+import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.deepCopyWithSymbols
@@ -24,8 +25,10 @@ import org.jetbrains.kotlin.name.Name
 import remex.compiler.fir.service.ServiceDeclarationExtension
 import remex.compiler.fir.service.ServiceNames
 
-// Implements the Defaults object ServiceDeclarationExtension declares. Each function computes the
-// default of a parameter of the service body, its reads of earlier inputs reading its parameters.
+/**
+ * Implements the Defaults object ServiceDeclarationExtension declares. Each function computes the
+ * default of a parameter of the service body, its reads of earlier inputs reading its parameters.
+ */
 internal class ServiceDefaultsIrGenerator(private val pluginContext: IrPluginContext) {
 
     private val irBuiltIns = pluginContext.irBuiltIns
@@ -58,7 +61,7 @@ internal class ServiceDefaultsIrGenerator(private val pluginContext: IrPluginCon
         val service = defaults.parentAsClass.declaredService() ?: return
 
         service.functions.map { it.declared }.forEach { declared ->
-            declared.defaults.forEach { (name, function) ->
+            declared.defaults.forEach { [name, function] ->
                 function.buildBody(pluginContext) {
                     +irReturn(default(declared, name, function))
                 }
@@ -88,7 +91,7 @@ internal class ServiceDefaultsIrGenerator(private val pluginContext: IrPluginCon
         val parameter = declared.function.parameters.first { it.kind == Regular && it.name == name }
         val expression = parameter.defaultValue!!.expression.deepCopyWithSymbols(function)
 
-        return expression.transform(
+        val default = expression.transform(
             object : IrElementTransformerVoid() {
 
                 override fun visitGetValue(expression: IrGetValue): IrExpression {
@@ -98,6 +101,17 @@ internal class ServiceDefaultsIrGenerator(private val pluginContext: IrPluginCon
             },
             null
         )
+
+        // A type parameter of a generic function is the one of the default named alike, or Any?
+        // when its types do not hold it.
+        val own = function.typeParameters.associateBy { it.name }
+
+        val substitution = declared.function.typeParameters.associate { original ->
+            original.symbol to (own[original.name]?.defaultType ?: irBuiltIns.anyNType)
+        }
+
+        default.substituteTypes(substitution)
+        return default
     }
 
     private val IrClass.isDefaults: Boolean

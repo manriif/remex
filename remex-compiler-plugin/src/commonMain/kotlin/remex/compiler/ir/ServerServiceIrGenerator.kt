@@ -4,13 +4,14 @@ import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.builders.irBoolean
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
+import org.jetbrains.kotlin.ir.builders.irBoolean
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetObject
+import org.jetbrains.kotlin.ir.builders.irInt
 import org.jetbrains.kotlin.ir.builders.irLong
 import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irReturn
@@ -46,8 +47,8 @@ import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
-import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.getAnnotation
+import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.isSubtypeOf
 import org.jetbrains.kotlin.ir.util.overrides
 import org.jetbrains.kotlin.ir.util.parentAsClass
@@ -65,15 +66,20 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import remex.compiler.Kotlinx
 import remex.compiler.Remex
-import remex.compiler.Remex.Server.Service.ServerServiceFactory
-import remex.compiler.Remex.Server.Service.ServerServiceRegistrars
+import remex.compiler.Remex.Server.Service.ServerEntryRegistrars
+import remex.compiler.Remex.Server.Service.ServerServiceDefinition
 import remex.compiler.fir.service.ServerServiceDeclarationExtension
 import remex.compiler.fir.service.ServerServiceNames
 import remex.compiler.fir.service.ServiceNames
 
-// Implements what ServerServiceDeclarationExtension declares.
-// The companion install registers each function and fault of the instance.
-internal class ServerServiceIrGenerator(private val pluginContext: IrPluginContext) {
+/**
+ * Implements what ServerServiceDeclarationExtension declares.
+ * The register function of the companion registers each function and fault of the instance.
+ */
+internal class ServerServiceIrGenerator(
+    private val pluginContext: IrPluginContext,
+    private val caches: AdapterCaches
+) {
 
     private val irBuiltIns = pluginContext.irBuiltIns
 
@@ -102,7 +108,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
     private fun function(function: IrSimpleFunction) {
         when {
-            function.parentAsClass.isCompanion -> install(function)
+            function.parentAsClass.isCompanion -> register(function)
             function.name == ServerServiceNames.asHandle -> asHandle(function)
         }
     }
@@ -159,14 +165,19 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // override fun install(registrars) {
-    //     registrars.functions.create(receiver, name, signature) { service, reader, writer -> ... }
-    //     registrars.faults.create(name, signature, leaves, deconstruct, write)
-    //     registrars.composites.create(key, { reader -> ... }, order)
+    // override fun register(registrars) {
+    //     registrars.functions.register(receiver, name, signature) { service, reader, writer ->
+    //         ...
+    //     }
+    //     registrars.faults.register(name, signature, leaves, deconstruct, write)
+    //     registrars.composites.register(key, { reader -> ... }, order)
+    //     registrars.cases.register(key, name, cases, names)
+    //     registrars.models.register(key, name, fields, names)
+    //     registrars.dependencies.register(id)
     // }
     // Each call gets the instance of the service its session bound.
-    private fun install(function: IrSimpleFunction) {
-        if (function.name != ServerServiceFactory.install) {
+    private fun register(function: IrSimpleFunction) {
+        if (function.name != ServerServiceDefinition.register) {
             return
         }
 
@@ -186,14 +197,13 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         )
 
         val types = AdapterTypes(
-            callReader = finder.type(Remex.Server.Adapter.callArgumentReader),
+            reader = finder.type(Remex.Adapter.leafReader),
+            writer = finder.type(Remex.Adapter.leafWriter),
             blockingCall = finder.findClass(Remex.Server.Function.blockingCall)!!.owner,
-            valueReader = finder.type(Remex.Server.Adapter.resourceArgumentReader),
-            functionWriter = finder.type(Remex.Server.Adapter.functionResultWriter),
             bindings = bindings
         )
 
-        val installation = Installation(
+        val registration = Registration(
             function = function,
             serverService = serverService,
             service = service,
@@ -204,44 +214,55 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         )
 
         function.buildBody(pluginContext) {
-            service.functions.forEach { +registerFunction(installation, it) }
-            service.faults.forEach { +registerFault(installation, it) }
-            service.composites.keys.forEach { +registerComposite(installation, it) }
+            service.functions.forEach { function ->
+                +registerFunction(registration, function)
+                registerAliases(registration, function).forEach { +it }
+            }
+            service.faults.forEach { +registerFault(registration, it) }
+            service.composites.keys.forEach { +registerComposite(registration, it) }
+            val layouts = service.layouts(finder)
+
+            layouts.cases.forEach { +registerCases(registrars, it, finder) }
+            layouts.models.forEach { +registerModel(registrars, it, finder) }
+            service.dependencies.forEach { +registerDependency(registrars, it) }
         }
+
+        // A mapper that a call builds from constants is built once, not at each call.
+        caches.cache(function)
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Functions
     ///////////////////////////////////////////////////////////////////////////
 
-    // registrars.functions.create(receiver, name, signature) { service, reader, writer -> ... }
+    // registrars.functions.register(receiver, name, signature) { service, reader, writer -> ... }
     private fun IrBuilderWithScope.registerFunction(
-        installation: Installation,
+        registration: Registration,
         serviceFunction: IrServiceFunction
-    ): IrExpression = with(installation) {
+    ): IrExpression = with(registration) {
         val called = serverService.called(serviceFunction, service, types, finder)
-        val functions = registrar(registrars, ServerServiceRegistrars.functions)
+        val functions = registrar(registrars, ServerEntryRegistrars.functions)
 
         // The overload whose call lambda is suspend exactly when the implementation is,
         // or collects the flow it returns. A blocking implementation runs through
-        // createBlocking, off the program thread.
+        // registerBlocking, off the program thread.
         val suspend = called.implementation.isSuspend || called.collect != null
         val blocking = serverService.blocking(called.implementation).takeUnless { suspend }
 
-        val create = functions.type.classOrFail.owner.functions.single {
+        val register = functions.type.classOrFail.owner.functions.single {
             val call = it.parameters.last().type.classifierOrNull
             val suspendCall = call == irBuiltIns.suspendFunctionN(3).symbol
 
             when {
-                blocking != null -> it.name == Remex.Server.createBlocking
-                else -> it.name == Remex.Server.create && suspendCall == suspend
+                blocking != null -> it.name == Remex.Server.registerBlocking
+                else -> it.name == Remex.Server.register && suspendCall == suspend
             }
         }
 
         val receiver = serviceFunction.receiver?.name?.asString()
         val name = serviceFunction.name.asString()
 
-        irCall(create.symbol).apply {
+        irCall(register.symbol).apply {
             arguments[0] = functions
             arguments[1] = receiver?.let { irString(it) } ?: irNull()
             arguments[2] = irString(name)
@@ -259,10 +280,37 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
+    // registrars.functions.alias(signature, alias, unknownInputs), the function as an older client
+    // knows it, for each count of its last inputs that have defaults.
+    private fun IrBuilderWithScope.registerAliases(
+        registration: Registration,
+        serviceFunction: IrServiceFunction
+    ): List<IrExpression> = with(registration) {
+        val declared = serviceFunction.declared
+        val receiver = serviceFunction.receiver
+        val name = serviceFunction.name
+        val signature = declared.signature(receiver, name, service, finder)
+
+        (1..declared.trailingDefaults).map { unknown ->
+            val functions = registrar(registrars, ServerEntryRegistrars.functions)
+            val owner = functions.type.classOrFail.owner
+            val alias = owner.functions.single { it.name == Remex.Server.alias }
+            val known = declared.signature(receiver, name, service, finder, unknownInputs = unknown)
+
+            irCall(alias.symbol).apply {
+                arguments[0] = functions
+                arguments[1] = irLong(signature)
+                arguments[2] = irLong(known)
+                arguments[3] = irInt(unknown)
+            }
+        }
+    }
+
     // How the server calls a function: the implementation, its inputs by name and wire type read
     // in order, their defaults, the lambdas read after them, and the wire type of its output, null
     // for Unit. A flow function reads its collector last, and collects the flow its
-    // implementation returns into it.
+    // implementation returns into it. The wire types of a generic function hold its type
+    // parameters, which read by the shapes of their arguments.
     private class CalledFunction(
         val implementation: IrSimpleFunction,
         val inputs: List<Pair<Name, IrType>>,
@@ -270,7 +318,8 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val lambdas: List<IrType>,
         val output: IrType?,
         val collect: IrSimpleFunction?,
-        val signature: Long
+        val signature: Long,
+        val typeParameters: List<IrTypeParameterSymbol>
     )
 
     // A function of the service body is implemented as declared, its markers bound on top.
@@ -281,18 +330,15 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         finder: DeclarationFinder
     ): CalledFunction {
         val declared = function.declared
+        val typeParameters = declared.function.typeParameters.map { it.symbol }
 
-        // A type parameter of a generic function is Any, the server holding its values as they
-        // came, never knowing their type.
-        val generics = declared.function.typeParameters.associate { parameter ->
-            parameter.symbol to irBuiltIns.anyType
-        }
+        // The implementation holds a value of a type parameter of a generic function as Any,
+        // never knowing its type.
+        val generics = typeParameters.associateWith { irBuiltIns.anyType }
 
         fun IrType.held(): IrType = if (generics.isEmpty()) this else substitute(generics)
 
-        val inputs = declared.wireInputs(service, finder).map { (name, type) ->
-            name to type.held()
-        }
+        val inputs = declared.wireInputs(service, finder)
 
         val flow = finder.findClass(Kotlinx.Coroutines.Flow.flow)!!.owner
         val collect = flow.functions.single { it.name == Kotlinx.Coroutines.Flow.collect }
@@ -300,8 +346,8 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
         // The collector is not passed, the implementation returns the flow instead.
         val passed = if (collect != null) inputs.dropLast(1) else inputs
-        val unwrapped = passed.map { types.unwrapped(it.second) }
-        val lambdas = declared.wireLambdas(service, finder).map { it.held() }
+        val unwrapped = passed.map { types.unwrapped(it.second.held()) }
+        val lambdas = declared.wireLambdas(service, finder)
 
         // An object receiver is not read, the call passes the object.
         val receiver = function.objectReceiver?.defaultType
@@ -309,7 +355,11 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
         val implementation = implementation(
             name = function.name,
-            types = listOfNotNull(receiver) + unwrapped + lambdas,
+            types = buildList {
+                addAll(listOfNotNull(receiver))
+                addAll(unwrapped)
+                lambdas.mapTo(this) { it.held() }
+            },
             property = declared.property && !receives,
             setter = declared.setter
         )
@@ -319,9 +369,10 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             inputs = inputs,
             defaults = declared.defaults,
             lambdas = lambdas,
-            output = declared.wireOutput(service, finder)?.held(),
+            output = declared.wireOutput(service, finder),
             collect = collect,
-            signature = declared.signature(function.receiver, function.name, service, finder)
+            signature = declared.signature(function.receiver, function.name, service, finder),
+            typeParameters = typeParameters
         )
     }
 
@@ -341,47 +392,60 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         codec: ServerCodec
     ): IrExpression {
         val service = ServerServiceNames.service to serverService.defaultType
-        val reader = ServerServiceNames.reader to adapterTypes.callReader
-        val writer = ServerServiceNames.writer to adapterTypes.functionWriter
+        val reader = ServerServiceNames.reader to adapterTypes.reader
+        val writer = ServerServiceNames.writer to adapterTypes.writer
         val blockingCall = ServerServiceNames.blocking to adapterTypes.blockingCall.defaultType
         val optional = blockingCall.takeIf { blocking != null }
         val parameters = listOfNotNull(service, reader, writer, optional)
         val unit = irBuiltIns.unitType
+        val suspends = suspend || blocking != null
 
-        return irLambda(pluginContext, parent, parameters, unit, suspend || blocking != null) {
-            val (instance, arguments, results) = it
+        val lambda = irLambda(pluginContext, parent, parameters, unit, suspends) {
+            val [instance, arguments, results] = it
             val blockingParameter = it.getOrNull(3)
 
-            // The function takes the resources of the handles its inputs hold at their top.
-            val inputs = with(codec) {
-                declaredArguments(called.inputs, called.defaults, arguments)
+            // The shape of each type argument of a generic function comes before its inputs.
+            val shapes = called.typeParameters.associateWith { parameter ->
+                val name = "${parameter.owner.name}Shape"
+                irTemporary(with(codec) { readShape(arguments) }, name)
             }
 
-            val lambdas = called.lambdas.map { type ->
-                irGet(irTemporary(with(codec) { readLambda(type, arguments) }))
-            }
-
-            val collector = inputs.lastOrNull()?.takeIf { called.collect != null }
-            val values = (if (collector != null) inputs.dropLast(1) else inputs) + lambdas
-
-            val call = implementationCall(called.implementation, instance, receiver, values)
-
-            val returned = if (blockingParameter != null && blocking != null) {
-                run(adapterTypes.blockingCall, blockingParameter, blocking.interruptible, call)
-            } else {
-                call
-            }
-
-            when {
-                collector != null -> +irCall(called.collect!!.symbol).apply {
-                    this.arguments[0] = returned
-                    this.arguments[1] = collector
+            codec.withShapes(shapes) {
+                // The function takes the resources of the handles its inputs hold at their top.
+                val inputs = with(codec) {
+                    val collects = called.collect != null
+                    declaredArguments(called.inputs, called.defaults, collects, arguments)
                 }
 
-                called.output == null -> +returned
-                else -> +with(codec) { writeReturned(returned, called.output, results) }
+                val lambdas = called.lambdas.map { type ->
+                    irGet(irTemporary(with(codec) { readLambda(type, arguments) }))
+                }
+
+                val collector = inputs.lastOrNull()?.takeIf { called.collect != null }
+                val values = (if (collector != null) inputs.dropLast(1) else inputs) + lambdas
+
+                val call = implementationCall(called.implementation, instance, receiver, values)
+
+                val returned = if (blockingParameter != null && blocking != null) {
+                    run(adapterTypes.blockingCall, blockingParameter, blocking.interruptible, call)
+                } else {
+                    call
+                }
+
+                when {
+                    collector != null -> +irCall(called.collect!!.symbol).apply {
+                        this.arguments[0] = returned
+                        this.arguments[1] = collector
+                    }
+
+                    called.output == null -> +returned
+                    else -> +with(codec) { writeReturned(returned, called.output, results) }
+                }
             }
         }
+
+        // The code holds the values of the type parameters as Any.
+        return lambda.apply { with(codec) { erase(called.typeParameters) } }
     }
 
     // service.name(values...), with Any? for each type parameter of a generic implementation.
@@ -488,44 +552,42 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         types: List<IrType>,
         property: Boolean,
         setter: Boolean
-    ): IrSimpleFunction = allFunctions(property, setter).firstOrNull { (named, candidate) ->
+    ): IrSimpleFunction = allFunctions(property, setter).firstOrNull { [named, candidate] ->
         val parameters = candidate.parameters.filter { it.kind == Regular }
         val extension = candidate.parameters.any { it.kind == ExtensionReceiver }
 
         named == name &&
                 !extension &&
                 parameters.size == types.size &&
-                parameters.zip(types).all { (parameter, type) -> parameter.type.sameAs(type) }
+                parameters.zip(types).all { [parameter, type] -> parameter.type.sameAs(type) }
     }?.second ?: error("${this.name} does not implement $name")
 
     ///////////////////////////////////////////////////////////////////////////
     // Faults
     ///////////////////////////////////////////////////////////////////////////
 
-    // registrars.faults.create(name, signature, leaves, deconstruct, write)
+    // registrars.faults.register(name, signature, leaves, deconstruct, write)
     private fun IrBuilderWithScope.registerFault(
-        installation: Installation,
+        registration: Registration,
         fault: IrServiceFault
-    ): IrExpression = with(installation) {
+    ): IrExpression = with(registration) {
         val model = fault.model.defaultType
-        val faults = registrar(registrars, ServerServiceRegistrars.faults)
+        val faults = registrar(registrars, ServerEntryRegistrars.faults)
 
         // An abstract fault is never created or sent, so it is neither read nor matched.
         val name = if (fault.abstract) {
-            Remex.Server.createAbstract
+            Remex.Server.registerAbstract
         } else {
-            Remex.Server.create
+            Remex.Server.register
         }
 
-        val create = faults.type.classOrFail.owner.functions.single { it.name == name }
+        val register = faults.type.classOrFail.owner.functions.single { it.name == name }
 
-        irCall(create.symbol, irBuiltIns.unitType, 1).apply {
+        irCall(register.symbol, irBuiltIns.unitType, 1).apply {
             typeArguments[0] = model
             arguments[0] = faults
             arguments[1] = irString(fault.name.asString())
-            arguments[2] = irLong(
-                Signature(service.composites).fault(fault.name.asString(), fault.model)
-            )
+            arguments[2] = irLong(Signature(service).fault(fault.name.asString(), fault.model))
             arguments[3] = irKClass(pluginContext, fault.model)
             arguments[4] = fault.parent?.let { irKClass(pluginContext, it) } ?: irNull()
 
@@ -548,9 +610,9 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         codec: ServerCodec
     ): IrExpression {
         val model = fault.model.defaultType
-        val parameters = listOf(ServerServiceNames.reader to adapterTypes.valueReader)
+        val parameters = listOf(ServerServiceNames.reader to adapterTypes.reader)
 
-        return irLambda(pluginContext, parent, parameters, model, suspend = false) { (reader) ->
+        return irLambda(pluginContext, parent, parameters, model, suspend = false) { [reader] ->
             +irReturn(with(codec) { read(model, reader) })
         }
     }
@@ -574,7 +636,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             parameters = parameters,
             returnType = fault.model.defaultType.makeNullable(),
             suspend = false
-        ) { (instance, parameter) ->
+        ) { [instance, parameter] ->
             val matched = irCall(matcher.symbol).apply {
                 arguments[0] = irGet(instance)
                 arguments[1] = irGet(parameter)
@@ -604,7 +666,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             parameters = parameters,
             returnType = irBuiltIns.throwableType,
             suspend = false
-        ) { (instance, model, cause) ->
+        ) { [instance, model, cause] ->
             val rebuilt = irCall(reconstruction.symbol).apply {
                 arguments[0] = irGet(instance)
                 arguments[1] = irGet(model)
@@ -626,11 +688,11 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
         val parameters = listOf(
             ServerServiceNames.model to model,
-            ServerServiceNames.writer to adapterTypes.functionWriter
+            ServerServiceNames.writer to adapterTypes.writer
         )
 
         return irLambda(pluginContext, parent, parameters, irBuiltIns.unitType, suspend = false) {
-            val (value, results) = it
+            val [value, results] = it
             +with(codec) { write(irGet(value), model, results) }
         }
     }
@@ -639,18 +701,18 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     // Composites
     ///////////////////////////////////////////////////////////////////////////
 
-    // registrars.composites.create(key, { reader -> ... }, order)
+    // registrars.composites.register(key, { reader -> ... }, order)
     private fun IrBuilderWithScope.registerComposite(
-        installation: Installation,
+        registration: Registration,
         type: IrClass
-    ): IrExpression = with(installation) {
-        val composites = registrar(registrars, ServerServiceRegistrars.composites)
+    ): IrExpression = with(registration) {
+        val composites = registrar(registrars, ServerEntryRegistrars.composites)
         val owner = composites.type.classOrFail.owner
-        val create = owner.functions.single { it.name == Remex.Server.create }
+        val register = owner.functions.single { it.name == Remex.Server.register }
 
-        irCall(create.symbol).apply {
+        irCall(register.symbol).apply {
             arguments[0] = composites
-            arguments[1] = irLong(Signature(service.composites).composite(type))
+            arguments[1] = irLong(Signature(service).composite(type))
             arguments[2] = text(function, type, types, codec)
             arguments[3] = order(function, type, types, codec, finder)
         }
@@ -664,7 +726,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         adapterTypes: AdapterTypes,
         codec: ServerCodec
     ): IrExpression {
-        val parameters = listOf(ServerServiceNames.reader to adapterTypes.valueReader)
+        val parameters = listOf(ServerServiceNames.reader to adapterTypes.reader)
         val string = irBuiltIns.stringType
 
         // A class without a toString of its own inherits the one of Any.
@@ -673,7 +735,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                     function.parameters.none { it.kind == Regular }
         }
 
-        return irLambda(pluginContext, parent, parameters, string, suspend = false) { (reader) ->
+        return irLambda(pluginContext, parent, parameters, string, suspend = false) { [reader] ->
             val text = irCall(toString.symbol).apply {
                 arguments[0] = with(codec) { read(type.defaultType, reader) }
             }
@@ -699,9 +761,9 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             return irNull()
         }
 
-        val parameters = listOf(ServerServiceNames.reader to adapterTypes.valueReader)
+        val parameters = listOf(ServerServiceNames.reader to adapterTypes.reader)
 
-        val read = irLambda(pluginContext, parent, parameters, value, suspend = false) { (reader) ->
+        val read = irLambda(pluginContext, parent, parameters, value, suspend = false) { [reader] ->
             +irReturn(with(codec) { read(value, reader) })
         }
 
@@ -722,11 +784,73 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Cases
+    ///////////////////////////////////////////////////////////////////////////
+
+    // registrars.cases.register(key, Type::class, name, listOf(keys), listOf(names)), the cases
+    // of an enum or a sealed hierarchy in the order of their positions, which the handshake
+    // matches with those of the client.
+    private fun IrBuilderWithScope.registerCases(
+        registrars: IrValueParameter,
+        cases: IrLayout,
+        finder: DeclarationFinder
+    ): IrExpression = registerLayout(registrars, ServerEntryRegistrars.cases, cases, finder)
+
+    // registrars.models.register(key, Model::class, name, listOf(keys), listOf(names)), the fields
+    // of a model in the order of its primary constructor, which the handshake matches with those
+    // of the client.
+    private fun IrBuilderWithScope.registerModel(
+        registrars: IrValueParameter,
+        model: IrLayout,
+        finder: DeclarationFinder
+    ): IrExpression = registerLayout(registrars, ServerEntryRegistrars.models, model, finder)
+
+    // registrars.dependencies.register(id), a service that this one lists in its dependencies,
+    // whose faults the server then tries for the functions of this one too.
+    private fun IrBuilderWithScope.registerDependency(
+        registrars: IrValueParameter,
+        id: String
+    ): IrExpression {
+        val dependencies = registrar(registrars, ServerEntryRegistrars.dependencies)
+        val owner = dependencies.type.classOrFail.owner
+        val register = owner.functions.single { it.name == Remex.Server.register }
+
+        return irCall(register.symbol).apply {
+            arguments[0] = dependencies
+            arguments[1] = irString(id)
+        }
+    }
+
+    // registrars.cases or registrars.models, given the key, the class that the generated code
+    // names the layout by, the name, the keys and the names.
+    private fun IrBuilderWithScope.registerLayout(
+        registrars: IrValueParameter,
+        property: Name,
+        layout: IrLayout,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val registrar = registrar(registrars, property)
+        val owner = registrar.type.classOrFail.owner
+        val register = owner.functions.single { it.name == Remex.Server.register }
+        val keys = layout.entries.map { irLong(it.key) }
+        val names = layout.entries.map { irString(it.name) }
+
+        return irCall(register.symbol).apply {
+            arguments[0] = registrar
+            arguments[1] = irLong(layout.key)
+            arguments[2] = irKClass(pluginContext, layout.type)
+            arguments[3] = irString(layout.name)
+            arguments[4] = irList(irBuiltIns.longType, keys, finder)
+            arguments[5] = irList(irBuiltIns.stringType, names, finder)
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
-    // The install function of a server service, and what its registrations are built from.
-    private class Installation(
+    // The register function of a server service, and what its registrations are built from.
+    private class Registration(
         val function: IrSimpleFunction,
         val serverService: IrClass,
         val service: IrService,
@@ -736,17 +860,16 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val types: AdapterTypes
     )
 
-    // A function call reads streams and resources too. A fault or a composite reads values only,
-    // sealed values and collections included, never resources, which would outlive the call.
     private class AdapterTypes(
-        val callReader: IrType,
+        val reader: IrType,
+        val writer: IrType,
         val blockingCall: IrClass,
-        val valueReader: IrType,
-        val functionWriter: IrType,
         val bindings: Map<IrClass, IrClass>
     ) {
 
-        // The server implementation takes the concrete types bound to the markers.
+        /**
+         * The server implementation takes the concrete types bound to the markers.
+         */
         fun unwrapped(type: IrType): IrType = type.serverType(bindings)
     }
 

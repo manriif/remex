@@ -45,21 +45,20 @@ import remex.compiler.KotlinBuiltins
 import remex.compiler.KotlinCollections
 import remex.compiler.Kotlinx
 import remex.compiler.Remex
+import remex.compiler.fir.Crossing
 import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.faultParent
 import remex.compiler.fir.flattens
 import remex.compiler.fir.heldTypes
 import remex.compiler.fir.isSealedCase
 import remex.compiler.fir.isSealedModel
+import remex.compiler.fir.reinstantiates
 import remex.compiler.fir.superClass
 
-// Reports the model fields that Twin cannot map, so generation never sees them.
+/**
+ * Reports the model fields that Twin cannot map, so generation never sees them.
+ */
 internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) {
-
-    private val transfers = mapOf(
-        FunctionTransferTwin to listOf(FunctionInputTwin, FunctionOutputTwin),
-        ProgramTransferTwin to listOf(ProgramInputTwin, ProgramOutputTwin)
-    )
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
@@ -76,9 +75,8 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val sealed = declaration.symbol.isSealedModel(session)
 
         // A generic model is adapted by an instance its type arguments build, from the adapter
-        // of each. It has a single twin, never imports a defaulted field, and its type
-        // parameters stand for any type.
-        if (declaration.unsupportedGeneric(twins, sealed, fault)) {
+        // of each. Its type parameters stand for any type.
+        if (declaration.unsupportedGeneric(sealed, fault)) {
             reportOnTwins(declaration, twins, RemexErrors.UNSUPPORTED_GENERIC_MODEL, session)
             return
         }
@@ -116,8 +114,8 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         twins: List<Twin>,
         session: FirSession
     ) {
-        // Twins sharing a name would generate the same nested class.
-        twins.groupBy { it.name }.values.filter { it.size > 1 }.forEach { (first, second) ->
+        // A model and a fault would generate the same nested class.
+        twins.groupBy { it.name }.values.filter { it.size > 1 }.forEach { [first, second] ->
             reporter.reportOn(
                 declaration.annotationSource(second, session),
                 RemexErrors.CONFLICTING_MODEL_ANNOTATIONS,
@@ -125,37 +123,9 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 second.annotation
             )
         }
-
-        // A transfer replaces the input and output of its kind.
-        transfers.forEach { (transfer, replaced) ->
-            val present = replaced.filter { it in twins }
-
-            if (transfer in twins) {
-                present.forEach { twin ->
-                    reporter.reportOn(
-                        declaration.annotationSource(twin, session),
-                        RemexErrors.CONFLICTING_MODEL_ANNOTATIONS,
-                        transfer.annotation,
-                        twin.annotation
-                    )
-                }
-            } else if (present.size == replaced.size) {
-                reporter.reportOn(
-                    declaration.annotationSource(present.last(), session),
-                    RemexErrors.TRANSFER_MODEL_EXPECTED,
-                    present.first().annotation,
-                    present.last().annotation,
-                    transfer.annotation
-                )
-            }
-        }
     }
 
-    private fun FirRegularClass.unsupportedGeneric(
-        twins: List<Twin>,
-        sealed: Boolean,
-        fault: Boolean
-    ): Boolean {
+    private fun FirRegularClass.unsupportedGeneric(sealed: Boolean, fault: Boolean): Boolean {
         if (typeParameters.isEmpty()) {
             return false
         }
@@ -164,7 +134,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             parameter.symbol.resolvedBounds.any { !it.coneType.isNullableAny }
         }
 
-        return twins.size > 1 || bounded || sealed || FunctionInputTwin in twins || fault
+        return bounded || sealed || fault
     }
 
     // A fault may be abstract, as a group of faults. An object is a model without fields.
@@ -201,6 +171,21 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         // the parent holds as a property. It is read back through it, so its type may be wider.
         val inherited = if (fault) declaration.symbol.inheritedProperties(session) else emptyMap()
         val passed = constructor?.passedToParent().orEmpty()
+
+        // Programs read each field through a capitalized property, which two fields may share.
+        constructor?.valueParameterSymbols.orEmpty()
+            .groupBy { Remex.Adapter.twinProperty(it.name) }
+            .forEach { [property, fields] ->
+                fields.drop(1).forEach { field ->
+                    reporter.reportOn(
+                        field.source,
+                        RemexErrors.CLASHING_FIELDS,
+                        fields.first().name,
+                        field.name,
+                        property
+                    )
+                }
+            }
 
         for (parameter in constructor?.valueParameterSymbols.orEmpty()) {
             val inheritedType = inherited[parameter.name]
@@ -240,27 +225,19 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val source = parameter.resolvedReturnTypeRef.source
 
         // A type parameter stands for itself, any type its uses give it.
-        val typeParameters = declaration.symbol.typeParameterSymbols
-            .associateWith { it.defaultType }
+        val itself = declaration.symbol.typeParameterSymbols.associateWith { it.defaultType }
+        val typeParameters = TypeParameters(twins = itself, types = itself)
 
         val fields = twins.map { it to it.field(type, session, typeParameters) }
 
-        val unsupported = fields.any { (_, field) ->
-            field == Unsupported
-        }
-
-        if (unsupported) {
+        // Nothing more is known of a type that no twin maps.
+        if (fields.any { [_, field] -> field == Unsupported }) {
             reporter.reportOn(source, RemexErrors.UNSUPPORTED_TYPE, type)
+            return
         }
 
-        fields.forEach { (twin, field) ->
+        fields.forEach { [_, field] ->
             when (field) {
-                Stream -> reporter.reportOn(
-                    source,
-                    RemexErrors.STREAM_IN_OUTPUT,
-                    twin.annotation
-                )
-
                 HotFlow -> reporter.reportOn(source, RemexErrors.HOT_FLOW)
 
                 is Case -> {
@@ -274,7 +251,8 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                     field.allowed.map { it.annotation }
                 )
 
-                is Mapped, Unsupported -> Unit
+                // The held types of a fault report its streams.
+                is Mapped, Unsupported, Stream -> Unit
             }
         }
 
@@ -288,7 +266,13 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             )
         }
 
-        checkHeldTypes(type, source, twins, fault, session)
+        // A generic model that holds itself with other type arguments is another model at each
+        // level, which its adapter does not follow.
+        if (type.reinstantiates(declaration.symbol, session)) {
+            reporter.reportOn(source, RemexErrors.OTHER_SELF_ARGUMENTS, declaration.symbol.classId)
+        }
+
+        checkHeldTypes(type, source, fault, session)
     }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -311,32 +295,10 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     private fun checkHeldTypes(
         type: ConeKotlinType,
         source: KtSourceElement?,
-        twins: List<Twin>,
         fault: Boolean,
         session: FirSession
     ) {
         val held = type.heldTypes(session)
-
-        // A server handle never leaves the server, nor do the models holding one.
-        if (held.any { it.classId == Remex.Handle.serverHandle }) {
-            twins.filter { !it.keepsHandles }.forEach { twin ->
-                reporter.reportOn(source, RemexErrors.HANDLE_LEAVES_SERVER, twin.annotation)
-            }
-        }
-
-        // Nor does a flow, which only inputs and program outputs hold. A flow field is reported
-        // with its type, the flow of a nested model here. A stream element is read from its
-        // stream, so the flows it holds are opened from it.
-        val nestedFlow = held.any { field ->
-            field.field && field.classId == Kotlinx.Coroutines.Flow.flow &&
-                    field.holders.none { it in Kotlinx.Coroutines.Flow.streams }
-        }
-
-        if (nestedFlow) {
-            twins.filter { !it.holdsFlows }.forEach { twin ->
-                reporter.reportOn(source, RemexErrors.STREAM_IN_OUTPUT, twin.annotation)
-            }
-        }
 
         // A flow element is read from the flow, it has nothing to emit into.
         val element = flowElement(type, session)
@@ -349,10 +311,18 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             reporter.reportOn(source, RemexErrors.COLLECTOR_IN_FLOW_ELEMENT, element.classId)
         }
 
+        if (!fault) {
+            return
+        }
+
         // A fault outlives the call raising it, so neither it nor its nested models hold a
         // resource.
-        if (fault && held.any { it.classId == Remex.Resource.handle }) {
+        if (held.any { it.classId == Remex.Handle.resourceHandle }) {
             reporter.reportOn(source, RemexErrors.RESOURCE_IN_FAULT)
+        }
+
+        Crossing.Data.refuses(held)?.let { refused ->
+            reporter.reportOn(source, RemexErrors.UNSUPPORTED_FAULT_FIELD, refused.text)
         }
     }
 
@@ -459,7 +429,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val mapping = resolvedDelegatedConstructorCall?.resolvedArgumentMapping
             ?: return emptyMap()
 
-        return mapping.entries.mapNotNull { (argument, parent) ->
+        return mapping.entries.mapNotNull { [argument, parent] ->
             val access = argument.unwrapArgument() as? FirPropertyAccessExpression
             val reference = access?.calleeReference as? FirResolvedNamedReference
             val parameter = reference?.resolvedSymbol as? FirValueParameterSymbol

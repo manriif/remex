@@ -18,9 +18,12 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrField
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrCall
+import org.jetbrains.kotlin.ir.expressions.IrClassReference
+import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrGetObjectValue
+import org.jetbrains.kotlin.ir.expressions.IrVararg
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
@@ -30,23 +33,31 @@ import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.dump
 import org.jetbrains.kotlin.ir.util.getAllSuperclasses
 import org.jetbrains.kotlin.ir.util.isObject
+import org.jetbrains.kotlin.ir.util.kotlinFqName
 import org.jetbrains.kotlin.ir.util.parentAsClass
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import remex.compiler.Remex
 
-// Keeps the adapters a generated function of an object builds from objects only, like
-// CompositeAdapter(mapper = InstantMapper, transfer = Companion), so each is built once instead of
-// at every call. A cache is filled at its first read, once every object it uses exists. The same
-// adapter keeps the same instance, which layouts recognize.
+/**
+ * Keeps the adapters and the mappers a generated function of an object builds from objects and
+ * constants only, like CompositeAdapter(mapper = InstantMapper, transfer = Companion) or
+ * EnumMapper(Level.entries), so each is built once instead of at every call. A cache is filled at
+ * its first read, once every object it uses exists.
+ */
 internal class AdapterCaches(private val pluginContext: IrPluginContext) {
 
     // The cache of each adapter, by its object and its expression.
     private val fields = mutableMapOf<Pair<IrClass, String>, IrField>()
 
-    // The fields join their objects once the traversal is done, since it walks their declarations.
-    fun add() = fields.values.forEach { field -> field.parentAsClass.declarations += field }
+    /**
+     * The fields join their objects once the traversal is done, since it walks their declarations.
+     */
+    fun add() = fields.values.forEach { it.parentAsClass.declarations += it }
 
-    // A generated function, whose body is built.
+    /**
+     * A generated function, whose body is built.
+     */
     fun cache(function: IrSimpleFunction) {
         val owner = function.parent as? IrClass ?: return
 
@@ -59,7 +70,7 @@ internal class AdapterCaches(private val pluginContext: IrPluginContext) {
         IrElementTransformerVoidWithContext() {
 
         override fun visitConstructorCall(expression: IrConstructorCall): IrExpression {
-            if (!expression.symbol.owner.parentAsClass.isAdapter || !expression.isConstant()) {
+            if (!expression.symbol.owner.parentAsClass.isCached || !expression.isConstant()) {
                 return super.visitConstructorCall(expression)
             }
 
@@ -70,7 +81,7 @@ internal class AdapterCaches(private val pluginContext: IrPluginContext) {
         }
 
         private fun field(type: IrType): IrField {
-            val count = fields.keys.count { (cached, _) -> cached == owner }
+            val count = fields.keys.count { [cached, _] -> cached == owner }
 
             val field = pluginContext.irFactory.buildField {
                 name = Name.identifier("adapterCache$count")
@@ -99,20 +110,30 @@ internal class AdapterCaches(private val pluginContext: IrPluginContext) {
             }
     }
 
-    private val IrClass.isAdapter: Boolean
-        get() = getAllSuperclasses().any { it.classId in Adapters }
+    private val IrClass.isCached: Boolean
+        get() = getAllSuperclasses().any { it.classId in Cached }
 
-    // Built from objects, without type parameters, so it is the same at every call.
+    // Built from objects and constants, without type parameters, so it is the same at every
+    // call: an object, a property of an object, the entries of an enum, or a list of those.
     private fun IrExpression.isConstant(): Boolean = when (this) {
-        is IrGetObjectValue -> true
+        is IrGetObjectValue, is IrConst, is IrClassReference -> true
+        is IrVararg -> elements.all { it is IrExpression && it.isConstant() }
 
         is IrConstructorCall -> {
             !type.hasTypeParameter() && arguments.all { it == null || it.isConstant() }
         }
 
         is IrCall -> {
-            symbol.owner.correspondingPropertySymbol != null &&
-                    arguments.singleOrNull() is IrGetObjectValue
+            val function = symbol.owner
+
+            when {
+                function.correspondingPropertySymbol == null -> {
+                    function.kotlinFqName == ListOf && arguments.all { it?.isConstant() == true }
+                }
+
+                arguments.isEmpty() -> function.name == Entries
+                else -> arguments.singleOrNull() is IrGetObjectValue
+            }
         }
 
         else -> false
@@ -123,8 +144,10 @@ internal class AdapterCaches(private val pluginContext: IrPluginContext) {
     )
 }
 
-private val Adapters = setOf(
-    Remex.Adapter.ImportAdapter.classId,
-    Remex.Adapter.ExportAdapter.classId,
-    Remex.Adapter.TransferAdapter.classId
+private val Cached = setOf(
+    Remex.Adapter.adapter,
+    Remex.Adapter.Mapper.classId
 )
+
+private val ListOf = FqName("kotlin.collections.listOf")
+private val Entries = Name.special("<get-entries>")

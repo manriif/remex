@@ -23,10 +23,12 @@ import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.service.ServiceFunction
 import remex.compiler.fir.service.implementedService
 
-// A callback of the client that is not suspend makes the server wait for the client on a thread
-// of its own. So the function taking one is implemented @Blocking, like Kotlin's runBlocking needs
-// a thread, and never by a server compiled for JS or Wasm, where nothing could wait. A client
-// calls it from any platform, the callback running on its side.
+/**
+ * A callback of the client that is not suspend makes the server wait for the client on a thread
+ * of its own. So the function taking one is implemented @Blocking, like Kotlin's runBlocking needs
+ * a thread, and never by a server compiled for JS or Wasm, where nothing could wait. A client
+ * calls it from any platform, the callback running on its side.
+ */
 internal object WaitingCallbackChecker : FirDeclarationChecker<FirRegularClass>(Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

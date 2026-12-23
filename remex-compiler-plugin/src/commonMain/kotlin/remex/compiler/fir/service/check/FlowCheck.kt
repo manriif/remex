@@ -10,17 +10,22 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import remex.compiler.Kotlinx
+import remex.compiler.Remex
+import remex.compiler.fir.Crossing
 import remex.compiler.fir.RemexErrors
-import remex.compiler.fir.adapter.FunctionOutputTwin
+import remex.compiler.fir.adapter.ModelTwin
 import remex.compiler.fir.adapter.TwinField
 import remex.compiler.fir.service.signatureFunctions
 
-// A flow function returns its flow, which runs when collected, so it does not suspend, like in
-// Kotlin. Its elements cross like the outputs of functions. An absent flow is an empty one, and
-// Remex flows are cold, so a hot one is never declared.
+/**
+ * A flow function returns its flow, which runs when collected, so it does not suspend, like in
+ * Kotlin. Its elements cross like the outputs of functions. An absent flow is an empty one, and
+ * Remex flows are cold, so a hot one is never declared.
+ */
 internal object FlowCheck : ServiceCheck {
 
     private val Hot = Kotlinx.Coroutines.Flow.hot.toList()
+    private val TypeParameter = Remex.Annotation.TypeParameter.classId
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(service: CheckedService) {
@@ -28,15 +33,17 @@ internal object FlowCheck : ServiceCheck {
 
         // The description takes the elements through a collector, its input ends with it.
         service.description.functions.filter { it.flow }.forEach { function ->
-            val collector = function.inputFields(session).lastOrNull()?.takeIf { field ->
+            val collector = function.inputFields.lastOrNull()?.takeIf { field ->
                 !field.isMarkedNullable && field.classId == Kotlinx.Coroutines.Flow.flowCollector
             }
 
             val element = collector?.typeArguments?.singleOrNull()?.type
                 ?.fullyExpandedType() as? ConeClassLikeType
 
-            val emitted = element != null &&
-                    FunctionOutputTwin.element(element, session) is TwinField.Mapped
+            // A value of a type parameter crosses like a value of its type argument.
+            val emitted = element != null && (element.classId == TypeParameter ||
+                    ModelTwin.element(element, session) is TwinField.Mapped &&
+                    Crossing.FunctionResult.refuses(element, session) == null)
 
             val problem = when {
                 function.kind != Regular && function.kind != Extension -> "must be a function"

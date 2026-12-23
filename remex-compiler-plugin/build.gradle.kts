@@ -32,16 +32,18 @@ local {
 }
 
 pluginDevKit {
-    pluginPackage = libs.plugins.remex.get().pluginId
-    componentRegistrar = "remex.compiler.RemexCompilerPluginRegistrar"
-    commandLineProcessor = "remex.compiler.RemexCommandLineProcessor"
+    pluginId = libs.plugins.remex.get().pluginId
+
+    val compilerPackage = "remex.compiler"
+    componentRegistrar = "${compilerPackage}.RemexCompilerPluginRegistrar"
+    commandLineProcessor = "${compilerPackage}.RemexCommandLineProcessor"
 
     // The tests live in remex-compiler-tests, next to the Remex libraries their sources use.
     generateTestsEnabled = false
 
-    // Kotlin 2.4 is the first that reads the Remex libraries.
-    cliVersions("2.4.0")
-    ideaVersions("262", includeRc = true, includeEap = true)
+    // From the oldest Kotlin that reads the Remex libraries. The Gradle plugin requires it too.
+    cliVersions(libs.versions.kotlin.min.get())
+    ideaVersions(libs.versions.idea.min.get(), includeRc = true, includeEap = true)
 }
 
 kotlin {

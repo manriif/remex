@@ -24,10 +24,12 @@ import remex.compiler.fir.service.ServiceFault
 import remex.compiler.fir.service.ServiceNames
 import remex.compiler.fir.service.serviceDescription
 
-// A client or server service implements both directions of every concrete fault, which the
-// Faults interface of its service declares, and Kotlin reports a missing one. Reconstructions
-// are checked wherever they are written, in a service or in an interface that implements the
-// Faults interface, like one shared by both sides.
+/**
+ * A client or server service implements both directions of every concrete fault, which the
+ * Faults interface of its service declares, and Kotlin reports a missing one. Reconstructions
+ * are checked wherever they are written, in a service or in an interface that implements the
+ * Faults interface, like one shared by both sides.
+ */
 internal object ServiceFaultsChecker :
     FirDeclarationChecker<FirRegularClass>(Common) {
 

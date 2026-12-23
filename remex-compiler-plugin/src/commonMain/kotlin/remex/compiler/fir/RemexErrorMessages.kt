@@ -51,9 +51,8 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
 
         map.put(
             RemexErrors.UNSUPPORTED_GENERIC_MODEL,
-            "{0} cannot annotate a generic class. A generic model has a single annotation, " +
-                    "neither @FunctionInput nor @Fault, is not sealed, and its type parameters " +
-                    "have no bounds.",
+            "{0} cannot annotate this generic class. A generic model is neither a @Fault nor " +
+                    "sealed, and its type parameters have no bounds.",
             ANNOTATION
         )
 
@@ -65,19 +64,20 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
-            RemexErrors.TRANSFER_MODEL_EXPECTED,
-            "{0} and {1} cannot annotate the same class. Use {2} instead.",
-            ANNOTATION,
-            ANNOTATION,
-            ANNOTATION
-        )
-
-        map.put(
             RemexErrors.NON_PROPERTY_PARAMETER,
             "Constructor parameter ''{0}'' of a {1} model must be a property. A fault parameter " +
                     "may instead be passed unchanged to the parent parameter of the same name.",
             NAME,
             ANNOTATION
+        )
+
+        map.put(
+            RemexErrors.CLASHING_FIELDS,
+            "Fields ''{0}'' and ''{1}'' are both read as ''{2}'' in programs, which capitalize " +
+                    "the fields of models. Rename one of them.",
+            NAME,
+            NAME,
+            NAME
         )
 
         map.put(
@@ -95,14 +95,6 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
-            RemexErrors.STREAM_IN_OUTPUT,
-            "{0} models cannot hold this stream. Only @ProgramOutput models hold flows, and no " +
-                    "output holds a FlowCollector. To return a model with a flow, write a " +
-                    "program whose @ProgramOutput model holds the flow of a flow function.",
-            ANNOTATION
-        )
-
-        map.put(
             RemexErrors.HOT_FLOW,
             "Remex flows are cold. Declare a Flow, then make it hot on the client with stateIn " +
                     "or shareIn."
@@ -112,12 +104,6 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
             RemexErrors.COLLECTOR_IN_FLOW_ELEMENT,
             "The elements of a flow or a collection cannot hold a FlowCollector, but ''{0}'' does.",
             CLASS
-        )
-
-        map.put(
-            RemexErrors.HANDLE_LEAVES_SERVER,
-            "{0} models cannot hold server handles, which never leave the server.",
-            ANNOTATION
         )
 
         map.put(
@@ -131,6 +117,13 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
             RemexErrors.RECURSIVE_MODEL_FIELD,
             "''{0}'' would hold itself without end, since a model travels as the values of all " +
                     "its fields. Hold it in a collection, or make it a case of a sealed model.",
+            CLASS
+        )
+
+        map.put(
+            RemexErrors.OTHER_SELF_ARGUMENTS,
+            "''{0}'' would hold itself with other type arguments, which makes another model at " +
+                    "each level. Hold it with its own type parameters, in their order.",
             CLASS
         )
 
@@ -165,6 +158,12 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
         map.put(
             RemexErrors.RESOURCE_IN_FAULT,
             "A fault outlives the call raising it, so it cannot hold a resource."
+        )
+
+        map.put(
+            RemexErrors.UNSUPPORTED_FAULT_FIELD,
+            "A fault crosses whole to the client, so it cannot hold {0}.",
+            STRING
         )
 
         map.put(
@@ -204,6 +203,14 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
             "''{0}'' has a type Remex cannot read, like a star projection, so the service " +
                     "would leave it out.",
             NAME
+        )
+
+        map.put(
+            RemexErrors.INHERITED_MEMBERS,
+            "The service would leave out the abstract members that it inherits from {0}, since " +
+                    "it offers those of its own body only. Declare them in its body, or list a " +
+                    "service in dependencies instead of extending it.",
+            CLASSES
         )
 
         map.put(
@@ -295,10 +302,10 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
 
         map.put(
             RemexErrors.UNSUPPORTED_INLINE_TYPE,
-            "Inline function ''{0}'' and its lambdas take and return Unit, builtins, " +
+            "Inline function ''{0}'' and its lambdas take and return Unit, builtins, models, " +
                     "composites, resources, handles, type parameters, and Kotlin collections, " +
-                    "maps, pairs, triples, flows and comparators of them. Only a builtin, a " +
-                    "type parameter or such a container may be nullable.",
+                    "maps, pairs, triples, flows and comparators of them. A generic model is " +
+                    "none, and a case of a sealed model is passed as its sealed class.",
             STRING
         )
 
@@ -312,6 +319,14 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
             RemexErrors.NESTED_STREAM_INPUT,
             "Function ''{0}'' takes a collection whose elements hold streams. A collection " +
                     "comes whole, so it cannot hold one.",
+            STRING
+        )
+
+        map.put(
+            RemexErrors.UNSUPPORTED_RESULT,
+            "Function ''{0}'' returns a value that holds {1}. {2}",
+            STRING,
+            STRING,
             STRING
         )
 
@@ -331,6 +346,12 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            RemexErrors.REFERENCE_EQUALITY,
+            "A reference has no Kotlin value while the program is built, so this compares the " +
+                    "references themselves. Use Equals, NotEquals or IsNull inside the program."
+        )
+
+        map.put(
             RemexErrors.REEVALUATED_REFERENCE,
             "''{0}'' is set with =, so it is read again at each use and follows the program " +
                     "variables and mutable collections it reads. Use by to read it once, or " +
@@ -342,6 +363,13 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
             RemexErrors.OUTER_SCOPE,
             "The scope of an outer block cannot be used inside a nested block, since it would " +
                     "write the outer block in the middle of this one. Use the scope of this block."
+        )
+
+        map.put(
+            RemexErrors.ASSIGNMENT_IN_EXPRESSION,
+            "A program value is set by a statement, which only a block writes. The branches of " +
+                    "a When hold expressions only, like those of Kotlin's when. Set the value " +
+                    "before the When, or inside a branch."
         )
 
         map.put(
@@ -364,9 +392,64 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            RemexErrors.INCOMPATIBLE_CASES,
+            "These values are different cases of {0}, and Kotlin gives them a type that none " +
+                    "of them is. Name the sealed class as their type, with the type argument " +
+                    "SealedReference<{0}>.",
+            STRING
+        )
+
+        map.put(
+            RemexErrors.INCOMPATIBLE_DEFERREDS,
+            "These values to come are of different types, and each is read as its own type " +
+                    "lays it out, so one place cannot hold them. Give their Async the same " +
+                    "type, like Async<SealedReference<Shape>> '{ }'."
+        )
+
+        map.put(
+            RemexErrors.NON_EXHAUSTIVE_WHEN,
+            "The When must cover every value of its subject, like Kotlin''s when. Add a branch " +
+                    "for {0}, or an Else.",
+            STRING
+        )
+
+        map.put(
+            RemexErrors.BRANCH_WITHOUT_BODY,
+            "This branch has no body, so the When does not take it. Give it one, or a guard " +
+                    "and a body with If."
+        )
+
+        map.put(
             RemexErrors.SHAPELESS_NULL,
             "Null has no type here, and no value gives it a shape. Use a typed null, like " +
                     "Null(Int)."
+        )
+
+        map.put(
+            RemexErrors.UNSUPPORTED_PROGRAM_INPUT,
+            "The input of a program cannot hold {0}. {1}",
+            STRING,
+            STRING
+        )
+
+        map.put(
+            RemexErrors.UNSUPPORTED_PROGRAM_OUTPUT,
+            "The output of a program cannot hold {0}. {1}",
+            STRING,
+            STRING
+        )
+
+        map.put(
+            RemexErrors.UNSUPPORTED_ELEMENT,
+            "A collection or a map cannot hold {0} as an element, a key or a value.",
+            STRING
+        )
+
+        map.put(
+            RemexErrors.UNSUPPORTED_TYPE_ARGUMENT,
+            "A value of a type parameter crosses as plain data, so its type argument cannot " +
+                    "hold {0}.",
+            STRING
         )
 
         map.put(
@@ -435,7 +518,8 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
         map.put(
             RemexErrors.INVALID_MAPPER,
             "The mapper of ''{0}'' must be an object implementing Mapper<{0}, Transfer>, where " +
-                    "Transfer is a builtin or a @FunctionTransfer model. ''{1}'' is not.",
+                    "Transfer is a builtin or a @Model of plain data, which holds no stream, " +
+                    "no callback and no server handle. ''{1}'' is not.",
             CLASS,
             CLASS
         )
@@ -508,6 +592,13 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
             "''{0}'' extends ''{1}'', so the type bound to it must extend the one bound to " +
                     "''{1}''.",
             CLASS,
+            CLASS
+        )
+
+        map.put(
+            RemexErrors.UNCLOSEABLE_BINDING,
+            "''{0}'' is bound to a resource, which the server closes. It must implement " +
+                    "AutoCloseable, or SuspendCloseable when its close suspends.",
             CLASS
         )
     }

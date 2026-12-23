@@ -31,9 +31,11 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
-// Annotation arguments are not resolved yet when supertypes are computed, so class literals
-// are resolved here through the type resolver the supertype phase provides. An annotation the
-// plugin does not register is not resolved yet either, so it is skipped, like @Blocking.
+/**
+ * Annotation arguments are not resolved yet when supertypes are computed, so class literals
+ * are resolved here through the type resolver the supertype phase provides. An annotation the
+ * plugin does not register is not resolved yet either, so it is skipped, like @Blocking.
+ */
 internal fun TypeResolveService.classLiterals(
     declaration: FirClassLikeDeclaration,
     annotation: ClassId,
@@ -42,7 +44,9 @@ internal fun TypeResolveService.classLiterals(
     .mapNotNull { classLiteral(it) }
     .toList()
 
-// The class literal of one argument, written by name or at its position.
+/**
+ * The class literal of one argument, written by name or at its position.
+ */
 internal fun TypeResolveService.classLiteral(
     declaration: FirClassLikeDeclaration,
     annotation: ClassId,
@@ -121,8 +125,10 @@ private fun FirExpression.qualifier(): List<Name>? {
 // Other files
 ///////////////////////////////////////////////////////////////////////////
 
-// A class literal read from a declaration of another file, which may not be resolved yet.
-// The imports of that file resolve it then, like the compiler would.
+/**
+ * A class literal read from a declaration of another file, which may not be resolved yet.
+ * The imports of that file resolve it then, like the compiler would.
+ */
 @OptIn(UnresolvedExpressionTypeAccess::class)
 internal fun FirExpression.classIdIn(file: FirFile?): ClassId? {
     val call = this as? FirGetClassCall ?: return null
@@ -139,14 +145,18 @@ internal fun FirExpression.classIdIn(file: FirFile?): ClassId? {
     return file?.let { names.resolveIn(it, it.moduleData.session) }
 }
 
-// The class a qualifier names. Read from its names, which every compiler version exposes, since
-// the IDE may bundle a compiler whose symbol accessor differs.
+/**
+ * The class a qualifier names. Read from its names, which every compiler version exposes, since
+ * the IDE may bundle a compiler whose symbol accessor differs.
+ */
 internal val FirResolvedQualifier.namedClassId: ClassId?
     get() = relativeClassFqName?.let { ClassId(packageFqName, it, isLocal = false) }
 
-// The first name is a classifier the file sees, or the start of a package.
-// The importing scopes go from the lowest priority to the highest, so an explicit import beats
-// a default one, like remex.stdlib.Error beats kotlin.Error.
+/**
+ * The first name is a classifier the file sees, or the start of a package.
+ * The importing scopes go from the lowest priority to the highest, so an explicit import beats
+ * a default one, like remex.stdlib.Error beats kotlin.Error.
+ */
 internal fun List<Name>.resolveIn(file: FirFile, session: FirSession): ClassId? {
     val scopes = createImportingScopes(file, session, ScopeSession()).asReversed()
     val classifier = scopes.firstNotNullOfOrNull { it.getSingleClassifier(first()) }
@@ -168,7 +178,9 @@ internal fun List<Name>.resolveIn(file: FirFile, session: FirSession): ClassId? 
     }
 }
 
-// The file declaring a class from source. In the IDE, a module of the project is source too.
-// So the file is looked up in the session of the module declaring the class.
+/**
+ * The file declaring a class from source. In the IDE, a module of the project is source too.
+ * So the file is looked up in the session of the module declaring the class.
+ */
 internal fun FirClassLikeSymbol<*>.declaringFile(): FirFile? =
     moduleData.session.firProvider.getFirClassifierContainerFileIfAny(classId)

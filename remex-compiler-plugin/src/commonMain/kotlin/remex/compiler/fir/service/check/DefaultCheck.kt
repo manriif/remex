@@ -32,10 +32,12 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import remex.compiler.Remex
 import remex.compiler.fir.RemexErrors
 
-// A default runs on the side leaving its parameter out: the client of a direct call, or the
-// server of a program. Neither holds the service, nor a resource or handle as declared. Functions
-// of the same receiver differing only by nullability would clash on the JVM. The members of the
-// markers declared in this module are checked too, their marker being their receiver.
+/**
+ * A default runs on the side leaving its parameter out: the client of a direct call, or the
+ * server of a program. Neither holds the service, nor a resource or handle as declared. Functions
+ * of the same receiver differing only by nullability would clash on the JVM. The members of the
+ * markers declared in this module are checked too, their marker being their receiver.
+ */
 internal object DefaultCheck : ServiceCheck {
 
     // A server function, with its receiver and the marker declaring it, if any.

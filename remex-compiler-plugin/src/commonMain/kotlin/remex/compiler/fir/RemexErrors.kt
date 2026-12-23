@@ -14,8 +14,10 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtElement
 
-// The diagnostics of the plugin. A service diagnostic about a function names the function, since
-// one declared in another file than the service is reported on the service annotation.
+/**
+ * The diagnostics of the plugin. A service diagnostic about a function names the function, since
+ * one declared in another file than the service is reported on the service annotation.
+ */
 internal object RemexErrors : KtDiagnosticsContainer() {
 
     ///////////////////////////////////////////////////////////////////////////
@@ -25,16 +27,15 @@ internal object RemexErrors : KtDiagnosticsContainer() {
     val INVALID_MODEL by error1<KtElement, ClassId>()
     val UNSUPPORTED_GENERIC_MODEL by error1<KtElement, ClassId>()
     val CONFLICTING_MODEL_ANNOTATIONS by error2<KtElement, ClassId, ClassId>()
-    val TRANSFER_MODEL_EXPECTED by error3<KtElement, ClassId, ClassId, ClassId>()
     val NON_PROPERTY_PARAMETER by error2<KtElement, Name, ClassId>()
+    val CLASHING_FIELDS by error3<KtElement, Name, Name, Name>()
     val UNSUPPORTED_TYPE by error1<KtElement, ConeKotlinType>()
     val MISSING_MODEL_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
-    val STREAM_IN_OUTPUT by error1<KtElement, ClassId>()
     val HOT_FLOW by error0<KtElement>()
     val COLLECTOR_IN_FLOW_ELEMENT by error1<KtElement, ClassId>()
-    val HANDLE_LEAVES_SERVER by error1<KtElement, ClassId>()
     val SEALED_CASE_FIELD by error1<KtElement, ClassId>()
     val RECURSIVE_MODEL_FIELD by error1<KtElement, ClassId>()
+    val OTHER_SELF_ARGUMENTS by error1<KtElement, ClassId>()
     val MISSING_CASE_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
     val SEALED_CASE_OF_MANY by error1<KtElement, List<ClassId>>()
 
@@ -51,6 +52,7 @@ internal object RemexErrors : KtDiagnosticsContainer() {
     )
 
     val RESOURCE_IN_FAULT by error0<KtElement>()
+    val UNSUPPORTED_FAULT_FIELD by error1<KtElement, String>()
     val NOT_A_FAULT by error1<KtElement, ClassId>()
     val DUPLICATE_FAULT_NAME by error1<KtElement, Name>()
     val FAULT_PARENT_NOT_LISTED by error2<KtElement, ClassId, ClassId>()
@@ -64,6 +66,11 @@ internal object RemexErrors : KtDiagnosticsContainer() {
     ///////////////////////////////////////////////////////////////////////////
 
     val UNREADABLE_SIGNATURE by error1<KtElement, Name>()
+
+    val INHERITED_MEMBERS by error1<KtElement, List<ClassId>>(
+        SourceElementPositioningStrategies.DECLARATION_NAME_ONLY
+    )
+
     val UNSUPPORTED_GENERIC_FUNCTION by error2<KtElement, Name, String>()
     val NULLABILITY_OVERLOAD by error1<KtElement, String>()
     val SERVER_SIGNATURE_CLASH by error1<KtElement, String>()
@@ -79,6 +86,7 @@ internal object RemexErrors : KtDiagnosticsContainer() {
     val UNSUPPORTED_INLINE_TYPE by error1<KtElement, String>()
     val STREAM_INPUT_NOT_SUSPEND by error1<KtElement, String>()
     val NESTED_STREAM_INPUT by error1<KtElement, String>()
+    val UNSUPPORTED_RESULT by error3<KtElement, String, String, String>()
     val UNDECLARED_COMPOSITE by error3<KtElement, String, ClassId, ClassId>()
     val UNDECLARED_RESOURCE by error2<KtElement, String, ClassId>()
     val UNDECLARED_HANDLE by error2<KtElement, String, ClassId>()
@@ -97,15 +105,25 @@ internal object RemexErrors : KtDiagnosticsContainer() {
     ///////////////////////////////////////////////////////////////////////////
 
     val REFERENCE_TO_STRING by error0<KtElement>()
+    val REFERENCE_EQUALITY by error0<KtElement>()
     val REEVALUATED_REFERENCE by warning1<KtElement, Name>(
         SourceElementPositioningStrategies.DECLARATION_NAME
     )
     val OUTER_SCOPE by error0<KtElement>()
+    val ASSIGNMENT_IN_EXPRESSION by error0<KtElement>()
     val LOOP_CONTROL_IN_TASK by error0<KtElement>()
     val FLOW_ELEMENT_IN_TASK by error0<KtElement>()
     val SUSPENDING_CALL_IN_LAMBDA by error1<KtElement, Name>()
     val INCOMPATIBLE_VALUES by error0<KtElement>()
+    val INCOMPATIBLE_CASES by error1<KtElement, String>()
+    val INCOMPATIBLE_DEFERREDS by error0<KtElement>()
+    val NON_EXHAUSTIVE_WHEN by error1<KtElement, String>()
+    val BRANCH_WITHOUT_BODY by error0<KtElement>()
     val SHAPELESS_NULL by error0<KtElement>()
+    val UNSUPPORTED_PROGRAM_INPUT by error2<KtElement, String, String>()
+    val UNSUPPORTED_PROGRAM_OUTPUT by error2<KtElement, String, String>()
+    val UNSUPPORTED_ELEMENT by error1<KtElement, String>()
+    val UNSUPPORTED_TYPE_ARGUMENT by error1<KtElement, String>()
 
     ///////////////////////////////////////////////////////////////////////////
     // Service annotations
@@ -126,11 +144,14 @@ internal object RemexErrors : KtDiagnosticsContainer() {
     val UNKNOWN_BINDING by error2<KtElement, MarkerKind, ClassId>()
     val DUPLICATE_BINDING by error2<KtElement, MarkerKind, ClassId>()
     val BINDING_INHERITANCE by error2<KtElement, ClassId, ClassId>()
+    val UNCLOSEABLE_BINDING by error1<KtElement, ClassId>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = RemexErrorMessages
 }
 
-// The markers a server service binds to the types it keeps.
+/**
+ * The markers a server service binds to the types it keeps.
+ */
 internal enum class MarkerKind(val description: String) {
     Resource("resource"),
     Handle("handle")

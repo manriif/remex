@@ -13,9 +13,11 @@ import org.jetbrains.kotlin.name.Name
 import remex.compiler.Remex
 import remex.compiler.fir.RemexErrors
 
-// A task runs apart from the loop around it, like the body of Launch or a server lambda. It cannot
-// jump out of the loop, and the loop moves on while it runs, so it cannot read the current element
-// of a flow either.
+/**
+ * A task runs apart from the loop around it, like the body of Launch or a server lambda. It cannot
+ * jump out of the loop, and the loop moves on while it runs, so it cannot read the current element
+ * of a flow either.
+ */
 internal object TaskCrossingChecker : FirPropertyAccessExpressionChecker(Common) {
 
     private val For = Name.identifier("For")

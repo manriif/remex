@@ -1,11 +1,11 @@
 package remex.compiler.ir
 
-import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.IrBlockBodyBuilder
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
@@ -29,17 +29,26 @@ import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind.ExtensionReceiver
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind.Regular
 import org.jetbrains.kotlin.ir.declarations.IrProperty
+import org.jetbrains.kotlin.ir.declarations.IrTypeParametersContainer
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
 import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
+import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
+import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.starProjectedType
+import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.types.typeWith
+import org.jetbrains.kotlin.ir.util.TypeRemapper
 import org.jetbrains.kotlin.ir.util.constructors
-import org.jetbrains.kotlin.ir.util.defaultType
+import org.jetbrains.kotlin.ir.util.isSubtypeOfClass
+import org.jetbrains.kotlin.ir.util.remapTypes
+import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
@@ -48,8 +57,10 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
 
-// An IR-only property. Generated code reads it through its getter.
-// Fields cannot be read from another file.
+/**
+ * An IR-only property. Generated code reads it through its getter.
+ * Fields cannot be read from another file.
+ */
 internal fun IrClass.addInternalProperty(
     pluginContext: IrPluginContext,
     name: Name,
@@ -67,8 +78,10 @@ internal fun IrClass.addInternalProperty(
     addDefaultGetter(this@addInternalProperty, pluginContext.irBuiltIns)
 }
 
-// The declarations that compiler plugins generated, in the order of the module. Each IR generator
-// of Remex keeps those of its key.
+/**
+ * The declarations that compiler plugins generated, in the order of the module. Each IR generator
+ * of Remex keeps those of its key.
+ */
 internal fun IrModuleFragment.generatedDeclarations(): List<IrDeclaration> = buildList {
     acceptVoid(object : IrVisitorVoid() {
 
@@ -85,7 +98,9 @@ internal fun IrModuleFragment.generatedDeclarations(): List<IrDeclaration> = bui
     })
 }
 
-// Gives the function the body the block builds.
+/**
+ * Gives the function the body the block builds.
+ */
 internal fun IrFunction.buildBody(
     pluginContext: IrPluginContext,
     block: IrBlockBodyBuilder.() -> Unit
@@ -93,13 +108,17 @@ internal fun IrFunction.buildBody(
     body = DeclarationIrBuilder(pluginContext, symbol).irBlockBody(body = block)
 }
 
-// Whether the FIR extension of this key declared it.
+/**
+ * Whether the FIR extension of this key declared it.
+ */
 internal fun IrDeclaration.isGeneratedBy(key: GeneratedDeclarationKey): Boolean {
     val origin = origin as? IrDeclarationOrigin.GeneratedByPlugin
     return origin?.pluginKey == key
 }
 
-// Ends the body of a generated constructor, after the delegating call.
+/**
+ * Ends the body of a generated constructor, after the delegating call.
+ */
 internal fun IrBuilderWithScope.irInstanceInitializerCall(owner: IrClass): IrExpression =
     IrInstanceInitializerCallImpl(
         startOffset = startOffset,
@@ -108,7 +127,9 @@ internal fun IrBuilderWithScope.irInstanceInitializerCall(owner: IrClass): IrExp
         type = context.irBuiltIns.unitType
     )
 
-// listOf(elements...)
+/**
+ * listOf(elements...)
+ */
 internal fun IrBuilderWithScope.irList(
     elementType: IrType,
     elements: List<IrExpression>,
@@ -126,7 +147,9 @@ internal fun IrBuilderWithScope.irList(
     }
 }
 
-// { parameters -> body }, a plain or suspend lambda.
+/**
+ * { parameters -> body }, a plain or suspend lambda.
+ */
 internal fun IrBuilderWithScope.irLambda(
     pluginContext: IrPluginContext,
     parent: IrDeclarationParent,
@@ -145,7 +168,7 @@ internal fun IrBuilderWithScope.irLambda(
 
     lambda.parent = parent
 
-    val values = parameters.map { (name, type) -> lambda.addValueParameter(name, type) }
+    val values = parameters.map { [name, type] -> lambda.addValueParameter(name, type) }
     lambda.buildBody(pluginContext) { body(values) }
 
     val types = parameters.map { it.second } + returnType
@@ -166,17 +189,21 @@ internal fun IrBuilderWithScope.irLambda(
     )
 }
 
-// Model::class
+/**
+ * Model::class, star projected for a generic class, whose type parameters no caller holds.
+ */
 internal fun IrBuilderWithScope.irKClass(pluginContext: IrPluginContext, irClass: IrClass) =
     IrClassReferenceImpl(
         startOffset = startOffset,
         endOffset = endOffset,
-        type = pluginContext.irBuiltIns.kClassClass.typeWith(irClass.defaultType),
+        type = pluginContext.irBuiltIns.kClassClass.typeWith(irClass.symbol.starProjectedType),
         symbol = irClass.symbol,
-        classType = irClass.defaultType
+        classType = irClass.symbol.starProjectedType
     )
 
-// list.toTypedArray(), an array of the element type.
+/**
+ * list.toTypedArray(), an array of the element type.
+ */
 internal fun IrBuilderWithScope.irTypedArray(
     list: IrExpression,
     element: IrType,
@@ -197,8 +224,10 @@ internal fun IrBuilderWithScope.irTypedArray(
     }
 }
 
-// receiver.name(), a kotlin.collections extension chosen by the class it extends, like
-// Collection<Int>.toIntArray() or IntArray.asList().
+/**
+ * receiver.name(), a kotlin.collections extension chosen by the class it extends, like
+ * Collection<Int>.toIntArray() or IntArray.asList().
+ */
 internal fun IrBuilderWithScope.irCollectionsCall(
     name: String,
     receiver: IrExpression,
@@ -216,7 +245,51 @@ internal fun IrBuilderWithScope.irCollectionsCall(
     return irCall(function, type).apply { arguments[0] = receiver }
 }
 
-// The constructor called without arguments, its parameters all defaulted.
+/**
+ * The constructor called without arguments, its parameters all defaulted.
+ */
 internal fun IrClass.defaultConstructor(): IrConstructor = constructors.first { constructor ->
     constructor.parameters.filter { it.kind == Regular }.all { it.defaultValue != null }
+}
+
+/**
+ * Replaces the type parameters of the [substitution] in every type of the element, like in code
+ * copied from a generic function into another.
+ */
+internal fun IrElement.substituteTypes(substitution: Map<IrTypeParameterSymbol, IrType>) {
+    if (substitution.isEmpty()) {
+        return
+    }
+
+    remapTypes(
+        object : TypeRemapper {
+
+            override fun enterScope(irTypeParametersContainer: IrTypeParametersContainer) = Unit
+
+            override fun remapType(type: IrType): IrType = type.substitute(substitution)
+
+            override fun leaveScope() = Unit
+        }
+    )
+}
+
+/**
+ * The type arguments that this type gives to the [target] class, through its supertypes. A star
+ * projection gives `Any?`.
+ */
+internal fun IrType.argumentsOf(target: IrClassSymbol, irBuiltIns: IrBuiltIns): List<IrType> {
+    val type = this as IrSimpleType
+    val owner = type.classOrNull!!
+    val arguments = type.arguments.map { it.typeOrNull ?: irBuiltIns.anyNType }
+
+    if (owner == target) {
+        return arguments
+    }
+
+    val substitution = owner.owner.typeParameters.map { it.symbol }.zip(arguments).toMap()
+
+    return owner.owner.superTypes
+        .first { it.isSubtypeOfClass(target) }
+        .substitute(substitution)
+        .argumentsOf(target, irBuiltIns)
 }

@@ -6,8 +6,8 @@ import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irGetObject
-import org.jetbrains.kotlin.ir.builders.irInt
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
+import org.jetbrains.kotlin.ir.builders.irInt
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
@@ -25,17 +25,23 @@ import org.jetbrains.kotlin.ir.util.primaryConstructor
 import remex.compiler.KotlinBuiltins
 import remex.compiler.Remex
 
-// The mapper object of a composite, and the adapter of its transfer.
+/**
+ * The mapper object of a composite, and the adapter of its transfer.
+ */
 internal class IrComposite(val mapper: IrExpression, val transfer: IrExpression)
 
-// The transfer of a mapper implementing Mapper<Type, Transfer>.
+/**
+ * The transfer of a mapper implementing Mapper<Type, Transfer>.
+ */
 internal val IrClass.mapperTransfer: IrClass
     get() = superTypes
         .single { it.classOrNull?.owner?.classId == Remex.Adapter.Mapper.classId }
         .let { (it as IrSimpleType).arguments[1].typeOrFail.classOrFail.owner }
 
-// The type of a mapper implementing Mapper<Type, Transfer>.
-private val IrClass.mapperValue: IrClass?
+/**
+ * The type of a mapper implementing Mapper<Type, Transfer>.
+ */
+internal val IrClass.mapperValue: IrClass?
     get() = superTypes
         .single { it.classOrNull?.owner?.classId == Remex.Adapter.Mapper.classId }
         .let { (it as IrSimpleType).arguments[0].typeOrFail.classOrNull?.owner }
@@ -57,8 +63,10 @@ private fun IrType.mapped(mapper: IrClass): IrClass {
     return if (sealed) owner.sealedObjectRoot() else owner
 }
 
-// The mapper of a declared composite, or the one of its closest declared supertype, like the
-// plugin's ancestorMapper.
+/**
+ * The mapper of a declared composite, or the one of its closest declared supertype, like the
+ * plugin's ancestorMapper.
+ */
 internal fun Map<IrClass, IrClass>.declaredMapper(type: IrClass): IrClass? {
     this[type]?.let { return it }
 
@@ -85,8 +93,10 @@ internal fun Map<IrClass, IrClass>.declaredMapper(type: IrClass): IrClass? {
 private fun IrClass.directSupertypes(): List<IrClass> =
     superTypes.mapNotNull { it.classOrNull?.owner }
 
-// The mapper of a composite, the one of its closest declared supertype, or the automatic mapper
-// of an enum or of a sealed hierarchy of objects no composite maps.
+/**
+ * The mapper of a composite, the one of its closest declared supertype, or the automatic mapper
+ * of an enum or of a sealed hierarchy of objects no composite maps.
+ */
 internal fun Map<IrClass, IrClass>.mapperOf(type: IrClass, finder: DeclarationFinder): IrClass? {
     declaredMapper(type)?.let { return it }
 
@@ -99,18 +109,26 @@ internal fun Map<IrClass, IrClass>.mapperOf(type: IrClass, finder: DeclarationFi
     return finder.findClass(automatic)?.owner
 }
 
-private val IrClass.isAutomaticMapper: Boolean
+/**
+ * Whether the mapper is the automatic one of an enum or of a sealed hierarchy of objects, which
+ * crosses the position of a case.
+ */
+internal val IrClass.isAutomaticMapper: Boolean
     get() = classId == Remex.Adapter.EnumMapper.classId ||
             classId == Remex.Adapter.SealedObjectMapper.classId
 
-// The type of a mapper, which is generic for an enum or a sealed hierarchy of objects, like
-// EnumMapper<Status> or SealedObjectMapper<Root>.
+/**
+ * The type of a mapper, which is generic for an enum or a sealed hierarchy of objects, like
+ * EnumMapper<Status> or SealedObjectMapper<Root>.
+ */
 internal fun IrClass.mapperType(type: IrType): IrType =
     if (isAutomaticMapper) typeWith(type.mapped(this).defaultType) else defaultType
 
-// The mapper object, EnumMapper(Type.entries) for an enum, or SealedObjectMapper(objects, sizes)
-// for a sealed hierarchy of objects. A subtype goes through a SubtypeMapper of its composite or
-// of its root.
+/**
+ * The mapper object, EnumMapper(Type.entries) for an enum, or SealedObjectMapper(objects, sizes)
+ * for a sealed hierarchy of objects. A subtype goes through a SubtypeMapper of its composite or
+ * of its root.
+ */
 internal fun IrBuilderWithScope.irMapper(
     mapper: IrClass,
     type: IrType,
@@ -165,12 +183,16 @@ private fun IrBuilderWithScope.irSubtypeMapper(
     }
 }
 
-// The class whose map and unmap the mapper of a composite calls: SubtypeMapper for a subtype.
+/**
+ * The class whose map and unmap the mapper of a composite calls: SubtypeMapper for a subtype.
+ */
 internal fun IrClass.mapperClass(type: IrType, finder: DeclarationFinder): IrClass =
     if (mapsSupertypeOf(type)) finder.findClass(Remex.Adapter.SubtypeMapper.classId)!!.owner
     else this
 
-// A builtin transfer is adapted by BuiltinAdapters, a model transfer by its companion.
+/**
+ * A builtin transfer is adapted by BuiltinAdapters, a model transfer by its companion.
+ */
 internal fun IrBuilderWithScope.irComposite(
     type: IrType,
     mapper: IrClass,
@@ -179,11 +201,7 @@ internal fun IrBuilderWithScope.irComposite(
     val transfer = mapper.mapperTransfer
 
     val adapter = if (transfer.classId in KotlinBuiltins) {
-        val adapters = finder.findClass(Remex.Reference.BuiltinAdapters.classId)!!.owner
-
-        irCall(adapters.getPropertyGetter(transfer.name.asString())!!).apply {
-            arguments[0] = irGetObjectValue(adapters.defaultType, adapters.symbol)
-        }
+        irBuiltinAdapter(transfer.name.asString(), finder)
     } else {
         val companion = transfer.companionObject()!!
         irGetObjectValue(companion.defaultType, companion.symbol)
@@ -192,21 +210,23 @@ internal fun IrBuilderWithScope.irComposite(
     return IrComposite(irMapper(mapper, type, finder), adapter)
 }
 
-// CompositeAdapter<Type, Mapper, Transfer, Reference>(Mapper, transfer adapter)
-// The reference is a builtin one, or the twin of a transfer model.
+/**
+ * CompositeAdapter<Type, Mapper, Transfer, Reference>(Mapper, transfer adapter)
+ * The reference is a builtin one, or the twin of a model.
+ */
 internal fun IrBuilderWithScope.irCompositeAdapter(
     type: IrType,
     mapper: IrClass,
     finder: DeclarationFinder
 ): IrExpression {
-    val adapter = finder.findClass(Remex.Reference.CompositeAdapter.classId)!!.owner
+    val adapter = finder.findClass(Remex.Adapter.CompositeAdapter.classId)!!.owner
     val transfer = mapper.mapperTransfer
     val builtin = KotlinBuiltins.indexOf(transfer.classId)
 
     val reference = if (builtin >= 0) {
         finder.findClass(Remex.Reference.builtins[builtin])!!.owner
     } else {
-        val twin = transfer.classId!!.createNestedClassId(Remex.Adapter.transferName)
+        val twin = transfer.classId!!.createNestedClassId(Remex.Adapter.referenceName)
         finder.findClass(twin)!!.owner
     }
 

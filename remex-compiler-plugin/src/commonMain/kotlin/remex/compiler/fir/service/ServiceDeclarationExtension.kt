@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
 import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotationArgumentMapping
@@ -17,29 +18,34 @@ import org.jetbrains.kotlin.fir.plugin.createDefaultPrivateConstructor
 import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
+import org.jetbrains.kotlin.fir.types.typeContext
+import org.jetbrains.kotlin.fir.types.withNullability
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.text
 import org.jetbrains.kotlin.types.ConstantValueKind
 import remex.compiler.Remex.Annotation.KDoc
 import remex.compiler.Remex.Annotation.Service
 import remex.compiler.fir.isGeneratedBy
 
-// Declares the Faults interface of every service, which client and server services implement.
-// For each concrete fault, a matcher turns a throwable into its model and a reconstruction turns
-// its model back into a throwable. The server matches the failures of its functions and rebuilds
-// those of the streams its functions read. The client rebuilds the faults it receives and matches
-// the failures of its streams. Both are abstract, so a shared interface may write them once.
-// The internal Documentation interface keeps the KDoc of the members in the compiled service,
-// for the client API another module writes.
+/**
+ * Declares the Faults interface of every service, which client and server services implement.
+ * For each concrete fault, a matcher turns a throwable into its model and a reconstruction turns
+ * its model back into a throwable. The server matches the failures of its functions and rebuilds
+ * those of the streams its functions read. The client rebuilds the faults it receives and matches
+ * the failures of its streams. Both are abstract, so a shared interface may write them once.
+ * The internal Documentation interface keeps the KDoc of the members in the compiled service,
+ * for the client API another module writes.
+ */
 internal class ServiceDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
@@ -47,10 +53,9 @@ internal class ServiceDeclarationExtension(session: FirSession) :
         register(Service.predicate)
     }
 
-    // Faults and Documentation are declared even without concrete faults or KDoc, which cannot be
-    // read this early.
-    // Defaults is declared when a function of the service body has a defaulted parameter, read
-    // as written.
+    // Faults, Defaults and Documentation are declared even without concrete faults, defaulted
+    // parameters or KDoc, which cannot be read this early. The annotation of the service names
+    // its markers, whose members may have a defaulted parameter too.
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
         context: NestedClassGenerationContext
@@ -60,12 +65,10 @@ internal class ServiceDeclarationExtension(session: FirSession) :
         }
 
         val faults = ServiceNames.faults(classSymbol.classId).shortClassName
-        val documentation = ServiceNames.documentation(classSymbol.classId).shortClassName
-        val defaulted = classSymbol.signatureFunctions(session, markers = emptyList())
-            .any { it.defaultedValues.isNotEmpty() }
-
         val defaults = ServiceNames.defaults(classSymbol.classId).shortClassName
-        return setOfNotNull(faults, documentation, defaults.takeIf { defaulted })
+        val documentation = ServiceNames.documentation(classSymbol.classId).shortClassName
+
+        return setOf(faults, defaults, documentation)
     }
 
     override fun generateNestedClassLikeDeclaration(
@@ -78,20 +81,17 @@ internal class ServiceDeclarationExtension(session: FirSession) :
         }
 
         return when (name) {
-            ServiceNames.faults(owner.classId).shortClassName -> {
+            ServiceNames.faults(owner.classId).shortClassName ->
                 createNestedClass(owner, name, Key, INTERFACE) { modality = ABSTRACT }.symbol
-            }
 
-            ServiceNames.defaults(owner.classId).shortClassName -> {
+            ServiceNames.defaults(owner.classId).shortClassName ->
                 createNestedClass(owner, name, Key, OBJECT).symbol
-            }
 
-            ServiceNames.documentation(owner.classId).shortClassName -> {
+            ServiceNames.documentation(owner.classId).shortClassName ->
                 createNestedClass(owner, name, Key, INTERFACE) {
                     modality = ABSTRACT
                     visibility = Visibilities.Internal
                 }.symbol
-            }
 
             else -> null
         }
@@ -135,8 +135,8 @@ internal class ServiceDeclarationExtension(session: FirSession) :
 
         if (owner.isDefaults) {
             return service.defaults()
-                .filter { (_, default) -> default.function.callableName == callableId.callableName }
-                .map { (function, default) -> default(owner, function, default) }
+                .filter { [_, default] -> default.function.callableName == callableId.callableName }
+                .map { [function, default] -> default(owner, function, default) }
         }
 
         if (owner.isDocumentation) {
@@ -150,7 +150,8 @@ internal class ServiceDeclarationExtension(session: FirSession) :
     }
 
     // fun name3Parameter(earlier inputs): Parameter, the default of a parameter of the service
-    // body. IR copies its default expression.
+    // body. IR copies its default expression. A generic function gives it the type parameters
+    // its types hold, like fun <T> name3Parameter(first: T): T.
     private fun default(
         owner: FirClassSymbol<*>,
         function: SignatureFunction,
@@ -159,16 +160,28 @@ internal class ServiceDeclarationExtension(session: FirSession) :
         val fields = function.inputFields(session).toMap()
         val parameter = function.parameters.first { it.first == default.parameter }.second
 
-        fun SignatureType.declared() = wire(resources = emptyList(), handles = emptyList())
+        fun SignatureType.declared(parameters: List<FirTypeParameterRef>): ConeKotlinType {
+            if (!holdsTypeParameter) {
+                return wire(resources = emptyList(), handles = emptyList())
+            }
+
+            val types = parameters.associate { it.symbol.name to it.symbol.toConeType() }
+
+            return server(emptyMap(), emptyList(), emptyList()) { name, nullable ->
+                types.getValue(name).withNullability(nullable, session.typeContext)
+            }
+        }
 
         return createMemberFunction(
             owner = owner,
             key = Key,
             name = default.function.callableName,
-            returnType = parameter.declared()
+            returnTypeProvider = { parameter.declared(it) }
         ) {
+            default.typeParameters.forEach { typeParameter(it) }
+
             default.parameters.forEach { name ->
-                valueParameter(name, fields.getValue(name).declared())
+                valueParameter(name, { fields.getValue(name).declared(it) })
             }
         }.symbol
     }
@@ -196,8 +209,8 @@ internal class ServiceDeclarationExtension(session: FirSession) :
         }
     }
 
-    // The KDoc of each documented function and inline function of the service, by the name of
-    // its Documentation member.
+    // The KDoc of each documented function, inline function and fault class of the service, by
+    // the name of its Documentation member. A fault class compiled elsewhere has no source.
     private fun ServiceDescription.documented(): Map<Name, String> = buildMap {
         functions.forEach { function ->
             val kdoc = function.source?.kdoc ?: return@forEach
@@ -208,13 +221,20 @@ internal class ServiceDeclarationExtension(session: FirSession) :
             val kdoc = inline.source?.kdoc ?: return@forEach
             put(ServiceNames.documented(inline.name, inline.key), kdoc)
         }
+
+        faults.forEach { fault ->
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(fault.model)
+            val kdoc = symbol?.source?.kdoc ?: return@forEach
+            put(ServiceNames.documentedFault(fault.name), kdoc)
+        }
     }
 
     // The declared functions of the service with each default of their parameters.
     private fun ServiceDescription.defaults(): List<Pair<SignatureFunction, ServiceDefault>> =
         functions.flatMap { function ->
             val signature = function.signature
-            function.models?.input?.defaults.orEmpty().values.map { signature to it }
+            val arguments = function.input as? ServiceArguments
+            arguments?.defaults.orEmpty().values.map { signature to it }
         }
 
     // fun fault(throwable: Throwable): Model?, null for a throwable the fault does not fit
@@ -272,12 +292,19 @@ internal class ServiceDeclarationExtension(session: FirSession) :
             return session.symbolProvider.getClassLikeSymbolByClassId(outer)
         }
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     companion object Key : GeneratedDeclarationKey()
 }
 
 ///////////////////////////////////////////////////////////////////////////
 // KDoc
 ///////////////////////////////////////////////////////////////////////////
+
+private const val KDOC_START = "/**"
+private const val KDOC_END = "*/"
 
 // The KDoc a declaration starts with, since the parser binds it to the declaration, without its
 // delimiters and the stars starting its lines.
@@ -294,6 +321,3 @@ private val KtSourceElement.kdoc: String?
             .joinToString("\n")
             .takeIf { it.isNotEmpty() }
     }
-
-private const val KDOC_START = "/**"
-private const val KDOC_END = "*/"

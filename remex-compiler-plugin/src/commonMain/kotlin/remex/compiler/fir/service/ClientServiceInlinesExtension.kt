@@ -3,6 +3,7 @@ package remex.compiler.fir.service
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
 import org.jetbrains.kotlin.fir.declarations.builder.buildValueParameterCopy
 import org.jetbrains.kotlin.fir.extensions.ExperimentalTopLevelDeclarationsGenerationApi
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
@@ -11,12 +12,12 @@ import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
 import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createTopLevelClass
+import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
-import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
 import org.jetbrains.kotlin.fir.types.ConeAttributes
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -25,7 +26,6 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionOut
 import org.jetbrains.kotlin.fir.types.ConeStarProjection
 import org.jetbrains.kotlin.fir.types.ConeTypeProjection
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
-import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
@@ -33,17 +33,23 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.Variance
 import remex.compiler.Remex
 import remex.compiler.Remex.Annotation.ClientService
+import remex.compiler.Remex.Annotation.Inline
 import remex.compiler.fir.isGeneratedBy
 
-// Declares the interface of the inline functions a client service writes, which it implements:
-// context(_: Provider) fun <R> BlockScope<R>.name(values, lambdas): Output, abstract.
-// It exists from the first compilation, so the client service overrides it without the API task.
-// Top-level, since an interface nested in the client service could not be its supertype.
+/**
+ * Declares the interface of the inline functions a client service writes, which it implements:
+ * context(_: Provider) fun <R> BlockScope<R>.name(values, lambdas): Output, abstract.
+ * It exists from the first compilation, so the client service overrides it without the API task.
+ * Top-level, since an interface nested in the client service could not be its supertype.
+ */
 internal class ClientServiceInlinesExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
+    // The IDE builds annotation arguments lazily, and early only for registered annotations, so
+    // the member that an Inline names reads as written only once Inline is registered.
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
         register(ClientService.predicate)
+        register(Inline.predicate)
     }
 
     // Declared for every client service, even without inline functions, which cannot be read
@@ -117,20 +123,20 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
             typeParameters.forEach { parameter ->
                 typeParameter(parameter.name) {
                     parameter.bounds.forEach { bound ->
-                        bound { parameters -> Types(parameters).reference(bound) }
+                        bound { Types(it).reference(bound) }
                     }
                 }
             }
 
             contextReceiver(provider.constructClassLikeType())
-            extensionReceiverType { parameters -> Types(parameters).scope }
+            extensionReceiverType { Types(it).scope }
 
             values.forEach { value ->
-                valueParameter(value.name, { parameters -> Types(parameters).value(value) })
+                valueParameter(value.name, { Types(it).value(value) })
             }
 
             inline.lambdas.forEach { lambda ->
-                valueParameter(lambda.name, { parameters -> Types(parameters).lambda(lambda) })
+                valueParameter(lambda.name, { Types(it).lambda(lambda) })
             }
         }
 
@@ -148,22 +154,28 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
     }
 
     // The types of a member, from its type parameters: Return, then those of the function.
-    private class Types(parameters: List<FirTypeParameterRef>) {
+    private inner class Types(parameters: List<FirTypeParameterRef>) {
 
         private val named = parameters.associate { it.symbol.name to it.symbol.toConeType() }
 
-        // BlockScope<Return>
+        /**
+         * BlockScope<Return>
+         */
         val scope: ConeKotlinType
             get() = Remex.Client.BlockScope.classId.constructClassLikeType(
                 arrayOf(named.getValue(ReturnTypeName))
             )
 
-        // A defaulted value is null when the program leaves it out.
+        /**
+         * A defaulted value is null when the program leaves it out.
+         */
         fun value(value: InlineValue): ConeKotlinType =
             reference(value.type, nullable = value.defaulted)
 
-        // BlockScope<Return>.(values) -> Output, or BlockScope<*> for a crossinline one, which
-        // cannot return from the program. A vararg of lambdas is their array.
+        /**
+         * BlockScope<Return>.(values) -> Output, or BlockScope<*> for a crossinline one, which
+         * cannot return from the program. A vararg of lambdas is their array.
+         */
         fun lambda(lambda: ServiceLambda): ConeKotlinType {
             val blockScope = Remex.Client.BlockScope.classId
             val receiver = if (lambda.crossinline) {
@@ -173,7 +185,12 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
             }
 
             val values = lambda.values!!.map { reference(it) }
-            val types = listOf(receiver) + values + reference(lambda.output!!)
+
+            val types = buildList {
+                addAll(listOf(receiver))
+                addAll(values)
+                add(reference(lambda.output!!))
+            }
 
             val function = StandardClassIds.FunctionN(values.size + 1).constructClassLikeType(
                 typeArguments = types.toTypedArray(),
@@ -190,11 +207,14 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
             )
         }
 
-        // The reference programs hold, an optional for a nullable type.
+        /**
+         * The reference programs hold, an optional for a nullable type.
+         */
         fun reference(type: InlineType, nullable: Boolean = false): ConeKotlinType {
             val reference = when (type) {
                 is InlineType.Parameter -> named.getValue(type.name)
                 InlineType.Unit -> StandardClassIds.Unit.constructClassLikeType()
+                is InlineType.Model -> type.reference(session)
                 is InlineType.Value -> value(type.type)
 
                 is InlineType.Comparable -> {
@@ -273,6 +293,10 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
                 ClientServiceNames.inlines(it.classId) == classId
             }
         }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
     companion object Key : GeneratedDeclarationKey() {
 

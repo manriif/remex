@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
-import org.jetbrains.kotlin.ir.types.defaultType as typeParameterType
 import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.companionObject
@@ -31,8 +30,11 @@ import remex.compiler.Remex
 import remex.compiler.Remex.Server.Service.ServerServiceRegistrar
 import remex.compiler.fir.environment.ServerEnvironmentDeclarationExtension
 import remex.compiler.fir.environment.ServerEnvironmentNames
+import org.jetbrains.kotlin.ir.types.defaultType as typeParameterType
 
-// Implements what ServerEnvironmentDeclarationExtension declares.
+/**
+ * Implements what ServerEnvironmentDeclarationExtension declares.
+ */
 internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginContext) {
 
     private val irBuiltIns = pluginContext.irBuiltIns
@@ -59,20 +61,20 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
         }
     }
 
-    // operator fun <C> invoke(
-    //     service: (C) -> Service,
-    //     dependency: (C) -> Dependency = sharedService(Dependency()),
+    // operator fun <M> invoke(
+    //     service: (M) -> Service,
+    //     dependency: (M) -> Dependency = sharedService(Dependency()),
     //     ...
-    // ) = ServerEnvironmentFactory<C> {
-    //     install(id, service, Service)
+    // ) = ServerEnvironmentDefinition<M> {
+    //     register(id, service, Service)
     //     ...
     // }
     private fun invoke(function: IrSimpleFunction) {
         val finder = pluginContext.finderForSource(function.file)
         val registrar = finder.findClass(ServerServiceRegistrar.classId)!!.owner
-        val install = registrar.functions.single { it.name == ServerServiceRegistrar.install }
+        val register = registrar.functions.single { it.name == ServerServiceRegistrar.register }
         val shared = finder.findFunctions(Remex.Server.Service.sharedService).single()
-        val connection = function.typeParameters.single().typeParameterType
+        val metadata = function.typeParameters.single().typeParameterType
         val services = function.parameters.filter { it.kind == Regular }
 
         // A defaulted service is built once with its constructor without arguments, then shared
@@ -84,7 +86,7 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
             service.defaultValue = DeclarationIrBuilder(pluginContext, service.symbol).run {
                 irExprBody(
                     irCall(shared, service.type, 2).apply {
-                        typeArguments[0] = connection
+                        typeArguments[0] = metadata
                         typeArguments[1] = instance
                         arguments[0] = irCallConstructor(constructor.symbol, emptyList())
                     }
@@ -92,21 +94,21 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
             }
         }
 
-        val receiver = ServerEnvironmentNames.registrar to registrar.typeWith(connection)
+        val receiver = ServerEnvironmentNames.registrar to registrar.typeWith(metadata)
 
         function.buildBody(pluginContext) {
-            val installation = irLambda(
+            val registration = irLambda(
                 pluginContext = pluginContext,
                 parent = function,
                 parameters = listOf(receiver),
                 returnType = irBuiltIns.unitType,
                 suspend = false
-            ) { (registrarParameter) ->
+            ) { [registrarParameter] ->
                 services.forEach { service ->
                     val serverService = service.instance.classOrFail.owner
                     val companion = serverService.companionObject()!!
 
-                    +irCall(install.symbol, irBuiltIns.unitType, 1).apply {
+                    +irCall(register.symbol, irBuiltIns.unitType, 1).apply {
                         typeArguments[0] = service.instance
                         arguments[0] = irGet(registrarParameter)
                         arguments[1] = irString(serverService.implementedService()!!.id)
@@ -116,11 +118,11 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
                 }
             }
 
-            +irReturn(irSamConversion(installation, function.returnType))
+            +irReturn(irSamConversion(registration, function.returnType))
         }
     }
 
-    // The service of a parameter of the environment, typed (C) -> Service.
+    // The service of a parameter of the environment, typed (M) -> Service.
     private val IrValueParameter.instance: IrType
         get() = (type as IrSimpleType).arguments.last().typeOrFail
 

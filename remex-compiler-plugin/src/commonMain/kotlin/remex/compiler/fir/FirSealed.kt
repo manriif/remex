@@ -19,15 +19,19 @@ import org.jetbrains.kotlin.name.ClassId
 import remex.compiler.fir.adapter.FaultTwin
 import remex.compiler.fir.adapter.Twin
 
-// A sealed model: a sealed class or interface with a model annotation, which is not a fault.
-// Its values travel as one leaf of their case. The status is read raw, like isAbstractModel.
+/**
+ * A sealed model: a sealed class or interface with a model annotation, which is not a fault.
+ * Its values travel as one leaf of their case. The status is read raw, like isAbstractModel.
+ */
 internal fun FirClassSymbol<*>.isSealedModel(session: FirSession): Boolean =
     this is FirRegularClassSymbol && rawStatus.modality == SEALED && isModel(session) &&
             !session.predicateBasedProvider.matches(FaultTwin.predicate, this)
 
-// A case of a sealed model: a model below a sealed model, which is not sealed itself.
-// Its supertypes are read as declared, resolved through the enclosing classes and the imports
-// of its file, so the declaration phases never resolve another declaration.
+/**
+ * A case of a sealed model: a model below a sealed model, which is not sealed itself.
+ * Its supertypes are read as declared, resolved through the enclosing classes and the imports
+ * of its file, so the declaration phases never resolve another declaration.
+ */
 @OptIn(SymbolInternals::class)
 internal fun FirClassSymbol<*>.isSealedCase(session: FirSession): Boolean {
     if (this !is FirRegularClassSymbol || rawStatus.modality == SEALED || !isModel(session)) {
@@ -42,8 +46,10 @@ internal fun FirClassSymbol<*>.isSealedCase(session: FirSession): Boolean {
     }
 }
 
-// The classes directly below a sealed class. Empty for any other class.
-// Its inheritors are only known once resolved, so checkers read them, never declarations.
+/**
+ * The classes directly below a sealed class. Empty for any other class.
+ * Its inheritors are only known once resolved, so checkers read them, never declarations.
+ */
 @OptIn(SymbolInternals::class)
 internal fun FirClassSymbol<*>.sealedInheritors(session: FirSession): List<ClassId> =
     if (this is FirRegularClassSymbol && rawStatus.modality == SEALED) {
@@ -52,8 +58,10 @@ internal fun FirClassSymbol<*>.sealedInheritors(session: FirSession): List<Class
         emptyList()
     }
 
-// The fields a value of the class may hold: those of its primary constructor, or those of every
-// class below it when sealed.
+/**
+ * The fields a value of the class may hold: those of its primary constructor, or those of every
+ * class below it when sealed.
+ */
 internal fun FirClassSymbol<*>.heldFields(session: FirSession): List<FirValueParameterSymbol> {
     val inheritors = sealedInheritors(session)
 
@@ -69,14 +77,18 @@ internal fun ClassId.heldFields(session: FirSession): List<FirValueParameterSymb
     return symbol?.heldFields(session).orEmpty()
 }
 
-// An object of a sealed hierarchy whose concrete cases are all objects, with how many positions
-// it stands for: one, or every object of its class for the companion of a sealed class.
+/**
+ * An object of a sealed hierarchy whose concrete cases are all objects, with how many positions
+ * it stands for: one, or every object of its class for the companion of a sealed class.
+ */
 internal class SealedObject(val classId: ClassId, val size: Int)
 
-// The objects of a sealed hierarchy whose concrete cases are all objects, depth-first, the
-// companion of a sealed class first, then its other cases by name, so the objects below a class
-// follow each other. Null for any other class, or for a model. Read once inheritors are
-// resolved, like those of a library.
+/**
+ * The objects of a sealed hierarchy whose concrete cases are all objects, depth-first, the
+ * companion of a sealed class first, then its other cases by name, so the objects below a class
+ * follow each other. Null for any other class, or for a model. Read once inheritors are
+ * resolved, like those of a library.
+ */
 internal fun FirSession.sealedObjects(classId: ClassId): List<SealedObject>? {
     val symbol = symbolProvider.getClassLikeSymbolByClassId(classId) as? FirRegularClassSymbol
         ?: return null
@@ -105,6 +117,7 @@ private fun FirRegularClassSymbol.objectsBelow(session: FirSession): List<Sealed
     // The companion of this class stands for all of them.
     return objects.map { sealedObject ->
         val inheritor = inheritors.firstOrNull { it.classId == sealedObject.classId }
+
         val companion = inheritor?.rawStatus?.isCompanion == true &&
                 sealedObject.classId.outerClassId == classId
 
@@ -112,9 +125,11 @@ private fun FirRegularClassSymbol.objectsBelow(session: FirSession): List<Sealed
     }
 }
 
-// The topmost sealed hierarchy of objects above this one, through any of its sealed supertypes,
-// whose objects its own cross as. Itself when none holds it, or when several unrelated ones do,
-// like an interface two hierarchies share.
+/**
+ * The topmost sealed hierarchy of objects above this one, through any of its sealed supertypes,
+ * whose objects its own cross as. Itself when none holds it, or when several unrelated ones do,
+ * like an interface two hierarchies share.
+ */
 internal fun FirSession.sealedObjectRoot(classId: ClassId): ClassId {
     val symbol = symbolProvider.getClassLikeSymbolByClassId(classId) as? FirClassSymbol<*>
         ?: return classId
@@ -128,7 +143,9 @@ internal fun FirSession.sealedObjectRoot(classId: ClassId): ClassId {
     return roots.singleOrNull() ?: classId
 }
 
-// An object model, which adapts itself, since an object has no companion.
+/**
+ * An object model, which adapts itself, since an object has no companion.
+ */
 internal val FirClassSymbol<*>.isObjectModel: Boolean
     get() = this is FirRegularClassSymbol && classKind == OBJECT
 
@@ -155,7 +172,9 @@ private fun FirTypeRef.declaredClassId(declaration: FirRegularClassSymbol): Clas
         .firstOrNull { provider.getClassLikeSymbolByClassId(it) != null }
 
     if (enclosing != null) {
-        return names.drop(1).fold(enclosing) { classId, name -> classId.createNestedClassId(name) }
+        return names.drop(1).fold(enclosing) { classId, name ->
+            classId.createNestedClassId(name)
+        }
     }
 
     val file = declaration.declaringFile() ?: return null

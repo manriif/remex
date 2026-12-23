@@ -3,16 +3,28 @@ package remex.compiler.fir.service.check
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
+import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
+import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
+import org.jetbrains.kotlin.fir.scopes.processAllFunctions
+import org.jetbrains.kotlin.fir.scopes.processAllProperties
+import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
+import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.name.ClassId
 import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.service.FunctionKind
 import remex.compiler.fir.service.ServiceNames
 import remex.compiler.fir.service.SignatureFunction
+import remex.compiler.fir.service.genericProperties
 import remex.compiler.fir.service.unreadableMembers
 
-// Extensions and properties need a receiver, which cannot be left out. Remex closes resources
-// itself. The server takes the receiver as a first parameter named receiver, so a declaration
-// cannot use that name, nor take the same parameters as another of its name. Only an inline
-// function may be generic, nothing else crosses the wire without a concrete type.
+/**
+ * Extensions and properties need a receiver, which cannot be left out. Remex closes resources
+ * itself. The server takes the receiver as a first parameter named receiver, so a declaration
+ * cannot use that name, nor take the same parameters as another of its name. A generic function
+ * takes the adapters of its type arguments, which a property or an operator has no room for. A
+ * service offers the abstract members of its own body only, so it cannot inherit others.
+ */
 internal object DeclarationCheck : ServiceCheck {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -28,7 +40,7 @@ internal object DeclarationCheck : ServiceCheck {
                 reporter.reportOn(source, RemexErrors.RESOURCE_CLOSE_FUNCTION, receiver)
             }
 
-            val named = function.signature.parameters.any { (name, _) ->
+            val named = function.signature.parameters.any { [name, _] ->
                 name == ServiceNames.receiver
             }
 
@@ -56,8 +68,23 @@ internal object DeclarationCheck : ServiceCheck {
             reporter.reportOn(member.source, RemexErrors.UNREADABLE_SIGNATURE, name)
         }
 
+        val inherited = service.declaration.classesOfInheritedMembers()
+
+        if (inherited.isNotEmpty()) {
+            reporter.reportOn(service.declaration.source, RemexErrors.INHERITED_MEMBERS, inherited)
+        }
+
         // A generic function takes the adapter of each type argument from its caller, and the
         // server holds their values without knowing their types.
+        service.declaration.symbol.genericProperties().forEach { property ->
+            reporter.reportOn(
+                property.source,
+                RemexErrors.UNSUPPORTED_GENERIC_FUNCTION,
+                property.name,
+                "is a property, which takes no adapter"
+            )
+        }
+
         service.description.functions.forEach { function ->
             val signature = function.signature
 
@@ -70,12 +97,8 @@ internal object DeclarationCheck : ServiceCheck {
                     "bounds a type parameter, whose values the server holds without their type"
                 }
 
-                function.kind != FunctionKind.Regular || signature.operator || function.flow -> {
-                    "is not a regular function of the service body"
-                }
-
-                signature.defaulted.isNotEmpty() -> "has a default value"
-                signature.callbacks.isNotEmpty() -> "takes a callback of the client"
+                signature.operator -> "is an operator, whose arity leaves no room for an adapter"
+                function.kind is FunctionKind.Factory -> "creates a composite"
                 else -> return@forEach
             }
 
@@ -90,7 +113,26 @@ internal object DeclarationCheck : ServiceCheck {
 
     // The name and parameter types the server implements a function with, its receiver first.
     private val SignatureFunction.serverParameters: List<String>
-        get() = listOf(name.asString()) +
-                listOfNotNull(receiver?.canonical) +
-                parameters.map { (_, type) -> type.canonical }
+        get() = buildList {
+            addAll(listOf(name.asString()))
+            addAll(listOfNotNull(receiver?.canonical))
+            parameters.mapTo(this) { [_, type] -> type.canonical }
+        }
+
+    // The classes that declare the abstract members the service inherits and does not declare
+    // again. The scope copies the members of a generic supertype into the service, and merges
+    // those that two supertypes share, so each one is traced back to its declaration.
+    context(context: CheckerContext)
+    private fun FirRegularClass.classesOfInheritedMembers(): List<ClassId> {
+        val members = mutableListOf<FirCallableSymbol<*>>()
+        val scope = symbol.unsubstitutedScope()
+
+        scope.processAllFunctions { members += it }
+        scope.processAllProperties { members += it }
+
+        return members.filter { it.isAbstract }
+            .mapNotNull { it.unwrapFakeOverrides().callableId?.classId }
+            .filter { it != symbol.classId }
+            .distinct()
+    }
 }

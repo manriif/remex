@@ -17,9 +17,11 @@ import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeVariableName
 
-// A program function before its JVM name is known, which overloads with the same erasure need.
-// An extension without parameters is a property, like Int.seconds.
-// Contexts replace those of the service, like an inline function's BlockScope<R>.
+/**
+ * A program function before its JVM name is known, which overloads with the same erasure need.
+ * An extension without parameters is a property, like Int.seconds.
+ * Contexts replace those of the service, like an inline function's BlockScope<R>.
+ */
 internal class ApiProgram(
     val name: String,
     val receiver: ParameterSpec?,
@@ -35,11 +37,14 @@ internal class ApiProgram(
     val kdoc: String? = null
 ) {
 
-    // Like a data class copy, of the parts that change. The class stays plain, since programs
-    // key maps by identity.
+    /**
+     * Like a data class copy, of the parts that change. The class stays plain, since programs
+     * key maps by identity.
+     */
     fun copy(
         name: String = this.name,
         receiver: ParameterSpec? = this.receiver,
+        parameters: List<ParameterSpec> = this.parameters,
         body: CodeBlock = this.body,
         modifiers: List<KModifier> = this.modifiers,
         contexts: List<ContextParameter>? = this.contexts,
@@ -92,6 +97,7 @@ internal class ApiProgram(
                     mutable(true)
 
                     val setter = FunSpec.setterBuilder()
+                        .apply { jvmName?.let { addAnnotation(jvmNameAnnotation("set$it")) } }
                         .addParameter(SETTER_VALUE, returns)
                         .addCode(body)
                         .build()
@@ -128,15 +134,70 @@ private const val SETTER_VALUE = "value"
 // KDoc
 ///////////////////////////////////////////////////////////////////////////
 
-// The KDoc of the service declaration a generated one calls, written as is.
+/**
+ * The KDoc of the service declaration a generated one calls, written as is.
+ */
 internal fun <T : Documentable.Builder<T>> T.kdoc(text: String?): T =
     if (text == null) this else addKdoc("%L", text)
+
+/**
+ * The KDoc of a model class, split for the declarations that stand for it: its description, then
+ * the text of its `@property` and `@param` tags by field. Its other block tags are left out.
+ */
+internal class ModelKDoc(text: String?) {
+
+    val description: String
+    val fields: Map<String, String>
+
+    init {
+        val description = mutableListOf<String>()
+        val fields = linkedMapOf<String, MutableList<String>>()
+
+        // The lines of the field tag being read, or null once another tag starts.
+        @Suppress("CanBeVal") var field: MutableList<String>? = null
+        @Suppress("CanBeVal") var tagged = false
+
+        text.orEmpty().lines().forEach { line ->
+            val tag = FieldTag.matchEntire(line)
+
+            when {
+                tag != null -> {
+                    val [name, start] = tag.destructured
+                    field = mutableListOf(start).also { fields[name] = it }
+                    tagged = true
+                }
+
+                line.startsWith("@") -> {
+                    field = null
+                    tagged = true
+                }
+
+                tagged -> field?.add(line)
+                else -> description += line
+            }
+        }
+
+        this.description = description.joinToString("\n").trim()
+        this.fields = fields.mapValues { [_, lines] -> lines.joinToString("\n").trim() }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
+    private companion object {
+
+        val FieldTag = Regex("""@(?:property|param)\s+(\w+)\s*(.*)""")
+    }
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // JVM names
 ///////////////////////////////////////////////////////////////////////////
 
-// A JVM name for each program function that shares its erasure with another one.
+/**
+ * A JVM name for each program function that shares its erasure with another one.
+ */
 internal fun List<ApiProgram>.jvmNames(): Map<ApiProgram, String> =
     groupBy { it.erasure }.values
         .filter { it.size > 1 }
@@ -146,6 +207,37 @@ internal fun List<ApiProgram>.jvmNames(): Map<ApiProgram, String> =
             }
         }
         .toMap()
+
+/**
+ * The direct calls, each with a JVM name when it shares its erasure with another one, like those
+ * of a member that two resources inherit, which only the marker of their receiver tells apart.
+ */
+internal fun List<FunSpec>.jvmNamed(): List<FunSpec> {
+    val names = groupBy { it.erasure }.values
+        .filter { it.size > 1 }
+        .flatMap { clashing ->
+            clashing.mapIndexed { index, function ->
+                function to "${function.name}$$index"
+            }
+        }
+        .toMap()
+
+    return map { function ->
+        val name = names[function] ?: return@map function
+        function.toBuilder().addAnnotation(jvmNameAnnotation(name)).build()
+    }
+}
+
+private val FunSpec.erasure: String
+    get() {
+        val types = buildList {
+            contextParameters.mapTo(this) { it.type }
+            addAll(listOfNotNull(receiverType))
+            parameters.mapTo(this) { it.type }
+        }
+
+        return types.joinToString(prefix = "$name(", postfix = ")") { it.erased() }
+    }
 
 // Like the JVM erases it: a type variable is its first bound, or Any.
 private fun TypeName.erased(): String = when (this) {

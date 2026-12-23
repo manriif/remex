@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.compiler
 
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
@@ -11,7 +13,9 @@ import java.io.File
 
 internal class RemexCompilerPluginRegistrar : DevKitComponentRegistrar {
 
-    override fun CompilerPluginRegistrar.ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {
+    override fun CompilerPluginRegistrar.ExtensionStorage.registerExtensions(
+        configuration: CompilerConfiguration
+    ) {
         val apiOutput = configuration[RemexOptions.apiOutput]
         val apiSources = configuration.getList(RemexOptions.apiSources)
         val sourcePositions = configuration[RemexOptions.sourcePositions, false]
@@ -22,6 +26,7 @@ internal class RemexCompilerPluginRegistrar : DevKitComponentRegistrar {
         }
 
         FirExtensionRegistrarAdapter.registerExtension(RemexFirExtensionRegistrar(generation))
+
         IrGenerationExtension.registerExtension(
             RemexIrGenerationExtension(sourcePositions, generatedSources)
         )

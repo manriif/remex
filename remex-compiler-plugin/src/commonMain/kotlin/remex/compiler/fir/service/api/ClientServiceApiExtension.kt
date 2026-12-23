@@ -13,11 +13,15 @@ import remex.compiler.fir.service.implementedService
 import remex.compiler.fir.service.implementedServiceId
 import java.io.File
 
-// Where the generated API is written, and the source roots whose client services get one.
+/**
+ * Where the generated API is written, and the source roots whose client services get one.
+ */
 internal class ApiGeneration(val output: File, val sources: List<File>)
 
-// Runs once declarations are resolved.
-// So it also works while user code calls an API not generated yet.
+/**
+ * Runs once declarations are resolved.
+ * So it also works while user code calls an API not generated yet.
+ */
 internal class ClientServiceApiExtension(session: FirSession, generation: ApiGeneration) :
     FirAdditionalCheckersExtension(session) {
 

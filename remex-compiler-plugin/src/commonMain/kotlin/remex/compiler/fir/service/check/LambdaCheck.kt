@@ -4,16 +4,20 @@ import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.name.StandardClassIds
+import remex.compiler.KotlinTuples
+import remex.compiler.Kotlinx
+import remex.compiler.fir.Crossing
 import remex.compiler.fir.RemexErrors
-import remex.compiler.fir.adapter.FunctionOutputTwin
+import remex.compiler.fir.adapter.ModelTwin
 import remex.compiler.fir.adapter.TwinField
-import remex.compiler.fir.service.ServiceDescription
 import remex.compiler.fir.service.SignatureType
 
-// A lambda is a trailing parameter of a function, like a Kotlin trailing lambda. The server calls
-// it while the function runs, so it takes values the function could return, at most 22, and gives
-// a result the function could take. Its receiver is a marker, which programs get as a context.
-// Only programs pass lambdas.
+/**
+ * A lambda is a trailing parameter of a function, like a Kotlin trailing lambda. The server calls
+ * it while the function runs, so it takes values the function could return, at most 22, and gives
+ * a result the function could take. Its receiver is a marker, which programs get as a context.
+ * Only programs pass lambdas.
+ */
 internal object LambdaCheck : ServiceCheck {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -21,10 +25,33 @@ internal object LambdaCheck : ServiceCheck {
         val description = service.description
         val markers = description.resources + description.handles
 
-        fun crosses(type: SignatureType) = FunctionOutputTwin.field(
-            type.wire(description.resources, description.handles),
-            service.session
-        ) is TwinField.Mapped
+        // A value crosses like an output of the function, a value of a type parameter too.
+        fun crosses(type: SignatureType): Boolean {
+            val wire = type.wire(description.resources, description.handles)
+            val session = service.session
+
+            return type.parameter != null || ModelTwin.field(wire, session) is TwinField.Mapped &&
+                    Crossing.FunctionResult.refuses(wire, session) == null
+        }
+
+        // A result crosses like an input of the function, nullable or not: a value of a type
+        // parameter, a builtin, a model, a resource, a handle, a composite, a collection, or a
+        // pair or a triple of such parts. A flow would outlive the call of the lambda.
+        fun returns(type: SignatureType): Boolean {
+            val classId = type.classId
+
+            val input = ModelTwin.field(
+                type.wire(description.resources, description.handles),
+                service.session
+            ) is TwinField.Mapped
+
+            return when {
+                classId == StandardClassIds.Unit || type.parameter != null -> true
+                classId in Kotlinx.Coroutines.Flow.streams -> false
+                classId in KotlinTuples -> input && type.arguments.all(::returns)
+                else -> input
+            }
+        }
 
         description.functions.forEach { function ->
             val signature = function.signature
@@ -33,7 +60,7 @@ internal object LambdaCheck : ServiceCheck {
             val results = lambdas.map { it.arguments.last() }
 
             // A callback of the client is a value, which the next check sees to.
-            val passed = signature.values.filter { (name, _) -> name !in signature.callbacks }
+            val passed = signature.values.filter { [name, _] -> name !in signature.callbacks }
 
             val problem = when {
                 passed.any { it.second.holdsLambda } ->
@@ -43,7 +70,7 @@ internal object LambdaCheck : ServiceCheck {
                 function.flow -> "returns a flow, which runs once it returned, so takes no lambda"
                 function.operator -> "is an operator, which takes no lambda"
 
-                signature.lambdas.any { (name, _) ->
+                signature.lambdas.any { [name, _] ->
                     name in signature.defaulted && name !in signature.nullDefaulted
                 } -> "defaults a lambda to something else than null"
 
@@ -57,8 +84,8 @@ internal object LambdaCheck : ServiceCheck {
 
                 !values.all(::crosses) -> "takes a lambda of a value no function could return"
 
-                results.any { !it.isLambdaResult(description) } ->
-                    "takes a lambda whose result is a resource, nullable or generic"
+                !results.all(::returns) ->
+                    "takes a lambda whose result is a flow or a value no function could take"
 
                 else -> null
             }
@@ -72,14 +99,5 @@ internal object LambdaCheck : ServiceCheck {
                 )
             }
         }
-    }
-
-    // What a program passes back as is: nothing, or a value that is not nullable nor generic.
-    // A resource is not supported yet.
-    private fun SignatureType.isLambdaResult(service: ServiceDescription): Boolean = when {
-        classId == StandardClassIds.Unit -> true
-        nullable || arguments.isNotEmpty() -> false
-        classId in service.resources -> false
-        else -> true
     }
 }

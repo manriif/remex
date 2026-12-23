@@ -37,9 +37,11 @@ import remex.compiler.fir.isCompanion
 import remex.compiler.fir.isGeneratedBy
 import remex.compiler.fir.service.ClientServiceNames
 
-// Declares the Impl of an environment, with one get per client service stub, and on its companion
-// operator fun invoke(clientService, ...): ClientEnvironmentFactory, with one parameter per listed
-// client service, like a server environment. The builtin ones are created without arguments.
+/**
+ * Declares the Impl of an environment, with one get per client service stub, and on its companion
+ * operator fun invoke(clientService, ...): ClientEnvironmentFactory, with one parameter per listed
+ * client service, like a server environment. The builtin ones are created without arguments.
+ */
 internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
@@ -222,6 +224,10 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer)
             return (symbol as? FirRegularClassSymbol)?.takeIf { it.isEnvironment }
         }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
     companion object Key : GeneratedDeclarationKey()
 }

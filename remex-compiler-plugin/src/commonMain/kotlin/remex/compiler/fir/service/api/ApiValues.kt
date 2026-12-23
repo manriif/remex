@@ -13,7 +13,7 @@ import remex.compiler.fir.service.ClientServiceNames
 
 // The Kotlin type of each builtin reference, like Int for IntReference.
 private val BuiltinValues: Map<ClassName, ClassName> =
-    Remex.Reference.builtins.zip(KotlinBuiltins).associate { (reference, value) ->
+    Remex.Reference.builtins.zip(KotlinBuiltins).associate { [reference, value] ->
         reference.className() to value.className()
     }
 
@@ -27,10 +27,12 @@ private class ValueParameter(
     val required: Boolean
 )
 
-// The program again, its builtin parameters taking Kotlin values it passes as literals, like
-// JoinToString(","). A call giving none of them stays the program's, so when they are all left
-// out by default, the first one is required. A vararg is left to Kotlin, which finds a call
-// without elements ambiguous too. Null without a builtin parameter.
+/**
+ * The program again, its builtin parameters taking Kotlin values it passes as literals, like
+ * JoinToString(","). A call giving none of them stays the program's, so when they are all left
+ * out by default, the first one is required. A vararg is left to Kotlin, which finds a call
+ * without elements ambiguous too. Null without a builtin parameter.
+ */
 internal fun ApiProgram.withValues(): ApiProgram? {
     if (property) {
         return null

@@ -13,14 +13,18 @@ import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import remex.compiler.KotlinBuiltins
 import remex.compiler.Remex
+import remex.compiler.fir.Crossing
 import remex.compiler.fir.RemexErrors
-import remex.compiler.Remex.Annotation.Composite as CompositeAnnotation
-import remex.compiler.Remex.Annotation.Service as ServiceAnnotation
 import remex.compiler.fir.service.ancestorMapper
 import remex.compiler.fir.service.classLiteral
+import remex.compiler.Remex.Annotation.Composite as CompositeAnnotation
+import remex.compiler.Remex.Annotation.Service as ServiceAnnotation
 
-// A composite is mapped by an object to a builtin or to a @FunctionTransfer model. A subtype of a
-// composite needs no composite of its own, the mapper of its supertype maps it already.
+/**
+ * A composite is mapped by an object to a builtin or to a model of plain data, since it crosses
+ * wherever a builtin does. A subtype of a composite needs no composite of its own, the mapper of
+ * its supertype maps it already.
+ */
 internal object CompositeCheck : ServiceCheck {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -48,7 +52,7 @@ internal object CompositeCheck : ServiceCheck {
         }
     }
 
-    // An object mapping the composite to a builtin or to a @FunctionTransfer model.
+    // An object mapping the composite to a builtin or to a model of plain data.
     private fun ClassId.maps(type: ClassId, session: FirSession): Boolean {
         val mapper = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
             ?: return false
@@ -57,13 +61,17 @@ internal object CompositeCheck : ServiceCheck {
             supertype.classId == Remex.Adapter.Mapper.classId
         } ?: return false
 
-        val (mapped, transfer) = supertype.typeArguments.map { it.type?.classId }
+        val [mapped, transfer] = supertype.typeArguments.map { it.type }
+        val transferId = transfer?.classId
 
-        val transferable = transfer in KotlinBuiltins || transfer?.let { classId ->
+        val model = transferId?.let { classId ->
             session.symbolProvider.getClassLikeSymbolByClassId(classId)
-                ?.hasAnnotation(Remex.Annotation.FunctionTransfer.classId, session)
+                ?.hasAnnotation(Remex.Annotation.Model.classId, session)
         } == true
 
-        return mapper.classKind == ClassKind.OBJECT && mapped == type && transferable
+        val transferable = transferId in KotlinBuiltins ||
+                model && Crossing.Data.refuses(transfer, session) == null
+
+        return mapper.classKind == ClassKind.OBJECT && mapped?.classId == type && transferable
     }
 }

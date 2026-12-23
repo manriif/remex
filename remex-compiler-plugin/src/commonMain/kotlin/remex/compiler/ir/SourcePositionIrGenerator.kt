@@ -42,13 +42,15 @@ import org.jetbrains.kotlin.name.Name
 import remex.compiler.Remex
 import java.io.File
 
-// Tells the program where it stands in its source, so a failing program reports the line of each
-// frame it failed in. A body is a function or a lambda taking a BlockScope as its receiver or as a
-// context. A function or an accessor is a frame of its own, as is a lambda running as a task. Every
-// statement a body runs tells its line first, nested blocks and lambdas without a BlockScope of
-// their own included, in the call of the body it is written in. A lambda another function runs is
-// then a frame of its own, like in a Kotlin stack trace. The generated API writes no line, a call
-// to it belongs to the statement of its caller.
+/**
+ * Tells the program where it stands in its source, so a failing program reports the line of each
+ * frame it failed in. A body is a function or a lambda taking a BlockScope as its receiver or as a
+ * context. A function or an accessor is a frame of its own, as is a lambda running as a task. Every
+ * statement a body runs tells its line first, nested blocks and lambdas without a BlockScope of
+ * their own included, in the call of the body it is written in. A lambda another function runs is
+ * then a frame of its own, like in a Kotlin stack trace. The generated API writes no line, a call
+ * to it belongs to the statement of its caller.
+ */
 internal class SourcePositionIrGenerator(
     private val pluginContext: IrPluginContext,
     private val generatedSources: File?
@@ -93,7 +95,7 @@ internal class SourcePositionIrGenerator(
         override fun visitCall(expression: IrCall) {
             val callee = expression.symbol.owner
 
-            callee.parameters.zip(expression.arguments).forEach { (parameter, argument) ->
+            callee.parameters.zip(expression.arguments).forEach { [parameter, argument] ->
                 val lambda = (argument as? IrFunctionExpression)?.function
 
                 if (lambda != null && parameter.hasAnnotation(taskBody)) {
@@ -311,7 +313,10 @@ internal class SourcePositionIrGenerator(
         vararg arguments: IrExpression
     ): IrCall = irCall(function).apply {
         this.arguments[0] = irGet(receiver)
-        arguments.forEachIndexed { index, argument -> this.arguments[index + 1] = argument }
+
+        arguments.forEachIndexed { index, argument ->
+            this.arguments[index + 1] = argument
+        }
     }
 
     private fun IrFunction.builder(element: IrElement) = DeclarationIrBuilder(
@@ -341,6 +346,10 @@ internal class SourcePositionIrGenerator(
         private fun function(name: Name): IrSimpleFunctionSymbol =
             scope.owner.functions.single { it.name == name }.symbol
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
     private companion object {
 

@@ -17,10 +17,12 @@ import remex.compiler.Remex.Annotation.ServerEnvironment
 import remex.compiler.fir.classLiterals
 import remex.compiler.fir.service.withDependencies
 
-// Adds no supertype. It reads the services of an environment and their dependencies in the
-// supertype phase, the only one that resolves class literals before any call needs the
-// companion invoke.
-// An untyped declaration calling invoke resolves before annotation arguments are.
+/**
+ * Adds no supertype. It reads the services of an environment and their dependencies in the
+ * supertype phase, the only one that resolves class literals before any call needs the
+ * companion invoke.
+ * An untyped declaration calling invoke resolves before annotation arguments are.
+ */
 internal class ServerEnvironmentSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
@@ -55,6 +57,8 @@ internal class ServerEnvironmentSupertypeExtension(session: FirSession) :
 
 private object ServerServicesKey : FirDeclarationDataKey()
 
-// The server services an environment lists, in order.
+/**
+ * The server services an environment lists, in order.
+ */
 internal var FirClassLikeDeclaration.serverServices: List<ClassId>?
         by FirDeclarationDataRegistry.data(ServerServicesKey)

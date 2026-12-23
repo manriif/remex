@@ -14,8 +14,10 @@ import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import remex.compiler.Remex
 import remex.compiler.Remex.Annotation.ClientService
 
-// Gives a client service its faults and inline functions supertypes, and its companion the
-// factory supertype. The service is not a supertype, like for server services.
+/**
+ * Gives a client service its faults and inline functions supertypes, and its companion the
+ * factory supertype. The service is not a supertype, like for server services.
+ */
 internal class ClientServiceSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
@@ -45,7 +47,7 @@ internal class ClientServiceSupertypeExtension(session: FirSession) :
             val service = classId.outerClassId ?: return emptyList()
 
             listOf(
-                Remex.Client.Service.ClientServiceFactory.classId.constructClassLikeType(
+                Remex.Client.Service.ClientStubFactory.classId.constructClassLikeType(
                     arrayOf(service.constructClassLikeType())
                 )
             )

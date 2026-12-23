@@ -9,8 +9,10 @@ import org.jetbrains.kotlin.fir.references.toResolvedFunctionSymbol
 import remex.compiler.Remex
 import remex.compiler.fir.RemexErrors
 
-// A server lambda that is not suspend runs without suspending, like in Kotlin, so its body cannot
-// call a suspending function. The tasks it launches may.
+/**
+ * A server lambda that is not suspend runs without suspending, like in Kotlin, so its body cannot
+ * call a suspending function. The tasks it launches may.
+ */
 internal object SuspendingCallChecker : FirFunctionCallChecker(Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)

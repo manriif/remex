@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirCallableSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.resolvedType
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import remex.compiler.Remex
@@ -26,8 +27,10 @@ import remex.compiler.Remex
 // Types
 ///////////////////////////////////////////////////////////////////////////
 
-// Whether the type is the class or one of its subtypes, nullable or not. Nothing, the type of
-// null and of what never returns, is none.
+/**
+ * Whether the type is the class or one of its subtypes, nullable or not. Nothing, the type of
+ * null and of what never returns, is none.
+ */
 internal fun ConeKotlinType.isA(classId: ClassId, session: FirSession): Boolean {
     val symbol = fullyExpandedType(session).toRegularClassSymbol(session) ?: return false
 
@@ -48,14 +51,21 @@ internal fun ConeKotlinType.isA(classId: ClassId, session: FirSession): Boolean 
 internal fun ConeKotlinType.isReference(session: FirSession): Boolean =
     isA(Remex.Reference.reference, session)
 
-// A function building a block of a program, like a program body or the body of an If, whose
-// receiver is a block scope.
+context(context: CheckerContext)
+internal fun FirExpression.isReference(): Boolean = resolvedType.isReference(context.session)
+
+/**
+ * A function building code of a program, like a program body, the body of an If or the branches of
+ * a When, whose receiver is a scope of a program.
+ */
 internal fun FirBasedSymbol<*>.buildsBlock(session: FirSession): Boolean {
     val receiver = (this as? FirCallableSymbol<*>)?.resolvedReceiverType ?: return false
-    return receiver.isA(Remex.Client.BlockScope.classId, session)
+    return receiver.isA(Remex.Client.ExpressionScope.classId, session)
 }
 
-// Whether the checked code is part of a block of a program.
+/**
+ * Whether the checked code is part of a block of a program.
+ */
 internal fun CheckerContext.insideBlock(): Boolean =
     containingDeclarations.any { it.buildsBlock(session) }
 
@@ -63,16 +73,20 @@ internal fun CheckerContext.insideBlock(): Boolean =
 // Lambdas
 ///////////////////////////////////////////////////////////////////////////
 
-// A lambda around the checked code, with the call it is passed to.
+/**
+ * A lambda around the checked code, with the call it is passed to.
+ */
 internal class EnclosingLambda(val function: FirAnonymousFunction, val call: FirFunctionCall?) {
 
-    // How the body runs as a task of its own, like the body of Launch, or null when it runs in
-    // the task around it.
+    /**
+     * How the body runs as a task of its own, like the body of Launch, or null when it runs in
+     * the task around it.
+     */
     fun task(session: FirSession): TaskBody? {
         val call = call ?: return null
 
         val parameter = call.resolvedArgumentMapping?.entries
-            ?.firstOrNull { (argument, _) -> argument.passes(function) }
+            ?.firstOrNull { [argument, _] -> argument.passes(function) }
             ?.value
             ?: return null
 
@@ -84,14 +98,18 @@ internal class EnclosingLambda(val function: FirAnonymousFunction, val call: Fir
         return TaskBody(annotation.getBooleanArgument(Suspending) ?: true)
     }
 
-    // The function the lambda is passed to, like For.
+    /**
+     * The function the lambda is passed to, like For.
+     */
     val callee: Name?
         get() = call?.calleeReference?.name
 }
 
 internal class TaskBody(val suspending: Boolean)
 
-// The lambdas around the checked code, the innermost first.
+/**
+ * The lambdas around the checked code, the innermost first.
+ */
 internal fun CheckerContext.enclosingLambdas(): List<EnclosingLambda> {
     val elements = containingElements
 

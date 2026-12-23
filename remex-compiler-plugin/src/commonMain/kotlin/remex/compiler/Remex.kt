@@ -25,7 +25,9 @@ internal object Remex {
         private fun parentPredicateFor(classId: ClassId) =
             DeclarationPredicate.create { parentAnnotated(classId.asSingleFqName()) }
 
-        // The API reserved for generated code, which generated sources opt in to.
+        /**
+         * The API reserved for generated code, which generated sources opt in to.
+         */
         object RemexGeneratedApi {
 
             val classId = ClassId(fqn, Name.identifier("RemexGeneratedApi"))
@@ -67,6 +69,7 @@ internal object Remex {
         object Inline {
 
             val classId = ClassId(fqn, Name.identifier("Inline"))
+            val predicate = predicateFor(classId)
         }
 
         object TaskBody {
@@ -83,6 +86,11 @@ internal object Remex {
         object Suspending {
 
             val classId = ClassId(fqn, Name.identifier("Suspending"))
+        }
+
+        object Reevaluated {
+
+            val classId = ClassId(fqn, Name.identifier("Reevaluated"))
         }
 
         object Crossinline {
@@ -105,7 +113,9 @@ internal object Remex {
             val classId = ClassId(fqn, Name.identifier("ProgramOnly"))
         }
 
-        // Stands for the type parameter of an inline function. No such class exists.
+        /**
+         * Stands for the type parameter of an inline function. No such class exists.
+         */
         object TypeParameter {
 
             val classId = ClassId(fqn, Name.identifier("TypeParameter"))
@@ -142,7 +152,6 @@ internal object Remex {
 
             val classId = ClassId(fqn, Name.identifier("ClientEnvironment"))
             val predicate = predicateFor(classId)
-            val parentPredicate = parentPredicateFor(classId)
             val services = Name.identifier("services")
         }
 
@@ -153,47 +162,29 @@ internal object Remex {
             val services = Name.identifier("services")
         }
 
-        object FunctionInput {
+        object Model {
 
-            val classId = ClassId(fqn, Name.identifier("FunctionInput"))
+            val classId = ClassId(fqn, Name.identifier("Model"))
             val predicate = predicateFor(classId)
             val parentPredicate = parentPredicateFor(classId)
         }
 
-        object FunctionOutput {
+        /**
+         * A model whose defaulted fields a program may leave out. The twins read it early, so it
+         * is registered like a model.
+         */
+        object Defaulted {
 
-            val classId = ClassId(fqn, Name.identifier("FunctionOutput"))
+            val classId = ClassId(fqn, Name.identifier("Defaulted"))
             val predicate = predicateFor(classId)
-            val parentPredicate = parentPredicateFor(classId)
         }
 
-        object FunctionTransfer {
-
-            val classId = ClassId(fqn, Name.identifier("FunctionTransfer"))
-            val predicate = predicateFor(classId)
-            val parentPredicate = parentPredicateFor(classId)
-        }
-
-        object ProgramInput {
-
-            val classId = ClassId(fqn, Name.identifier("ProgramInput"))
-            val predicate = predicateFor(classId)
-            val parentPredicate = parentPredicateFor(classId)
-        }
-
-        object ProgramOutput {
-
-            val classId = ClassId(fqn, Name.identifier("ProgramOutput"))
-            val predicate = predicateFor(classId)
-            val parentPredicate = parentPredicateFor(classId)
-        }
-
-        object ProgramTransfer {
-
-            val classId = ClassId(fqn, Name.identifier("ProgramTransfer"))
-            val predicate = predicateFor(classId)
-            val parentPredicate = parentPredicateFor(classId)
-        }
+        /**
+         * The parameters that take an adapter whose adapted type is checked: the one of the
+         * elements of a collection, and the one of a type argument of a generic function.
+         */
+        val elementAdapter = ClassId(fqn, Name.identifier("ElementAdapter"))
+        val typeArgumentAdapter = ClassId(fqn, Name.identifier("TypeArgumentAdapter"))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -203,55 +194,81 @@ internal object Remex {
     object Adapter {
 
         val fqn = Remex.fqn.child(Name.identifier("adapter"))
-        val genericAdapter = ClassId(fqn, Name.identifier("GenericAdapter"))
-        val importName = Name.identifier("Import")
-        val exportName = Name.identifier("Export")
-        val transferName = Name.identifier("Transfer")
+        val leafReader = ClassId(fqn, Name.identifier("LeafReader"))
+        val leafWriter = ClassId(fqn, Name.identifier("LeafWriter"))
+        val leaves = ClassId(fqn, Name.identifier("Leaves"))
+        val lambdaCall = ClassId(fqn, Name.identifier("LambdaCall"))
+
+        /**
+         * Reads and writes the leaves of the values of a model, on both sides of the wire.
+         */
+        object LeafCodec {
+
+            val classId = ClassId(fqn, Name.identifier("LeafCodec"))
+            val read = Name.identifier("read")
+            val write = Name.identifier("write")
+            val absent = Name.identifier("absent")
+            val readNullable = Name.identifier("readNullable")
+            val writeNullable = Name.identifier("writeNullable")
+            val absentNullable = Name.identifier("absentNullable")
+            val value = Name.identifier("value")
+        }
+
+        val referenceName = Name.identifier("Reference")
         val adapterName = Name.identifier("Adapter")
 
-        // The companion function computing the default of a function input field.
+        /**
+         * The companion function computing the default of a function input field.
+         */
         fun defaultName(field: Name): Name = Name.identifier("${field}Default")
 
-        val nullableTypeArgument = ClassId(fqn, Name.identifier("NullableTypeArgument"))
+        /**
+         * The property of a twin for a field of its model, capitalized like every member that
+         * programs read.
+         */
+        fun twinProperty(field: Name): Name =
+            Name.identifier(field.asString().replaceFirstChar(Char::uppercaseChar))
+
         val nullableSealedAdapter = ClassId(fqn, Name.identifier("NullableSealedAdapter"))
         val clientCallbackAdapter = ClassId(fqn, Name.identifier("ClientCallbackAdapter"))
 
-        object ImportAdapter {
+        // The descriptors of what a lambda gives back.
 
-            val classId = ClassId(fqn, Name.identifier("ImportAdapter"))
-            val create = CallableId(classId, Name.identifier("create"))
-        }
+        /**
+         * The adapter of a type, which every kind and every generated companion implements.
+         */
+        val adapter = ClassId(fqn, Name.identifier("Adapter"))
 
-        object Importer {
+        /**
+         * The adapter of a model, which its companion implements, or the adapter of a generic one.
+         */
+        val modelAdapter = ClassId(fqn, Name.identifier("ModelAdapter"))
 
-            val classId = ClassId(fqn, Name.identifier("Importer"))
-        }
+        /**
+         * The adapter of what an invocable takes or gives when that is nothing.
+         */
+        val unitAdapter = ClassId(fqn, Name.identifier("UnitAdapter"))
 
-        object ExportDescriptor {
+        /**
+         * The adapter of the arguments of a function that takes more than one plain value, the
+         * one of a nullable argument that a program may leave out, and what a program holds the
+         * arguments as.
+         */
+        val argumentsAdapter = ClassId(fqn, Name.identifier("ArgumentsAdapter"))
+        val defaultedAdapter = ClassId(fqn, Name.identifier("DefaultedAdapter"))
+        val arguments = ClassId(fqn, Name.identifier("Arguments"))
 
-            val classId = ClassId(fqn, Name.identifier("ExportDescriptor"))
-            val describe = CallableId(classId, Name.identifier("describe"))
-        }
-
-        object ExportAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("ExportAdapter"))
-            val convert = CallableId(classId, Name.identifier("convert"))
-            val export = Name.identifier("export")
-        }
-
-        object TransferAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("TransferAdapter"))
-        }
-
-        // Maps a composite to its transfer.
+        /**
+         * Maps a composite to its transfer.
+         */
         object Mapper {
 
             val classId = ClassId(fqn, Name.identifier("Mapper"))
         }
 
-        // The mapper of an enum no composite maps, built from its entries.
+        /**
+         * The mapper of an enum no composite maps, built from its entries.
+         */
         object EnumMapper {
 
             val classId = ClassId(fqn, Name.identifier("EnumMapper"))
@@ -267,55 +284,79 @@ internal object Remex {
             val classId = ClassId(fqn, Name.identifier("SubtypeMapper"))
         }
 
-        object Exporter {
+        object CompositeAdapter {
 
-            val classId = ClassId(fqn, Name.identifier("Exporter"))
+            val classId = ClassId(fqn, Name.identifier("CompositeAdapter"))
         }
 
-        object Converter {
+        object OptionalAdapter {
 
-            val classId = ClassId(fqn, Name.identifier("Converter"))
+            val classId = ClassId(fqn, Name.identifier("OptionalAdapter"))
         }
 
-        // A sealed model is one leaf of its case. Its classes are types programs narrow to.
+        object ResourceAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("ResourceAdapter"))
+            val of = Name.identifier("of")
+        }
+
+        object HandleAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("HandleAdapter"))
+        }
+
+        object BuiltinAdapters {
+
+            val classId = ClassId(fqn, Name.identifier("BuiltinAdapters"))
+        }
+
+        val listAdapter = ClassId(fqn, Name.identifier("ListAdapter"))
+        val setAdapter = ClassId(fqn, Name.identifier("SetAdapter"))
+        val arrayAdapter = ClassId(fqn, Name.identifier("ArrayAdapter"))
+        val mapAdapter = ClassId(fqn, Name.identifier("MapAdapter"))
+        val flowAdapter = ClassId(fqn, Name.identifier("FlowAdapter"))
+        val collectorAdapter = ClassId(fqn, Name.identifier("CollectorAdapter"))
+
+        val pairAdapter = ClassId(fqn, Name.identifier("PairAdapter"))
+        val tripleAdapter = ClassId(fqn, Name.identifier("TripleAdapter"))
+
+        /**
+         * A sealed model is one leaf of its case. Its classes are types programs narrow to.
+         */
         object Sealed {
 
             val twin = ClassId(fqn, Name.identifier("SealedTwin"))
             val type = ClassId(fqn, Name.identifier("SealedType"))
             val caseType = ClassId(fqn, Name.identifier("SealedCaseType"))
             val case = ClassId(fqn, Name.identifier("SealedCase"))
+            val adapter = ClassId(fqn, Name.identifier("SealedAdapter"))
             val cases = Name.identifier("cases")
             val caseTypeFunction = Name.identifier("caseType")
-            val describe = CallableId(fqn, Name.identifier("describeSealed"))
-            val convert = CallableId(fqn, Name.identifier("convertSealed"))
-            val create = CallableId(fqn, Name.identifier("createSealed"))
-            val describeProperty = CallableId(fqn, Name.identifier("describeSealedProperty"))
         }
 
-        // A twin lays itself out through a scope.
+        /**
+         * A twin lays itself out through a scope.
+         */
+        /**
+         * What describes a twin: its single walk, and the scope that receives its fields.
+         */
+        object TwinDescriptor {
+
+            val classId = ClassId(fqn, Name.identifier("TwinDescriptor"))
+            val fieldScope = ClassId(fqn, Name.identifier("FieldScope"))
+            val fields = Name.identifier("fields")
+            val scope = Name.identifier("scope")
+            val twin = Name.identifier("twin")
+            val model = Name.identifier("model")
+            val field = Name.identifier("field")
+        }
+
         object Twin {
 
             val classId = ClassId(fqn, Name.identifier("Twin"))
-            val layout = Name.identifier("layout")
-            val scope = Name.identifier("scope")
-            val scopeClassId = ClassId(fqn, Name.identifier("TwinScope"))
-            val model = Name.identifier("model")
-            val field = Name.identifier("field")
-            val sealedField = Name.identifier("sealedField")
-            val optionalField = Name.identifier("optionalField")
+            val descriptor = Name.identifier("descriptor")
         }
 
-        object Descriptor {
-
-            val classId = ClassId(fqn, Name.identifier("Descriptor"))
-            val describe = CallableId(classId, Name.identifier("describe"))
-        }
-
-        object DescriptorScope {
-
-            val classId = ClassId(fqn, Name.identifier("DescriptorScope"))
-            val property = CallableId(classId, Name.identifier("property"))
-        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -362,122 +403,46 @@ internal object Remex {
         val array = ClassId(fqn, Name.identifier("ArrayReference"))
         val pair = ClassId(fqn, Name.identifier("PairReference"))
         val triple = ClassId(fqn, Name.identifier("TripleReference"))
-
-        object CompositeAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("CompositeAdapter"))
-        }
-
-        object OptionalAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("OptionalAdapter"))
-        }
-
-        object ResourceAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("ResourceAdapter"))
-            val of = Name.identifier("of")
-        }
-
-        object HandleAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("HandleAdapter"))
-        }
-
-        object BuiltinAdapters {
-
-            val classId = ClassId(fqn, Name.identifier("BuiltinAdapters"))
-        }
-
-        object StreamAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("StreamAdapter"))
-        }
-
-        object ListExportAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("ListExportAdapter"))
-        }
-
-        object FlowExportAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("FlowExportAdapter"))
-        }
-
-        object SetExportAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("SetExportAdapter"))
-        }
-
-        object ArrayExportAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("ArrayExportAdapter"))
-        }
-
-        object MapExportAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("MapExportAdapter"))
-        }
-
-        object OptionalExportAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("OptionalExportAdapter"))
-        }
-
-        object PairInputAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("PairInputAdapter"))
-        }
-
-        object PairOutputAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("PairOutputAdapter"))
-        }
-
-        object TripleInputAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("TripleInputAdapter"))
-        }
-
-        object TripleOutputAdapter {
-
-            val classId = ClassId(fqn, Name.identifier("TripleOutputAdapter"))
-        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Stdlib
     ///////////////////////////////////////////////////////////////////////////
 
-    // The mirror of the Kotlin standard library: its service, its builtin types and its faults.
+    /**
+     * The mirror of the Kotlin standard library: its service, its builtin types and its faults.
+     */
     object Stdlib {
 
         val fqn = Remex.fqn.child(Name.identifier("stdlib"))
 
-        // The only service declaring builtin types.
+        /**
+         * The only service declaring builtin types.
+         */
         val service = ClassId(fqn, Name.identifier("StdlibService"))
 
-        // The root of every fault.
+        /**
+         * The root of every fault.
+         */
         val throwable = ClassId(fqn, Name.identifier("Throwable"))
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Resource
+    // Handle
     ///////////////////////////////////////////////////////////////////////////
-
-    object Resource {
-
-        val fqn = Remex.fqn.child(Name.identifier("resource"))
-
-        // What clients hold of a resource the server keeps.
-        val handle = ClassId(fqn, Name.identifier("ResourceHandle"))
-    }
 
     object Handle {
 
         val fqn = Remex.fqn.child(Name.identifier("handle"))
 
-        // What server models hold of an object the server owns.
+        /**
+         * What clients hold of a resource the server keeps.
+         */
+        val resourceHandle = ClassId(fqn, Name.identifier("ResourceHandle"))
+
+        /**
+         * What server models hold of an object the server owns.
+         */
         val serverHandle = ClassId(fqn, Name.identifier("ServerHandle"))
     }
 
@@ -493,62 +458,45 @@ internal object Remex {
 
             val fqn = Client.fqn.child(Name.identifier("adapter"))
 
-            val referenceNullableSealedAdapter =
-                ClassId(fqn, Name.identifier("ReferenceNullableSealedAdapter"))
-
-            object ReferenceImportAdapter {
-
-                val classId = ClassId(fqn, Name.identifier("ReferenceImportAdapter"))
-                val create = CallableId(classId, Name.identifier("create"))
-            }
-
-            object ReferenceTransferAdapter {
-
-                val classId = ClassId(fqn, Name.identifier("ReferenceTransferAdapter"))
-            }
-
-            object ValueExportAdapter {
-
-                val classId = ClassId(fqn, Name.identifier("ValueExportAdapter"))
-            }
-
-            object ReferenceImporter {
-
-                val classId = ClassId(fqn, Name.identifier("ReferenceImporter"))
-            }
-
-            val optionalField = CallableId(fqn, Name.identifier("optionalField"))
+            val shaped = CallableId(fqn, Name.identifier("shaped"))
+            val typed = CallableId(fqn, Name.identifier("typed"))
             val varargOf = CallableId(fqn, Name.identifier("varargOf"))
+            val widened = CallableId(fqn, Name.identifier("widened"))
+            val widenedElements = CallableId(fqn, Name.identifier("widenedElements"))
 
-            object ReferenceBuiltinAdapter {
+            /**
+             * The layout of a place, which a value that Kotlin widens takes.
+             */
+            object Shape {
 
-                val classId = ClassId(fqn, Name.identifier("ReferenceBuiltinAdapter"))
+                val classId = ClassId(fqn, Name.identifier("Shape"))
+                val opaque = classId.createNestedClassId(Name.identifier("Opaque"))
+                val value = classId.createNestedClassId(Name.identifier("Value"))
+                val nullable = classId.createNestedClassId(Name.identifier("Nullable"))
+                val elements = classId.createNestedClassId(Name.identifier("Elements"))
+                val kind = elements.createNestedClassId(Name.identifier("Kind"))
+                val entries = classId.createNestedClassId(Name.identifier("Entries"))
+                val parts = classId.createNestedClassId(Name.identifier("Parts"))
+                val job = classId.createNestedClassId(Name.identifier("Job"))
+                val deferred = classId.createNestedClassId(Name.identifier("Deferred"))
+                val mutex = classId.createNestedClassId(Name.identifier("Mutex"))
             }
+        }
 
-            object ReferenceStreamAdapter {
+        /**
+         * The factory of the programs of a client, whose adapters tell what a program takes
+         * from the client and gives it.
+         */
+        object ProgramFactory {
 
-                val classId = ClassId(fqn, Name.identifier("ReferenceStreamAdapter"))
-            }
+            val classId = ClassId(
+                fqn.child(Name.identifier("program")),
+                Name.identifier("ProgramFactory")
+            )
 
-            object ReferenceFunctionAdapter {
-
-                val classId = ClassId(fqn, Name.identifier("ReferenceFunctionAdapter"))
-            }
-
-            object ReferenceOptionalAdapter {
-
-                val classId = ClassId(fqn, Name.identifier("ReferenceOptionalAdapter"))
-            }
-
-            object ReferencePairAdapter {
-
-                val classId = ClassId(fqn, Name.identifier("ReferencePairAdapter"))
-            }
-
-            object ReferenceTripleAdapter {
-
-                val classId = ClassId(fqn, Name.identifier("ReferenceTripleAdapter"))
-            }
+            val creating = CallableId(classId, Name.identifier("creating"))
+            val input = Name.identifier("Input")
+            val output = Name.identifier("Output")
         }
 
         object Dsl {
@@ -556,6 +504,51 @@ internal object Remex {
             val fqn = Client.fqn.child(Name.identifier("dsl"))
 
             val serviceLambda = CallableId(fqn, Name.identifier("ServiceLambda"))
+
+            object Flow {
+
+                val fqn = Dsl.fqn.child(Name.identifier("flow"))
+
+                val exhaustiveWhen = ClassId(fqn, Name.identifier("ExhaustiveWhen"))
+                val whenBranch = ClassId(fqn, Name.identifier("WhenBranch"))
+                val whenCaseBranch = ClassId(fqn, Name.identifier("WhenCaseBranch"))
+
+                // The scopes of the branches of a When with a subject, below the first one. Those
+                // of a subject that may be null take a branch for it.
+                val guardedWhenScope = ClassId(fqn, Name.identifier("GuardedWhenScope"))
+                val enumWhenScope = ClassId(fqn, Name.identifier("EnumWhenScope"))
+                val nullableEnumWhenScope = ClassId(fqn, Name.identifier("NullableEnumWhenScope"))
+                val sealedWhenScope = ClassId(fqn, Name.identifier("SealedWhenScope"))
+
+                val nullableSealedWhenScope =
+                    ClassId(fqn, Name.identifier("NullableSealedWhenScope"))
+
+                val sealedObjectWhenScope = ClassId(fqn, Name.identifier("SealedObjectWhenScope"))
+
+                val nullableSealedObjectWhenScope =
+                    ClassId(fqn, Name.identifier("NullableSealedObjectWhenScope"))
+
+                val referenceWhenScope = ClassId(fqn, Name.identifier("ReferenceWhenScope"))
+                val subjectWhenScope = ClassId(fqn, Name.identifier("SubjectWhenScope"))
+                val rangeWhenScope = ClassId(fqn, Name.identifier("RangeWhenScope"))
+                val nullableWhenScope = ClassId(fqn, Name.identifier("NullableWhenScope"))
+
+                val whenScopes = setOf(
+                    guardedWhenScope,
+                    enumWhenScope,
+                    nullableEnumWhenScope,
+                    sealedWhenScope,
+                    nullableSealedWhenScope,
+                    sealedObjectWhenScope,
+                    nullableSealedObjectWhenScope,
+                    referenceWhenScope,
+                    subjectWhenScope,
+                    rangeWhenScope,
+                    nullableWhenScope
+                )
+
+                val isBranch = Name.identifier("Is")
+            }
 
             object Reference {
 
@@ -571,6 +564,7 @@ internal object Remex {
                 val comparator = ClassId(fqn, Name.identifier("ComparatorReference"))
                 val stringBuilder = ClassId(fqn, Name.identifier("StringBuilderReference"))
                 val job = ClassId(fqn, Name.identifier("JobReference"))
+                val deferred = ClassId(fqn, Name.identifier("DeferredReference"))
                 val mutex = ClassId(fqn, Name.identifier("MutexReference"))
                 val asHandle = CallableId(fqn, Name.identifier("AsHandle"))
             }
@@ -589,6 +583,36 @@ internal object Remex {
             val sourceCurrent = Name.identifier("SourceCurrent")
             val sourceLine = Name.identifier("SourceLine")
             val sourceExit = Name.identifier("SourceExit")
+        }
+
+        object ExpressionScope {
+
+            val classId = ClassId(Dsl.fqn, Name.identifier("ExpressionScope"))
+            val inBlock = Name.identifier("InBlock")
+        }
+
+        /**
+         * The calls whose argument Kotlin runs lazily, like the right side of `&&`.
+         */
+        object Lazy {
+
+            val booleanOperations = ClassId(Dsl.Reference.fqn, Name.identifier("BooleanOperations"))
+
+            val optionalOperations =
+                ClassId(Dsl.Reference.fqn, Name.identifier("OptionalOperations"))
+
+            val doWhileScope = ClassId(Dsl.Flow.fqn, Name.identifier("DoWhileScope"))
+            val conditionalIf = ClassId(Dsl.Flow.fqn, Name.identifier("If"))
+
+            val and = Name.identifier("And")
+            val or = Name.identifier("Or")
+            val orElse = Name.identifier("OrElse")
+            val optional = Name.identifier("Optional")
+            val let = Name.identifier("Let")
+            val orElseOptional = Name.identifier("OrElseOptional")
+            val whileLoop = Name.identifier("While")
+            val elseIf = Name.identifier("ElseIf")
+            val guard = Name.identifier("If")
         }
 
         object BlockDsl {
@@ -652,9 +676,9 @@ internal object Remex {
                 val services = Name.identifier("services")
             }
 
-            object ClientServiceFactory {
+            object ClientStubFactory {
 
-                val classId = ClassId(fqn, Name.identifier("ClientServiceFactory"))
+                val classId = ClassId(fqn, Name.identifier("ClientStubFactory"))
                 val create = Name.identifier("create")
             }
 
@@ -664,26 +688,26 @@ internal object Remex {
                 val register = Name.identifier("register")
             }
 
-            // Injected into every environment.
+            /**
+             * Injected into every environment.
+             */
             val builtinClientServices = listOf(Stdlib.clientService)
 
-            object ClientServiceRegistrars {
+            object ClientEntryRegistrars {
 
-                val classId = ClassId(fqn, Name.identifier("ClientServiceRegistrars"))
+                val classId = ClassId(fqn, Name.identifier("ClientEntryRegistrars"))
                 val functions = Name.identifier("functions")
                 val faults = Name.identifier("faults")
                 val composites = Name.identifier("composites")
+                val cases = Name.identifier("cases")
+                val models = Name.identifier("models")
             }
         }
 
         object FunctionRegistrar {
 
-            val classId = ClassId(
-                fqn.child(Name.identifier("function")),
-                Name.identifier("FunctionRegistrar")
-            )
-            val create = Name.identifier("create")
-            val createGeneric = Name.identifier("createGeneric")
+            val register = Name.identifier("register")
+            val registerGeneric = Name.identifier("registerGeneric")
         }
 
         object GenericFunction {
@@ -695,9 +719,27 @@ internal object Remex {
             val invocable = Name.identifier("invocable")
         }
 
+        object InheritedFunction {
+
+            val inherited = CallableId(
+                fqn.child(Name.identifier("function")),
+                Name.identifier("inherited")
+            )
+        }
+
         object CompositeRegistrar {
 
-            val create = Name.identifier("create")
+            val register = Name.identifier("register")
+        }
+
+        object CaseRegistrar {
+
+            val register = Name.identifier("register")
+        }
+
+        object ModelRegistrar {
+
+            val register = Name.identifier("register")
         }
 
         object Fault {
@@ -706,8 +748,8 @@ internal object Remex {
 
             object FaultRegistrar {
 
-                val create = Name.identifier("create")
-                val createAbstract = Name.identifier("createAbstract")
+                val register = Name.identifier("register")
+                val registerAbstract = Name.identifier("registerAbstract")
             }
 
             val reconstructor = ClassId(fqn, Name.identifier("FaultReconstructor"))
@@ -724,67 +766,73 @@ internal object Remex {
 
         val fqn = Remex.fqn.child(Name.identifier("server"))
 
+        /**
+         * What a resource of the server implements when its close suspends.
+         */
+        val suspendCloseable = ClassId(fqn, Name.identifier("SuspendCloseable"))
+
         object Adapter {
 
             val fqn = Server.fqn.child(Name.identifier("adapter"))
 
-            val argumentReader = ClassId(fqn, Name.identifier("ArgumentReader"))
-            val resourceArgumentReader = ClassId(fqn, Name.identifier("ResourceArgumentReader"))
-            val functionArgumentReader = ClassId(fqn, Name.identifier("FunctionArgumentReader"))
-            val callArgumentReader = ClassId(fqn, Name.identifier("CallArgumentReader"))
-            val serviceLambdaCall = ClassId(fqn, Name.identifier("ServiceLambdaCall"))
-            val resultWriter = ClassId(fqn, Name.identifier("ResultWriter"))
-            val functionResultWriter = ClassId(fqn, Name.identifier("FunctionResultWriter"))
             val resourceHandle = CallableId(fqn, Name.identifier("resourceHandle"))
             val resource = CallableId(fqn, Name.identifier("resource"))
             val serverHandle = CallableId(fqn, Name.identifier("serverHandle"))
             val handleValue = CallableId(fqn, Name.identifier("handleValue"))
         }
 
-        object ServerEnvironmentFactory {
+        object ServerEnvironmentDefinition {
 
-            val classId = ClassId(fqn, Name.identifier("ServerEnvironmentFactory"))
-
-            // The type of the connections a server environment takes, which bounds its own.
-            val connection = ClassId(
-                Remex.fqn.child(Name.identifier("transport")),
-                Name.identifier("Connection")
-            )
+            val classId = ClassId(fqn, Name.identifier("ServerEnvironmentDefinition"))
         }
 
         object Service {
 
             val fqn = Server.fqn.child(Name.identifier("service"))
 
-            object ServerServiceFactory {
+            object ServerServiceDefinition {
 
-                val classId = ClassId(fqn, Name.identifier("ServerServiceFactory"))
-                val install = Name.identifier("install")
+                val classId = ClassId(fqn, Name.identifier("ServerServiceDefinition"))
+                val register = Name.identifier("register")
             }
 
             object ServerServiceRegistrar {
 
                 val classId = ClassId(fqn, Name.identifier("ServerServiceRegistrar"))
-                val install = Name.identifier("install")
+                val register = Name.identifier("register")
             }
 
-            // The default of a service parameter of an environment.
+            /**
+             * The default of a service parameter of an environment.
+             */
             val sharedService = CallableId(fqn, Name.identifier("sharedService"))
 
-            object ServerServiceRegistrars {
+            object ServerEntryRegistrars {
 
-                val classId = ClassId(fqn, Name.identifier("ServerServiceRegistrars"))
+                val classId = ClassId(fqn, Name.identifier("ServerEntryRegistrars"))
                 val functions = Name.identifier("functions")
                 val faults = Name.identifier("faults")
                 val composites = Name.identifier("composites")
+                val cases = Name.identifier("cases")
+                val models = Name.identifier("models")
+                val dependencies = Name.identifier("dependencies")
             }
         }
 
-        // The create function of ServerFunctionRegistrar, ServerFaultRegistrar and
-        // ServerCompositeRegistrar.
-        val create = Name.identifier("create")
-        val createAbstract = Name.identifier("createAbstract")
-        val createBlocking = Name.identifier("createBlocking")
+        /**
+         * The register function of ServerFunctionRegistrar, ServerFaultRegistrar,
+         * ServerCompositeRegistrar, ServerCaseRegistrar, ServerModelRegistrar and
+         * ServerDependencyRegistrar.
+         */
+        val register = Name.identifier("register")
+        val registerAbstract = Name.identifier("registerAbstract")
+        val registerBlocking = Name.identifier("registerBlocking")
+
+        /**
+         * The function of ServerFunctionRegistrar that registers a function as an older client
+         * knows it.
+         */
+        val alias = Name.identifier("alias")
 
         object Function {
 

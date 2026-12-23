@@ -29,7 +29,9 @@ import remex.compiler.fir.environment.ClientEnvironmentDeclarationExtension
 import remex.compiler.fir.environment.ClientEnvironmentNames
 import remex.compiler.fir.service.ClientServiceNames
 
-// Implements what ClientEnvironmentDeclarationExtension declares.
+/**
+ * Implements what ClientEnvironmentDeclarationExtension declares.
+ */
 internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginContext) {
 
     private val irBuiltIns = pluginContext.irBuiltIns
@@ -127,7 +129,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
                 parameters = listOf(ClientEnvironmentNames.registrar to registrarClass.defaultType),
                 returnType = environment.defaultType,
                 suspend = false
-            ) { (registrar) ->
+            ) { [registrar] ->
                 val stubs = constructor.parameters.filter { it.kind == Regular }.map { stub ->
                     val clientService = stub.type.classOrFail.owner.parentAsClass
                     val companion = clientService.companionObject()!!
@@ -149,7 +151,9 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
                 }
 
                 +irReturn(irCallConstructor(constructor.symbol, emptyList()).apply {
-                    stubs.forEachIndexed { index, stub -> arguments[index] = stub }
+                    stubs.forEachIndexed { index, stub ->
+                        arguments[index] = stub
+                    }
                 })
             }
 

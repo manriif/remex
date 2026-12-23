@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetField
+import org.jetbrains.kotlin.ir.builders.irGetObject
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
 import org.jetbrains.kotlin.ir.builders.irLong
 import org.jetbrains.kotlin.ir.builders.irNull
@@ -32,9 +33,12 @@ import org.jetbrains.kotlin.ir.expressions.IrTypeOperator
 import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrTypeOperatorCallImpl
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
+import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
+import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.ir.types.makeNullable
+import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.companionObject
@@ -45,18 +49,20 @@ import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.properties
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
-import remex.compiler.KotlinBuiltins
 import remex.compiler.Remex
-import remex.compiler.Remex.Client.Service.ClientServiceRegistrars
+import remex.compiler.Remex.Client.Service.ClientEntryRegistrars
 import remex.compiler.fir.service.ClientServiceDeclarationExtension
 import remex.compiler.fir.service.ClientServiceNames
 import remex.compiler.fir.service.ServiceNames
 
-// Implements what ClientServiceDeclarationExtension declares.
-// The generated API sources read the Invocable and Catchable properties of each Stub.
+/**
+ * Implements what ClientServiceDeclarationExtension declares.
+ * The generated API sources read the Invocable and Catchable properties of each Stub.
+ */
 internal class ClientServiceIrGenerator(private val pluginContext: IrPluginContext) {
 
     private val irBuiltIns = pluginContext.irBuiltIns
@@ -90,10 +96,15 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     private fun properties(stub: IrClass) {
         val clientService = stub.parentAsClass
         val finder = pluginContext.finderForSource(stub.file)
-        val service = clientService.implementedService(finder) ?: return
+        val service = clientService.implementedService() ?: return
         val parameters = stub.primaryConstructor!!.parameters.filter { it.kind == Regular }
-        val (instance, registrars) = parameters
-        val composites = finder.stdlibComposites() + service.composites
+        val [instance, registrars] = parameters
+
+        val registration = Registration(
+            service = service,
+            signatures = ClientServiceNames.signatures(clientService.classId!!),
+            finder = finder
+        )
 
         stub.initializeProperty(ClientServiceNames.service) { field ->
             builder(field.symbol).irGet(instance)
@@ -110,15 +121,8 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
                 return@forEach
             }
 
-            val types = FunctionTypes(
-                function = function,
-                service = service,
-                composites = composites,
-                finder = finder
-            )
-
             stub.initializeProperty(property) { field ->
-                builder(field.symbol).registerFunction(field, registrars, function, types, finder)
+                builder(field.symbol).registerFunction(field, registrars, function, registration)
             }
         }
 
@@ -131,61 +135,43 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // registrars.functions.create(receiver, name, signature, adapters...)
+    // registrars.functions.register(receiver, name, signature, suspend, input, output), with the
+    // types of the Invocable<Input, Import, Export, Output> that the stub declares.
     private fun IrBuilderWithScope.registerFunction(
         field: IrField,
         registrars: IrValueParameter,
         function: IrServiceFunction,
-        types: FunctionTypes,
-        finder: DeclarationFinder
+        registration: Registration
     ): IrExpression {
-        val functionsRegistrar = registrar(registrars, ClientServiceRegistrars.functions)
+        val functionsRegistrar = registrar(registrars, ClientEntryRegistrars.functions)
+        val finder = registration.finder
+        val typeArguments = (field.type as IrSimpleType).arguments.map { it.typeOrFail }
+        val [_, import, export, _] = typeArguments
+        val signatures = registration.signatures
+        val name = function.name
+        val key = function.key
 
-        val output = function.output?.let { output ->
-            if (function.wrapsOutput) {
-                valueAdapter(field, output, types, finder)
-            } else {
-                adapter(output, types, finder)
-            }
-        }
-
-        val adapters = listOfNotNull(
-            function.input?.let { adapter(it, types, finder) },
-            function.input?.let { adapter(it, types, finder) },
-            output
+        val adapters = listOf(
+            adapter(import, ClientServiceNames.signatureInput(signatures, name, key), registration),
+            adapter(export, ClientServiceNames.signatureOutput(signatures, name, key), registration)
         )
 
-        // The overload taking the adapters of the function. Only a function with an input imports.
-        val create = functionsRegistrar.type.classOrFail.owner.functions.single { candidate ->
-            val parameters = candidate.parameters
-            val regular = parameters.count { it.kind == Regular }
-            val imports = parameters.any { it.name.asString() == "importAdapter" }
-
-            candidate.name == Remex.Client.FunctionRegistrar.create &&
-                    regular == 4 + adapters.size &&
-                    imports == (function.input != null)
+        val register = functionsRegistrar.type.classOrFail.owner.functions.single { candidate ->
+            candidate.name == Remex.Client.FunctionRegistrar.register
         }
-
-        val typeArguments = listOfNotNull(
-            types.input.takeIf { function.input != null },
-            types.import.takeIf { function.input != null },
-            types.export.takeIf { function.output != null },
-            types.output.takeIf { function.output != null }
-        )
 
         val receiver = function.receiver?.name?.asString()
-        val name = function.name.asString()
         val declared = function.declared
-        val signature = declared.signature(function.receiver, function.name, types.service, finder)
+        val signature = declared.signature(function.receiver, name, registration.service, finder)
 
-        return irCall(create.symbol, types.invocable(finder), typeArguments.size).apply {
+        return irCall(register.symbol, field.type, typeArguments.size).apply {
             typeArguments.forEachIndexed { index, type ->
                 this.typeArguments[index] = type
             }
 
             arguments[0] = functionsRegistrar
             arguments[1] = receiver?.let { irString(it) } ?: irNull()
-            arguments[2] = irString(name)
+            arguments[2] = irString(name.asString())
             arguments[3] = irLong(signature)
             arguments[4] = irBoolean(declared.function.isSuspend || declared.flowElement != null)
 
@@ -195,7 +181,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // registrars.functions.createGeneric(receiver, name, signature, suspend), for a function with
+    // registrars.functions.registerGeneric(receiver, name, signature, suspend), for a function with
     // type parameters, whose adapters each call makes from those of its type arguments.
     private fun IrBuilderWithScope.registerGeneric(
         registrars: IrValueParameter,
@@ -203,14 +189,14 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         service: IrService,
         finder: DeclarationFinder
     ): IrExpression {
-        val functionsRegistrar = registrar(registrars, ClientServiceRegistrars.functions)
+        val functionsRegistrar = registrar(registrars, ClientEntryRegistrars.functions)
         val owner = functionsRegistrar.type.classOrFail.owner
-        val createGeneric = Remex.Client.FunctionRegistrar.createGeneric
-        val create = owner.functions.single { it.name == createGeneric }
+        val name = Remex.Client.FunctionRegistrar.registerGeneric
+        val register = owner.functions.single { it.name == name }
         val declared = function.declared
         val signature = declared.signature(function.receiver, function.name, service, finder)
 
-        return irCall(create.symbol).apply {
+        return irCall(register.symbol).apply {
             arguments[0] = functionsRegistrar
             arguments[1] = function.receiver?.name?.asString()?.let(::irString) ?: irNull()
             arguments[2] = irString(function.name.asString())
@@ -219,40 +205,9 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // ValueExportAdapter(Wrapper, { wrapper -> wrapper.value }), for the output model of a function
-    // of the service body, which wraps the value it returns.
-    private fun IrBuilderWithScope.valueAdapter(
-        field: IrField,
-        wrapper: IrClass,
-        types: FunctionTypes,
-        finder: DeclarationFinder
-    ): IrExpression {
-        val adapter = finder.findClass(Remex.Client.Adapter.ValueExportAdapter.classId)!!
-        val value = types.output
-        val getter = wrapper.getPropertyGetter(ClientServiceNames.value.asString())!!
-        val companion = wrapper.companionObject()!!
-
-        val unwrap = irLambda(
-            pluginContext = pluginContext,
-            parent = field,
-            parameters = listOf(ClientServiceNames.model to wrapper.defaultType),
-            returnType = value,
-            suspend = false
-        ) { (model) ->
-            +irReturn(irCall(getter).apply { arguments[0] = irGet(model) })
-        }
-
-        val typeArguments = listOf(types.export, wrapper.defaultType, value)
-
-        return irCallConstructor(adapter.owner.primaryConstructor!!.symbol, typeArguments).apply {
-            arguments[0] = irGetObjectValue(companion.defaultType, companion.symbol)
-            arguments[1] = unwrap
-        }
-    }
-
-    // registrars.faults.create(name, signature, Model::class, Parent::class, Model, reconstructor,
-    // matcher). An abstract fault is never sent either way, so createAbstract takes neither
-    // an adapter, a reconstruction nor a matcher.
+    // registrars.faults.register(name, signature, Model::class, Parent::class, Model,
+    // reconstructor, matcher). An abstract fault is never sent either way, so registerAbstract
+    // takes neither an adapter, a reconstruction nor a matcher.
     private fun IrBuilderWithScope.registerFault(
         field: IrField,
         stub: IrClass,
@@ -262,25 +217,25 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         finder: DeclarationFinder
     ): IrExpression {
         val model = fault.model
-        val export = model.export(finder)
+        val export = model.twin(finder)
 
         val companion = model.companionObject()!!
-        val faultsRegistrar = registrar(registrars, ClientServiceRegistrars.faults)
+        val faultsRegistrar = registrar(registrars, ClientEntryRegistrars.faults)
 
         val name = if (fault.abstract) {
-            Remex.Client.Fault.FaultRegistrar.createAbstract
+            Remex.Client.Fault.FaultRegistrar.registerAbstract
         } else {
-            Remex.Client.Fault.FaultRegistrar.create
+            Remex.Client.Fault.FaultRegistrar.register
         }
 
-        val create = faultsRegistrar.type.classOrFail.owner.functions.single { it.name == name }
+        val register = faultsRegistrar.type.classOrFail.owner.functions.single { it.name == name }
 
-        return irCall(create.symbol, field.type, 2).apply {
+        return irCall(register.symbol, field.type, 2).apply {
             typeArguments[0] = model.defaultType
             typeArguments[1] = export.defaultType
             arguments[0] = faultsRegistrar
             arguments[1] = irString(fault.name.asString())
-            arguments[2] = irLong(Signature(service.composites).fault(fault.name.asString(), model))
+            arguments[2] = irLong(Signature(service).fault(fault.name.asString(), model))
             arguments[3] = irKClass(pluginContext, model)
             arguments[4] = fault.parent?.let { irKClass(pluginContext, it) } ?: irNull()
             arguments[5] = irGetObjectValue(companion.defaultType, companion.symbol)
@@ -361,7 +316,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             parameters = listOf(ServiceNames.throwable to throwable),
             returnType = fault.model.defaultType.makeNullable(),
             suspend = false
-        ) { (parameter) ->
+        ) { [parameter] ->
             val matched = irCall(matcher.symbol).apply {
                 arguments[0] = service(stub)
                 arguments[1] = irGet(parameter)
@@ -401,7 +356,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
 
         val parent = function.parent
-        val isCreate = function.name == Remex.Client.Service.ClientServiceFactory.create
+        val isCreate = function.name == Remex.Client.Service.ClientStubFactory.create
 
         if (parent is IrClass && isCreate) {
             create(function, parent)
@@ -409,19 +364,26 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     }
 
     // override fun create(service, registrars): Stub {
-    //     registrars.composites.create(key, Mapper)
+    //     registrars.composites.register(key, name, Mapper)
+    //     registrars.cases.register(key, listOf(keys))
+    //     registrars.models.register(key, name, listOf(keys))
     //     return Stub(service, registrars)
     // }
     private fun create(function: IrSimpleFunction, companion: IrClass) {
         val stub = stubs.single { it.parentAsClass == companion.parentAsClass }
-        val (service, registrars) = function.parameters.filter { it.kind == Regular }
+        val [service, registrars] = function.parameters.filter { it.kind == Regular }
         val finder = pluginContext.finderForSource(function.file)
-        val declared = companion.parentAsClass.implementedService(finder)
+        val declared = companion.parentAsClass.implementedService()
 
         function.buildBody(pluginContext) {
             declared?.composites?.keys?.forEach { type ->
                 +registerComposite(registrars, type, declared)
             }
+
+            val layouts = declared?.layouts(finder)
+
+            layouts?.cases?.forEach { +registerCases(registrars, it, finder) }
+            layouts?.models?.forEach { +registerModel(registrars, it, finder) }
 
             val created = irCallConstructor(stub.primaryConstructor!!.symbol, emptyList()).apply {
                 arguments[0] = irGet(service)
@@ -432,21 +394,62 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // registrars.composites.create(key, Mapper), so programs ask the server for its text.
+    // registrars.composites.register(key, Mapper), so programs ask the server for its text.
     private fun IrBuilderWithScope.registerComposite(
         registrars: IrValueParameter,
         type: IrClass,
         service: IrService
     ): IrExpression {
-        val composites = registrar(registrars, ClientServiceRegistrars.composites)
+        val composites = registrar(registrars, ClientEntryRegistrars.composites)
         val owner = composites.type.classOrFail.owner
-        val create = owner.functions.single { it.name == Remex.Client.CompositeRegistrar.create }
+        val name = Remex.Client.CompositeRegistrar.register
+        val register = owner.functions.single { it.name == name }
         val mapper = service.composites.getValue(type)
 
-        return irCall(create.symbol).apply {
+        return irCall(register.symbol).apply {
             arguments[0] = composites
-            arguments[1] = irLong(Signature(service.composites).composite(type))
-            arguments[2] = irGetObjectValue(mapper.defaultType, mapper.symbol)
+            arguments[1] = irLong(Signature(service).composite(type))
+            arguments[2] = irString(type.relativeName)
+            arguments[3] = irGetObjectValue(mapper.defaultType, mapper.symbol)
+        }
+    }
+
+    // registrars.cases.register(key, listOf(keys)), the cases of an enum or a sealed hierarchy in
+    // the order of their positions, which the server matches with its own.
+    private fun IrBuilderWithScope.registerCases(
+        registrars: IrValueParameter,
+        cases: IrLayout,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val registrar = registrar(registrars, ClientEntryRegistrars.cases)
+        val owner = registrar.type.classOrFail.owner
+        val register = owner.functions.single { it.name == Remex.Client.CaseRegistrar.register }
+        val keys = cases.entries.map { irLong(it.key) }
+
+        return irCall(register.symbol).apply {
+            arguments[0] = registrar
+            arguments[1] = irLong(cases.key)
+            arguments[2] = irList(irBuiltIns.longType, keys, finder)
+        }
+    }
+
+    // registrars.models.register(key, name, listOf(keys)), the fields of a model in the order of
+    // its primary constructor, which the server matches with its own.
+    private fun IrBuilderWithScope.registerModel(
+        registrars: IrValueParameter,
+        model: IrLayout,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val registrar = registrar(registrars, ClientEntryRegistrars.models)
+        val owner = registrar.type.classOrFail.owner
+        val register = owner.functions.single { it.name == Remex.Client.ModelRegistrar.register }
+        val keys = model.entries.map { irLong(it.key) }
+
+        return irCall(register.symbol).apply {
+            arguments[0] = registrar
+            arguments[1] = irLong(model.key)
+            arguments[2] = irString(model.name)
+            arguments[3] = irList(irBuiltIns.longType, keys, finder)
         }
     }
 
@@ -464,143 +467,54 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Types
+    // Adapters
     ///////////////////////////////////////////////////////////////////////////
 
-    // A resource is held by its handle and passed as its reference.
-    // A composite is held as itself and passed as its reference, which carries its mapper.
-    // A function of the service body outputs the wire type of its declared output, which its
-    // synthesized output wraps.
-    private inner class FunctionTypes(
-        function: IrServiceFunction,
+    // What registering the functions of a client service reads: its service, and the signatures
+    // object that its generated API declares.
+    private class Registration(
         val service: IrService,
-        val composites: Map<IrClass, IrClass>,
-        finder: DeclarationFinder
+        val signatures: ClassId,
+        val finder: DeclarationFinder
     ) {
 
-        val resources: List<IrClass> = service.resources
-        val handles: List<IrClass> = service.handles
-
-        val input: IrType = function.input?.let { value(it, finder) } ?: irBuiltIns.unitType
-
-        val output: IrType = function.declared.wireOutput(service, finder)
-            ?.takeIf { function.wrapsOutput }
-            ?: function.output?.let { value(it, finder) }
-            ?: irBuiltIns.unitType
-
-        val import: IrType =
-            function.input?.let { twin(it, finder, export = false) } ?: irBuiltIns.unitType
-
-        val export: IrType =
-            function.output?.let { twin(it, finder, export = true) } ?: irBuiltIns.unitType
-
-        fun invocable(finder: DeclarationFinder): IrType {
-            val invocable = finder.findClass(Remex.Client.Invocable.classId)!!
-            return invocable.typeWith(input, import, export, output)
-        }
-
-        private fun value(type: IrClass, finder: DeclarationFinder): IrType = when (type) {
-            in resources -> type.wrapped(Remex.Resource.handle, finder)
-            in handles -> type.wrapped(Remex.Handle.serverHandle, finder)
-            else -> type.defaultType
-        }
-
-        // The twin a builtin or model is transferred as: its reference, or Import and Export.
-        private fun twin(type: IrClass, finder: DeclarationFinder, export: Boolean): IrType {
-            val builtin = KotlinBuiltins.indexOf(type.classId)
-
-            if (builtin >= 0) {
-                return finder.findClass(Remex.Reference.builtins[builtin])!!.owner.defaultType
-            }
-
-            if (type in resources) {
-                return type.wrapped(Remex.Reference.resource, finder)
-            }
-
-            if (type in handles) {
-                return type.wrapped(Remex.Reference.handle, finder)
-            }
-
-            val mapper = composites.mapperOf(type, finder)
-
-            if (mapper != null) {
-                val composite = finder.findClass(Remex.Reference.composite)!!
-                return composite.typeWith(type.defaultType, mapper.mapperType(type.defaultType))
-            }
-
-            return if (export) type.export(finder).defaultType else type.import(finder).defaultType
-        }
+        val adapters: IrClass? = finder.findClass(signatures)?.owner
+        val references = ReferenceAdapters(finder)
     }
 
-    // Wrapper<Type>, like ResourceHandle<Connection>.
-    private fun IrClass.wrapped(wrapper: ClassId, finder: DeclarationFinder): IrType =
-        finder.findClass(wrapper)!!.typeWith(defaultType)
-
-    // BuiltinAdapters.Int for a builtin, ResourceAdapter.of<Type>() for a resource,
-    // HandleAdapter.of<Type>() for a handle,
-    // CompositeAdapter(Mapper, transfer adapter) for a composite, the companion of a model
-    // otherwise.
+    // The adapter that the signatures object holds for the arguments or the value of a function.
+    // Without one, the function takes or gives one plain value, whose adapter its [reference]
+    // type tells: UnitAdapter for nothing, BuiltinAdapters.Int for a builtin,
+    // ResourceAdapter.of<Type>() for a resource, the companion of a model.
     private fun IrBuilderWithScope.adapter(
-        type: IrClass,
-        types: FunctionTypes,
-        finder: DeclarationFinder
+        reference: IrType,
+        signature: CallableId,
+        registration: Registration
     ): IrExpression {
-        types.composites.mapperOf(type, finder)?.let { mapper ->
-            return irCompositeAdapter(type.defaultType, mapper, finder)
+        val adapters = registration.adapters
+        val property = adapters?.properties?.firstOrNull { it.name == signature.callableName }
+        val getter = property?.getter
+        val finder = registration.finder
+
+        if (getter != null) {
+            return irCall(getter.symbol).apply { arguments[0] = irGetObject(adapters.symbol) }
         }
 
-        if (type in types.handles) {
-            val adapter = finder.findClass(Remex.Reference.HandleAdapter.classId)!!.owner
-            val companion = adapter.companionObject()!!
-            val of = companion.functions.single { it.name.asString() == "of" }
-            val adapterType = adapter.symbol.typeWith(type.defaultType)
-
-            return irCall(of.symbol, adapterType, 1).apply {
-                typeArguments[0] = type.defaultType
-                arguments[0] = irGetObjectValue(companion.defaultType, companion.symbol)
-            }
+        if (reference.isUnit()) {
+            return irGetObject(finder.findClass(Remex.Adapter.unitAdapter)!!)
         }
 
-        if (type in types.resources) {
-            val adapter = finder.findClass(Remex.Reference.ResourceAdapter.classId)!!.owner
-            val companion = adapter.companionObject()!!
-            val of = companion.functions.single { it.name == Remex.Reference.ResourceAdapter.of }
-            val adapterType = adapter.symbol.typeWith(type.defaultType)
+        val plain = registration.references.of(reference) ?: error(
+            "No adapter ${signature.callableName} in ${signature.classId}. " +
+                    "The generated API of the client service is missing or out of date."
+        )
 
-            return irCall(of.symbol, adapterType, 1).apply {
-                typeArguments[0] = type.defaultType
-                arguments[0] = irGetObjectValue(companion.defaultType, companion.symbol)
-            }
-        }
-
-        if (type.classId in KotlinBuiltins) {
-            val adapters = finder.findClass(Remex.Reference.BuiltinAdapters.classId)!!.owner
-            val getter = adapters.getPropertyGetter(type.name.asString())!!
-
-            return irCall(getter).apply {
-                arguments[0] = irGetObjectValue(adapters.defaultType, adapters.symbol)
-            }
-        }
-
-        val companion = type.companionObject()!!
-        return irGetObjectValue(companion.defaultType, companion.symbol)
+        return irAdapter(plain, finder)
     }
 
-    private fun IrClass.import(finder: DeclarationFinder): IrClass =
-        twin(finder, Remex.Adapter.importName)
-
-    private fun IrClass.export(finder: DeclarationFinder): IrClass =
-        twin(finder, Remex.Adapter.exportName)
-
-    // A transfer model has a single twin for both directions.
-    private fun IrClass.twin(finder: DeclarationFinder, name: Name): IrClass {
-        val classId = classId!!
-
-        val twin = finder.findClass(classId.createNestedClassId(name))
-            ?: finder.findClass(classId.createNestedClassId(Remex.Adapter.transferName))
-
-        return twin!!.owner
-    }
+    // The twin of a model, its Reference.
+    private fun IrClass.twin(finder: DeclarationFinder): IrClass =
+        finder.findClass(classId!!.createNestedClassId(Remex.Adapter.referenceName))!!.owner
 
     ///////////////////////////////////////////////////////////////////////////
     // Utilities

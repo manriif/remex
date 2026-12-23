@@ -2,15 +2,17 @@ package remex.compiler.fir.service.check
 
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
-import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.StandardClassIds
 import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.service.ServiceFunction
+import remex.compiler.fir.service.ServiceOutput
 import remex.compiler.fir.service.ServiceType
 
-// An operator extension follows the Kotlin operator of its name.
+/**
+ * An operator extension follows the Kotlin operator of its name.
+ */
 internal object OperatorCheck : ServiceCheck {
 
     private val UnaryOperators = setOf("unaryPlus", "unaryMinus", "not", "inc", "dec")
@@ -19,13 +21,19 @@ internal object OperatorCheck : ServiceCheck {
         "plus", "minus", "times", "div", "rem", "compareTo", "contains", "rangeTo", "rangeUntil"
     )
 
-    private val Operators = UnaryOperators + BinaryOperators + "get" + "set" + "invoke"
+    private val Operators = buildSet {
+        addAll(UnaryOperators)
+        addAll(BinaryOperators)
+        add("get")
+        add("set")
+        add("invoke")
+    }
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(service: CheckedService) {
         service.description.functions.filter { it.operator }.forEach { function ->
             val name = function.name.asString()
-            val arguments = function.arguments(service.session)
+            val arguments = function.arguments
 
             val problem = when {
                 function.kind != Extension -> "must be an extension"
@@ -58,12 +66,10 @@ internal object OperatorCheck : ServiceCheck {
         }
     }
 
-    // The arguments an extension takes after its receiver, the first field of its input model.
-    private fun ServiceFunction.arguments(session: FirSession): Int = when (input) {
-        is ServiceType.Model -> (inputFields(session).size - 1).coerceAtLeast(0)
-        else -> 0
-    }
+    // The arguments an extension takes after its receiver, which comes first.
+    private val ServiceFunction.arguments: Int
+        get() = (inputFields.size - 1).coerceAtLeast(0)
 
-    private val ServiceType.builtin: ClassId?
+    private val ServiceOutput.builtin: ClassId?
         get() = (this as? ServiceType.Builtin)?.value
 }

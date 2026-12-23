@@ -9,12 +9,9 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChec
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
-import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirExpression
-import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.ClassId
@@ -23,16 +20,19 @@ import remex.compiler.fir.HeldType
 import remex.compiler.fir.classIdIn
 import remex.compiler.fir.declaringFile
 import remex.compiler.fir.heldTypes
+import remex.compiler.fir.service.ServiceArguments
 import remex.compiler.fir.service.ServiceDescription
 import remex.compiler.fir.service.ServiceFunction
 import remex.compiler.fir.service.ServiceType
+import remex.compiler.fir.service.ServiceValue
 import remex.compiler.fir.service.SignatureFunction
-import remex.compiler.fir.service.SignatureModel
 import remex.compiler.fir.service.annotationEntries
 import remex.compiler.fir.service.serviceDescription
 import remex.compiler.Remex.Annotation.Service as ServiceAnnotation
 
-// Checks a service and the members of its markers, one concern per check.
+/**
+ * Checks a service and the members of its markers, one concern per check.
+ */
 internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) {
 
     private val Checks = listOf(
@@ -63,14 +63,18 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     }
 }
 
-// A check of one concern of a service.
+/**
+ * A check of one concern of a service.
+ */
 internal interface ServiceCheck {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     fun check(service: CheckedService)
 }
 
-// A service being checked, with its description and its annotation.
+/**
+ * A service being checked, with its description and its annotation.
+ */
 internal class CheckedService(
     val declaration: FirRegularClass,
     val description: ServiceDescription,
@@ -80,9 +84,11 @@ internal class CheckedService(
 
     val file: FirFile? = declaration.symbol.declaringFile()
 
-    // Where a diagnostic about a declaration goes: on it when the file of the service holds it,
-    // on the service annotation otherwise, since a checker reports into the file it checks. A
-    // member of a marker is written in the file of its marker.
+    /**
+     * Where a diagnostic about a declaration goes: on it when the file of the service holds it,
+     * on the service annotation otherwise, since a checker reports into the file it checks. A
+     * member of a marker is written in the file of its marker.
+     */
     fun sourceOf(source: KtSourceElement?, marker: ClassId? = null): KtSourceElement? {
         val symbol = marker?.let { session.symbolProvider.getClassLikeSymbolByClassId(it) }
         val local = marker == null || symbol?.declaringFile() == file
@@ -90,11 +96,15 @@ internal class CheckedService(
         return source?.takeIf { local } ?: annotation.source
     }
 
-    // The expressions of an array argument of the service annotation, as written.
+    /**
+     * The expressions of an array argument of the service annotation, as written.
+     */
     fun entries(argument: Name, position: Int): List<FirExpression> =
         declaration.symbol.annotationEntries(ServiceAnnotation.classId, argument, position, session)
 
-    // Each class an array argument of the service annotation lists, where it is written.
+    /**
+     * Each class an array argument of the service annotation lists, where it is written.
+     */
     fun classEntries(argument: Name, position: Int): List<Pair<ClassId, KtSourceElement?>> =
         entries(argument, position).mapNotNull { entry ->
             entry.classIdIn(file)?.let { it to entry.source }
@@ -105,7 +115,9 @@ internal class CheckedService(
 // Functions
 ///////////////////////////////////////////////////////////////////////////
 
-// How a diagnostic names a function, after the class of its receiver like Connection.execute.
+/**
+ * How a diagnostic names a function, after the class of its receiver like Connection.execute.
+ */
 internal fun functionName(receiver: ClassId?, name: Name): String =
     receiver?.let { "${it.relativeClassName}.$name" } ?: name.asString()
 
@@ -115,34 +127,27 @@ internal val ServiceFunction.displayName: String
 internal val SignatureFunction.displayName: String
     get() = functionName(receiver?.classId, name)
 
-// The input model and the types its value holds, at any depth. A synthesized model is read from
-// the signature, since it is written in the client module. A plain input holds nothing more.
+/**
+ * The types that the input of a function holds, at any depth, and those of its output. A plain
+ * one that is no model holds nothing more.
+ */
 internal fun ServiceFunction.inputTypes(session: FirSession): List<HeldType> =
-    heldTypes(input, models?.input, session)
+    inputFields.flatMap { it.heldTypes(session) }
 
 internal fun ServiceFunction.outputTypes(session: FirSession): List<HeldType> =
-    heldTypes(output, models?.output, session)
+    when (val output = output) {
+        is ServiceValue -> output.type.heldTypes(session)
+        is ServiceType.Model -> output.model.constructClassLikeType().heldTypes(session)
+        is ServiceType -> emptyList()
+    }
 
-private fun heldTypes(
-    type: ServiceType,
-    synthesized: SignatureModel?,
-    session: FirSession
-): List<HeldType> {
-    val model = (type as? ServiceType.Model)?.model?.constructClassLikeType()
-    val roots = synthesized?.fields?.map { it.second } ?: listOfNotNull(model)
-
-    return roots.flatMap { it.heldTypes(session) }
-}
-
-// The field types of a model input, in order. A synthesized model is read from the signature,
-// since it is written in the client module.
-internal fun ServiceFunction.inputFields(session: FirSession): List<ConeClassLikeType> =
-    models?.input?.fields?.map { it.second } ?: input.fieldTypes(session)
-
-private fun ServiceType.fieldTypes(session: FirSession): List<ConeClassLikeType> {
-    val model = (this as? ServiceType.Model)?.model ?: return emptyList()
-    val symbol = session.symbolProvider.getClassLikeSymbolByClassId(model) as? FirClassSymbol<*>
-
-    return symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
-        .mapNotNull { it.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType }
-}
+/**
+ * The wire types of the arguments of a function, in order: those of its arguments, or its one
+ * plain model. None for any other plain input, which holds nothing more.
+ */
+internal val ServiceFunction.inputFields: List<ConeClassLikeType>
+    get() = when (val input = input) {
+        is ServiceArguments -> input.fields.map { it.second }
+        is ServiceType.Model -> listOf(input.model.constructClassLikeType())
+        is ServiceType -> emptyList()
+    }

@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
@@ -31,8 +32,10 @@ import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.name.StandardClassIds
 import remex.compiler.Remex
 import remex.compiler.Remex.Annotation.ClientService
-import remex.compiler.Remex.Client.Service.ClientServiceFactory
-import remex.compiler.Remex.Client.Service.ClientServiceRegistrars
+import remex.compiler.Remex.Client.Service.ClientEntryRegistrars
+import remex.compiler.Remex.Client.Service.ClientStubFactory
+import remex.compiler.fir.adapter.ModelTwin
+import remex.compiler.fir.adapter.TwinField
 import remex.compiler.fir.getsCompanion
 import remex.compiler.fir.isCompanion
 import remex.compiler.fir.isGeneratedBy
@@ -79,16 +82,22 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
             .constructClassLikeType()
 
         val classLike = when (name) {
+            // Every environment holds the stdlib, so the inline functions of a client service call
+            // its functions, like Kotlin code calls the standard library.
             ClientServiceNames.provider -> {
                 createNestedClass(owner, name, Key, INTERFACE) {
                     modality = ABSTRACT
+
+                    if (owner.classId != Remex.Client.Stdlib.clientService) {
+                        superType(StdlibProvider)
+                    }
                 }
             }
 
             ClientServiceNames.stub -> createNestedClass(owner, name, Key)
 
             DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key) {
-                val factory = ClientServiceFactory.classId
+                val factory = ClientStubFactory.classId
                 superType(factory.constructClassLikeType(arrayOf(service, stub)))
             }
 
@@ -107,7 +116,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
         return when {
             classSymbol.isCompanion -> {
-                setOfNotNull(INIT.takeIf { classSymbol.isGenerated }, ClientServiceFactory.create)
+                setOfNotNull(INIT.takeIf { classSymbol.isGenerated }, ClientStubFactory.create)
             }
 
             !classSymbol.isGenerated -> emptySet()
@@ -141,7 +150,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
                 valueParameter(
                     ClientServiceNames.registrars,
-                    ClientServiceRegistrars.classId.type()
+                    ClientEntryRegistrars.classId.type()
                 )
             }
 
@@ -165,10 +174,10 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         val serviceType = service.classId.constructClassLikeType()
         val stubType = service.classId.createNestedClassId(ClientServiceNames.stub).type()
 
-        val isCreate = callableId.callableName == ClientServiceFactory.create
+        val isCreate = callableId.callableName == ClientStubFactory.create
 
         val function = when {
-            // override fun create(service: Service, registrars: ClientServiceRegistrars): Stub
+            // override fun create(service: Service, registrars: ClientEntryRegistrars): Stub
             owner.isCompanion && isCreate -> {
                 createMemberFunction(owner, Key, callableId.callableName, stubType) {
                     status { isOverride = true }
@@ -176,7 +185,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
                     valueParameter(
                         ClientServiceNames.registrars,
-                        ClientServiceRegistrars.classId.type()
+                        ClientEntryRegistrars.classId.type()
                     )
                 }
             }
@@ -204,7 +213,8 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     // val service: Service, the instance the stub calls for faults and inline functions
     // internal val name$key: Invocable<Input, Import, Export, Output>, or GenericFunction for a
     // function with type parameters, whose invocable each call makes
-    // internal val fault$index: ConcreteCatchable<Model, Model.Export>, or Catchable when abstract
+    // internal val fault$index: ConcreteCatchable<Model, Model.Reference>, or Catchable when
+    // abstract
     override fun generateProperties(
         callableId: CallableId,
         context: MemberGenerationContext?
@@ -228,19 +238,25 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
                 return@map Remex.Client.GenericFunction.classId.type()
             }
 
-            Remex.Client.Invocable.classId.type(
-                function.input.value(),
-                function.input.import(),
-                function.output.export(),
-                function.models?.output?.value ?: function.output.value()
-            )
+            val [input, import] = when (val input = function.input) {
+                is ServiceArguments -> ArgumentValues to Remex.Adapter.arguments.type()
+                is ServiceType -> input.value() to input.reference()
+            }
+
+            val [output, export] = when (val output = function.output) {
+                is ServiceValue -> output.type to output.reference(session)
+                is ServiceType -> output.value() to output.reference()
+            }
+
+            val types = arrayOf(input, import, export, output)
+            Remex.Client.Invocable.classId.constructClassLikeType(types)
         }
 
         val faults = service.faults.filterIndexed { index, fault ->
             ClientServiceNames.property(fault.name, index.toString()) == callableId.callableName
         }.map { fault ->
-            val model = ServiceType.model(fault.model, session)
-            fault.catchable().type(model.model.type(), model.export.type())
+            val model = ServiceType.model(fault.model)
+            fault.catchable().type(model.model.type(), model.twin.type())
         }
 
         return (functions + faults).map { type ->
@@ -258,7 +274,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     private fun FirRegularClassSymbol.implementationNames(): List<Name> {
         val names = implementedServiceNames(session) ?: return emptyList()
 
-        val functions = names.functions.map { (name, key) ->
+        val functions = names.functions.map { [name, key] ->
             ClientServiceNames.property(name, key)
         }
 
@@ -286,6 +302,10 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     private val FirClassSymbol<*>.companion: ClassId
         get() = classId.createNestedClassId(DEFAULT_NAME_FOR_COMPANION_OBJECT)
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     companion object Key : GeneratedDeclarationKey()
 }
 
@@ -293,27 +313,31 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 // Types
 ///////////////////////////////////////////////////////////////////////////
 
-// A generic function has no invocable of its own, so no type of a type parameter.
-private fun ServiceType.import(): ConeClassLikeType = when (this) {
+private val StdlibProvider = Remex.Client.Stdlib.clientService
+    .createNestedClassId(ClientServiceNames.provider)
+    .constructClassLikeType()
+
+// Array<Any?>, the arguments of a direct call in the order of the parameters.
+private val ArgumentValues: ConeClassLikeType = StandardClassIds.Array.type(
+    StandardClassIds.Any.constructClassLikeType(emptyArray(), isMarkedNullable = true)
+)
+
+// The reference that a program holds a value of the type as. A generic function has no
+// invocable of its own, so no type of a type parameter.
+private fun ServiceType.reference(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
     is ServiceType.Generic -> error("A generic function has no invocable of its own")
     is Builtin -> reference.type()
-    is Model -> import.type()
+    is Model -> twin.type()
     is Resource -> Remex.Reference.resource.type(type.type())
     is Handle -> Remex.Reference.handle.type(type.type())
     is Composite -> Remex.Reference.composite.type(type.type(), mapperType())
 }
+
+// A value that has no reference is reported where it is declared.
+private fun ServiceValue.reference(session: FirSession): ConeKotlinType =
+    (ModelTwin.field(type, session) as? TwinField.Mapped)?.type ?: StandardClassIds.Any.type()
 
 // The mapper of an enum or of a sealed hierarchy of objects is generic, like EnumMapper<Status>.
 private fun ServiceType.Composite.mapperType(): ConeClassLikeType =
     if (mapper.isAutomaticMapper) mapper.type(mapped.type()) else mapper.type()
-
-private fun ServiceType.export(): ConeClassLikeType = when (this) {
-    None -> StandardClassIds.Unit.type()
-    is ServiceType.Generic -> error("A generic function has no invocable of its own")
-    is Builtin -> reference.type()
-    is Model -> export.type()
-    is Resource -> Remex.Reference.resource.type(type.type())
-    is Handle -> Remex.Reference.handle.type(type.type())
-    is Composite -> Remex.Reference.composite.type(type.type(), mapperType())
-}

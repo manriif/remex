@@ -1,6 +1,5 @@
 package remex.compiler.fir.service.api
 
-import com.squareup.kotlinpoet.ANY
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.LambdaTypeName
 import com.squareup.kotlinpoet.ParameterSpec
@@ -71,45 +70,43 @@ internal fun ConeKotlinType.typeName(session: FirSession): TypeName {
 // Service types
 ///////////////////////////////////////////////////////////////////////////
 
-internal fun ServiceType.valueTypeNameOrNull(): TypeName? = when (this) {
-    None -> null
-    is Generic -> TypeVariableName(parameter.asString())
-    is Builtin -> value.className()
-    is Model -> model.className()
-    is Resource -> Remex.Resource.handle.className().parameterizedBy(type.className())
-    is Handle -> Remex.Handle.serverHandle.className().parameterizedBy(type.className())
-    is Composite -> type.className()
-}
-
-internal fun ServiceType.valueTypeName(): TypeName = valueTypeNameOrNull() ?: UNIT
-
-// A builtin, resource, handle or composite output is returned as its reference, a model output
-// as its Export.
+/**
+ * A builtin, resource, handle or composite output is returned as its reference, a model output
+ * as its Export.
+ */
 internal fun ServiceType.programOutput(): TypeName = when (this) {
     None -> UNIT
     is Generic -> reference()
     is Builtin -> reference.className()
-    is Model -> export.className()
+    is Model -> twin.className()
     is Resource -> reference()
     is Handle -> reference()
     is Composite -> reference()
 }
 
-// The reference programs hold for a value of a type parameter, which the adapter of its type
-// argument gives, like TReference for T.
+/**
+ * The reference programs hold for a value of a type parameter, which the adapter of its type
+ * argument gives, like TReference for T.
+ */
 internal fun ServiceType.Generic.reference(): TypeVariableName =
-    TypeVariableName("${parameter}Reference", ANY)
+    TypeVariableName("${parameter}Reference", Remex.Reference.reference.className())
 
-// The reference of a resource in programs.
+/**
+ * The reference of a resource in programs.
+ */
 internal fun ServiceType.Resource.reference(): TypeName =
     Remex.Reference.resource.className().parameterizedBy(type.className())
 
-// The reference of a handle in programs.
+/**
+ * The reference of a handle in programs.
+ */
 internal fun ServiceType.Handle.reference(): TypeName =
     Remex.Reference.handle.className().parameterizedBy(type.className())
 
-// The reference of a composite in programs. The mapper of an enum or of a sealed hierarchy of
-// objects is generic.
+/**
+ * The reference of a composite in programs. The mapper of an enum or of a sealed hierarchy of
+ * objects is generic.
+ */
 internal fun ServiceType.Composite.reference(): TypeName {
     val mapperType = if (mapper.isAutomaticMapper) {
         mapper.className().parameterizedBy(mapped.className())
@@ -124,11 +121,14 @@ internal fun ServiceType.Composite.reference(): TypeName {
 // Inline types
 ///////////////////////////////////////////////////////////////////////////
 
-// The reference programs hold for a type of an inline function, an optional for a nullable one.
-internal fun InlineType.typeName(): TypeName {
+/**
+ * The reference programs hold for a type of an inline function, an optional for a nullable one.
+ */
+internal fun InlineType.typeName(session: FirSession): TypeName {
     val reference = when (this) {
         is InlineType.Parameter -> TypeVariableName(name.asString())
         InlineType.Unit -> UNIT
+        is InlineType.Model -> reference(session).typeName(session)
         is InlineType.Value -> type.programOutput()
 
         is InlineType.Comparable -> {
@@ -142,7 +142,7 @@ internal fun InlineType.typeName(): TypeName {
             if (arguments.isEmpty()) {
                 className
             } else {
-                className.parameterizedBy(arguments.map { it.typeName() })
+                className.parameterizedBy(arguments.map { it.typeName(session) })
             }
         }
     }
@@ -151,16 +151,18 @@ internal fun InlineType.typeName(): TypeName {
     return if (nullable) optional.parameterizedBy(reference) else reference
 }
 
-private fun InlineArgument.typeName(): TypeName = when (this) {
+private fun InlineArgument.typeName(session: FirSession): TypeName = when (this) {
     InlineArgument.Star -> STAR
 
     is InlineArgument.Typed -> when (variance) {
-        Variance.IN_VARIANCE -> consumerOf(type.typeName())
-        Variance.OUT_VARIANCE -> producerOf(type.typeName())
-        Variance.INVARIANT -> type.typeName()
+        Variance.IN_VARIANCE -> consumerOf(type.typeName(session))
+        Variance.OUT_VARIANCE -> producerOf(type.typeName(session))
+        Variance.INVARIANT -> type.typeName(session)
     }
 }
 
-// A type parameter of an inline function, bounded by references.
-internal fun InlineTypeParameter.typeVariable(): TypeVariableName =
-    TypeVariableName(name.asString(), bounds.map { it.typeName() })
+/**
+ * A type parameter of an inline function, bounded by references.
+ */
+internal fun InlineTypeParameter.typeVariable(session: FirSession): TypeVariableName =
+    TypeVariableName(name.asString(), bounds.map { it.typeName(session) })

@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import remex.compiler.KotlinCollections
 import remex.compiler.Kotlinx
 import remex.compiler.Remex
+import remex.compiler.fir.Crossing
 import remex.compiler.fir.HeldType
 import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.service.ServiceType
@@ -23,19 +24,17 @@ import remex.compiler.fir.service.ancestorMapper
 import remex.compiler.fir.service.isAutomaticMapper
 import remex.compiler.fir.service.isEnumWithoutEntries
 
-// What the inputs and outputs of the functions hold, at any depth. A stream of an input is
-// collected or emitted to, which suspends, and a collection comes whole, so its elements hold no
-// stream. The composites, resources and handles a function holds are declared by the service or
-// by its dependencies.
+/**
+ * What the inputs and outputs of the functions hold, at any depth. A stream of an input is
+ * collected or emitted to, which suspends, and a collection comes whole, so its elements hold no
+ * stream. A result holds nothing that only an input gives, and a flow is the result itself. The
+ * composites, resources and handles a function holds are declared by the service or by its
+ * dependencies.
+ */
 internal object HeldTypeCheck : ServiceCheck {
 
     private val Collected = KotlinCollections + StandardClassIds.Map
 
-    private val TwinNames = listOf(
-        Remex.Adapter.importName,
-        Remex.Adapter.exportName,
-        Remex.Adapter.transferName
-    )
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(service: CheckedService) {
@@ -60,11 +59,26 @@ internal object HeldTypeCheck : ServiceCheck {
                 reporter.reportOn(source, RemexErrors.NESTED_STREAM_INPUT, name)
             }
 
-            undeclaredComposites(held, description.composites, session).forEach { (type, mapper) ->
+            // The flow check sees to a result that is itself a flow.
+            val given = function.outputTypes(session).filterNot { type ->
+                type.holders.isEmpty() && type.classId == Kotlinx.Coroutines.Flow.flow
+            }
+
+            Crossing.FunctionResult.refuses(given)?.let { refused ->
+                reporter.reportOn(
+                    source,
+                    RemexErrors.UNSUPPORTED_RESULT,
+                    name,
+                    refused.text,
+                    refused.reason
+                )
+            }
+
+            undeclaredComposites(held, description.composites, session).forEach { [type, mapper] ->
                 reporter.reportOn(source, RemexErrors.UNDECLARED_COMPOSITE, name, type, mapper)
             }
 
-            held.markers(Remex.Resource.handle).filter { it !in description.resources }
+            held.markers(Remex.Handle.resourceHandle).filter { it !in description.resources }
                 .forEach { reporter.reportOn(source, RemexErrors.UNDECLARED_RESOURCE, name, it) }
 
             held.markers(Remex.Handle.serverHandle).filter { it !in description.handles }
@@ -91,7 +105,7 @@ internal object HeldTypeCheck : ServiceCheck {
     ): List<Pair<ClassId, ClassId>> {
         val mapped = held.flatMap { it.classId.twinComposites(session) }.distinct()
 
-        return mapped.filter { (type, mapper) ->
+        return mapped.filter { [type, mapper] ->
             val declared = composites[type] ?: session.ancestorMapper(type, composites)
             !mapper.isAutomaticMapper && declared != mapper
         }
@@ -100,10 +114,10 @@ internal object HeldTypeCheck : ServiceCheck {
     // The composites the twin of a model maps, with their mapper. A class without a twin, like a
     // builtin or a composite, maps nothing.
     private fun ClassId.twinComposites(session: FirSession): List<Pair<ClassId, ClassId>> {
-        val twin = TwinNames.firstNotNullOfOrNull { name ->
-            session.symbolProvider.getClassLikeSymbolByClassId(createNestedClassId(name))
-                as? FirClassSymbol<*>
-        } ?: return emptyList()
+        val twinId = createNestedClassId(Remex.Adapter.referenceName)
+
+        val twin = session.symbolProvider.getClassLikeSymbolByClassId(twinId) as? FirClassSymbol<*>
+            ?: return emptyList()
 
         return twin.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
             .flatMap { it.resolvedReturnType.composites() }
@@ -115,7 +129,7 @@ internal object HeldTypeCheck : ServiceCheck {
             .mapNotNull { it.type }
 
         if (classId == Remex.Reference.composite) {
-            val (type, mapper) = arguments.map { it.classId }
+            val [type, mapper] = arguments.map { it.classId }
             return listOfNotNull(type?.let { mapper?.let { type to mapper } })
         }
 

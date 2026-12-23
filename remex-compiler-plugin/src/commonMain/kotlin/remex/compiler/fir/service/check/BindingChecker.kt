@@ -15,18 +15,21 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
+import remex.compiler.Closeables
 import remex.compiler.fir.MarkerKind
 import remex.compiler.fir.RemexErrors
 import remex.compiler.fir.declaringFile
-import remex.compiler.Remex.Annotation.HandleBinding as HandleBindingAnnotation
-import remex.compiler.Remex.Annotation.ResourceBinding as ResourceBindingAnnotation
-import remex.compiler.Remex.Annotation.ServerService as ServerServiceAnnotation
 import remex.compiler.fir.service.annotationEntries
 import remex.compiler.fir.service.classLiteral
 import remex.compiler.fir.service.implementedService
+import remex.compiler.Remex.Annotation.HandleBinding as HandleBindingAnnotation
+import remex.compiler.Remex.Annotation.ResourceBinding as ResourceBindingAnnotation
+import remex.compiler.Remex.Annotation.ServerService as ServerServiceAnnotation
 
-// A server service binds each resource and each handle of its service exactly once.
-// Those of a dependency are bound by the dependency's server service.
+/**
+ * A server service binds each resource and each handle of its service exactly once.
+ * Those of a dependency are bound by the dependency's server service.
+ */
 internal object BindingChecker : FirDeclarationChecker<FirRegularClass>(Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -55,6 +58,7 @@ internal object BindingChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         checkBindings(MarkerKind.Resource, resources, service.declaredResources, source)
         checkBindings(MarkerKind.Handle, handles, service.declaredHandles, source)
         checkInheritance(resources + handles)
+        checkClosing(resources)
     }
 
     // Each marker of the service is bound once, and only those are.
@@ -107,6 +111,16 @@ internal object BindingChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 )
             }
         }
+    }
+
+    // The server closes what it keeps for a resource, in place or by suspending. An annotation
+    // argument has a single bound, which cannot name both, so the check is here.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkClosing(resources: List<Binding>) {
+        val session = context.session
+        val open = resources.filter { it.type.supertypes(session).none(Closeables::contains) }
+
+        open.forEach { reporter.reportOn(it.source, RemexErrors.UNCLOSEABLE_BINDING, it.type) }
     }
 
     // Every class the class extends, itself included.

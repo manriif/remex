@@ -14,8 +14,10 @@ import remex.compiler.Kotlinx
 import remex.compiler.Remex
 import remex.compiler.fir.RemexErrors
 
-// A suspend function chooses its own context, like in Kotlin, so it is never marked blocking.
-// Neither is a function returning a flow, which chooses its context with flowOn.
+/**
+ * A suspend function chooses its own context, like in Kotlin, so it is never marked blocking.
+ * Neither is a function returning a flow, which chooses its context with flowOn.
+ */
 internal object BlockingChecker : FirDeclarationChecker<FirRegularClass>(Common) {
 
     @OptIn(DirectDeclarationsAccess::class)
@@ -25,10 +27,7 @@ internal object BlockingChecker : FirDeclarationChecker<FirRegularClass>(Common)
 
         declaration.declarations.filterIsInstance<FirNamedFunction>().forEach { function ->
             val annotation = function.getAnnotationByClassId(blocking, context.session)
-
-            if (annotation == null) {
-                return@forEach
-            }
+                ?: return@forEach
 
             if (function.status.isSuspend) {
                 reporter.reportOn(annotation.source, RemexErrors.BLOCKING_SUSPEND, function.name)

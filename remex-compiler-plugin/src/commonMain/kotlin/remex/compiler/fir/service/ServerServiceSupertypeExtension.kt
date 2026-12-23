@@ -22,12 +22,14 @@ import org.jetbrains.kotlin.name.ClassId
 import remex.compiler.Remex
 import remex.compiler.Remex.Annotation.ServerService
 
-// Gives a server service its functions, marker functions, handles and faults supertypes, and its
-// companion the factory supertype. The interfaces are declared by
-// ServerServiceDeclarationExtension. One the class writes itself, to delegate it, is not added
-// again. The service is not a supertype: Kotlin/Native fails on a suspend extension whose
-// receiver has a supertype annotated with nested annotations, like @Service. Its Faults interface
-// has no annotations.
+/**
+ * Gives a server service its functions, marker functions, handles and faults supertypes, and its
+ * companion the definition supertype. The interfaces are declared by
+ * ServerServiceDeclarationExtension. One the class writes itself, to delegate it, is not added
+ * again. The service is not a supertype: Kotlin/Native fails on a suspend extension whose
+ * receiver has a supertype annotated with nested annotations, like @Service. Its Faults interface
+ * has no annotations.
+ */
 internal class ServerServiceSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
@@ -69,7 +71,7 @@ internal class ServerServiceSupertypeExtension(session: FirSession) :
             val serverService = classId.outerClassId ?: return emptyList()
 
             listOf(
-                Remex.Server.Service.ServerServiceFactory.classId.constructClassLikeType(
+                Remex.Server.Service.ServerServiceDefinition.classId.constructClassLikeType(
                     arrayOf(serverService.constructClassLikeType())
                 )
             )

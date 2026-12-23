@@ -14,8 +14,10 @@ import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.name.StandardClassIds
 
-// Matches an actual type against a declared type, binding the type parameters of the declared type.
-// The actual type may be a subtype of the declared one.
+/**
+ * Matches an actual type against a declared type, binding the type parameters of the declared type.
+ * The actual type may be a subtype of the declared one.
+ */
 internal fun unify(
     pattern: IrType,
     actual: IrType,
@@ -55,14 +57,16 @@ internal fun unify(
 
     val supertype = actual.supertype(pattern.classifier) ?: return false
 
-    return pattern.arguments.zip(supertype.arguments).all { (expected, argument) ->
+    return pattern.arguments.zip(supertype.arguments).all { [expected, argument] ->
         val type = argument.typeOrNull ?: return false
         expected is IrStarProjection || unify(expected.typeOrNull!!, type, substitution)
     }
 }
 
-// Supertypes are substituted with the arguments of this type.
-// For example TransferAdapter<M, T> gives ImportAdapter<M, T>.
+/**
+ * Supertypes are substituted with the arguments of this type.
+ * For example ListAdapter<T, R> gives Adapter<List<T>, ListReference<R>>.
+ */
 internal fun IrSimpleType.supertype(classifier: IrClassifierSymbol): IrSimpleType? {
     if (this.classifier == classifier) {
         return this
@@ -70,7 +74,7 @@ internal fun IrSimpleType.supertype(classifier: IrClassifierSymbol): IrSimpleTyp
 
     val owner = classOrNull?.owner ?: return null
 
-    val substitution = owner.typeParameters.zip(arguments).mapNotNull { (parameter, argument) ->
+    val substitution = owner.typeParameters.zip(arguments).mapNotNull { [parameter, argument] ->
         argument.typeOrNull?.let { parameter.symbol to it }
     }.toMap()
 
