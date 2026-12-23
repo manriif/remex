@@ -210,7 +210,8 @@ internal object LongAdapter : BuiltinAdapter<Long, LongReference> {
 
 internal object NullableLongAdapter : NullableBuiltinAdapter<Long, LongReference> {
 
-    override val builtin: BuiltinAdapter<Long, LongReference> get() = LongAdapter
+    override val builtin: BuiltinAdapter<Long, LongReference>
+        get() = LongAdapter
 
     override fun LeafReader.read(): Long? = readNullableLong()
 

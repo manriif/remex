@@ -1,6 +1,5 @@
 package remex.internal.session
 
-import kotlin.jvm.JvmInline
 import remex.internal.codec.decode
 import remex.internal.codec.encode
 import remex.internal.value.ResourceId
@@ -8,6 +7,7 @@ import remex.internal.value.Value
 import remex.internal.value.ValueType
 import remex.transport.Reader
 import remex.transport.Writer
+import kotlin.jvm.JvmInline
 
 // A leaf carries its type, for receivers that cannot type it themselves.
 // The server does not know whether a fault or element leaf is nullable.

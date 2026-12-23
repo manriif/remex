@@ -45,7 +45,7 @@ A direct call passes and receives the Kotlin values themselves:
 ```kotlin
 val renamed: Boolean = client.rename(1, null)
 val stats: Map<String, Int> = client.stats(listOf(1, 2), tags = null)
-val (start, length) = client.window()
+val [start, length] = client.window()
 ```
 
 A program holds references to the same values, and passes references:

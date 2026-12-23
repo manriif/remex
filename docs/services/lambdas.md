@@ -48,7 +48,9 @@ override fun each(action: (Note) -> Unit) = notes.forEach(action)
 override fun count(predicate: (Note) -> Boolean): Int = notes.count(predicate)
 
 override fun read(id: Long, action: ServerLine.(Int) -> Unit) {
-    lines(id).forEachIndexed { index, line -> line.action(index) }
+    lines(id).forEachIndexed { index, line ->
+        line.action(index)
+    }
 }
 ```
 
@@ -171,7 +173,11 @@ request to the client fails.
   switches threads itself, like inside `withContext`, runs the lambda beside the other tasks of
   its program, which share their state without locks. Nothing detects it. Call such a lambda from
   the thread that entered the function, or declare it `suspend`: a suspend lambda always runs on
-  the thread of its program. A `@Blocking` function hands its lambdas back to that thread too.
+  the thread of its program.
+- **A `@Blocking` function calls its lambdas on its own thread.** Its program runs nothing else
+  until the lambda returns, so the lambda shares no state with another task. A lock that the
+  thread owns is still held in the lambda, and in the blocking functions that the lambda calls,
+  like the mutex of a database connection.
 - **A kept lambda fails outside a service function while its program runs.** Called by a
   background thread of the server before the program ended, it would run beside the program.
   Call it from a service function, or after the program ended.

@@ -54,7 +54,9 @@ A suspend function takes a flow of the client. The server pulls its elements whi
 suspend fun total(sizes: Flow<Int>): Int
 
 // Server
-override suspend fun total(sizes: Flow<Int>): Int = sizes.fold(0) { total, size -> total + size }
+override suspend fun total(sizes: Flow<Int>): Int = sizes.fold(0) { total, size ->
+    total + size
+}
 ```
 
 ```kotlin

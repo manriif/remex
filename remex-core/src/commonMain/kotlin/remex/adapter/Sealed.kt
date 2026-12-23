@@ -1,8 +1,8 @@
 package remex.adapter
 
-import kotlin.reflect.KClass
 import remex.annotation.RemexGeneratedApi
 import remex.reference.SealedReference
+import kotlin.reflect.KClass
 
 /**
  * A class of a sealed hierarchy, which programs test values against. A sealed class covers the

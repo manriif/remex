@@ -1,8 +1,8 @@
 package remex.adapter
 
 import remex.annotation.RemexGeneratedApi
-import remex.reference.ResourceReference
 import remex.handle.ResourceHandle
+import remex.reference.ResourceReference
 
 /**
  * Adapts a resource, on both the client and the server. It crosses as its id.

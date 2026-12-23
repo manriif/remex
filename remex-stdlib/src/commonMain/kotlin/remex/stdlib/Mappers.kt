@@ -64,8 +64,9 @@ public object ULongMapper : Mapper<ULong, String> {
  */
 public object DurationMapper : Mapper<Duration, DurationParts> {
 
-    override fun map(value: Duration): DurationParts =
-        value.toComponents { seconds, nanoseconds -> DurationParts(seconds, nanoseconds) }
+    override fun map(value: Duration): DurationParts = value.toComponents { seconds, nanoseconds ->
+        DurationParts(seconds, nanoseconds)
+    }
 
     override fun unmap(transfer: DurationParts): Duration =
         transfer.seconds.seconds + transfer.nanoseconds.nanoseconds

@@ -153,5 +153,6 @@ internal fun <T> LeafCodec<T>.reader(): (LeafReader) -> T = { it.read() }
 /**
  * Writes each element of a collection or of a stream with its adapter.
  */
-internal fun <T> LeafCodec<T>.writer(): (T, LeafWriter) -> Unit =
-    { value, elements -> elements.write(value) }
+internal fun <T> LeafCodec<T>.writer(): (T, LeafWriter) -> Unit = { value, elements ->
+    elements.write(value)
+}

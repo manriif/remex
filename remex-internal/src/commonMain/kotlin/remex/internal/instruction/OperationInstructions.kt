@@ -381,9 +381,8 @@ public data object ContainsUntilComparisonOperationInstruction : ComparisonOpera
  *
  * @property key the key that their service declared the composite under
  */
-public class CompositeComparisonOperationInstruction(
-    public val key: Long
-) : ComparisonOperationInstruction() {
+public class CompositeComparisonOperationInstruction(public val key: Long) :
+    ComparisonOperationInstruction() {
 
     override val instructionId: InstructionId
         get() = CompositeCompare

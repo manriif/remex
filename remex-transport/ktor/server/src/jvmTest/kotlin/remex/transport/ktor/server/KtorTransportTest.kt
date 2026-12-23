@@ -3,7 +3,6 @@
 package remex.transport.ktor.server
 
 import io.ktor.client.HttpClient
-import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.server.application.install
 import io.ktor.server.routing.routing
@@ -22,8 +21,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
-import remex.transport.Connection
 import remex.transport.ClientTransport
+import remex.transport.Connection
 import remex.transport.ConnectionClosedException
 import remex.transport.RemexTransportApi
 import remex.transport.conformance.TransportConformance
@@ -42,6 +41,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import io.ktor.client.plugins.websocket.WebSockets as ClientWebSockets
 
 private const val MAX_MESSAGE_SIZE = 1024
 

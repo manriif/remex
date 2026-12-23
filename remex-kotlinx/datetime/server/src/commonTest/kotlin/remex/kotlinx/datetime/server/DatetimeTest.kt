@@ -58,7 +58,6 @@ import remex.client.dsl.Literal
 import remex.client.invocable.invoke
 import remex.client.stdlib.dsl.FromEpochSeconds
 import remex.client.stdlib.dsl.Literal
-import remex.client.stdlib.dsl.Seconds
 import remex.kotlinx.datetime.client.dsl.AsTimeZone
 import remex.kotlinx.datetime.client.dsl.AtDate
 import remex.kotlinx.datetime.client.dsl.AtStartOfDayIn
@@ -66,10 +65,9 @@ import remex.kotlinx.datetime.client.dsl.AtTime
 import remex.kotlinx.datetime.client.dsl.AvailableZoneIds
 import remex.kotlinx.datetime.client.dsl.CurrentTimeZone
 import remex.kotlinx.datetime.client.dsl.CurrentTimeZoneId
-import remex.kotlinx.datetime.client.dsl.DatePeriod
-import remex.kotlinx.datetime.client.dsl.DateTimeArithmeticException as DateTimeArithmeticFault
-import remex.kotlinx.datetime.client.dsl.DateTimePeriod
 import remex.kotlinx.datetime.client.dsl.Date
+import remex.kotlinx.datetime.client.dsl.DatePeriod
+import remex.kotlinx.datetime.client.dsl.DateTimePeriod
 import remex.kotlinx.datetime.client.dsl.Day
 import remex.kotlinx.datetime.client.dsl.DayOfWeek
 import remex.kotlinx.datetime.client.dsl.DayOfYear
@@ -161,6 +159,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import remex.kotlinx.datetime.client.dsl.DateTimeArithmeticException as DateTimeArithmeticFault
 
 class DatetimeTest {
 
@@ -275,8 +274,11 @@ class DatetimeTest {
             )
         }
 
-        listOf(LocalDate(2026, 12, 22), LocalDate(1969, 7, 20), LocalDate(2024, 2, 29)).forEach {
-            val date = it
+        listOf(
+            LocalDate(2026, 12, 22),
+            LocalDate(1969, 7, 20),
+            LocalDate(2024, 2, 29)
+        ).forEach { date ->
             val other = LocalDate(2024, 2, 29)
             val week = DateTimeUnit.WEEK
             val monday = DayOfWeek.MONDAY
@@ -299,7 +301,10 @@ class DatetimeTest {
                 LocalDate.parseOrNull("2026", pattern), LocalDate.fromEpochDays(20_000)
             )
 
-            assertEquals(expected.map { it.toString() }, computed(date.toEpochDays()).values)
+            assertEquals(
+                expected.map { it.toString() },
+                computed(date.toEpochDays()).values
+            )
         }
     }
 
@@ -441,8 +446,11 @@ class DatetimeTest {
             )
         }
 
-        listOf(LocalTime(10, 15, 30, 123), LocalTime(0, 0), LocalTime(23, 59, 59)).forEach {
-            val time = it
+        listOf(
+            LocalTime(10, 15, 30, 123),
+            LocalTime(0, 0),
+            LocalTime(23, 59, 59)
+        ).forEach { time ->
             val date = LocalDate(2026, 12, 22)
             val moment = LocalDateTime(date, time)
             val reject = TransitionHandler.REJECT_TRANSITIONS

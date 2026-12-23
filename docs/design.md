@@ -230,8 +230,10 @@ task, and each `Launch` or `Async` adds a task, which is a coroutine.
   invocations run in parallel.
 - **Suspending where it waits.** A task suspends at a suspend function, a pull from a flow of the
   client or a lock, and resumes at the same instruction. A wait never replays the program.
-- **Blocking functions aside.** A `@Blocking` function runs on the blocking dispatcher, and the
-  lambdas that it calls come back to the thread of the invocation.
+- **Blocking functions aside.** A `@Blocking` function runs on the blocking dispatcher. The
+  lambdas that it calls run on its thread, like Kotlin lambdas, so a lock that this thread owns
+  stays held in them. The thread of the invocation waits meanwhile (`runHolding`), so its tasks
+  still run one at a time.
 - **Counting as it goes.** The interpreter counts the instructions, the elements and the characters
   against the limits of the session, and checks for cancellation every 256 backward jumps, so a loop
   that never calls a service still stops. A step through many elements spends one instruction per
