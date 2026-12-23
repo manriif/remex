@@ -21,23 +21,21 @@ FILE fqName:test fileName:/clientService.kt
       PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:twice$72109b6f visibility:internal modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:twice$72109b6f type:remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: remex.adapter.ImportAdapter<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create>, descriptor: remex.adapter.Descriptor<Import of remex.client.function.ClientFunctionRegistrar.create>, exportAdapter: remex.adapter.ExportAdapter<Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create, Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> origin=null
+            CALL 'public abstract fun register <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, input: remex.adapter.Adapter<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register>, output: remex.adapter.Adapter<Output of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register, Output of remex.client.function.ClientFunctionRegistrar.register> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> origin=null
               TYPE_ARG Input: kotlin.Int
               TYPE_ARG Import: remex.reference.IntReference
               TYPE_ARG Export: remex.reference.IntReference
               TYPE_ARG Output: kotlin.Int
-              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.TestClientService.Stub.<init>' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.TestClientService.Stub.<init>' type=remex.client.service.ClientEntryRegistrars origin=null
               ARG receiver: CONST Null type=kotlin.Nothing? value=null
               ARG name: CONST String type=kotlin.String value="twice"
               ARG signature: CONST Long type=kotlin.Long value=-8857848578108606258
               ARG suspend: CONST Boolean type=kotlin.Boolean value=false
-              ARG importAdapter: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-              ARG descriptor: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-              ARG exportAdapter: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG input: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+              ARG output: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-twice$72109b6f> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestClientService.Stub
           correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:twice$72109b6f visibility:internal modality:FINAL [val]
@@ -47,7 +45,7 @@ FILE fqName:test fileName:/clientService.kt
                 receiver: GET_VAR '<this>: test.TestClientService.Stub declared in test.TestClientService.Stub.<get-twice$72109b6f>' type=test.TestClientService.Stub origin=null
       CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:internal returnType:test.TestClientService.Stub [primary]
         VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:0 type:test.TestClientService
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.client.service.ClientServiceRegistrars
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.client.service.ClientEntryRegistrars
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Stub modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -64,54 +62,59 @@ FILE fqName:test fileName:/clientService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[remex.client.stdlib.StdlibClientService.Provider]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestClientService.Provider
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.stdlib.StdlibClientService.Provider
+      FUN FAKE_OVERRIDE name:get visibility:public modality:ABSTRACT returnType:remex.client.stdlib.StdlibClientService.Stub [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.client.stdlib.StdlibClientService.Provider
+        VALUE_PARAMETER kind:Regular name:key index:1 type:remex.client.stdlib.StdlibClientService.Companion
+        overridden:
+          public abstract fun get (key: remex.client.stdlib.StdlibClientService.Companion): remex.client.stdlib.StdlibClientService.Stub declared in remex.client.stdlib.StdlibClientService.Provider
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+          public open fun hashCode (): kotlin.Int declared in remex.client.stdlib.StdlibClientService.Provider
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          public open fun toString (): kotlin.String declared in remex.client.stdlib.StdlibClientService.Provider
       FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:get visibility:public modality:ABSTRACT returnType:test.TestClientService.Stub [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestClientService.Provider
         VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:key index:1 type:test.TestClientService.Companion
-    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.TestClientService, test.TestClientService.Stub>]
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.TestClientService, test.TestClientService.Stub>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestClientService.Companion
       CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:private returnType:test.TestClientService.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.TestClientService, test.TestClientService.Stub>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.TestClientService, test.TestClientService.Stub>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.service.ClientServiceFactory
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.service.ClientStubFactory
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in remex.client.service.ClientServiceFactory
+          public open fun hashCode (): kotlin.Int declared in remex.client.service.ClientStubFactory
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in remex.client.service.ClientServiceFactory
+          public open fun toString (): kotlin.String declared in remex.client.service.ClientStubFactory
       FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.TestClientService.Stub
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestClientService.Companion
         VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:1 type:test.TestClientService
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:2 type:remex.client.service.ClientServiceRegistrars
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:2 type:remex.client.service.ClientEntryRegistrars
         overridden:
-          public abstract fun create (service: Service of remex.client.service.ClientServiceFactory, registrars: remex.client.service.ClientServiceRegistrars): Stub of remex.client.service.ClientServiceFactory declared in remex.client.service.ClientServiceFactory
+          public abstract fun create (service: Service of remex.client.service.ClientStubFactory, registrars: remex.client.service.ClientEntryRegistrars): Stub of remex.client.service.ClientStubFactory declared in remex.client.service.ClientStubFactory
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun create (service: test.TestClientService, registrars: remex.client.service.ClientServiceRegistrars): test.TestClientService.Stub declared in test.TestClientService.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> (service: test.TestClientService, registrars: remex.client.service.ClientServiceRegistrars) declared in test.TestClientService.Stub' type=test.TestClientService.Stub origin=null
+          RETURN type=kotlin.Nothing from='public final fun create (service: test.TestClientService, registrars: remex.client.service.ClientEntryRegistrars): test.TestClientService.Stub declared in test.TestClientService.Companion'
+            CONSTRUCTOR_CALL 'internal constructor <init> (service: test.TestClientService, registrars: remex.client.service.ClientEntryRegistrars) declared in test.TestClientService.Stub' type=test.TestClientService.Stub origin=null
               ARG service: GET_VAR 'service: test.TestClientService declared in test.TestClientService.Companion.create' type=test.TestClientService origin=null
-              ARG registrars: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.TestClientService.Companion.create' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG registrars: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.TestClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
     CONSTRUCTOR visibility:public returnType:test.TestClientService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -183,6 +186,25 @@ FILE fqName:test fileName:/clientService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService.Defaults
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] visibility:private returnType:test.TestService.Defaults [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -214,12 +236,12 @@ FILE fqName:test fileName:/clientService.kt
             ARG <this>: CALL 'public abstract fun get (key: test.TestClientService.Companion): test.TestClientService.Stub declared in test.TestClientService.Provider' type=test.TestClientService.Stub origin=GET_ARRAY_ELEMENT
               ARG <this>: CALL 'public abstract fun <get-services> (): Services of remex.client.service.ServiceContainer declared in remex.client.service.ServiceContainer' type=test.TestClientService.Provider origin=GET_PROPERTY
                 ARG <this>: GET_VAR 'client: remex.client.service.ServiceContainer<out test.TestClientService.Provider> declared in test.direct' type=remex.client.service.ServiceContainer<out test.TestClientService.Provider> origin=null
-              ARG key: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.TestClientService, test.TestClientService.Stub>]' type=test.TestClientService.Companion
+              ARG key: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.TestClientService, test.TestClientService.Stub>]' type=test.TestClientService.Companion
           ARG input: CONST Int type=kotlin.Int value=5
-  FUN name:factory visibility:public modality:FINAL returnType:remex.client.service.ClientServiceFactory<test.TestClientService, test.TestClientService.Stub>
+  FUN name:factory visibility:public modality:FINAL returnType:remex.client.service.ClientStubFactory<test.TestClientService, test.TestClientService.Stub>
     BLOCK_BODY
-      RETURN type=kotlin.Nothing from='public final fun factory (): remex.client.service.ClientServiceFactory<test.TestClientService, test.TestClientService.Stub> declared in test'
-        GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.TestClientService, test.TestClientService.Stub>]' type=test.TestClientService.Companion
+      RETURN type=kotlin.Nothing from='public final fun factory (): remex.client.service.ClientStubFactory<test.TestClientService, test.TestClientService.Stub> declared in test'
+        GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.TestClientService, test.TestClientService.Stub>]' type=test.TestClientService.Companion
   FUN name:service visibility:public modality:FINAL returnType:test.TestClientService
     VALUE_PARAMETER kind:Regular name:provider index:0 type:test.TestClientService.Provider
     BLOCK_BODY
@@ -227,7 +249,7 @@ FILE fqName:test fileName:/clientService.kt
         CALL 'public final fun <get-service> (): test.TestClientService declared in test.TestClientService.Stub' type=test.TestClientService origin=GET_PROPERTY
           ARG <this>: CALL 'public abstract fun get (key: test.TestClientService.Companion): test.TestClientService.Stub declared in test.TestClientService.Provider' type=test.TestClientService.Stub origin=GET_ARRAY_ELEMENT
             ARG <this>: GET_VAR 'provider: test.TestClientService.Provider declared in test.service' type=test.TestClientService.Provider origin=null
-            ARG key: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.TestClientService, test.TestClientService.Stub>]' type=test.TestClientService.Companion
+            ARG key: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.TestClientService, test.TestClientService.Stub>]' type=test.TestClientService.Companion
 FILE fqName:test fileName:test/TestClientServiceInlines.kt
   CLASS GENERATED[remex.compiler.fir.service.ClientServiceInlinesExtension.Key] INTERFACE name:TestClientServiceInlines modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestClientServiceInlines

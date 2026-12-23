@@ -2,24 +2,28 @@
 
 package test
 
+import kotlinx.coroutines.flow.Flow
 import remex.annotation.Fault
-import remex.annotation.FunctionTransfer
-import remex.resource.ResourceHandle
+import remex.annotation.Model
+import remex.handle.ResourceHandle
+import remex.handle.ServerHandle
 import remex.stdlib.Exception
 
 interface Connection
 
-@FunctionTransfer
+interface Volume
+
+@Model
 class Opened(val connection: ResourceHandle<Connection>)
 
-@FunctionTransfer
+@Model
 sealed class Shape {
 
-    @FunctionTransfer
+    @Model
     class Circle(val radius: Int) : Shape()
 }
 
-@FunctionTransfer
+@Model
 class Point(val x: Int, val y: Int)
 
 // A fault outlives the call raising it, so it holds no resource, in its nested models neither, at
@@ -45,3 +49,26 @@ class Shaped(val shape: Shape, val shapes: Map<String, List<Shape>>) : Exception
 
 @Fault
 class Listed(val codes: List<Int>, val tags: Set<String>?) : Exception("listed")
+
+// A fault crosses whole to the client, so it holds no stream, no callback and no server handle,
+// in its nested models neither.
+@Model
+class Steps(val steps: Flow<Int>)
+
+@Model
+class Listener(val report: suspend (Int) -> Unit)
+
+@Fault
+class Streamed(val steps: <!UNSUPPORTED_FAULT_FIELD!>Flow<Int><!>) : Exception("streamed")
+
+@Fault
+class NestedStream(val steps: <!UNSUPPORTED_FAULT_FIELD!>Steps<!>) : Exception("nested")
+
+@Fault
+class Notified(val report: <!UNSUPPORTED_TYPE!>suspend (Int) -> Unit<!>) : Exception("notified")
+
+@Fault
+class Listened(val listener: <!UNSUPPORTED_FAULT_FIELD!>Listener<!>) : Exception("listened")
+
+@Fault
+class Kept(val volume: <!UNSUPPORTED_FAULT_FIELD!>ServerHandle<Volume><!>) : Exception("kept")

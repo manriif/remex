@@ -1,0 +1,1627 @@
+FILE fqName:test fileName:/caseService.kt
+  CLASS CLASS name:CaseClientService modality:FINAL visibility:public superTypes:[kotlin.Any; test.CaseService.Faults; test.CaseClientServiceInlines]
+    annotations:
+      ClientService(service = CaseService::class, dependencies = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseClientService
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Stub modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseClientService.Stub
+      PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:service visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:service type:test.CaseClientService visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'service: test.CaseClientService declared in test.CaseClientService.Stub.<init>' type=test.CaseClientService origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-service> visibility:public modality:FINAL returnType:test.CaseClientService
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseClientService.Stub
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:service visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-service> (): test.CaseClientService declared in test.CaseClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:service type:test.CaseClientService visibility:private [final]' type=test.CaseClientService origin=null
+                receiver: GET_VAR '<this>: test.CaseClientService.Stub declared in test.CaseClientService.Stub.<get-service>' type=test.CaseClientService.Stub origin=null
+      PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:next$2689621e visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:next$2689621e type:remex.client.invocable.Invocable<test.Level, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, test.Level> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun register <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, input: remex.adapter.Adapter<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register>, output: remex.adapter.Adapter<Output of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register, Output of remex.client.function.ClientFunctionRegistrar.register> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<test.Level, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, test.Level> origin=null
+              TYPE_ARG Input: test.Level
+              TYPE_ARG Import: remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>
+              TYPE_ARG Export: remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>
+              TYPE_ARG Output: test.Level
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Stub.<init>' type=remex.client.service.ClientEntryRegistrars origin=null
+              ARG receiver: CONST Null type=kotlin.Nothing? value=null
+              ARG name: CONST String type=kotlin.String value="next"
+              ARG signature: CONST Long type=kotlin.Long value=-8459701278623307267
+              ARG suspend: CONST Boolean type=kotlin.Boolean value=false
+              ARG input: CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.adapter.CompositeAdapter, X of remex.adapter.CompositeAdapter>, transfer: remex.adapter.Adapter<X of remex.adapter.CompositeAdapter, P of remex.adapter.CompositeAdapter>) declared in remex.adapter.CompositeAdapter' type=remex.adapter.CompositeAdapter<test.Level, remex.adapter.EnumMapper<test.Level>, kotlin.Int, remex.reference.IntReference> origin=null
+                TYPE_ARG (of class) T: test.Level
+                TYPE_ARG (of class) M: remex.adapter.EnumMapper<test.Level>
+                TYPE_ARG (of class) X: kotlin.Int
+                TYPE_ARG (of class) P: remex.reference.IntReference
+                ARG mapper: CONSTRUCTOR_CALL 'public constructor <init> (entries: kotlin.collections.List<E of remex.adapter.EnumMapper>) declared in remex.adapter.EnumMapper' type=remex.adapter.EnumMapper<test.Level> origin=null
+                  TYPE_ARG (of class) E: test.Level
+                  ARG entries: CALL 'public final fun <get-entries> (): kotlin.enums.EnumEntries<test.Level> declared in test.Level' type=kotlin.enums.EnumEntries<test.Level> origin=null
+                ARG transfer: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+              ARG output: CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.adapter.CompositeAdapter, X of remex.adapter.CompositeAdapter>, transfer: remex.adapter.Adapter<X of remex.adapter.CompositeAdapter, P of remex.adapter.CompositeAdapter>) declared in remex.adapter.CompositeAdapter' type=remex.adapter.CompositeAdapter<test.Level, remex.adapter.EnumMapper<test.Level>, kotlin.Int, remex.reference.IntReference> origin=null
+                TYPE_ARG (of class) T: test.Level
+                TYPE_ARG (of class) M: remex.adapter.EnumMapper<test.Level>
+                TYPE_ARG (of class) X: kotlin.Int
+                TYPE_ARG (of class) P: remex.reference.IntReference
+                ARG mapper: CONSTRUCTOR_CALL 'public constructor <init> (entries: kotlin.collections.List<E of remex.adapter.EnumMapper>) declared in remex.adapter.EnumMapper' type=remex.adapter.EnumMapper<test.Level> origin=null
+                  TYPE_ARG (of class) E: test.Level
+                  ARG entries: CALL 'public final fun <get-entries> (): kotlin.enums.EnumEntries<test.Level> declared in test.Level' type=kotlin.enums.EnumEntries<test.Level> origin=null
+                ARG transfer: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-next$2689621e> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<test.Level, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, test.Level>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseClientService.Stub
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:next$2689621e visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-next$2689621e> (): remex.client.invocable.Invocable<test.Level, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, test.Level> declared in test.CaseClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:next$2689621e type:remex.client.invocable.Invocable<test.Level, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, test.Level> visibility:private [final]' type=remex.client.invocable.Invocable<test.Level, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, remex.reference.CompositeReference<test.Level, remex.adapter.EnumMapper<test.Level>>, test.Level> origin=null
+                receiver: GET_VAR '<this>: test.CaseClientService.Stub declared in test.CaseClientService.Stub.<get-next$2689621e>' type=test.CaseClientService.Stub origin=null
+      PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:scaled$13f30a36 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:scaled$13f30a36 type:remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.SealedReference<test.Shape>, test.Shape> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun register <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, input: remex.adapter.Adapter<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register>, output: remex.adapter.Adapter<Output of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register, Output of remex.client.function.ClientFunctionRegistrar.register> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.SealedReference<test.Shape>, test.Shape> origin=null
+              TYPE_ARG Input: kotlin.Array<kotlin.Any?>
+              TYPE_ARG Import: remex.adapter.Arguments
+              TYPE_ARG Export: remex.reference.SealedReference<test.Shape>
+              TYPE_ARG Output: test.Shape
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Stub.<init>' type=remex.client.service.ClientEntryRegistrars origin=null
+              ARG receiver: CONST Null type=kotlin.Nothing? value=null
+              ARG name: CONST String type=kotlin.String value="scaled"
+              ARG signature: CONST Long type=kotlin.Long value=3489302416807541925
+              ARG suspend: CONST Boolean type=kotlin.Boolean value=false
+              ARG input: CALL 'public final fun <get-scaled13f30a36Input> (): remex.adapter.ArgumentsAdapter declared in test.CaseClientServiceSignatures' type=remex.adapter.ArgumentsAdapter origin=null
+                ARG <this>: GET_OBJECT 'CLASS OBJECT name:CaseClientServiceSignatures modality:FINAL visibility:internal superTypes:[kotlin.Any]' type=test.CaseClientServiceSignatures
+              ARG output: CALL 'public final fun <get-scaled13f30a36Output> (): remex.adapter.Adapter<test.Shape, remex.reference.SealedReference<test.Shape>> declared in test.CaseClientServiceSignatures' type=remex.adapter.Adapter<test.Shape, remex.reference.SealedReference<test.Shape>> origin=null
+                ARG <this>: GET_OBJECT 'CLASS OBJECT name:CaseClientServiceSignatures modality:FINAL visibility:internal superTypes:[kotlin.Any]' type=test.CaseClientServiceSignatures
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-scaled$13f30a36> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.SealedReference<test.Shape>, test.Shape>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseClientService.Stub
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:scaled$13f30a36 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-scaled$13f30a36> (): remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.SealedReference<test.Shape>, test.Shape> declared in test.CaseClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:scaled$13f30a36 type:remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.SealedReference<test.Shape>, test.Shape> visibility:private [final]' type=remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.SealedReference<test.Shape>, test.Shape> origin=null
+                receiver: GET_VAR '<this>: test.CaseClientService.Stub declared in test.CaseClientService.Stub.<get-scaled$13f30a36>' type=test.CaseClientService.Stub origin=null
+      PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:signalOf$f5fd3581 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:signalOf$f5fd3581 type:remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.CompositeReference<test.Signal, remex.adapter.SealedObjectMapper<test.Signal>>, test.Signal> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun register <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, input: remex.adapter.Adapter<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register>, output: remex.adapter.Adapter<Output of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register, Output of remex.client.function.ClientFunctionRegistrar.register> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.CompositeReference<test.Signal, remex.adapter.SealedObjectMapper<test.Signal>>, test.Signal> origin=null
+              TYPE_ARG Input: kotlin.String
+              TYPE_ARG Import: remex.reference.StringReference
+              TYPE_ARG Export: remex.reference.CompositeReference<test.Signal, remex.adapter.SealedObjectMapper<test.Signal>>
+              TYPE_ARG Output: test.Signal
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Stub.<init>' type=remex.client.service.ClientEntryRegistrars origin=null
+              ARG receiver: CONST Null type=kotlin.Nothing? value=null
+              ARG name: CONST String type=kotlin.String value="signalOf"
+              ARG signature: CONST Long type=kotlin.Long value=5441606488467928993
+              ARG suspend: CONST Boolean type=kotlin.Boolean value=false
+              ARG input: CALL 'public final fun <get-String> (): remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+              ARG output: CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.adapter.CompositeAdapter, X of remex.adapter.CompositeAdapter>, transfer: remex.adapter.Adapter<X of remex.adapter.CompositeAdapter, P of remex.adapter.CompositeAdapter>) declared in remex.adapter.CompositeAdapter' type=remex.adapter.CompositeAdapter<test.Signal, remex.adapter.SealedObjectMapper<test.Signal>, kotlin.Int, remex.reference.IntReference> origin=null
+                TYPE_ARG (of class) T: test.Signal
+                TYPE_ARG (of class) M: remex.adapter.SealedObjectMapper<test.Signal>
+                TYPE_ARG (of class) X: kotlin.Int
+                TYPE_ARG (of class) P: remex.reference.IntReference
+                ARG mapper: CONSTRUCTOR_CALL 'public constructor <init> (objects: kotlin.collections.List<T of remex.adapter.SealedObjectMapper>, sizes: kotlin.collections.List<kotlin.Int>) declared in remex.adapter.SealedObjectMapper' type=remex.adapter.SealedObjectMapper<test.Signal> origin=null
+                  TYPE_ARG (of class) T: test.Signal
+                  ARG objects: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<test.Signal> origin=null
+                    TYPE_ARG T: test.Signal
+                    ARG elements: VARARG type=kotlin.Array<test.Signal> varargElementType=test.Signal
+                      GET_OBJECT 'CLASS OBJECT name:Hangup modality:FINAL visibility:public [data] superTypes:[test.Signal]' type=test.Signal.Hangup
+                      GET_OBJECT 'CLASS OBJECT name:Kill modality:FINAL visibility:public [data] superTypes:[test.Signal]' type=test.Signal.Kill
+                  ARG sizes: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Int> origin=null
+                    TYPE_ARG T: kotlin.Int
+                    ARG elements: VARARG type=kotlin.Array<kotlin.Int> varargElementType=kotlin.Int
+                      CONST Int type=kotlin.Int value=1
+                      CONST Int type=kotlin.Int value=1
+                ARG transfer: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-signalOf$f5fd3581> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.CompositeReference<test.Signal, remex.adapter.SealedObjectMapper<test.Signal>>, test.Signal>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseClientService.Stub
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:signalOf$f5fd3581 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-signalOf$f5fd3581> (): remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.CompositeReference<test.Signal, remex.adapter.SealedObjectMapper<test.Signal>>, test.Signal> declared in test.CaseClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:signalOf$f5fd3581 type:remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.CompositeReference<test.Signal, remex.adapter.SealedObjectMapper<test.Signal>>, test.Signal> visibility:private [final]' type=remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.CompositeReference<test.Signal, remex.adapter.SealedObjectMapper<test.Signal>>, test.Signal> origin=null
+                receiver: GET_VAR '<this>: test.CaseClientService.Stub declared in test.CaseClientService.Stub.<get-signalOf$f5fd3581>' type=test.CaseClientService.Stub origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:internal returnType:test.CaseClientService.Stub [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:0 type:test.CaseClientService
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.client.service.ClientEntryRegistrars
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Stub modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[remex.client.stdlib.StdlibClientService.Provider]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseClientService.Provider
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.stdlib.StdlibClientService.Provider
+      FUN FAKE_OVERRIDE name:get visibility:public modality:ABSTRACT returnType:remex.client.stdlib.StdlibClientService.Stub [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.client.stdlib.StdlibClientService.Provider
+        VALUE_PARAMETER kind:Regular name:key index:1 type:remex.client.stdlib.StdlibClientService.Companion
+        overridden:
+          public abstract fun get (key: remex.client.stdlib.StdlibClientService.Companion): remex.client.stdlib.StdlibClientService.Stub declared in remex.client.stdlib.StdlibClientService.Provider
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.client.stdlib.StdlibClientService.Provider
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.client.stdlib.StdlibClientService.Provider
+      FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:get visibility:public modality:ABSTRACT returnType:test.CaseClientService.Stub [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseClientService.Provider
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:key index:1 type:test.CaseClientService.Companion
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.CaseClientService, test.CaseClientService.Stub>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseClientService.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:private returnType:test.CaseClientService.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.CaseClientService, test.CaseClientService.Stub>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.service.ClientStubFactory
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.client.service.ClientStubFactory
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.client.service.ClientStubFactory
+      FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.CaseClientService.Stub
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseClientService.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:1 type:test.CaseClientService
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:2 type:remex.client.service.ClientEntryRegistrars
+        overridden:
+          public abstract fun create (service: Service of remex.client.service.ClientStubFactory, registrars: remex.client.service.ClientEntryRegistrars): Stub of remex.client.service.ClientStubFactory declared in remex.client.service.ClientStubFactory
+        BLOCK_BODY
+          CALL 'public abstract fun register (key: kotlin.Long, cases: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientCaseRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-cases> (): remex.client.service.ClientCaseRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientCaseRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=-2731535953508299649
+            ARG cases: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=-606897294156145981
+                CONST Long type=kotlin.Long value=-4257090406136468263
+          CALL 'public abstract fun register (key: kotlin.Long, cases: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientCaseRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-cases> (): remex.client.service.ClientCaseRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientCaseRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=75399815667926274
+            ARG cases: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=-2532324321239876932
+                CONST Long type=kotlin.Long value=5859553101233650898
+          CALL 'public abstract fun register (key: kotlin.Long, cases: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientCaseRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-cases> (): remex.client.service.ClientCaseRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientCaseRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=2911545951922517591
+            ARG cases: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=-3505938208261118335
+                CONST Long type=kotlin.Long value=3907229687982824772
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=-281913265591957946
+            ARG name: CONST String type=kotlin.String value="Shape.Circle"
+            ARG fields: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=7716199101147864468
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=-2637393355854563478
+            ARG name: CONST String type=kotlin.String value="Shape.Empty"
+            ARG fields: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+          RETURN type=kotlin.Nothing from='public final fun create (service: test.CaseClientService, registrars: remex.client.service.ClientEntryRegistrars): test.CaseClientService.Stub declared in test.CaseClientService.Companion'
+            CONSTRUCTOR_CALL 'internal constructor <init> (service: test.CaseClientService, registrars: remex.client.service.ClientEntryRegistrars) declared in test.CaseClientService.Stub' type=test.CaseClientService.Stub origin=null
+              ARG service: GET_VAR 'service: test.CaseClientService declared in test.CaseClientService.Companion.create' type=test.CaseClientService origin=null
+              ARG registrars: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
+    CONSTRUCTOR visibility:public returnType:test.CaseClientService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:CaseClientService modality:FINAL visibility:public superTypes:[kotlin.Any; test.CaseService.Faults; test.CaseClientServiceInlines]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.CaseService.Faults
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.CaseClientServiceInlines
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+        public open fun hashCode (): kotlin.Int declared in test.CaseService.Faults
+        public open fun hashCode (): kotlin.Int declared in test.CaseClientServiceInlines
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+        public open fun toString (): kotlin.String declared in test.CaseService.Faults
+        public open fun toString (): kotlin.String declared in test.CaseClientServiceInlines
+  CLASS CLASS name:CaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.CaseServerServiceFunctions; test.CaseServerServiceHandles; test.CaseService.Faults]
+    annotations:
+      ServerService(service = CaseService::class, dependencies = <null>, resources = <null>, handles = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseServerService
+    CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CaseServerService>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseServerService.Companion
+      FIELD name:adapterCache0 type:remex.adapter.EnumMapper<test.Level>? visibility:private
+      FIELD name:adapterCache1 type:remex.adapter.SealedObjectMapper<test.Signal>? visibility:private
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] visibility:private returnType:test.CaseServerService.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CaseServerService>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.server.service.ServerServiceDefinition
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.server.service.ServerServiceDefinition
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.server.service.ServerServiceDefinition
+      FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:register visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseServerService.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.server.service.ServerEntryRegistrars<test.CaseServerService>
+        overridden:
+          public abstract fun register (registrars: remex.server.service.ServerEntryRegistrars<Service of remex.server.service.ServerServiceDefinition>): kotlin.Unit declared in remex.server.service.ServerServiceDefinition
+        BLOCK_BODY
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.CaseServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
+            ARG name: CONST String type=kotlin.String value="next"
+            ARG signature: CONST Long type=kotlin.Long value=-8459701278623307267
+            ARG call: FUN_EXPR type=kotlin.Function3<test.CaseServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.CaseServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
+                BLOCK_BODY
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:test.Level [val]
+                    CALL 'public open fun unmap (transfer: kotlin.Int): E of remex.adapter.EnumMapper declared in remex.adapter.EnumMapper' type=test.Level origin=null
+                      ARG <this>: BLOCK type=remex.adapter.EnumMapper<test.Level> origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:remex.adapter.EnumMapper<test.Level>? [val]
+                          GET_FIELD 'FIELD name:adapterCache0 type:remex.adapter.EnumMapper<test.Level>? visibility:private declared in test.CaseServerService.Companion' type=remex.adapter.EnumMapper<test.Level>? origin=null
+                            receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CaseServerService>]' type=test.CaseServerService.Companion
+                        WHEN type=remex.adapter.EnumMapper<test.Level> origin=null
+                          BRANCH
+                            if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                              ARG arg0: GET_VAR 'val tmp_1: remex.adapter.EnumMapper<test.Level>? declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.EnumMapper<test.Level>? origin=null
+                              ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                            then: BLOCK type=remex.adapter.EnumMapper<test.Level> origin=null
+                              VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:remex.adapter.EnumMapper<test.Level> [val]
+                                CONSTRUCTOR_CALL 'public constructor <init> (entries: kotlin.collections.List<E of remex.adapter.EnumMapper>) declared in remex.adapter.EnumMapper' type=remex.adapter.EnumMapper<test.Level> origin=null
+                                  TYPE_ARG (of class) E: test.Level
+                                  ARG entries: CALL 'public final fun <get-entries> (): kotlin.enums.EnumEntries<test.Level> declared in test.Level' type=kotlin.enums.EnumEntries<test.Level> origin=null
+                              SET_FIELD 'FIELD name:adapterCache0 type:remex.adapter.EnumMapper<test.Level>? visibility:private declared in test.CaseServerService.Companion' type=kotlin.Unit origin=null
+                                receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CaseServerService>]' type=test.CaseServerService.Companion
+                                value: GET_VAR 'val tmp_2: remex.adapter.EnumMapper<test.Level> declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.EnumMapper<test.Level> origin=null
+                              GET_VAR 'val tmp_2: remex.adapter.EnumMapper<test.Level> declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.EnumMapper<test.Level> origin=null
+                          BRANCH
+                            if: CONST Boolean type=kotlin.Boolean value=true
+                            then: TYPE_OP type=remex.adapter.EnumMapper<test.Level> origin=IMPLICIT_CAST typeOperand=remex.adapter.EnumMapper<test.Level>
+                              GET_VAR 'val tmp_1: remex.adapter.EnumMapper<test.Level>? declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.EnumMapper<test.Level>? origin=null
+                      ARG transfer: CALL 'public abstract fun readCase (type: kotlin.reflect.KClass<*>): kotlin.Int declared in remex.adapter.LeafReader' type=kotlin.Int origin=null
+                        ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
+                        ARG type: CLASS_REFERENCE 'CLASS ENUM_CLASS name:Level modality:FINAL visibility:public superTypes:[kotlin.Enum<test.Level>]' type=kotlin.reflect.KClass<test.Level>
+                  CALL 'public abstract fun writeCase (type: kotlin.reflect.KClass<*>, case: kotlin.Int): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: remex.adapter.LeafWriter declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
+                    ARG type: CLASS_REFERENCE 'CLASS ENUM_CLASS name:Level modality:FINAL visibility:public superTypes:[kotlin.Enum<test.Level>]' type=kotlin.reflect.KClass<test.Level>
+                    ARG case: CALL 'public open fun map (value: E of remex.adapter.EnumMapper): kotlin.Int declared in remex.adapter.EnumMapper' type=kotlin.Int origin=null
+                      ARG <this>: BLOCK type=remex.adapter.EnumMapper<test.Level> origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:remex.adapter.EnumMapper<test.Level>? [val]
+                          GET_FIELD 'FIELD name:adapterCache0 type:remex.adapter.EnumMapper<test.Level>? visibility:private declared in test.CaseServerService.Companion' type=remex.adapter.EnumMapper<test.Level>? origin=null
+                            receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CaseServerService>]' type=test.CaseServerService.Companion
+                        WHEN type=remex.adapter.EnumMapper<test.Level> origin=null
+                          BRANCH
+                            if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                              ARG arg0: GET_VAR 'val tmp_3: remex.adapter.EnumMapper<test.Level>? declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.EnumMapper<test.Level>? origin=null
+                              ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                            then: BLOCK type=remex.adapter.EnumMapper<test.Level> origin=null
+                              VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:remex.adapter.EnumMapper<test.Level> [val]
+                                CONSTRUCTOR_CALL 'public constructor <init> (entries: kotlin.collections.List<E of remex.adapter.EnumMapper>) declared in remex.adapter.EnumMapper' type=remex.adapter.EnumMapper<test.Level> origin=null
+                                  TYPE_ARG (of class) E: test.Level
+                                  ARG entries: CALL 'public final fun <get-entries> (): kotlin.enums.EnumEntries<test.Level> declared in test.Level' type=kotlin.enums.EnumEntries<test.Level> origin=null
+                              SET_FIELD 'FIELD name:adapterCache0 type:remex.adapter.EnumMapper<test.Level>? visibility:private declared in test.CaseServerService.Companion' type=kotlin.Unit origin=null
+                                receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CaseServerService>]' type=test.CaseServerService.Companion
+                                value: GET_VAR 'val tmp_4: remex.adapter.EnumMapper<test.Level> declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.EnumMapper<test.Level> origin=null
+                              GET_VAR 'val tmp_4: remex.adapter.EnumMapper<test.Level> declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.EnumMapper<test.Level> origin=null
+                          BRANCH
+                            if: CONST Boolean type=kotlin.Boolean value=true
+                            then: TYPE_OP type=remex.adapter.EnumMapper<test.Level> origin=IMPLICIT_CAST typeOperand=remex.adapter.EnumMapper<test.Level>
+                              GET_VAR 'val tmp_3: remex.adapter.EnumMapper<test.Level>? declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.EnumMapper<test.Level>? origin=null
+                      ARG value: CALL 'public open fun next (level: test.Level): test.Level declared in test.CaseServerService' type=test.Level origin=null
+                        ARG <this>: GET_VAR 'service: test.CaseServerService declared in test.CaseServerService.Companion.register.<anonymous>' type=test.CaseServerService origin=null
+                        ARG level: GET_VAR 'val tmp_0: test.Level declared in test.CaseServerService.Companion.register.<anonymous>' type=test.Level origin=null
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.CaseServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
+            ARG name: CONST String type=kotlin.String value="scaled"
+            ARG signature: CONST Long type=kotlin.Long value=3489302416807541925
+            ARG call: FUN_EXPR type=kotlin.Function3<test.CaseServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.CaseServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
+                BLOCK_BODY
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:test.Shape [val]
+                    CALL 'public final fun read (<this>: remex.adapter.LeafReader): test.Shape declared in test.Shape.Companion' type=test.Shape origin=null
+                      ARG <this>(index:0): GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.SealedAdapter<test.Shape>]' type=test.Shape.Companion
+                      ARG <this>(index:1): GET_VAR 'reader: remex.adapter.LeafReader declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
+                  CALL 'public final fun write (<this>: remex.adapter.LeafWriter, value: test.Shape): kotlin.Unit declared in test.Shape.Companion' type=kotlin.Unit origin=null
+                    ARG <this>(index:0): GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.SealedAdapter<test.Shape>]' type=test.Shape.Companion
+                    ARG <this>(index:1): GET_VAR 'writer: remex.adapter.LeafWriter declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
+                    ARG value: CALL 'public open fun scaled (shape: test.Shape): test.Shape declared in test.CaseServerService' type=test.Shape origin=null
+                      ARG <this>: GET_VAR 'service: test.CaseServerService declared in test.CaseServerService.Companion.register.<anonymous>' type=test.CaseServerService origin=null
+                      ARG shape: GET_VAR 'val tmp_5: test.Shape declared in test.CaseServerService.Companion.register.<anonymous>' type=test.Shape origin=null
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.CaseServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
+            ARG name: CONST String type=kotlin.String value="signalOf"
+            ARG signature: CONST Long type=kotlin.Long value=5441606488467928993
+            ARG call: FUN_EXPR type=kotlin.Function3<test.CaseServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.CaseServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
+                BLOCK_BODY
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.String [val]
+                    CALL 'public abstract fun readString (): kotlin.String declared in remex.adapter.LeafReader' type=kotlin.String origin=null
+                      ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
+                  CALL 'public abstract fun writeCase (type: kotlin.reflect.KClass<*>, case: kotlin.Int): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: remex.adapter.LeafWriter declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
+                    ARG type: CLASS_REFERENCE 'CLASS CLASS name:Signal modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.Signal>
+                    ARG case: CALL 'public open fun map (value: T of remex.adapter.SealedObjectMapper): kotlin.Int declared in remex.adapter.SealedObjectMapper' type=kotlin.Int origin=null
+                      ARG <this>: BLOCK type=remex.adapter.SealedObjectMapper<test.Signal> origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:remex.adapter.SealedObjectMapper<test.Signal>? [val]
+                          GET_FIELD 'FIELD name:adapterCache1 type:remex.adapter.SealedObjectMapper<test.Signal>? visibility:private declared in test.CaseServerService.Companion' type=remex.adapter.SealedObjectMapper<test.Signal>? origin=null
+                            receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CaseServerService>]' type=test.CaseServerService.Companion
+                        WHEN type=remex.adapter.SealedObjectMapper<test.Signal> origin=null
+                          BRANCH
+                            if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                              ARG arg0: GET_VAR 'val tmp_7: remex.adapter.SealedObjectMapper<test.Signal>? declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.SealedObjectMapper<test.Signal>? origin=null
+                              ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                            then: BLOCK type=remex.adapter.SealedObjectMapper<test.Signal> origin=null
+                              VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:remex.adapter.SealedObjectMapper<test.Signal> [val]
+                                CONSTRUCTOR_CALL 'public constructor <init> (objects: kotlin.collections.List<T of remex.adapter.SealedObjectMapper>, sizes: kotlin.collections.List<kotlin.Int>) declared in remex.adapter.SealedObjectMapper' type=remex.adapter.SealedObjectMapper<test.Signal> origin=null
+                                  TYPE_ARG (of class) T: test.Signal
+                                  ARG objects: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<test.Signal> origin=null
+                                    TYPE_ARG T: test.Signal
+                                    ARG elements: VARARG type=kotlin.Array<test.Signal> varargElementType=test.Signal
+                                      GET_OBJECT 'CLASS OBJECT name:Hangup modality:FINAL visibility:public [data] superTypes:[test.Signal]' type=test.Signal.Hangup
+                                      GET_OBJECT 'CLASS OBJECT name:Kill modality:FINAL visibility:public [data] superTypes:[test.Signal]' type=test.Signal.Kill
+                                  ARG sizes: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Int> origin=null
+                                    TYPE_ARG T: kotlin.Int
+                                    ARG elements: VARARG type=kotlin.Array<kotlin.Int> varargElementType=kotlin.Int
+                                      CONST Int type=kotlin.Int value=1
+                                      CONST Int type=kotlin.Int value=1
+                              SET_FIELD 'FIELD name:adapterCache1 type:remex.adapter.SealedObjectMapper<test.Signal>? visibility:private declared in test.CaseServerService.Companion' type=kotlin.Unit origin=null
+                                receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CaseServerService>]' type=test.CaseServerService.Companion
+                                value: GET_VAR 'val tmp_8: remex.adapter.SealedObjectMapper<test.Signal> declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.SealedObjectMapper<test.Signal> origin=null
+                              GET_VAR 'val tmp_8: remex.adapter.SealedObjectMapper<test.Signal> declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.SealedObjectMapper<test.Signal> origin=null
+                          BRANCH
+                            if: CONST Boolean type=kotlin.Boolean value=true
+                            then: TYPE_OP type=remex.adapter.SealedObjectMapper<test.Signal> origin=IMPLICIT_CAST typeOperand=remex.adapter.SealedObjectMapper<test.Signal>
+                              GET_VAR 'val tmp_7: remex.adapter.SealedObjectMapper<test.Signal>? declared in test.CaseServerService.Companion.register.<anonymous>' type=remex.adapter.SealedObjectMapper<test.Signal>? origin=null
+                      ARG value: CALL 'public open fun signalOf (name: kotlin.String): test.Signal declared in test.CaseServerService' type=test.Signal origin=null
+                        ARG <this>: GET_VAR 'service: test.CaseServerService declared in test.CaseServerService.Companion.register.<anonymous>' type=test.CaseServerService origin=null
+                        ARG name: GET_VAR 'val tmp_6: kotlin.String declared in test.CaseServerService.Companion.register.<anonymous>' type=kotlin.String origin=null
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, cases: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerCaseRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-cases> (): remex.server.service.ServerCaseRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerCaseRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
+            ARG key: CONST Long type=kotlin.Long value=-2731535953508299649
+            ARG type: CLASS_REFERENCE 'CLASS ENUM_CLASS name:Level modality:FINAL visibility:public superTypes:[kotlin.Enum<test.Level>]' type=kotlin.reflect.KClass<test.Level>
+            ARG name: CONST String type=kotlin.String value="Level"
+            ARG cases: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=-606897294156145981
+                CONST Long type=kotlin.Long value=-4257090406136468263
+            ARG names: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+              TYPE_ARG T: kotlin.String
+              ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                CONST String type=kotlin.String value="Level.Low"
+                CONST String type=kotlin.String value="Level.High"
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, cases: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerCaseRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-cases> (): remex.server.service.ServerCaseRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerCaseRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
+            ARG key: CONST Long type=kotlin.Long value=75399815667926274
+            ARG type: CLASS_REFERENCE 'CLASS INTERFACE name:Shape modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.Shape>
+            ARG name: CONST String type=kotlin.String value="Shape"
+            ARG cases: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=-2532324321239876932
+                CONST Long type=kotlin.Long value=5859553101233650898
+            ARG names: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+              TYPE_ARG T: kotlin.String
+              ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                CONST String type=kotlin.String value="Shape.Circle"
+                CONST String type=kotlin.String value="Shape.Empty"
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, cases: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerCaseRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-cases> (): remex.server.service.ServerCaseRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerCaseRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
+            ARG key: CONST Long type=kotlin.Long value=2911545951922517591
+            ARG type: CLASS_REFERENCE 'CLASS CLASS name:Signal modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.Signal>
+            ARG name: CONST String type=kotlin.String value="Signal"
+            ARG cases: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=-3505938208261118335
+                CONST Long type=kotlin.Long value=3907229687982824772
+            ARG names: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+              TYPE_ARG T: kotlin.String
+              ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                CONST String type=kotlin.String value="Signal.Hangup"
+                CONST String type=kotlin.String value="Signal.Kill"
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
+            ARG key: CONST Long type=kotlin.Long value=-281913265591957946
+            ARG type: CLASS_REFERENCE 'CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]' type=kotlin.reflect.KClass<test.Shape.Circle>
+            ARG name: CONST String type=kotlin.String value="Shape.Circle"
+            ARG fields: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=7716199101147864468
+            ARG names: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+              TYPE_ARG T: kotlin.String
+              ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                CONST String type=kotlin.String value="radius"
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
+            ARG key: CONST Long type=kotlin.Long value=-2637393355854563478
+            ARG type: CLASS_REFERENCE 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=kotlin.reflect.KClass<test.Shape.Empty>
+            ARG name: CONST String type=kotlin.String value="Shape.Empty"
+            ARG fields: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+            ARG names: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+              TYPE_ARG T: kotlin.String
+              ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+    CONSTRUCTOR visibility:public returnType:test.CaseServerService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:CaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.CaseServerServiceFunctions; test.CaseServerServiceHandles; test.CaseService.Faults]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.CaseServerServiceFunctions
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.CaseServerServiceHandles
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.CaseService.Faults
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+        public open fun hashCode (): kotlin.Int declared in test.CaseServerServiceFunctions
+        public open fun hashCode (): kotlin.Int declared in test.CaseServerServiceHandles
+        public open fun hashCode (): kotlin.Int declared in test.CaseService.Faults
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+        public open fun toString (): kotlin.String declared in test.CaseServerServiceFunctions
+        public open fun toString (): kotlin.String declared in test.CaseServerServiceHandles
+        public open fun toString (): kotlin.String declared in test.CaseService.Faults
+    FUN name:next visibility:public modality:OPEN returnType:test.Level
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseServerService
+      VALUE_PARAMETER kind:Regular name:level index:1 type:test.Level
+      overridden:
+        public abstract fun next (level: test.Level): test.Level declared in test.CaseServerServiceFunctions
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun next (level: test.Level): test.Level declared in test.CaseServerService'
+          GET_VAR 'level: test.Level declared in test.CaseServerService.next' type=test.Level origin=null
+    FUN name:scaled visibility:public modality:OPEN returnType:test.Shape
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseServerService
+      VALUE_PARAMETER kind:Regular name:shape index:1 type:test.Shape
+      overridden:
+        public abstract fun scaled (shape: test.Shape): test.Shape declared in test.CaseServerServiceFunctions
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun scaled (shape: test.Shape): test.Shape declared in test.CaseServerService'
+          GET_VAR 'shape: test.Shape declared in test.CaseServerService.scaled' type=test.Shape origin=null
+    FUN name:signalOf visibility:public modality:OPEN returnType:test.Signal
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseServerService
+      VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
+      overridden:
+        public abstract fun signalOf (name: kotlin.String): test.Signal declared in test.CaseServerServiceFunctions
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun signalOf (name: kotlin.String): test.Signal declared in test.CaseServerService'
+          GET_OBJECT 'CLASS OBJECT name:Hangup modality:FINAL visibility:public [data] superTypes:[test.Signal]' type=test.Signal.Hangup
+  CLASS CLASS name:Signal modality:SEALED visibility:public superTypes:[kotlin.Any]
+    sealedSubclasses:
+      CLASS OBJECT name:Hangup modality:FINAL visibility:public [data] superTypes:[test.Signal]
+      CLASS OBJECT name:Kill modality:FINAL visibility:public [data] superTypes:[test.Signal]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Signal
+    CLASS OBJECT name:Hangup modality:FINAL visibility:public [data] superTypes:[test.Signal]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Signal.Hangup
+      CONSTRUCTOR visibility:private returnType:test.Signal.Hangup [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'protected constructor <init> () declared in test.Signal'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Hangup modality:FINAL visibility:public [data] superTypes:[test.Signal]' type=kotlin.Unit
+      FUN GENERATED_DATA_CLASS_MEMBER name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Signal.Hangup
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Signal
+        BLOCK_BODY
+          WHEN type=kotlin.Unit origin=null
+            BRANCH
+              if: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQEQ
+                ARG arg0: GET_VAR '<this>: test.Signal.Hangup declared in test.Signal.Hangup.equals' type=test.Signal.Hangup origin=null
+                ARG arg1: GET_VAR 'other: kotlin.Any? declared in test.Signal.Hangup.equals' type=kotlin.Any? origin=null
+              then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Signal.Hangup'
+                CONST Boolean type=kotlin.Boolean value=true
+          WHEN type=kotlin.Unit origin=null
+            BRANCH
+              if: TYPE_OP type=kotlin.Boolean origin=NOT_INSTANCEOF typeOperand=test.Signal.Hangup
+                GET_VAR 'other: kotlin.Any? declared in test.Signal.Hangup.equals' type=kotlin.Any? origin=null
+              then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Signal.Hangup'
+                CONST Boolean type=kotlin.Boolean value=false
+          VAR IR_TEMPORARY_VARIABLE name:tmp_9 type:test.Signal.Hangup [val]
+            TYPE_OP type=test.Signal.Hangup origin=IMPLICIT_CAST typeOperand=test.Signal.Hangup
+              GET_VAR 'other: kotlin.Any? declared in test.Signal.Hangup.equals' type=kotlin.Any? origin=null
+          RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Signal.Hangup'
+            CONST Boolean type=kotlin.Boolean value=true
+      FUN GENERATED_DATA_CLASS_MEMBER name:hashCode visibility:public modality:OPEN returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Signal.Hangup
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in test.Signal
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun hashCode (): kotlin.Int declared in test.Signal.Hangup'
+            CONST Int type=kotlin.Int value=-443967433
+      FUN GENERATED_DATA_CLASS_MEMBER name:toString visibility:public modality:OPEN returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Signal.Hangup
+        overridden:
+          public open fun toString (): kotlin.String declared in test.Signal
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun toString (): kotlin.String declared in test.Signal.Hangup'
+            CONST String type=kotlin.String value="Hangup"
+    CLASS OBJECT name:Kill modality:FINAL visibility:public [data] superTypes:[test.Signal]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Signal.Kill
+      CONSTRUCTOR visibility:private returnType:test.Signal.Kill [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'protected constructor <init> () declared in test.Signal'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Kill modality:FINAL visibility:public [data] superTypes:[test.Signal]' type=kotlin.Unit
+      FUN GENERATED_DATA_CLASS_MEMBER name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Signal.Kill
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Signal
+        BLOCK_BODY
+          WHEN type=kotlin.Unit origin=null
+            BRANCH
+              if: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQEQ
+                ARG arg0: GET_VAR '<this>: test.Signal.Kill declared in test.Signal.Kill.equals' type=test.Signal.Kill origin=null
+                ARG arg1: GET_VAR 'other: kotlin.Any? declared in test.Signal.Kill.equals' type=kotlin.Any? origin=null
+              then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Signal.Kill'
+                CONST Boolean type=kotlin.Boolean value=true
+          WHEN type=kotlin.Unit origin=null
+            BRANCH
+              if: TYPE_OP type=kotlin.Boolean origin=NOT_INSTANCEOF typeOperand=test.Signal.Kill
+                GET_VAR 'other: kotlin.Any? declared in test.Signal.Kill.equals' type=kotlin.Any? origin=null
+              then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Signal.Kill'
+                CONST Boolean type=kotlin.Boolean value=false
+          VAR IR_TEMPORARY_VARIABLE name:tmp_10 type:test.Signal.Kill [val]
+            TYPE_OP type=test.Signal.Kill origin=IMPLICIT_CAST typeOperand=test.Signal.Kill
+              GET_VAR 'other: kotlin.Any? declared in test.Signal.Kill.equals' type=kotlin.Any? origin=null
+          RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Signal.Kill'
+            CONST Boolean type=kotlin.Boolean value=true
+      FUN GENERATED_DATA_CLASS_MEMBER name:hashCode visibility:public modality:OPEN returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Signal.Kill
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in test.Signal
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun hashCode (): kotlin.Int declared in test.Signal.Kill'
+            CONST Int type=kotlin.Int value=509131656
+      FUN GENERATED_DATA_CLASS_MEMBER name:toString visibility:public modality:OPEN returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Signal.Kill
+        overridden:
+          public open fun toString (): kotlin.String declared in test.Signal
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun toString (): kotlin.String declared in test.Signal.Kill'
+            CONST String type=kotlin.String value="Kill"
+    CONSTRUCTOR visibility:protected returnType:test.Signal [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Signal modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS ENUM_CLASS name:Level modality:FINAL visibility:public superTypes:[kotlin.Enum<test.Level>]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Level
+    ENUM_ENTRY name:Low
+      init: EXPRESSION_BODY
+        ENUM_CONSTRUCTOR_CALL 'private constructor <init> () declared in test.Level'
+    ENUM_ENTRY name:High
+      init: EXPRESSION_BODY
+        ENUM_CONSTRUCTOR_CALL 'private constructor <init> () declared in test.Level'
+    CONSTRUCTOR visibility:private returnType:test.Level [primary]
+      BLOCK_BODY
+        ENUM_CONSTRUCTOR_CALL 'public constructor <init> (name: kotlin.String, ordinal: kotlin.Int) declared in kotlin.Enum'
+          TYPE_ARG E: test.Level
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS ENUM_CLASS name:Level modality:FINAL visibility:public superTypes:[kotlin.Enum<test.Level>]' type=kotlin.Unit
+    FUN ENUM_CLASS_SPECIAL_MEMBER name:valueOf visibility:public modality:FINAL returnType:test.Level [companion]
+      VALUE_PARAMETER kind:Regular name:value index:0 type:kotlin.String
+      SYNTHETIC_BODY kind=ENUM_VALUEOF
+    FUN ENUM_CLASS_SPECIAL_MEMBER name:values visibility:public modality:FINAL returnType:kotlin.Array<test.Level> [companion]
+      SYNTHETIC_BODY kind=ENUM_VALUES
+    FUN FAKE_OVERRIDE name:compareTo visibility:public modality:FINAL returnType:kotlin.Int [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Enum<test.Level>
+      VALUE_PARAMETER kind:Regular name:other index:1 type:test.Level
+      overridden:
+        public final fun compareTo (other: E of kotlin.Enum): kotlin.Int declared in kotlin.Enum
+    FUN FAKE_OVERRIDE name:describeConstable visibility:public modality:FINAL returnType:@[FlexibleNullability] java.util.Optional<@[FlexibleNullability] java.lang.Enum.EnumDesc<@[FlexibleNullability] test.Level?>?>? [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Enum<test.Level>
+      overridden:
+        public final fun describeConstable (): @[FlexibleNullability] java.util.Optional<@[FlexibleNullability] java.lang.Enum.EnumDesc<@[FlexibleNullability] E of kotlin.Enum?>?>? declared in kotlin.Enum
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:FINAL returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Enum<test.Level>
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public final fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Enum
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:FINAL returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Enum<test.Level>
+      overridden:
+        public final fun hashCode (): kotlin.Int declared in kotlin.Enum
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Enum<test.Level>
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Enum
+    PROPERTY ENUM_CLASS_SPECIAL_MEMBER name:entries visibility:public modality:FINAL [val]
+      FUN ENUM_CLASS_SPECIAL_MEMBER name:<get-entries> visibility:public modality:FINAL returnType:kotlin.enums.EnumEntries<test.Level> [companion]
+        correspondingProperty: PROPERTY ENUM_CLASS_SPECIAL_MEMBER name:entries visibility:public modality:FINAL [val]
+        SYNTHETIC_BODY kind=ENUM_ENTRIES
+    PROPERTY FAKE_OVERRIDE name:name visibility:public modality:FINAL [fake_override,val]
+      annotations:
+        IntrinsicConstEvaluation
+      overridden:
+        public final name: kotlin.String declared in kotlin.Enum
+      FUN FAKE_OVERRIDE name:<get-name> visibility:public modality:FINAL returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Enum<test.Level>
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:name visibility:public modality:FINAL [fake_override,val]
+        overridden:
+          public final fun <get-name> (): kotlin.String declared in kotlin.Enum
+    PROPERTY FAKE_OVERRIDE name:ordinal visibility:public modality:FINAL [fake_override,val]
+      overridden:
+        public final ordinal: kotlin.Int declared in kotlin.Enum
+      FUN FAKE_OVERRIDE name:<get-ordinal> visibility:public modality:FINAL returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Enum<test.Level>
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:ordinal visibility:public modality:FINAL [fake_override,val]
+        overridden:
+          public final fun <get-ordinal> (): kotlin.Int declared in kotlin.Enum
+  CLASS INTERFACE name:CaseService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Service(id = "test.CaseService", faults = <null>, dependencies = <null>, composites = <null>, resources = <null>, handles = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseService
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Documentation modality:ABSTRACT visibility:internal superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseService.Documentation
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseService.Faults
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseService.Defaults
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] visibility:private returnType:test.CaseService.Defaults [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:next visibility:public modality:ABSTRACT returnType:test.Level
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseService
+      VALUE_PARAMETER kind:Regular name:level index:1 type:test.Level
+    FUN name:scaled visibility:public modality:ABSTRACT returnType:test.Shape
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseService
+      VALUE_PARAMETER kind:Regular name:shape index:1 type:test.Shape
+    FUN name:signalOf visibility:public modality:ABSTRACT returnType:test.Signal
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseService
+      VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String
+  CLASS INTERFACE name:Shape modality:SEALED visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Model
+    sealedSubclasses:
+      CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]
+      CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Shape
+    CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]
+      annotations:
+        Model
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Shape.Circle
+      PROPERTY name:radius visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Double visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'radius: kotlin.Double declared in test.Shape.Circle.<init>' type=kotlin.Double origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-radius> visibility:public modality:FINAL returnType:kotlin.Double
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle
+          correspondingProperty: PROPERTY name:radius visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-radius> (): kotlin.Double declared in test.Shape.Circle'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:radius type:kotlin.Double visibility:private [final]' type=kotlin.Double origin=null
+                receiver: GET_VAR '<this>: test.Shape.Circle declared in test.Shape.Circle.<get-radius>' type=test.Shape.Circle origin=null
+      CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.SealedTwin<test.Shape.Circle.Reference, test.Shape.Circle>]
+        thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Shape.Circle.Reference
+        PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Radius visibility:public modality:FINAL [val]
+          FIELD PROPERTY_BACKING_FIELD name:Radius type:remex.reference.DoubleReference visibility:private [final]
+            EXPRESSION_BODY
+              GET_VAR 'radius: remex.reference.DoubleReference declared in test.Shape.Circle.Reference.<init>' type=remex.reference.DoubleReference origin=null
+          FUN DEFAULT_PROPERTY_ACCESSOR name:<get-Radius> visibility:public modality:FINAL returnType:remex.reference.DoubleReference
+            VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle.Reference
+            correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Radius visibility:public modality:FINAL [val]
+            BLOCK_BODY
+              RETURN type=kotlin.Nothing from='public final fun <get-Radius> (): remex.reference.DoubleReference declared in test.Shape.Circle.Reference'
+                GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:Radius type:remex.reference.DoubleReference visibility:private [final]' type=remex.reference.DoubleReference origin=null
+                  receiver: GET_VAR '<this>: test.Shape.Circle.Reference declared in test.Shape.Circle.Reference.<get-Radius>' type=test.Shape.Circle.Reference origin=null
+        CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Shape.Circle.Reference [primary]
+          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:radius index:0 type:remex.reference.DoubleReference
+          BLOCK_BODY
+            DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+            INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.SealedTwin<test.Shape.Circle.Reference, test.Shape.Circle>]' type=kotlin.Unit
+        FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+          VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+          overridden:
+            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.SealedTwin
+        FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+          overridden:
+            public open fun hashCode (): kotlin.Int declared in remex.adapter.SealedTwin
+        FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+          overridden:
+            public open fun toString (): kotlin.String declared in remex.adapter.SealedTwin
+        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:caseType visibility:public modality:FINAL returnType:remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle.Reference
+          annotations:
+            RemexGeneratedApi
+          overridden:
+            public abstract fun caseType (): remex.adapter.SealedCaseType<M of remex.adapter.SealedTwin, Self of remex.adapter.SealedTwin> declared in remex.adapter.SealedTwin
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun caseType (): remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference> declared in test.Shape.Circle.Reference'
+              GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]' type=test.Shape.Circle.Companion
+        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Shape.Circle.Reference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle.Reference
+          annotations:
+            RemexGeneratedApi
+          overridden:
+            public abstract fun descriptor (): remex.adapter.TwinDescriptor<Self of remex.adapter.SealedTwin> declared in remex.adapter.SealedTwin
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun descriptor (): remex.adapter.TwinDescriptor<test.Shape.Circle.Reference> declared in test.Shape.Circle.Reference'
+              GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]' type=test.Shape.Circle.Companion
+      CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]
+        thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Shape.Circle.Companion
+        FIELD name:casesCache type:kotlin.collections.List<remex.adapter.SealedCase>? visibility:private
+        CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Shape.Circle.Companion [primary]
+          BLOCK_BODY
+            DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+            INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]' type=kotlin.Unit
+        FUN FAKE_OVERRIDE name:absentNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Shape.Circle>
+          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+          overridden:
+            public open fun absentNullable (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
+        FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+          VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+          overridden:
+            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ModelAdapter
+            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.SealedCaseType
+        FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+          overridden:
+            public open fun hashCode (): kotlin.Int declared in remex.adapter.ModelAdapter
+            public open fun hashCode (): kotlin.Int declared in remex.adapter.SealedCaseType
+        FUN FAKE_OVERRIDE name:readNullable visibility:public modality:OPEN returnType:test.Shape.Circle? [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Shape.Circle>
+          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+          overridden:
+            public open fun readNullable (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter? declared in remex.adapter.ModelAdapter
+        FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+          overridden:
+            public open fun toString (): kotlin.String declared in remex.adapter.ModelAdapter
+            public open fun toString (): kotlin.String declared in remex.adapter.SealedCaseType
+        FUN FAKE_OVERRIDE name:writeNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Shape.Circle>
+          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+          VALUE_PARAMETER kind:Regular name:value index:2 type:test.Shape.Circle?
+          overridden:
+            public open fun writeNullable (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter?): kotlin.Unit declared in remex.adapter.ModelAdapter
+        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:absent visibility:public modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle.Companion
+          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+          overridden:
+            public abstract fun absent (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
+          BLOCK_BODY
+            BLOCK type=kotlin.Unit origin=null
+              VAR IR_TEMPORARY_VARIABLE name:tmp_11 type:kotlin.BooleanArray [val]
+                CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Shape.Circle.Companion.absent' type=remex.adapter.Leaves origin=null
+                  ARG model: CLASS_REFERENCE 'CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]' type=kotlin.reflect.KClass<test.Shape.Circle>
+                  ARG fields: CONST Int type=kotlin.Int value=1
+              WHEN type=kotlin.Unit origin=null
+                BRANCH
+                  if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                    ARG <this>: GET_VAR 'val tmp_11: kotlin.BooleanArray declared in test.Shape.Circle.Companion.absent' type=kotlin.BooleanArray origin=null
+                    ARG index: CONST Int type=kotlin.Int value=0
+                  then: CALL 'public abstract fun absent (leaves: kotlin.Int): kotlin.Unit declared in remex.adapter.Leaves' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Shape.Circle.Companion.absent' type=remex.adapter.Leaves origin=null
+                    ARG leaves: CONST Int type=kotlin.Int value=1
+        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:fields visibility:public modality:FINAL returnType:test.Shape.Circle.Reference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle.Companion
+          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.FieldScope
+          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:twin index:2 type:test.Shape.Circle.Reference?
+          overridden:
+            public abstract fun fields (scope: remex.adapter.FieldScope, twin: Reference of remex.adapter.ModelAdapter?): Reference of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
+          BLOCK_BODY
+            CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.FieldScope' type=kotlin.Unit origin=null
+              ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Shape.Circle.Companion.fields' type=remex.adapter.FieldScope origin=null
+              ARG name: CONST String type=kotlin.String value="Circle"
+            RETURN type=kotlin.Nothing from='public final fun fields (scope: remex.adapter.FieldScope, twin: test.Shape.Circle.Reference?): test.Shape.Circle.Reference declared in test.Shape.Circle.Companion'
+              CONSTRUCTOR_CALL 'public constructor <init> (radius: remex.reference.DoubleReference) declared in test.Shape.Circle.Reference' type=test.Shape.Circle.Reference origin=null
+                ARG radius: CALL 'public abstract fun field <R> (name: kotlin.String, value: R of remex.adapter.FieldScope.field?, adapter: remex.adapter.Adapter<*, R of remex.adapter.FieldScope.field>): R of remex.adapter.FieldScope.field declared in remex.adapter.FieldScope' type=remex.reference.DoubleReference origin=null
+                  TYPE_ARG R: remex.reference.DoubleReference
+                  ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Shape.Circle.Companion.fields' type=remex.adapter.FieldScope origin=null
+                  ARG name: CONST String type=kotlin.String value="radius"
+                  ARG value: WHEN type=remex.reference.DoubleReference? origin=null
+                    BRANCH
+                      if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                        ARG arg0: GET_VAR 'twin: test.Shape.Circle.Reference? declared in test.Shape.Circle.Companion.fields' type=test.Shape.Circle.Reference? origin=null
+                        ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                      then: CONST Null type=kotlin.Nothing? value=null
+                    BRANCH
+                      if: CONST Boolean type=kotlin.Boolean value=true
+                      then: CALL 'public final fun <get-Radius> (): remex.reference.DoubleReference declared in test.Shape.Circle.Reference' type=remex.reference.DoubleReference origin=null
+                        ARG <this>: TYPE_OP type=test.Shape.Circle.Reference origin=IMPLICIT_CAST typeOperand=test.Shape.Circle.Reference
+                          GET_VAR 'twin: test.Shape.Circle.Reference? declared in test.Shape.Circle.Companion.fields' type=test.Shape.Circle.Reference? origin=null
+                  ARG adapter: CALL 'public final fun <get-Double> (): remex.adapter.BuiltinAdapter<kotlin.Double, remex.reference.DoubleReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Double, remex.reference.DoubleReference> origin=null
+                    ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Shape.Circle.Reference [operator]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle.Companion
+          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:radius index:1 type:remex.reference.DoubleReference
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun invoke (radius: remex.reference.DoubleReference): test.Shape.Circle.Reference declared in test.Shape.Circle.Companion'
+              CONSTRUCTOR_CALL 'public constructor <init> (radius: remex.reference.DoubleReference) declared in test.Shape.Circle.Reference' type=test.Shape.Circle.Reference origin=null
+                ARG radius: GET_VAR 'radius: remex.reference.DoubleReference declared in test.Shape.Circle.Companion.invoke' type=remex.reference.DoubleReference origin=null
+        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:read visibility:public modality:FINAL returnType:test.Shape.Circle
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle.Companion
+          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+          overridden:
+            public abstract fun read (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun read (<this>: remex.adapter.LeafReader): test.Shape.Circle declared in test.Shape.Circle.Companion'
+              BLOCK type=test.Shape.Circle origin=null
+                VAR IR_TEMPORARY_VARIABLE name:tmp_12 type:kotlin.BooleanArray [val]
+                  CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                    ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Shape.Circle.Companion.read' type=remex.adapter.LeafReader origin=null
+                    ARG model: CLASS_REFERENCE 'CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]' type=kotlin.reflect.KClass<test.Shape.Circle>
+                    ARG fields: CONST Int type=kotlin.Int value=1
+                VAR IR_TEMPORARY_VARIABLE name:tmp_13 type:kotlin.Double [val]
+                  WHEN type=kotlin.Double origin=null
+                    BRANCH
+                      if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                        ARG <this>: GET_VAR 'val tmp_12: kotlin.BooleanArray declared in test.Shape.Circle.Companion.read' type=kotlin.BooleanArray origin=null
+                        ARG index: CONST Int type=kotlin.Int value=0
+                      then: CALL 'public abstract fun readDouble (): kotlin.Double declared in remex.adapter.LeafReader' type=kotlin.Double origin=null
+                        ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Shape.Circle.Companion.read' type=remex.adapter.LeafReader origin=null
+                    BRANCH
+                      if: CONST Boolean type=kotlin.Boolean value=true
+                      then: CALL 'public abstract fun missingField (model: kotlin.reflect.KClass<*>, position: kotlin.Int): kotlin.Nothing declared in remex.adapter.LeafReader' type=kotlin.Nothing origin=null
+                        ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Shape.Circle.Companion.read' type=remex.adapter.LeafReader origin=null
+                        ARG model: CLASS_REFERENCE 'CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]' type=kotlin.reflect.KClass<test.Shape.Circle>
+                        ARG position: CONST Int type=kotlin.Int value=0
+                CONSTRUCTOR_CALL 'public constructor <init> (radius: kotlin.Double) declared in test.Shape.Circle' type=test.Shape.Circle origin=null
+                  ARG radius: GET_VAR 'val tmp_13: kotlin.Double declared in test.Shape.Circle.Companion.read' type=kotlin.Double origin=null
+        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:write visibility:public modality:FINAL returnType:kotlin.Unit
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle.Companion
+          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:2 type:test.Shape.Circle
+          overridden:
+            public abstract fun write (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter): kotlin.Unit declared in remex.adapter.ModelAdapter
+          BLOCK_BODY
+            BLOCK type=kotlin.Unit origin=null
+              VAR IR_TEMPORARY_VARIABLE name:tmp_14 type:test.Shape.Circle [val]
+                GET_VAR 'value: test.Shape.Circle declared in test.Shape.Circle.Companion.write' type=test.Shape.Circle origin=null
+              VAR IR_TEMPORARY_VARIABLE name:tmp_15 type:kotlin.BooleanArray [val]
+                CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Shape.Circle.Companion.write' type=remex.adapter.LeafWriter origin=null
+                  ARG model: CLASS_REFERENCE 'CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]' type=kotlin.reflect.KClass<test.Shape.Circle>
+                  ARG fields: CONST Int type=kotlin.Int value=1
+              WHEN type=kotlin.Unit origin=null
+                BRANCH
+                  if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                    ARG <this>: GET_VAR 'val tmp_15: kotlin.BooleanArray declared in test.Shape.Circle.Companion.write' type=kotlin.BooleanArray origin=null
+                    ARG index: CONST Int type=kotlin.Int value=0
+                  then: CALL 'public abstract fun writeDouble (value: kotlin.Double): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Shape.Circle.Companion.write' type=remex.adapter.LeafWriter origin=null
+                    ARG value: CALL 'public final fun <get-radius> (): kotlin.Double declared in test.Shape.Circle' type=kotlin.Double origin=null
+                      ARG <this>: GET_VAR 'val tmp_14: test.Shape.Circle declared in test.Shape.Circle.Companion.write' type=test.Shape.Circle origin=null
+        PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:cases visibility:public modality:FINAL [val]
+          annotations:
+            RemexGeneratedApi
+          overridden:
+            public abstract cases: kotlin.collections.List<remex.adapter.SealedCase> declared in remex.adapter.SealedCaseType
+          FUN DEFAULT_PROPERTY_ACCESSOR name:<get-cases> visibility:public modality:FINAL returnType:kotlin.collections.List<remex.adapter.SealedCase>
+            VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Circle.Companion
+            correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:cases visibility:public modality:FINAL [val]
+            overridden:
+              public abstract fun <get-cases> (): kotlin.collections.List<remex.adapter.SealedCase> declared in remex.adapter.SealedCaseType
+            BLOCK_BODY
+              VAR IR_TEMPORARY_VARIABLE name:tmp_16 type:kotlin.collections.List<remex.adapter.SealedCase>? [val]
+                GET_FIELD 'FIELD name:casesCache type:kotlin.collections.List<remex.adapter.SealedCase>? visibility:private declared in test.Shape.Circle.Companion' type=kotlin.collections.List<remex.adapter.SealedCase>? origin=null
+                  receiver: GET_VAR '<this>: test.Shape.Circle.Companion declared in test.Shape.Circle.Companion.<get-cases>' type=test.Shape.Circle.Companion origin=null
+              RETURN type=kotlin.Nothing from='public final fun <get-cases> (): kotlin.collections.List<remex.adapter.SealedCase> declared in test.Shape.Circle.Companion'
+                WHEN type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                  BRANCH
+                    if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                      ARG arg0: GET_VAR 'val tmp_16: kotlin.collections.List<remex.adapter.SealedCase>? declared in test.Shape.Circle.Companion.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase>? origin=null
+                      ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                    then: BLOCK type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                      VAR IR_TEMPORARY_VARIABLE name:tmp_17 type:kotlin.collections.List<remex.adapter.SealedCase> [val]
+                        CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                          TYPE_ARG T: remex.adapter.SealedCase
+                          ARG elements: VARARG type=kotlin.Array<remex.adapter.SealedCase> varargElementType=remex.adapter.SealedCase
+                            CONSTRUCTOR_CALL 'public constructor <init> (index: kotlin.Short, type: kotlin.reflect.KClass<*>, adapter: remex.adapter.ModelAdapter<*, *>) declared in remex.adapter.SealedCase' type=remex.adapter.SealedCase origin=null
+                              ARG index: CONST Short type=kotlin.Short value=0
+                              ARG type: CLASS_REFERENCE 'CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]' type=kotlin.reflect.KClass<test.Shape.Circle>
+                              ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]' type=test.Shape.Circle.Companion
+                      SET_FIELD 'FIELD name:casesCache type:kotlin.collections.List<remex.adapter.SealedCase>? visibility:private declared in test.Shape.Circle.Companion' type=kotlin.Unit origin=null
+                        receiver: GET_VAR '<this>: test.Shape.Circle.Companion declared in test.Shape.Circle.Companion.<get-cases>' type=test.Shape.Circle.Companion origin=null
+                        value: GET_VAR 'val tmp_17: kotlin.collections.List<remex.adapter.SealedCase> declared in test.Shape.Circle.Companion.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                      GET_VAR 'val tmp_17: kotlin.collections.List<remex.adapter.SealedCase> declared in test.Shape.Circle.Companion.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: TYPE_OP type=kotlin.collections.List<remex.adapter.SealedCase> origin=IMPLICIT_CAST typeOperand=kotlin.collections.List<remex.adapter.SealedCase>
+                      GET_VAR 'val tmp_16: kotlin.collections.List<remex.adapter.SealedCase>? declared in test.Shape.Circle.Companion.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase>? origin=null
+      CONSTRUCTOR visibility:public returnType:test.Shape.Circle [primary]
+        VALUE_PARAMETER kind:Regular name:radius index:0 type:kotlin.Double
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Shape
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in test.Shape
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in test.Shape
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.SealedAdapter<test.Shape>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Shape.Companion
+      FIELD name:casesCache type:kotlin.collections.List<remex.adapter.SealedCase>? visibility:private
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Shape.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.SealedAdapter<test.Shape>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.SealedAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.SealedAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.SealedAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:absent visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+        overridden:
+          public abstract fun absent (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.SealedAdapter
+        BLOCK_BODY
+          CALL 'public abstract fun absent (leaves: kotlin.Int): kotlin.Unit declared in remex.adapter.Leaves' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Shape.Companion.absent' type=remex.adapter.Leaves origin=null
+            ARG leaves: CONST Int type=kotlin.Int value=1
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:absentNullable visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+        overridden:
+          public open fun absentNullable (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.SealedAdapter
+        BLOCK_BODY
+          CALL 'public abstract fun absent (leaves: kotlin.Int): kotlin.Unit declared in remex.adapter.Leaves' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Shape.Companion.absentNullable' type=remex.adapter.Leaves origin=null
+            ARG leaves: CONST Int type=kotlin.Int value=1
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:read visibility:public modality:FINAL returnType:test.Shape
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+        overridden:
+          public abstract fun read (<this>: remex.adapter.LeafReader): M of remex.adapter.SealedAdapter declared in remex.adapter.SealedAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun read (<this>: remex.adapter.LeafReader): test.Shape declared in test.Shape.Companion'
+            CALL 'public abstract fun readSealed <T> (type: kotlin.reflect.KClass<*>, first: kotlin.Short, cases: kotlin.Int, read: kotlin.Function2<@[ParameterName(name = "index")] kotlin.Int, @[ParameterName(name = "fields")] remex.adapter.LeafReader, T of remex.adapter.LeafReader.readSealed>): T of remex.adapter.LeafReader.readSealed declared in remex.adapter.LeafReader' type=test.Shape origin=null
+              TYPE_ARG T: test.Shape
+              ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Shape.Companion.read' type=remex.adapter.LeafReader origin=null
+              ARG type: CLASS_REFERENCE 'CLASS INTERFACE name:Shape modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.Shape>
+              ARG first: CONST Short type=kotlin.Short value=0
+              ARG cases: CONST Int type=kotlin.Int value=2
+              ARG read: FUN_EXPR type=kotlin.Function2<kotlin.Int, remex.adapter.LeafReader, test.Shape> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Shape
+                  VALUE_PARAMETER kind:Regular name:index index:0 type:kotlin.Int
+                  VALUE_PARAMETER kind:Regular name:fields index:1 type:remex.adapter.LeafReader
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (index: kotlin.Int, fields: remex.adapter.LeafReader): test.Shape declared in test.Shape.Companion.read'
+                      WHEN type=test.Shape origin=null
+                        BRANCH
+                          if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                            ARG arg0: GET_VAR 'index: kotlin.Int declared in test.Shape.Companion.read.<anonymous>' type=kotlin.Int origin=null
+                            ARG arg1: CONST Int type=kotlin.Int value=0
+                          then: CALL 'public final fun read (<this>: remex.adapter.LeafReader): test.Shape.Circle declared in test.Shape.Circle.Companion' type=test.Shape.Circle origin=null
+                            ARG <this>(index:0): GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]' type=test.Shape.Circle.Companion
+                            ARG <this>(index:1): GET_VAR 'fields: remex.adapter.LeafReader declared in test.Shape.Companion.read.<anonymous>' type=remex.adapter.LeafReader origin=null
+                        BRANCH
+                          if: CONST Boolean type=kotlin.Boolean value=true
+                          then: GET_OBJECT 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=test.Shape.Empty
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:readNullable visibility:public modality:FINAL returnType:test.Shape?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+        overridden:
+          public open fun readNullable (<this>: remex.adapter.LeafReader): M of remex.adapter.SealedAdapter? declared in remex.adapter.SealedAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun readNullable (<this>: remex.adapter.LeafReader): test.Shape? declared in test.Shape.Companion'
+            CALL 'public abstract fun readNullableSealed <T> (type: kotlin.reflect.KClass<*>, first: kotlin.Short, cases: kotlin.Int, read: kotlin.Function2<@[ParameterName(name = "index")] kotlin.Int, @[ParameterName(name = "fields")] remex.adapter.LeafReader, T of remex.adapter.LeafReader.readNullableSealed>): T of remex.adapter.LeafReader.readNullableSealed? declared in remex.adapter.LeafReader' type=test.Shape? origin=null
+              TYPE_ARG T: test.Shape
+              ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Shape.Companion.readNullable' type=remex.adapter.LeafReader origin=null
+              ARG type: CLASS_REFERENCE 'CLASS INTERFACE name:Shape modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.Shape>
+              ARG first: CONST Short type=kotlin.Short value=0
+              ARG cases: CONST Int type=kotlin.Int value=2
+              ARG read: FUN_EXPR type=kotlin.Function2<kotlin.Int, remex.adapter.LeafReader, test.Shape> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Shape
+                  VALUE_PARAMETER kind:Regular name:index index:0 type:kotlin.Int
+                  VALUE_PARAMETER kind:Regular name:fields index:1 type:remex.adapter.LeafReader
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (index: kotlin.Int, fields: remex.adapter.LeafReader): test.Shape declared in test.Shape.Companion.readNullable'
+                      WHEN type=test.Shape origin=null
+                        BRANCH
+                          if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                            ARG arg0: GET_VAR 'index: kotlin.Int declared in test.Shape.Companion.readNullable.<anonymous>' type=kotlin.Int origin=null
+                            ARG arg1: CONST Int type=kotlin.Int value=0
+                          then: CALL 'public final fun read (<this>: remex.adapter.LeafReader): test.Shape.Circle declared in test.Shape.Circle.Companion' type=test.Shape.Circle origin=null
+                            ARG <this>(index:0): GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]' type=test.Shape.Circle.Companion
+                            ARG <this>(index:1): GET_VAR 'fields: remex.adapter.LeafReader declared in test.Shape.Companion.readNullable.<anonymous>' type=remex.adapter.LeafReader origin=null
+                        BRANCH
+                          if: CONST Boolean type=kotlin.Boolean value=true
+                          then: GET_OBJECT 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=test.Shape.Empty
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:write visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:2 type:test.Shape
+        overridden:
+          public abstract fun write (<this>: remex.adapter.LeafWriter, value: M of remex.adapter.SealedAdapter): kotlin.Unit declared in remex.adapter.SealedAdapter
+        BLOCK_BODY
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_18 type:test.Shape [val]
+              GET_VAR 'value: test.Shape declared in test.Shape.Companion.write' type=test.Shape origin=null
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: TYPE_OP type=kotlin.Boolean origin=INSTANCEOF typeOperand=test.Shape.Circle
+                  GET_VAR 'val tmp_18: test.Shape declared in test.Shape.Companion.write' type=test.Shape origin=null
+                then: CALL 'public abstract fun writeSealed <T> (type: kotlin.reflect.KClass<*>, case: kotlin.Short, value: T of remex.adapter.LeafWriter.writeSealed, fields: kotlin.Function2<@[ParameterName(name = "value")] T of remex.adapter.LeafWriter.writeSealed, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  TYPE_ARG T: test.Shape.Circle
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Shape.Companion.write' type=remex.adapter.LeafWriter origin=null
+                  ARG type: CLASS_REFERENCE 'CLASS INTERFACE name:Shape modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.Shape>
+                  ARG case: CONST Short type=kotlin.Short value=0
+                  ARG value: TYPE_OP type=test.Shape.Circle origin=IMPLICIT_CAST typeOperand=test.Shape.Circle
+                    GET_VAR 'val tmp_18: test.Shape declared in test.Shape.Companion.write' type=test.Shape origin=null
+                  ARG fields: FUN_EXPR type=kotlin.Function2<test.Shape.Circle, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                      VALUE_PARAMETER kind:Regular name:value index:0 type:test.Shape.Circle
+                      VALUE_PARAMETER kind:Regular name:results index:1 type:remex.adapter.LeafWriter
+                      BLOCK_BODY
+                        CALL 'public final fun write (<this>: remex.adapter.LeafWriter, value: test.Shape.Circle): kotlin.Unit declared in test.Shape.Circle.Companion' type=kotlin.Unit origin=null
+                          ARG <this>(index:0): GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]' type=test.Shape.Circle.Companion
+                          ARG <this>(index:1): GET_VAR 'results: remex.adapter.LeafWriter declared in test.Shape.Companion.write.<anonymous>' type=remex.adapter.LeafWriter origin=null
+                          ARG value: GET_VAR 'value: test.Shape.Circle declared in test.Shape.Companion.write.<anonymous>' type=test.Shape.Circle origin=null
+              BRANCH
+                if: TYPE_OP type=kotlin.Boolean origin=INSTANCEOF typeOperand=test.Shape.Empty
+                  GET_VAR 'val tmp_18: test.Shape declared in test.Shape.Companion.write' type=test.Shape origin=null
+                then: CALL 'public abstract fun writeSealed <T> (type: kotlin.reflect.KClass<*>, case: kotlin.Short, value: T of remex.adapter.LeafWriter.writeSealed, fields: kotlin.Function2<@[ParameterName(name = "value")] T of remex.adapter.LeafWriter.writeSealed, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  TYPE_ARG T: test.Shape.Empty
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Shape.Companion.write' type=remex.adapter.LeafWriter origin=null
+                  ARG type: CLASS_REFERENCE 'CLASS INTERFACE name:Shape modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.Shape>
+                  ARG case: CONST Short type=kotlin.Short value=1
+                  ARG value: TYPE_OP type=test.Shape.Empty origin=IMPLICIT_CAST typeOperand=test.Shape.Empty
+                    GET_VAR 'val tmp_18: test.Shape declared in test.Shape.Companion.write' type=test.Shape origin=null
+                  ARG fields: FUN_EXPR type=kotlin.Function2<test.Shape.Empty, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                      VALUE_PARAMETER kind:Regular name:value index:0 type:test.Shape.Empty
+                      VALUE_PARAMETER kind:Regular name:results index:1 type:remex.adapter.LeafWriter
+                      BLOCK_BODY
+                        CALL 'public final fun write (<this>: remex.adapter.LeafWriter, value: test.Shape.Empty): kotlin.Unit declared in test.Shape.Empty' type=kotlin.Unit origin=null
+                          ARG <this>(index:0): GET_OBJECT 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=test.Shape.Empty
+                          ARG <this>(index:1): GET_VAR 'results: remex.adapter.LeafWriter declared in test.Shape.Companion.write.<anonymous>' type=remex.adapter.LeafWriter origin=null
+                          ARG value: GET_VAR 'value: test.Shape.Empty declared in test.Shape.Companion.write.<anonymous>' type=test.Shape.Empty origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:writeNullable visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:2 type:test.Shape?
+        overridden:
+          public open fun writeNullable (<this>: remex.adapter.LeafWriter, value: M of remex.adapter.SealedAdapter?): kotlin.Unit declared in remex.adapter.SealedAdapter
+        BLOCK_BODY
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_19 type:test.Shape? [val]
+              GET_VAR 'value: test.Shape? declared in test.Shape.Companion.writeNullable' type=test.Shape? origin=null
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                  ARG arg0: GET_VAR 'val tmp_19: test.Shape? declared in test.Shape.Companion.writeNullable' type=test.Shape? origin=null
+                  ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                then: CALL 'public abstract fun writeNullSealed (): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Shape.Companion.writeNullable' type=remex.adapter.LeafWriter origin=null
+              BRANCH
+                if: TYPE_OP type=kotlin.Boolean origin=INSTANCEOF typeOperand=test.Shape.Circle
+                  GET_VAR 'val tmp_19: test.Shape? declared in test.Shape.Companion.writeNullable' type=test.Shape? origin=null
+                then: CALL 'public abstract fun writeSealed <T> (type: kotlin.reflect.KClass<*>, case: kotlin.Short, value: T of remex.adapter.LeafWriter.writeSealed, fields: kotlin.Function2<@[ParameterName(name = "value")] T of remex.adapter.LeafWriter.writeSealed, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  TYPE_ARG T: test.Shape.Circle
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Shape.Companion.writeNullable' type=remex.adapter.LeafWriter origin=null
+                  ARG type: CLASS_REFERENCE 'CLASS INTERFACE name:Shape modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.Shape>
+                  ARG case: CONST Short type=kotlin.Short value=0
+                  ARG value: TYPE_OP type=test.Shape.Circle origin=IMPLICIT_CAST typeOperand=test.Shape.Circle
+                    GET_VAR 'val tmp_19: test.Shape? declared in test.Shape.Companion.writeNullable' type=test.Shape? origin=null
+                  ARG fields: FUN_EXPR type=kotlin.Function2<test.Shape.Circle, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                      VALUE_PARAMETER kind:Regular name:value index:0 type:test.Shape.Circle
+                      VALUE_PARAMETER kind:Regular name:results index:1 type:remex.adapter.LeafWriter
+                      BLOCK_BODY
+                        CALL 'public final fun write (<this>: remex.adapter.LeafWriter, value: test.Shape.Circle): kotlin.Unit declared in test.Shape.Circle.Companion' type=kotlin.Unit origin=null
+                          ARG <this>(index:0): GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]' type=test.Shape.Circle.Companion
+                          ARG <this>(index:1): GET_VAR 'results: remex.adapter.LeafWriter declared in test.Shape.Companion.writeNullable.<anonymous>' type=remex.adapter.LeafWriter origin=null
+                          ARG value: GET_VAR 'value: test.Shape.Circle declared in test.Shape.Companion.writeNullable.<anonymous>' type=test.Shape.Circle origin=null
+              BRANCH
+                if: TYPE_OP type=kotlin.Boolean origin=INSTANCEOF typeOperand=test.Shape.Empty
+                  GET_VAR 'val tmp_19: test.Shape? declared in test.Shape.Companion.writeNullable' type=test.Shape? origin=null
+                then: CALL 'public abstract fun writeSealed <T> (type: kotlin.reflect.KClass<*>, case: kotlin.Short, value: T of remex.adapter.LeafWriter.writeSealed, fields: kotlin.Function2<@[ParameterName(name = "value")] T of remex.adapter.LeafWriter.writeSealed, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  TYPE_ARG T: test.Shape.Empty
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Shape.Companion.writeNullable' type=remex.adapter.LeafWriter origin=null
+                  ARG type: CLASS_REFERENCE 'CLASS INTERFACE name:Shape modality:SEALED visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.Shape>
+                  ARG case: CONST Short type=kotlin.Short value=1
+                  ARG value: TYPE_OP type=test.Shape.Empty origin=IMPLICIT_CAST typeOperand=test.Shape.Empty
+                    GET_VAR 'val tmp_19: test.Shape? declared in test.Shape.Companion.writeNullable' type=test.Shape? origin=null
+                  ARG fields: FUN_EXPR type=kotlin.Function2<test.Shape.Empty, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                      VALUE_PARAMETER kind:Regular name:value index:0 type:test.Shape.Empty
+                      VALUE_PARAMETER kind:Regular name:results index:1 type:remex.adapter.LeafWriter
+                      BLOCK_BODY
+                        CALL 'public final fun write (<this>: remex.adapter.LeafWriter, value: test.Shape.Empty): kotlin.Unit declared in test.Shape.Empty' type=kotlin.Unit origin=null
+                          ARG <this>(index:0): GET_OBJECT 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=test.Shape.Empty
+                          ARG <this>(index:1): GET_VAR 'results: remex.adapter.LeafWriter declared in test.Shape.Companion.writeNullable.<anonymous>' type=remex.adapter.LeafWriter origin=null
+                          ARG value: GET_VAR 'value: test.Shape.Empty declared in test.Shape.Companion.writeNullable.<anonymous>' type=test.Shape.Empty origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:cases visibility:public modality:FINAL [val]
+        annotations:
+          RemexGeneratedApi
+        overridden:
+          public abstract cases: kotlin.collections.List<remex.adapter.SealedCase> declared in remex.adapter.SealedAdapter
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-cases> visibility:public modality:FINAL returnType:kotlin.collections.List<remex.adapter.SealedCase>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Companion
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:cases visibility:public modality:FINAL [val]
+          overridden:
+            public abstract fun <get-cases> (): kotlin.collections.List<remex.adapter.SealedCase> declared in remex.adapter.SealedAdapter
+          BLOCK_BODY
+            VAR IR_TEMPORARY_VARIABLE name:tmp_20 type:kotlin.collections.List<remex.adapter.SealedCase>? [val]
+              GET_FIELD 'FIELD name:casesCache type:kotlin.collections.List<remex.adapter.SealedCase>? visibility:private declared in test.Shape.Companion' type=kotlin.collections.List<remex.adapter.SealedCase>? origin=null
+                receiver: GET_VAR '<this>: test.Shape.Companion declared in test.Shape.Companion.<get-cases>' type=test.Shape.Companion origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-cases> (): kotlin.collections.List<remex.adapter.SealedCase> declared in test.Shape.Companion'
+              WHEN type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                BRANCH
+                  if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                    ARG arg0: GET_VAR 'val tmp_20: kotlin.collections.List<remex.adapter.SealedCase>? declared in test.Shape.Companion.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase>? origin=null
+                    ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                  then: BLOCK type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_21 type:kotlin.collections.List<remex.adapter.SealedCase> [val]
+                      CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                        TYPE_ARG T: remex.adapter.SealedCase
+                        ARG elements: VARARG type=kotlin.Array<remex.adapter.SealedCase> varargElementType=remex.adapter.SealedCase
+                          CONSTRUCTOR_CALL 'public constructor <init> (index: kotlin.Short, type: kotlin.reflect.KClass<*>, adapter: remex.adapter.ModelAdapter<*, *>) declared in remex.adapter.SealedCase' type=remex.adapter.SealedCase origin=null
+                            ARG index: CONST Short type=kotlin.Short value=0
+                            ARG type: CLASS_REFERENCE 'CLASS CLASS name:Circle modality:FINAL visibility:public superTypes:[test.Shape]' type=kotlin.reflect.KClass<test.Shape.Circle>
+                            ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Shape.Circle, test.Shape.Circle.Reference>; remex.adapter.SealedCaseType<test.Shape.Circle, test.Shape.Circle.Reference>]' type=test.Shape.Circle.Companion
+                          CONSTRUCTOR_CALL 'public constructor <init> (index: kotlin.Short, type: kotlin.reflect.KClass<*>, adapter: remex.adapter.ModelAdapter<*, *>) declared in remex.adapter.SealedCase' type=remex.adapter.SealedCase origin=null
+                            ARG index: CONST Short type=kotlin.Short value=1
+                            ARG type: CLASS_REFERENCE 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=kotlin.reflect.KClass<test.Shape.Empty>
+                            ARG adapter: GET_OBJECT 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=test.Shape.Empty
+                    SET_FIELD 'FIELD name:casesCache type:kotlin.collections.List<remex.adapter.SealedCase>? visibility:private declared in test.Shape.Companion' type=kotlin.Unit origin=null
+                      receiver: GET_VAR '<this>: test.Shape.Companion declared in test.Shape.Companion.<get-cases>' type=test.Shape.Companion origin=null
+                      value: GET_VAR 'val tmp_21: kotlin.collections.List<remex.adapter.SealedCase> declared in test.Shape.Companion.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                    GET_VAR 'val tmp_21: kotlin.collections.List<remex.adapter.SealedCase> declared in test.Shape.Companion.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: TYPE_OP type=kotlin.collections.List<remex.adapter.SealedCase> origin=IMPLICIT_CAST typeOperand=kotlin.collections.List<remex.adapter.SealedCase>
+                    GET_VAR 'val tmp_20: kotlin.collections.List<remex.adapter.SealedCase>? declared in test.Shape.Companion.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase>? origin=null
+    CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]
+      annotations:
+        Model
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Shape.Empty
+      FIELD name:casesCache type:kotlin.collections.List<remex.adapter.SealedCase>? visibility:private
+      CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.SealedTwin<test.Shape.Empty.Reference, test.Shape.Empty>]
+        thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Shape.Empty.Reference
+        CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Shape.Empty.Reference [primary]
+          BLOCK_BODY
+            DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+            INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.SealedTwin<test.Shape.Empty.Reference, test.Shape.Empty>]' type=kotlin.Unit
+        FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+          VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+          overridden:
+            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.SealedTwin
+        FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+          overridden:
+            public open fun hashCode (): kotlin.Int declared in remex.adapter.SealedTwin
+        FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+          overridden:
+            public open fun toString (): kotlin.String declared in remex.adapter.SealedTwin
+        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:caseType visibility:public modality:FINAL returnType:remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty.Reference
+          annotations:
+            RemexGeneratedApi
+          overridden:
+            public abstract fun caseType (): remex.adapter.SealedCaseType<M of remex.adapter.SealedTwin, Self of remex.adapter.SealedTwin> declared in remex.adapter.SealedTwin
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun caseType (): remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference> declared in test.Shape.Empty.Reference'
+              GET_OBJECT 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=test.Shape.Empty
+        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Shape.Empty.Reference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty.Reference
+          annotations:
+            RemexGeneratedApi
+          overridden:
+            public abstract fun descriptor (): remex.adapter.TwinDescriptor<Self of remex.adapter.SealedTwin> declared in remex.adapter.SealedTwin
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun descriptor (): remex.adapter.TwinDescriptor<test.Shape.Empty.Reference> declared in test.Shape.Empty.Reference'
+              GET_OBJECT 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=test.Shape.Empty
+      CONSTRUCTOR visibility:private returnType:test.Shape.Empty [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:absentNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Shape.Empty>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+        overridden:
+          public open fun absentNullable (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:readNullable visibility:public modality:OPEN returnType:test.Shape.Empty? [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Shape.Empty>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+        overridden:
+          public open fun readNullable (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter? declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:writeNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Shape.Empty>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER kind:Regular name:value index:2 type:test.Shape.Empty?
+        overridden:
+          public open fun writeNullable (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter?): kotlin.Unit declared in remex.adapter.ModelAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:absent visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+        overridden:
+          public abstract fun absent (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
+        BLOCK_BODY
+          BLOCK type=kotlin.Unit origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:fields visibility:public modality:FINAL returnType:test.Shape.Empty.Reference
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.FieldScope
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:twin index:2 type:test.Shape.Empty.Reference?
+        overridden:
+          public abstract fun fields (scope: remex.adapter.FieldScope, twin: Reference of remex.adapter.ModelAdapter?): Reference of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.FieldScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Shape.Empty.fields' type=remex.adapter.FieldScope origin=null
+            ARG name: CONST String type=kotlin.String value="Empty"
+          RETURN type=kotlin.Nothing from='public final fun fields (scope: remex.adapter.FieldScope, twin: test.Shape.Empty.Reference?): test.Shape.Empty.Reference declared in test.Shape.Empty'
+            CONSTRUCTOR_CALL 'public constructor <init> () declared in test.Shape.Empty.Reference' type=test.Shape.Empty.Reference origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Shape.Empty.Reference [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (): test.Shape.Empty.Reference declared in test.Shape.Empty'
+            CONSTRUCTOR_CALL 'public constructor <init> () declared in test.Shape.Empty.Reference' type=test.Shape.Empty.Reference origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:read visibility:public modality:FINAL returnType:test.Shape.Empty
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+        overridden:
+          public abstract fun read (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun read (<this>: remex.adapter.LeafReader): test.Shape.Empty declared in test.Shape.Empty'
+            GET_OBJECT 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=test.Shape.Empty
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:write visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:2 type:test.Shape.Empty
+        overridden:
+          public abstract fun write (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter): kotlin.Unit declared in remex.adapter.ModelAdapter
+        BLOCK_BODY
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_22 type:test.Shape.Empty [val]
+              GET_VAR 'value: test.Shape.Empty declared in test.Shape.Empty.write' type=test.Shape.Empty origin=null
+      FUN GENERATED_DATA_CLASS_MEMBER name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Shape
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ModelAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.SealedCaseType
+        BLOCK_BODY
+          WHEN type=kotlin.Unit origin=null
+            BRANCH
+              if: CALL 'public final fun EQEQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQEQ
+                ARG arg0: GET_VAR '<this>: test.Shape.Empty declared in test.Shape.Empty.equals' type=test.Shape.Empty origin=null
+                ARG arg1: GET_VAR 'other: kotlin.Any? declared in test.Shape.Empty.equals' type=kotlin.Any? origin=null
+              then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Shape.Empty'
+                CONST Boolean type=kotlin.Boolean value=true
+          WHEN type=kotlin.Unit origin=null
+            BRANCH
+              if: TYPE_OP type=kotlin.Boolean origin=NOT_INSTANCEOF typeOperand=test.Shape.Empty
+                GET_VAR 'other: kotlin.Any? declared in test.Shape.Empty.equals' type=kotlin.Any? origin=null
+              then: RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Shape.Empty'
+                CONST Boolean type=kotlin.Boolean value=false
+          VAR IR_TEMPORARY_VARIABLE name:tmp_23 type:test.Shape.Empty [val]
+            TYPE_OP type=test.Shape.Empty origin=IMPLICIT_CAST typeOperand=test.Shape.Empty
+              GET_VAR 'other: kotlin.Any? declared in test.Shape.Empty.equals' type=kotlin.Any? origin=null
+          RETURN type=kotlin.Nothing from='public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.Shape.Empty'
+            CONST Boolean type=kotlin.Boolean value=true
+      FUN GENERATED_DATA_CLASS_MEMBER name:hashCode visibility:public modality:OPEN returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in test.Shape
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.ModelAdapter
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.SealedCaseType
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun hashCode (): kotlin.Int declared in test.Shape.Empty'
+            CONST Int type=kotlin.Int value=-346608348
+      FUN GENERATED_DATA_CLASS_MEMBER name:toString visibility:public modality:OPEN returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty
+        overridden:
+          public open fun toString (): kotlin.String declared in test.Shape
+          public open fun toString (): kotlin.String declared in remex.adapter.ModelAdapter
+          public open fun toString (): kotlin.String declared in remex.adapter.SealedCaseType
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public open fun toString (): kotlin.String declared in test.Shape.Empty'
+            CONST String type=kotlin.String value="Empty"
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:cases visibility:public modality:FINAL [val]
+        annotations:
+          RemexGeneratedApi
+        overridden:
+          public abstract cases: kotlin.collections.List<remex.adapter.SealedCase> declared in remex.adapter.SealedCaseType
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-cases> visibility:public modality:FINAL returnType:kotlin.collections.List<remex.adapter.SealedCase>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Shape.Empty
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:cases visibility:public modality:FINAL [val]
+          overridden:
+            public abstract fun <get-cases> (): kotlin.collections.List<remex.adapter.SealedCase> declared in remex.adapter.SealedCaseType
+          BLOCK_BODY
+            VAR IR_TEMPORARY_VARIABLE name:tmp_24 type:kotlin.collections.List<remex.adapter.SealedCase>? [val]
+              GET_FIELD 'FIELD name:casesCache type:kotlin.collections.List<remex.adapter.SealedCase>? visibility:private declared in test.Shape.Empty' type=kotlin.collections.List<remex.adapter.SealedCase>? origin=null
+                receiver: GET_VAR '<this>: test.Shape.Empty declared in test.Shape.Empty.<get-cases>' type=test.Shape.Empty origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-cases> (): kotlin.collections.List<remex.adapter.SealedCase> declared in test.Shape.Empty'
+              WHEN type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                BRANCH
+                  if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                    ARG arg0: GET_VAR 'val tmp_24: kotlin.collections.List<remex.adapter.SealedCase>? declared in test.Shape.Empty.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase>? origin=null
+                    ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                  then: BLOCK type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_25 type:kotlin.collections.List<remex.adapter.SealedCase> [val]
+                      CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                        TYPE_ARG T: remex.adapter.SealedCase
+                        ARG elements: VARARG type=kotlin.Array<remex.adapter.SealedCase> varargElementType=remex.adapter.SealedCase
+                          CONSTRUCTOR_CALL 'public constructor <init> (index: kotlin.Short, type: kotlin.reflect.KClass<*>, adapter: remex.adapter.ModelAdapter<*, *>) declared in remex.adapter.SealedCase' type=remex.adapter.SealedCase origin=null
+                            ARG index: CONST Short type=kotlin.Short value=1
+                            ARG type: CLASS_REFERENCE 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=kotlin.reflect.KClass<test.Shape.Empty>
+                            ARG adapter: GET_OBJECT 'CLASS OBJECT name:Empty modality:FINAL visibility:public [data] superTypes:[test.Shape; remex.adapter.ModelAdapter<test.Shape.Empty, test.Shape.Empty.Reference>; remex.adapter.SealedCaseType<test.Shape.Empty, test.Shape.Empty.Reference>]' type=test.Shape.Empty
+                    SET_FIELD 'FIELD name:casesCache type:kotlin.collections.List<remex.adapter.SealedCase>? visibility:private declared in test.Shape.Empty' type=kotlin.Unit origin=null
+                      receiver: GET_VAR '<this>: test.Shape.Empty declared in test.Shape.Empty.<get-cases>' type=test.Shape.Empty origin=null
+                      value: GET_VAR 'val tmp_25: kotlin.collections.List<remex.adapter.SealedCase> declared in test.Shape.Empty.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                    GET_VAR 'val tmp_25: kotlin.collections.List<remex.adapter.SealedCase> declared in test.Shape.Empty.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase> origin=null
+                BRANCH
+                  if: CONST Boolean type=kotlin.Boolean value=true
+                  then: TYPE_OP type=kotlin.collections.List<remex.adapter.SealedCase> origin=IMPLICIT_CAST typeOperand=kotlin.collections.List<remex.adapter.SealedCase>
+                    GET_VAR 'val tmp_24: kotlin.collections.List<remex.adapter.SealedCase>? declared in test.Shape.Empty.<get-cases>' type=kotlin.collections.List<remex.adapter.SealedCase>? origin=null
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS OBJECT name:CaseClientServiceSignatures modality:FINAL visibility:internal superTypes:[kotlin.Any]
+    annotations:
+      OptIn(markerClass = [RemexGeneratedApi::class] type=kotlin.Array<out kotlin.reflect.KClass<out kotlin.Annotation>> varargElementType=kotlin.reflect.KClass<out kotlin.Annotation>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseClientServiceSignatures
+    PROPERTY name:scaled13f30a36Input visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:scaled13f30a36Input type:remex.adapter.ArgumentsAdapter visibility:private [final]
+        EXPRESSION_BODY
+          CONSTRUCTOR_CALL 'public constructor <init> (vararg parameters: remex.adapter.Adapter<*, *>) declared in remex.adapter.ArgumentsAdapter' type=remex.adapter.ArgumentsAdapter origin=null
+            ARG parameters: VARARG type=kotlin.Array<out remex.adapter.Adapter<*, *>> varargElementType=remex.adapter.Adapter<*, *>
+              GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.SealedAdapter<test.Shape>]' type=test.Shape.Companion
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-scaled13f30a36Input> visibility:public modality:FINAL returnType:remex.adapter.ArgumentsAdapter
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseClientServiceSignatures
+        correspondingProperty: PROPERTY name:scaled13f30a36Input visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-scaled13f30a36Input> (): remex.adapter.ArgumentsAdapter declared in test.CaseClientServiceSignatures'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:scaled13f30a36Input type:remex.adapter.ArgumentsAdapter visibility:private [final]' type=remex.adapter.ArgumentsAdapter origin=null
+              receiver: GET_VAR '<this>: test.CaseClientServiceSignatures declared in test.CaseClientServiceSignatures.<get-scaled13f30a36Input>' type=test.CaseClientServiceSignatures origin=null
+    PROPERTY name:scaled13f30a36Output visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:scaled13f30a36Output type:remex.adapter.Adapter<test.Shape, remex.reference.SealedReference<test.Shape>> visibility:private [final]
+        EXPRESSION_BODY
+          GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.SealedAdapter<test.Shape>]' type=test.Shape.Companion
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-scaled13f30a36Output> visibility:public modality:FINAL returnType:remex.adapter.Adapter<test.Shape, remex.reference.SealedReference<test.Shape>>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseClientServiceSignatures
+        correspondingProperty: PROPERTY name:scaled13f30a36Output visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-scaled13f30a36Output> (): remex.adapter.Adapter<test.Shape, remex.reference.SealedReference<test.Shape>> declared in test.CaseClientServiceSignatures'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:scaled13f30a36Output type:remex.adapter.Adapter<test.Shape, remex.reference.SealedReference<test.Shape>> visibility:private [final]' type=remex.adapter.Adapter<test.Shape, remex.reference.SealedReference<test.Shape>> origin=null
+              receiver: GET_VAR '<this>: test.CaseClientServiceSignatures declared in test.CaseClientServiceSignatures.<get-scaled13f30a36Output>' type=test.CaseClientServiceSignatures origin=null
+    CONSTRUCTOR visibility:private returnType:test.CaseClientServiceSignatures [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:CaseClientServiceSignatures modality:FINAL visibility:internal superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+FILE fqName:test fileName:test/CaseClientServiceInlines.kt
+  CLASS GENERATED[remex.compiler.fir.service.ClientServiceInlinesExtension.Key] INTERFACE name:CaseClientServiceInlines modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseClientServiceInlines
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+FILE fqName:test fileName:test/CaseServerServiceFunctions.kt
+  CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:CaseServerServiceFunctions modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseServerServiceFunctions
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:next visibility:public modality:ABSTRACT returnType:test.Level
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseServerServiceFunctions
+      VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:level index:1 type:test.Level
+    FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:scaled visibility:public modality:ABSTRACT returnType:test.Shape
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseServerServiceFunctions
+      VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:shape index:1 type:test.Shape
+    FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:signalOf visibility:public modality:ABSTRACT returnType:test.Signal
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CaseServerServiceFunctions
+      VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:name index:1 type:kotlin.String
+FILE fqName:test fileName:test/CaseServerServiceHandles.kt
+  CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:CaseServerServiceHandles modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CaseServerServiceHandles
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any

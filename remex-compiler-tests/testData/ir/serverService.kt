@@ -6,32 +6,31 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.asFlow
 import remex.annotation.Fault
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 import remex.annotation.ServerService
 import remex.annotation.Service
 import remex.annotation.RemexGeneratedApi
-import remex.server.service.ServerServiceFactory
+import remex.server.service.ServerServiceDefinition
 import remex.stdlib.IllegalStateException
 
-@FunctionInput
+@Model
 class Range(val start: Int, val end: Int)
 
-@FunctionInput
+@Model
 class Query(val text: String, val range: Range, val limit: Int?)
 
-@FunctionOutput
+@Model
 class Page(val items: Int, val last: Boolean)
 
-@FunctionInput
+@Model
 class Pages(val pages: Flow<Range>, val sink: FlowCollector<Page>)
 
 // Collected before the call, so the function needs no suspend.
-@FunctionInput
+@Model
 class Batch(val ranges: List<Range>, val tags: Set<String>, val codes: Array<Int>)
 
 // Below an absent model, the stream is never read.
-@FunctionInput
+@Model
 class MaybePages(val pages: Pages?, val batch: Batch?)
 
 @Fault
@@ -102,4 +101,4 @@ class TestServerService {
         kotlin.IllegalStateException(model.message, cause)
 }
 
-fun factory(): ServerServiceFactory<TestServerService> = TestServerService
+fun definition(): ServerServiceDefinition<TestServerService> = TestServerService

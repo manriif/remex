@@ -1,8 +1,8 @@
 package test
 
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 
-@FunctionOutput
+@Model
 class Model(
     val boolean: Boolean,
     val byte: Byte,
@@ -27,5 +27,5 @@ class Model(
     val nested: Nested,
 )
 
-@FunctionOutput
+@Model
 class Nested(val value: Int)

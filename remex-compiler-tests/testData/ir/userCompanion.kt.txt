@@ -1,13 +1,13 @@
 package test
 
-@FunctionTransfer
+@Model
 class Model {
   val value: Int
     field = value
     get
 
-  class Transfer : Twin<Transfer> {
-    val value: IntReference
+  class Reference : Twin<Reference> {
+    val Value: IntReference
       field = value
       get
 
@@ -17,38 +17,60 @@ class Model {
 
     }
 
-    override fun layout(scope: TwinScope): Transfer {
-      scope.model(name = "Model")
-      return Transfer(value = scope.field<IntReference>(name = "value", value = <this>.<get-value>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<Model, Transfer> {
+  companion object Companion : ModelAdapter<Model, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Transfer): Model {
-      return Model(value = <this>.<get-intValue>(/* <this> = export.<get-value>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Model::class, fields = 1)
+        when {
+          tmp_0.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<Model>.create(): Transfer {
-      return Transfer(value = <this>.importInt(property = Model::value))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Model")
+      return Reference(value = scope.field<IntReference>(name = "value", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Value>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
     }
 
-    override fun DescriptorScope<Transfer>.describe() {
-      <this>.property(property = Transfer::value)
+    operator fun invoke(value: IntReference): Reference {
+      return Reference(value = value)
     }
 
-    override fun Exporter<Transfer>.describe(): Transfer {
-      return Transfer(value = <this>.exportInt(property = Transfer::value))
+    override fun LeafReader.read(): Model {
+      return { // BLOCK
+        val tmp_1: BooleanArray = <this>.knownFields(model = Model::class, fields = 1)
+        val tmp_2: Int = when {
+          tmp_1.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Model::class, position = 0)
+        }
+        Model(value = tmp_2)
+      }
     }
 
-    operator fun invoke(value: IntReference): Transfer {
-      return Transfer(value = value)
+    override fun LeafWriter.write(value: Model) {
+      { // BLOCK
+        val tmp_3: Model = value
+        val tmp_4: BooleanArray = <this>.knownFields(model = Model::class, fields = 1)
+        when {
+          tmp_4.get(index = 0) -> <this>.writeInt(value = tmp_3.<get-value>())
+        }
+      }
     }
 
     const val DEFAULT: Int
@@ -64,3 +86,4 @@ class Model {
   }
 
 }
+

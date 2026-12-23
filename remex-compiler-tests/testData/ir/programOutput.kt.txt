@@ -1,6 +1,6 @@
 package test
 
-@ProgramOutput
+@Model
 class Model {
   val boolean: Boolean
     field = boolean
@@ -86,121 +86,411 @@ class Model {
     field = nested
     get
 
-  class Export : Twin<Export> {
-    val boolean: BooleanReference
+  class Reference : Twin<Reference> {
+    val Boolean: BooleanReference
       field = boolean
       get
 
-    val byte: ByteReference
+    val Byte: ByteReference
       field = byte
       get
 
-    val short: ShortReference
+    val Short: ShortReference
       field = short
       get
 
-    val int: IntReference
+    val Int: IntReference
       field = int
       get
 
-    val long: LongReference
+    val Long: LongReference
       field = long
       get
 
-    val float: FloatReference
+    val Float: FloatReference
       field = float
       get
 
-    val double: DoubleReference
+    val Double: DoubleReference
       field = double
       get
 
-    val char: CharReference
+    val Char: CharReference
       field = char
       get
 
-    val string: StringReference
+    val String: StringReference
       field = string
       get
 
-    val byteArray: ByteArrayReference
+    val ByteArray: ByteArrayReference
       field = byteArray
       get
 
-    val nullableBoolean: OptionalReference<BooleanReference>
+    val NullableBoolean: OptionalReference<BooleanReference>
       field = nullableBoolean
       get
 
-    val nullableByte: OptionalReference<ByteReference>
+    val NullableByte: OptionalReference<ByteReference>
       field = nullableByte
       get
 
-    val nullableShort: OptionalReference<ShortReference>
+    val NullableShort: OptionalReference<ShortReference>
       field = nullableShort
       get
 
-    val nullableInt: OptionalReference<IntReference>
+    val NullableInt: OptionalReference<IntReference>
       field = nullableInt
       get
 
-    val nullableLong: OptionalReference<LongReference>
+    val NullableLong: OptionalReference<LongReference>
       field = nullableLong
       get
 
-    val nullableFloat: OptionalReference<FloatReference>
+    val NullableFloat: OptionalReference<FloatReference>
       field = nullableFloat
       get
 
-    val nullableDouble: OptionalReference<DoubleReference>
+    val NullableDouble: OptionalReference<DoubleReference>
       field = nullableDouble
       get
 
-    val nullableChar: OptionalReference<CharReference>
+    val NullableChar: OptionalReference<CharReference>
       field = nullableChar
       get
 
-    val nullableString: OptionalReference<StringReference>
+    val NullableString: OptionalReference<StringReference>
       field = nullableString
       get
 
-    val nullableByteArray: OptionalReference<ByteArrayReference>
+    val NullableByteArray: OptionalReference<ByteArrayReference>
       field = nullableByteArray
       get
 
-    val nested: Export
+    val Nested: Reference
       field = nested
       get
 
-    constructor(boolean: BooleanReference, byte: ByteReference, short: ShortReference, int: IntReference, long: LongReference, float: FloatReference, double: DoubleReference, char: CharReference, string: StringReference, byteArray: ByteArrayReference, nullableBoolean: OptionalReference<BooleanReference>, nullableByte: OptionalReference<ByteReference>, nullableShort: OptionalReference<ShortReference>, nullableInt: OptionalReference<IntReference>, nullableLong: OptionalReference<LongReference>, nullableFloat: OptionalReference<FloatReference>, nullableDouble: OptionalReference<DoubleReference>, nullableChar: OptionalReference<CharReference>, nullableString: OptionalReference<StringReference>, nullableByteArray: OptionalReference<ByteArrayReference>, nested: Export) /* primary */ {
+    constructor(boolean: BooleanReference, byte: ByteReference, short: ShortReference, int: IntReference, long: LongReference, float: FloatReference, double: DoubleReference, char: CharReference, string: StringReference, byteArray: ByteArrayReference, nullableBoolean: OptionalReference<BooleanReference>, nullableByte: OptionalReference<ByteReference>, nullableShort: OptionalReference<ShortReference>, nullableInt: OptionalReference<IntReference>, nullableLong: OptionalReference<LongReference>, nullableFloat: OptionalReference<FloatReference>, nullableDouble: OptionalReference<DoubleReference>, nullableChar: OptionalReference<CharReference>, nullableString: OptionalReference<StringReference>, nullableByteArray: OptionalReference<ByteArrayReference>, nested: Reference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Model")
-      return Export(boolean = scope.field<BooleanReference>(name = "boolean", value = <this>.<get-boolean>()), byte = scope.field<ByteReference>(name = "byte", value = <this>.<get-byte>()), short = scope.field<ShortReference>(name = "short", value = <this>.<get-short>()), int = scope.field<IntReference>(name = "int", value = <this>.<get-int>()), long = scope.field<LongReference>(name = "long", value = <this>.<get-long>()), float = scope.field<FloatReference>(name = "float", value = <this>.<get-float>()), double = scope.field<DoubleReference>(name = "double", value = <this>.<get-double>()), char = scope.field<CharReference>(name = "char", value = <this>.<get-char>()), string = scope.field<StringReference>(name = "string", value = <this>.<get-string>()), byteArray = scope.field<ByteArrayReference>(name = "byteArray", value = <this>.<get-byteArray>()), nullableBoolean = scope.optionalField<OptionalReference<BooleanReference>>(name = "nullableBoolean", value = <this>.<get-nullableBoolean>(), adapter = BuiltinAdapters.<get-NullableBoolean>()), nullableByte = scope.optionalField<OptionalReference<ByteReference>>(name = "nullableByte", value = <this>.<get-nullableByte>(), adapter = BuiltinAdapters.<get-NullableByte>()), nullableShort = scope.optionalField<OptionalReference<ShortReference>>(name = "nullableShort", value = <this>.<get-nullableShort>(), adapter = BuiltinAdapters.<get-NullableShort>()), nullableInt = scope.optionalField<OptionalReference<IntReference>>(name = "nullableInt", value = <this>.<get-nullableInt>(), adapter = BuiltinAdapters.<get-NullableInt>()), nullableLong = scope.optionalField<OptionalReference<LongReference>>(name = "nullableLong", value = <this>.<get-nullableLong>(), adapter = BuiltinAdapters.<get-NullableLong>()), nullableFloat = scope.optionalField<OptionalReference<FloatReference>>(name = "nullableFloat", value = <this>.<get-nullableFloat>(), adapter = BuiltinAdapters.<get-NullableFloat>()), nullableDouble = scope.optionalField<OptionalReference<DoubleReference>>(name = "nullableDouble", value = <this>.<get-nullableDouble>(), adapter = BuiltinAdapters.<get-NullableDouble>()), nullableChar = scope.optionalField<OptionalReference<CharReference>>(name = "nullableChar", value = <this>.<get-nullableChar>(), adapter = BuiltinAdapters.<get-NullableChar>()), nullableString = scope.optionalField<OptionalReference<StringReference>>(name = "nullableString", value = <this>.<get-nullableString>(), adapter = BuiltinAdapters.<get-NullableString>()), nullableByteArray = scope.optionalField<OptionalReference<ByteArrayReference>>(name = "nullableByteArray", value = <this>.<get-nullableByteArray>(), adapter = BuiltinAdapters.<get-NullableByteArray>()), nested = scope.field<Export>(name = "nested", value = <this>.<get-nested>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportAdapter<Export, Model> {
+  companion object Companion : ModelAdapter<Model, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Model {
-      return Model(boolean = <this>.<get-booleanValue>(/* <this> = export.<get-boolean>() */), byte = <this>.<get-byteValue>(/* <this> = export.<get-byte>() */), short = <this>.<get-shortValue>(/* <this> = export.<get-short>() */), int = <this>.<get-intValue>(/* <this> = export.<get-int>() */), long = <this>.<get-longValue>(/* <this> = export.<get-long>() */), float = <this>.<get-floatValue>(/* <this> = export.<get-float>() */), double = <this>.<get-doubleValue>(/* <this> = export.<get-double>() */), char = <this>.<get-charValue>(/* <this> = export.<get-char>() */), string = <this>.<get-stringValue>(/* <this> = export.<get-string>() */), byteArray = <this>.<get-byteArrayValue>(/* <this> = export.<get-byteArray>() */), nullableBoolean = <this>.<get-optionalBooleanValue>(/* <this> = export.<get-nullableBoolean>() */), nullableByte = <this>.<get-optionalByteValue>(/* <this> = export.<get-nullableByte>() */), nullableShort = <this>.<get-optionalShortValue>(/* <this> = export.<get-nullableShort>() */), nullableInt = <this>.<get-optionalIntValue>(/* <this> = export.<get-nullableInt>() */), nullableLong = <this>.<get-optionalLongValue>(/* <this> = export.<get-nullableLong>() */), nullableFloat = <this>.<get-optionalFloatValue>(/* <this> = export.<get-nullableFloat>() */), nullableDouble = <this>.<get-optionalDoubleValue>(/* <this> = export.<get-nullableDouble>() */), nullableChar = <this>.<get-optionalCharValue>(/* <this> = export.<get-nullableChar>() */), nullableString = <this>.<get-optionalStringValue>(/* <this> = export.<get-nullableString>() */), nullableByteArray = <this>.<get-optionalByteArrayValue>(/* <this> = export.<get-nullableByteArray>() */), nested = <this>.modelValue<Export, Nested>(/* <this> = export.<get-nested>(), */ adapter = Companion))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Model::class, fields = 21)
+        when {
+          tmp_0.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 2) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 3) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 4) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 5) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 6) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 7) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 8) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 9) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 10) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 11) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 12) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 13) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 14) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 15) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 16) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 17) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 18) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 19) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 20) -> Companion.absent(/* <this> = <this> */)
+        }
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(boolean = <this>.exportBoolean(property = Export::boolean), byte = <this>.exportByte(property = Export::byte), short = <this>.exportShort(property = Export::short), int = <this>.exportInt(property = Export::int), long = <this>.exportLong(property = Export::long), float = <this>.exportFloat(property = Export::float), double = <this>.exportDouble(property = Export::double), char = <this>.exportChar(property = Export::char), string = <this>.exportString(property = Export::string), byteArray = <this>.exportByteArray(property = Export::byteArray), nullableBoolean = <this>.exportOptionalBoolean(property = Export::nullableBoolean), nullableByte = <this>.exportOptionalByte(property = Export::nullableByte), nullableShort = <this>.exportOptionalShort(property = Export::nullableShort), nullableInt = <this>.exportOptionalInt(property = Export::nullableInt), nullableLong = <this>.exportOptionalLong(property = Export::nullableLong), nullableFloat = <this>.exportOptionalFloat(property = Export::nullableFloat), nullableDouble = <this>.exportOptionalDouble(property = Export::nullableDouble), nullableChar = <this>.exportOptionalChar(property = Export::nullableChar), nullableString = <this>.exportOptionalString(property = Export::nullableString), nullableByteArray = <this>.exportOptionalByteArray(property = Export::nullableByteArray), nested = <this>.exportModel<Export>(property = Export::nested, adapter = Companion))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Model")
+      return Reference(boolean = scope.field<BooleanReference>(name = "boolean", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Boolean>()
+      }, adapter = BuiltinAdapters.<get-Boolean>()), byte = scope.field<ByteReference>(name = "byte", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Byte>()
+      }, adapter = BuiltinAdapters.<get-Byte>()), short = scope.field<ShortReference>(name = "short", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Short>()
+      }, adapter = BuiltinAdapters.<get-Short>()), int = scope.field<IntReference>(name = "int", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Int>()
+      }, adapter = BuiltinAdapters.<get-Int>()), long = scope.field<LongReference>(name = "long", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Long>()
+      }, adapter = BuiltinAdapters.<get-Long>()), float = scope.field<FloatReference>(name = "float", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Float>()
+      }, adapter = BuiltinAdapters.<get-Float>()), double = scope.field<DoubleReference>(name = "double", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Double>()
+      }, adapter = BuiltinAdapters.<get-Double>()), char = scope.field<CharReference>(name = "char", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Char>()
+      }, adapter = BuiltinAdapters.<get-Char>()), string = scope.field<StringReference>(name = "string", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-String>()
+      }, adapter = BuiltinAdapters.<get-String>()), byteArray = scope.field<ByteArrayReference>(name = "byteArray", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-ByteArray>()
+      }, adapter = BuiltinAdapters.<get-ByteArray>()), nullableBoolean = scope.field<OptionalReference<BooleanReference>>(name = "nullableBoolean", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableBoolean>()
+      }, adapter = BuiltinAdapters.<get-NullableBoolean>()), nullableByte = scope.field<OptionalReference<ByteReference>>(name = "nullableByte", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableByte>()
+      }, adapter = BuiltinAdapters.<get-NullableByte>()), nullableShort = scope.field<OptionalReference<ShortReference>>(name = "nullableShort", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableShort>()
+      }, adapter = BuiltinAdapters.<get-NullableShort>()), nullableInt = scope.field<OptionalReference<IntReference>>(name = "nullableInt", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableInt>()
+      }, adapter = BuiltinAdapters.<get-NullableInt>()), nullableLong = scope.field<OptionalReference<LongReference>>(name = "nullableLong", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableLong>()
+      }, adapter = BuiltinAdapters.<get-NullableLong>()), nullableFloat = scope.field<OptionalReference<FloatReference>>(name = "nullableFloat", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableFloat>()
+      }, adapter = BuiltinAdapters.<get-NullableFloat>()), nullableDouble = scope.field<OptionalReference<DoubleReference>>(name = "nullableDouble", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableDouble>()
+      }, adapter = BuiltinAdapters.<get-NullableDouble>()), nullableChar = scope.field<OptionalReference<CharReference>>(name = "nullableChar", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableChar>()
+      }, adapter = BuiltinAdapters.<get-NullableChar>()), nullableString = scope.field<OptionalReference<StringReference>>(name = "nullableString", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableString>()
+      }, adapter = BuiltinAdapters.<get-NullableString>()), nullableByteArray = scope.field<OptionalReference<ByteArrayReference>>(name = "nullableByteArray", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-NullableByteArray>()
+      }, adapter = BuiltinAdapters.<get-NullableByteArray>()), nested = scope.field<Reference>(name = "nested", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Nested>()
+      }, adapter = Companion))
     }
 
-    operator fun invoke(boolean: BooleanReference, byte: ByteReference, short: ShortReference, int: IntReference, long: LongReference, float: FloatReference, double: DoubleReference, char: CharReference, string: StringReference, byteArray: ByteArrayReference, nullableBoolean: OptionalReference<BooleanReference>, nullableByte: OptionalReference<ByteReference>, nullableShort: OptionalReference<ShortReference>, nullableInt: OptionalReference<IntReference>, nullableLong: OptionalReference<LongReference>, nullableFloat: OptionalReference<FloatReference>, nullableDouble: OptionalReference<DoubleReference>, nullableChar: OptionalReference<CharReference>, nullableString: OptionalReference<StringReference>, nullableByteArray: OptionalReference<ByteArrayReference>, nested: Export): Export {
-      return Export(boolean = boolean, byte = byte, short = short, int = int, long = long, float = float, double = double, char = char, string = string, byteArray = byteArray, nullableBoolean = optionalField<BooleanReference>(value = nullableBoolean, adapter = BuiltinAdapters.<get-NullableBoolean>()), nullableByte = optionalField<ByteReference>(value = nullableByte, adapter = BuiltinAdapters.<get-NullableByte>()), nullableShort = optionalField<ShortReference>(value = nullableShort, adapter = BuiltinAdapters.<get-NullableShort>()), nullableInt = optionalField<IntReference>(value = nullableInt, adapter = BuiltinAdapters.<get-NullableInt>()), nullableLong = optionalField<LongReference>(value = nullableLong, adapter = BuiltinAdapters.<get-NullableLong>()), nullableFloat = optionalField<FloatReference>(value = nullableFloat, adapter = BuiltinAdapters.<get-NullableFloat>()), nullableDouble = optionalField<DoubleReference>(value = nullableDouble, adapter = BuiltinAdapters.<get-NullableDouble>()), nullableChar = optionalField<CharReference>(value = nullableChar, adapter = BuiltinAdapters.<get-NullableChar>()), nullableString = optionalField<StringReference>(value = nullableString, adapter = BuiltinAdapters.<get-NullableString>()), nullableByteArray = optionalField<ByteArrayReference>(value = nullableByteArray, adapter = BuiltinAdapters.<get-NullableByteArray>()), nested = nested)
+    operator fun invoke(boolean: BooleanReference, byte: ByteReference, short: ShortReference, int: IntReference, long: LongReference, float: FloatReference, double: DoubleReference, char: CharReference, string: StringReference, byteArray: ByteArrayReference, nullableBoolean: OptionalReference<BooleanReference>, nullableByte: OptionalReference<ByteReference>, nullableShort: OptionalReference<ShortReference>, nullableInt: OptionalReference<IntReference>, nullableLong: OptionalReference<LongReference>, nullableFloat: OptionalReference<FloatReference>, nullableDouble: OptionalReference<DoubleReference>, nullableChar: OptionalReference<CharReference>, nullableString: OptionalReference<StringReference>, nullableByteArray: OptionalReference<ByteArrayReference>, nested: Reference): Reference {
+      return Reference(boolean = boolean, byte = byte, short = short, int = int, long = long, float = float, double = double, char = char, string = string, byteArray = byteArray, nullableBoolean = nullableBoolean, nullableByte = nullableByte, nullableShort = nullableShort, nullableInt = nullableInt, nullableLong = nullableLong, nullableFloat = nullableFloat, nullableDouble = nullableDouble, nullableChar = nullableChar, nullableString = nullableString, nullableByteArray = nullableByteArray, nested = nested)
+    }
+
+    override fun LeafReader.read(): Model {
+      return { // BLOCK
+        val tmp_1: BooleanArray = <this>.knownFields(model = Model::class, fields = 21)
+        val tmp_2: Boolean = when {
+          tmp_1.get(index = 0) -> <this>.readBoolean()
+          else -> <this>.missingField(model = Model::class, position = 0)
+        }
+        val tmp_3: Byte = when {
+          tmp_1.get(index = 1) -> <this>.readByte()
+          else -> <this>.missingField(model = Model::class, position = 1)
+        }
+        val tmp_4: Short = when {
+          tmp_1.get(index = 2) -> <this>.readShort()
+          else -> <this>.missingField(model = Model::class, position = 2)
+        }
+        val tmp_5: Int = when {
+          tmp_1.get(index = 3) -> <this>.readInt()
+          else -> <this>.missingField(model = Model::class, position = 3)
+        }
+        val tmp_6: Long = when {
+          tmp_1.get(index = 4) -> <this>.readLong()
+          else -> <this>.missingField(model = Model::class, position = 4)
+        }
+        val tmp_7: Float = when {
+          tmp_1.get(index = 5) -> <this>.readFloat()
+          else -> <this>.missingField(model = Model::class, position = 5)
+        }
+        val tmp_8: Double = when {
+          tmp_1.get(index = 6) -> <this>.readDouble()
+          else -> <this>.missingField(model = Model::class, position = 6)
+        }
+        val tmp_9: Char = when {
+          tmp_1.get(index = 7) -> <this>.readChar()
+          else -> <this>.missingField(model = Model::class, position = 7)
+        }
+        val tmp_10: String = when {
+          tmp_1.get(index = 8) -> <this>.readString()
+          else -> <this>.missingField(model = Model::class, position = 8)
+        }
+        val tmp_11: ByteArray = when {
+          tmp_1.get(index = 9) -> <this>.readByteArray()
+          else -> <this>.missingField(model = Model::class, position = 9)
+        }
+        val tmp_12: Boolean? = when {
+          tmp_1.get(index = 10) -> <this>.readNullableBoolean()
+          else -> <this>.missingField(model = Model::class, position = 10)
+        }
+        val tmp_13: Byte? = when {
+          tmp_1.get(index = 11) -> <this>.readNullableByte()
+          else -> <this>.missingField(model = Model::class, position = 11)
+        }
+        val tmp_14: Short? = when {
+          tmp_1.get(index = 12) -> <this>.readNullableShort()
+          else -> <this>.missingField(model = Model::class, position = 12)
+        }
+        val tmp_15: Int? = when {
+          tmp_1.get(index = 13) -> <this>.readNullableInt()
+          else -> <this>.missingField(model = Model::class, position = 13)
+        }
+        val tmp_16: Long? = when {
+          tmp_1.get(index = 14) -> <this>.readNullableLong()
+          else -> <this>.missingField(model = Model::class, position = 14)
+        }
+        val tmp_17: Float? = when {
+          tmp_1.get(index = 15) -> <this>.readNullableFloat()
+          else -> <this>.missingField(model = Model::class, position = 15)
+        }
+        val tmp_18: Double? = when {
+          tmp_1.get(index = 16) -> <this>.readNullableDouble()
+          else -> <this>.missingField(model = Model::class, position = 16)
+        }
+        val tmp_19: Char? = when {
+          tmp_1.get(index = 17) -> <this>.readNullableChar()
+          else -> <this>.missingField(model = Model::class, position = 17)
+        }
+        val tmp_20: String? = when {
+          tmp_1.get(index = 18) -> <this>.readNullableString()
+          else -> <this>.missingField(model = Model::class, position = 18)
+        }
+        val tmp_21: ByteArray? = when {
+          tmp_1.get(index = 19) -> <this>.readNullableByteArray()
+          else -> <this>.missingField(model = Model::class, position = 19)
+        }
+        val tmp_22: Nested = when {
+          tmp_1.get(index = 20) -> Companion.read(/* <this> = <this> */)
+          else -> <this>.missingField(model = Model::class, position = 20)
+        }
+        Model(boolean = tmp_2, byte = tmp_3, short = tmp_4, int = tmp_5, long = tmp_6, float = tmp_7, double = tmp_8, char = tmp_9, string = tmp_10, byteArray = tmp_11, nullableBoolean = tmp_12, nullableByte = tmp_13, nullableShort = tmp_14, nullableInt = tmp_15, nullableLong = tmp_16, nullableFloat = tmp_17, nullableDouble = tmp_18, nullableChar = tmp_19, nullableString = tmp_20, nullableByteArray = tmp_21, nested = tmp_22)
+      }
+    }
+
+    override fun LeafWriter.write(value: Model) {
+      { // BLOCK
+        val tmp_23: Model = value
+        val tmp_24: BooleanArray = <this>.knownFields(model = Model::class, fields = 21)
+        when {
+          tmp_24.get(index = 0) -> <this>.writeBoolean(value = tmp_23.<get-boolean>())
+        }
+        when {
+          tmp_24.get(index = 1) -> <this>.writeByte(value = tmp_23.<get-byte>())
+        }
+        when {
+          tmp_24.get(index = 2) -> <this>.writeShort(value = tmp_23.<get-short>())
+        }
+        when {
+          tmp_24.get(index = 3) -> <this>.writeInt(value = tmp_23.<get-int>())
+        }
+        when {
+          tmp_24.get(index = 4) -> <this>.writeLong(value = tmp_23.<get-long>())
+        }
+        when {
+          tmp_24.get(index = 5) -> <this>.writeFloat(value = tmp_23.<get-float>())
+        }
+        when {
+          tmp_24.get(index = 6) -> <this>.writeDouble(value = tmp_23.<get-double>())
+        }
+        when {
+          tmp_24.get(index = 7) -> <this>.writeChar(value = tmp_23.<get-char>())
+        }
+        when {
+          tmp_24.get(index = 8) -> <this>.writeString(value = tmp_23.<get-string>())
+        }
+        when {
+          tmp_24.get(index = 9) -> <this>.writeByteArray(value = tmp_23.<get-byteArray>())
+        }
+        when {
+          tmp_24.get(index = 10) -> <this>.writeNullableBoolean(value = tmp_23.<get-nullableBoolean>())
+        }
+        when {
+          tmp_24.get(index = 11) -> <this>.writeNullableByte(value = tmp_23.<get-nullableByte>())
+        }
+        when {
+          tmp_24.get(index = 12) -> <this>.writeNullableShort(value = tmp_23.<get-nullableShort>())
+        }
+        when {
+          tmp_24.get(index = 13) -> <this>.writeNullableInt(value = tmp_23.<get-nullableInt>())
+        }
+        when {
+          tmp_24.get(index = 14) -> <this>.writeNullableLong(value = tmp_23.<get-nullableLong>())
+        }
+        when {
+          tmp_24.get(index = 15) -> <this>.writeNullableFloat(value = tmp_23.<get-nullableFloat>())
+        }
+        when {
+          tmp_24.get(index = 16) -> <this>.writeNullableDouble(value = tmp_23.<get-nullableDouble>())
+        }
+        when {
+          tmp_24.get(index = 17) -> <this>.writeNullableChar(value = tmp_23.<get-nullableChar>())
+        }
+        when {
+          tmp_24.get(index = 18) -> <this>.writeNullableString(value = tmp_23.<get-nullableString>())
+        }
+        when {
+          tmp_24.get(index = 19) -> <this>.writeNullableByteArray(value = tmp_23.<get-nullableByteArray>())
+        }
+        when {
+          tmp_24.get(index = 20) -> Companion.write(/* <this> = <this>, */ value = tmp_23.<get-nested>())
+        }
+      }
     }
 
   }
@@ -213,14 +503,14 @@ class Model {
 
 }
 
-@ProgramOutput
+@Model
 class Nested {
   val value: Int
     field = value
     get
 
-  class Export : Twin<Export> {
-    val value: IntReference
+  class Reference : Twin<Reference> {
+    val Value: IntReference
       field = value
       get
 
@@ -230,30 +520,60 @@ class Nested {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Nested")
-      return Export(value = scope.field<IntReference>(name = "value", value = <this>.<get-value>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportAdapter<Export, Nested> {
+  companion object Companion : ModelAdapter<Nested, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Nested {
-      return Nested(value = <this>.<get-intValue>(/* <this> = export.<get-value>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_25: BooleanArray = <this>.knownFields(model = Nested::class, fields = 1)
+        when {
+          tmp_25.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(value = <this>.exportInt(property = Export::value))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Nested")
+      return Reference(value = scope.field<IntReference>(name = "value", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Value>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
     }
 
-    operator fun invoke(value: IntReference): Export {
-      return Export(value = value)
+    operator fun invoke(value: IntReference): Reference {
+      return Reference(value = value)
+    }
+
+    override fun LeafReader.read(): Nested {
+      return { // BLOCK
+        val tmp_26: BooleanArray = <this>.knownFields(model = Nested::class, fields = 1)
+        val tmp_27: Int = when {
+          tmp_26.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Nested::class, position = 0)
+        }
+        Nested(value = tmp_27)
+      }
+    }
+
+    override fun LeafWriter.write(value: Nested) {
+      { // BLOCK
+        val tmp_28: Nested = value
+        val tmp_29: BooleanArray = <this>.knownFields(model = Nested::class, fields = 1)
+        when {
+          tmp_29.get(index = 0) -> <this>.writeInt(value = tmp_28.<get-value>())
+        }
+      }
     }
 
   }

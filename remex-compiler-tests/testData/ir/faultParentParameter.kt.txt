@@ -2,8 +2,8 @@ package test
 
 @Fault
 class Named : Parent {
-  class Export : Twin<Export> {
-    val code: IntReference
+  class Reference : Twin<Reference> {
+    val Code: IntReference
       field = code
       get
 
@@ -13,34 +13,56 @@ class Named : Parent {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Named")
-      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<Named, Export> {
+  companion object Companion : ModelAdapter<Named, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Named {
-      return Named(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Named::class, fields = 1)
+        when {
+          tmp_0.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<Named>.create(): Export {
-      return Export(code = <this>.importInt(property = Named::code))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Named")
+      return Reference(code = scope.field<IntReference>(name = "code", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Code>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
     }
 
-    override fun DescriptorScope<Export>.describe() {
-      <this>.property(property = Export::code)
+    override fun LeafReader.read(): Named {
+      return { // BLOCK
+        val tmp_1: BooleanArray = <this>.knownFields(model = Named::class, fields = 1)
+        val tmp_2: Int = when {
+          tmp_1.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Named::class, position = 0)
+        }
+        Named(code = tmp_2)
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(code = <this>.exportInt(property = Export::code))
+    override fun LeafWriter.write(value: Named) {
+      { // BLOCK
+        val tmp_3: Named = value
+        val tmp_4: BooleanArray = <this>.knownFields(model = Named::class, fields = 1)
+        when {
+          tmp_4.get(index = 0) -> <this>.writeInt(value = tmp_3.<get-code>())
+        }
+      }
     }
 
   }
@@ -59,8 +81,8 @@ open class Parent : Exception {
     field = code
     get
 
-  class Export : Twin<Export> {
-    val code: IntReference
+  class Reference : Twin<Reference> {
+    val Code: IntReference
       field = code
       get
 
@@ -70,34 +92,56 @@ open class Parent : Exception {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Parent")
-      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<Parent, Export> {
+  companion object Companion : ModelAdapter<Parent, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Parent {
-      return Parent(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_5: BooleanArray = <this>.knownFields(model = Parent::class, fields = 1)
+        when {
+          tmp_5.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<Parent>.create(): Export {
-      return Export(code = <this>.importInt(property = Parent::code))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Parent")
+      return Reference(code = scope.field<IntReference>(name = "code", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Code>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
     }
 
-    override fun DescriptorScope<Export>.describe() {
-      <this>.property(property = Export::code)
+    override fun LeafReader.read(): Parent {
+      return { // BLOCK
+        val tmp_6: BooleanArray = <this>.knownFields(model = Parent::class, fields = 1)
+        val tmp_7: Int = when {
+          tmp_6.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Parent::class, position = 0)
+        }
+        Parent(code = tmp_7)
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(code = <this>.exportInt(property = Export::code))
+    override fun LeafWriter.write(value: Parent) {
+      { // BLOCK
+        val tmp_8: Parent = value
+        val tmp_9: BooleanArray = <this>.knownFields(model = Parent::class, fields = 1)
+        when {
+          tmp_9.get(index = 0) -> <this>.writeInt(value = tmp_8.<get-code>())
+        }
+      }
     }
 
   }
@@ -116,12 +160,12 @@ class Rejected : RuntimeException {
     field = code
     get
 
-  class Export : Twin<Export> {
-    val code: IntReference
+  class Reference : Twin<Reference> {
+    val Code: IntReference
       field = code
       get
 
-    val message: StringReference
+    val Message: StringReference
       field = message
       get
 
@@ -131,35 +175,69 @@ class Rejected : RuntimeException {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Rejected")
-      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()), message = scope.field<StringReference>(name = "message", value = <this>.<get-message>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<Rejected, Export> {
+  companion object Companion : ModelAdapter<Rejected, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Rejected {
-      return Rejected(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */), message = <this>.<get-stringValue>(/* <this> = export.<get-message>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_10: BooleanArray = <this>.knownFields(model = Rejected::class, fields = 2)
+        when {
+          tmp_10.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_10.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<Rejected>.create(): Export {
-      return Export(code = <this>.importInt(property = Rejected::code), message = <this>.importString(property = Rejected::message))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Rejected")
+      return Reference(code = scope.field<IntReference>(name = "code", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Code>()
+      }, adapter = BuiltinAdapters.<get-Int>()), message = scope.field<StringReference>(name = "message", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Message>()
+      }, adapter = BuiltinAdapters.<get-String>()))
     }
 
-    override fun DescriptorScope<Export>.describe() {
-      <this>.property(property = Export::code)
-      <this>.property(property = Export::message)
+    override fun LeafReader.read(): Rejected {
+      return { // BLOCK
+        val tmp_11: BooleanArray = <this>.knownFields(model = Rejected::class, fields = 2)
+        val tmp_12: Int = when {
+          tmp_11.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Rejected::class, position = 0)
+        }
+        val tmp_13: String = when {
+          tmp_11.get(index = 1) -> <this>.readString()
+          else -> <this>.missingField(model = Rejected::class, position = 1)
+        }
+        Rejected(code = tmp_12, message = tmp_13)
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(code = <this>.exportInt(property = Export::code), message = <this>.exportString(property = Export::message))
+    override fun LeafWriter.write(value: Rejected) {
+      { // BLOCK
+        val tmp_14: Rejected = value
+        val tmp_15: BooleanArray = <this>.knownFields(model = Rejected::class, fields = 2)
+        when {
+          tmp_15.get(index = 0) -> <this>.writeInt(value = tmp_14.<get-code>())
+        }
+        when {
+          tmp_15.get(index = 1) -> <this>.writeString(value = tmp_14.<get-message>())
+        }
+      }
     }
 
   }

@@ -1,21 +1,22 @@
 // FILE: test/SerializeClientServiceApi.kt
 
 @file:Suppress("DEPRECATION")
+@file:OptIn(RemexGeneratedApi::class)
 
 package test
 
 import kotlin.Long
+import kotlin.OptIn
 import kotlin.Suppress
-import remex.`annotation`.FunctionOutput
+import remex.`annotation`.RemexGeneratedApi
+import remex.adapter.Adapter
 import remex.client.service.ServiceContainer
+import remex.reference.SealedReference
 
 public suspend fun ServiceContainer<out SerializeClientService.Provider>.size(): Long = services[SerializeClientService].`size$cdab9a66`(Unit)
 
 internal object SerializeClientServiceSignatures {
-  @FunctionOutput
-  public class Serializec4141606Output(
-    public val `value`: Serialized,
-  )
+  public val serializec4141606Output: Adapter<Serialized, SealedReference<Serialized>> = Serialized
 }
 
 // FILE: test/dsl/SerializeClientServiceDsl.kt
@@ -31,18 +32,18 @@ package test.dsl
 import kotlin.OptIn
 import kotlin.Suppress
 import remex.`annotation`.RemexGeneratedApi
-import remex.client.dsl.BlockScope
+import remex.client.dsl.ExpressionScope
 import remex.reference.LongReference
 import remex.reference.SealedReference
 import test.SerializeClientService
 import test.Serialized
 
-context(provider: SerializeClientService.Provider, scope: BlockScope<*>)
+context(provider: SerializeClientService.Provider, scope: ExpressionScope<*>)
 public fun Serialize(): SealedReference<Serialized> {
-  return with(scope) { provider[SerializeClientService].`serialize$c4141606`().value }
+  return with(scope) { provider[SerializeClientService].`serialize$c4141606`() }
 }
 
-context(provider: SerializeClientService.Provider, scope: BlockScope<*>)
+context(provider: SerializeClientService.Provider, scope: ExpressionScope<*>)
 public fun Size(): LongReference {
   return with(scope) { provider[SerializeClientService].`size$cdab9a66`() }
 }

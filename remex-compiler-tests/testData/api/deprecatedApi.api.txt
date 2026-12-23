@@ -47,7 +47,7 @@ import kotlin.DeprecationLevel
 import kotlin.OptIn
 import kotlin.Suppress
 import remex.`annotation`.RemexGeneratedApi
-import remex.client.dsl.BlockScope
+import remex.client.dsl.ExpressionScope
 import remex.reference.HandleReference
 import remex.reference.IntReference
 import test.CipherClientService
@@ -57,24 +57,24 @@ import test.Weak
   "Use current",
   level = DeprecationLevel.ERROR,
 )
-context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+context(provider: CipherClientService.Provider, scope: ExpressionScope<*>)
 public fun Legacy(): IntReference {
   return with(scope) { provider[CipherClientService].`legacy$29ec5f2b`() }
 }
 
-context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+context(provider: CipherClientService.Provider, scope: ExpressionScope<*>)
 public fun Current(): IntReference {
   return with(scope) { provider[CipherClientService].`current$10b5d312`() }
 }
 
 @Deprecated("Use Strong")
-context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+context(provider: CipherClientService.Provider, scope: ExpressionScope<*>)
 public fun HandleReference<Weak>.Size(): IntReference {
   return with(scope) { provider[CipherClientService].`size$c6c72a9d`(this@Size) }
 }
 
 @Deprecated("Use Strong")
-context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+context(provider: CipherClientService.Provider, scope: ExpressionScope<*>)
 public fun HandleReference<Weak>.Read(): IntReference {
   return with(scope) { provider[CipherClientService].`read$f1f4a737`(this@Read) }
 }
@@ -93,20 +93,20 @@ import kotlin.Deprecated
 import kotlin.OptIn
 import kotlin.Suppress
 import remex.`annotation`.RemexGeneratedApi
-import remex.client.dsl.BlockScope
+import remex.client.dsl.ExpressionScope
 import remex.reference.HandleReference
 import remex.reference.IntReference
 import test.Cursor
 import test.LegacyClientService
 
 @Deprecated("Use CipherService")
-context(provider: LegacyClientService.Provider, scope: BlockScope<*>)
+context(provider: LegacyClientService.Provider, scope: ExpressionScope<*>)
 public fun Count(): IntReference {
   return with(scope) { provider[LegacyClientService].`count$3c5bb3f2`() }
 }
 
 @Deprecated("Use CipherService")
-context(provider: LegacyClientService.Provider, scope: BlockScope<*>)
+context(provider: LegacyClientService.Provider, scope: ExpressionScope<*>)
 public fun HandleReference<Cursor>.Next(): IntReference {
   return with(scope) { provider[LegacyClientService].`next$659ae936`(this@Next) }
 }

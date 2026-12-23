@@ -2,7 +2,7 @@
 
 package test
 
-import remex.annotation.FunctionInput
+import remex.annotation.Model
 
-@FunctionInput
+@Model
 class Model(val value: Int, <!NON_PROPERTY_PARAMETER!>parameter: Int<!>)

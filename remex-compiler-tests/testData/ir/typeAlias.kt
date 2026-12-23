@@ -1,15 +1,14 @@
 package test
 
 import kotlinx.coroutines.flow.Flow
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 
 typealias Id = Int
 typealias OptionalId = Int?
 typealias Ids = Flow<Id>
 typealias NestedAlias = Nested
 
-@FunctionInput
+@Model
 class Model(
     val id: Id,
     val optionalId: OptionalId,
@@ -17,11 +16,11 @@ class Model(
     val nested: NestedAlias,
 )
 
-@FunctionInput
+@Model
 class Nested(val value: Int)
 
-@FunctionOutput
+@Model
 class Result(val id: Id, val nested: ResultNested)
 
-@FunctionOutput
+@Model
 class ResultNested(val value: Int)

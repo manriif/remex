@@ -90,4 +90,3 @@ val BlockScope<Unit>.property: IntReference
     }
     finally <this>.SourceExit(call = tmp_6)
   }
-

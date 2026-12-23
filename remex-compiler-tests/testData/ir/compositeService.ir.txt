@@ -17,68 +17,60 @@ FILE fqName:test fileName:/compositeService.kt
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:service type:test.CompositeClientService visibility:private [final]' type=test.CompositeClientService origin=null
                 receiver: GET_VAR '<this>: test.CompositeClientService.Stub declared in test.CompositeClientService.Stub.<get-service>' type=test.CompositeClientService.Stub origin=null
       PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:waitFor$d9844d34 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:waitFor$d9844d34 type:remex.client.invocable.Invocable<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:waitFor$d9844d34 type:remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: remex.adapter.ImportAdapter<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create>, descriptor: remex.adapter.Descriptor<Import of remex.client.function.ClientFunctionRegistrar.create>, exportAdapter: remex.adapter.ExportAdapter<Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create, Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> origin=null
-              TYPE_ARG Input: test.CompositeClientServiceSignatures.WaitFord9844d34Input
-              TYPE_ARG Import: test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import
+            CALL 'public abstract fun register <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, input: remex.adapter.Adapter<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register>, output: remex.adapter.Adapter<Output of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register, Output of remex.client.function.ClientFunctionRegistrar.register> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> origin=null
+              TYPE_ARG Input: kotlin.Array<kotlin.Any?>
+              TYPE_ARG Import: remex.adapter.Arguments
               TYPE_ARG Export: remex.reference.CompositeReference<test.Status, test.StatusMapper>
               TYPE_ARG Output: test.Status
-              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Stub.<init>' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CompositeClientService.Stub.<init>' type=remex.client.service.ClientEntryRegistrars origin=null
               ARG receiver: CONST Null type=kotlin.Nothing? value=null
               ARG name: CONST String type=kotlin.String value="waitFor"
-              ARG signature: CONST Long type=kotlin.Long value=-7873746214707059268
+              ARG signature: CONST Long type=kotlin.Long value=-7895846992375944270
               ARG suspend: CONST Boolean type=kotlin.Boolean value=false
-              ARG importAdapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>; remex.adapter.Descriptor<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>]' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion
-              ARG descriptor: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>; remex.adapter.Descriptor<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>]' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion
-              ARG exportAdapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.reference.CompositeAdapter, X of remex.reference.CompositeAdapter>, transfer: remex.adapter.TransferAdapter<X of remex.reference.CompositeAdapter, P of remex.reference.CompositeAdapter>) declared in remex.reference.CompositeAdapter' type=remex.reference.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, remex.reference.IntReference> origin=null
+              ARG input: CALL 'public final fun <get-waitFord9844d34Input> (): remex.adapter.ArgumentsAdapter declared in test.CompositeClientServiceSignatures' type=remex.adapter.ArgumentsAdapter origin=null
+                ARG <this>: GET_OBJECT 'CLASS OBJECT name:CompositeClientServiceSignatures modality:FINAL visibility:internal superTypes:[kotlin.Any]' type=test.CompositeClientServiceSignatures
+              ARG output: CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.adapter.CompositeAdapter, X of remex.adapter.CompositeAdapter>, transfer: remex.adapter.Adapter<X of remex.adapter.CompositeAdapter, P of remex.adapter.CompositeAdapter>) declared in remex.adapter.CompositeAdapter' type=remex.adapter.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, remex.reference.IntReference> origin=null
                 TYPE_ARG (of class) T: test.Status
                 TYPE_ARG (of class) M: test.StatusMapper
                 TYPE_ARG (of class) X: kotlin.Int
                 TYPE_ARG (of class) P: remex.reference.IntReference
                 ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                ARG transfer: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
-                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-waitFor$d9844d34> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status>
+                ARG transfer: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-waitFor$d9844d34> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientService.Stub
           correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:waitFor$d9844d34 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-waitFor$d9844d34> (): remex.client.invocable.Invocable<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> declared in test.CompositeClientService.Stub'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:waitFor$d9844d34 type:remex.client.invocable.Invocable<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> visibility:private [final]' type=remex.client.invocable.Invocable<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> origin=null
+            RETURN type=kotlin.Nothing from='internal final fun <get-waitFor$d9844d34> (): remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> declared in test.CompositeClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:waitFor$d9844d34 type:remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> visibility:private [final]' type=remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> origin=null
                 receiver: GET_VAR '<this>: test.CompositeClientService.Stub declared in test.CompositeClientService.Stub.<get-waitFor$d9844d34>' type=test.CompositeClientService.Stub origin=null
       PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:label$7499f21e visibility:internal modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:label$7499f21e type:remex.client.invocable.Invocable<test.Status, remex.reference.CompositeReference<test.Status, test.StatusMapper>, remex.reference.StringReference, kotlin.String> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: remex.adapter.ImportAdapter<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create>, descriptor: remex.adapter.Descriptor<Import of remex.client.function.ClientFunctionRegistrar.create>, exportAdapter: remex.adapter.ExportAdapter<Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create, Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<test.Status, remex.reference.CompositeReference<test.Status, test.StatusMapper>, remex.reference.StringReference, kotlin.String> origin=null
+            CALL 'public abstract fun register <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, input: remex.adapter.Adapter<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register>, output: remex.adapter.Adapter<Output of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register, Output of remex.client.function.ClientFunctionRegistrar.register> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<test.Status, remex.reference.CompositeReference<test.Status, test.StatusMapper>, remex.reference.StringReference, kotlin.String> origin=null
               TYPE_ARG Input: test.Status
               TYPE_ARG Import: remex.reference.CompositeReference<test.Status, test.StatusMapper>
               TYPE_ARG Export: remex.reference.StringReference
               TYPE_ARG Output: kotlin.String
-              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Stub.<init>' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CompositeClientService.Stub.<init>' type=remex.client.service.ClientEntryRegistrars origin=null
               ARG receiver: CONST String type=kotlin.String value="Status"
               ARG name: CONST String type=kotlin.String value="label"
               ARG signature: CONST Long type=kotlin.Long value=8731563338231839765
               ARG suspend: CONST Boolean type=kotlin.Boolean value=false
-              ARG importAdapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.reference.CompositeAdapter, X of remex.reference.CompositeAdapter>, transfer: remex.adapter.TransferAdapter<X of remex.reference.CompositeAdapter, P of remex.reference.CompositeAdapter>) declared in remex.reference.CompositeAdapter' type=remex.reference.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, remex.reference.IntReference> origin=null
+              ARG input: CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.adapter.CompositeAdapter, X of remex.adapter.CompositeAdapter>, transfer: remex.adapter.Adapter<X of remex.adapter.CompositeAdapter, P of remex.adapter.CompositeAdapter>) declared in remex.adapter.CompositeAdapter' type=remex.adapter.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, remex.reference.IntReference> origin=null
                 TYPE_ARG (of class) T: test.Status
                 TYPE_ARG (of class) M: test.StatusMapper
                 TYPE_ARG (of class) X: kotlin.Int
                 TYPE_ARG (of class) P: remex.reference.IntReference
                 ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                ARG transfer: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
-                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-              ARG descriptor: CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.reference.CompositeAdapter, X of remex.reference.CompositeAdapter>, transfer: remex.adapter.TransferAdapter<X of remex.reference.CompositeAdapter, P of remex.reference.CompositeAdapter>) declared in remex.reference.CompositeAdapter' type=remex.reference.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, remex.reference.IntReference> origin=null
-                TYPE_ARG (of class) T: test.Status
-                TYPE_ARG (of class) M: test.StatusMapper
-                TYPE_ARG (of class) X: kotlin.Int
-                TYPE_ARG (of class) P: remex.reference.IntReference
-                ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                ARG transfer: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
-                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-              ARG exportAdapter: CALL 'public final fun <get-String> (): remex.reference.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+                ARG transfer: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+              ARG output: CALL 'public final fun <get-String> (): remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-label$7499f21e> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<test.Status, remex.reference.CompositeReference<test.Status, test.StatusMapper>, remex.reference.StringReference, kotlin.String>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientService.Stub
           correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:label$7499f21e visibility:internal modality:FINAL [val]
@@ -88,7 +80,7 @@ FILE fqName:test fileName:/compositeService.kt
                 receiver: GET_VAR '<this>: test.CompositeClientService.Stub declared in test.CompositeClientService.Stub.<get-label$7499f21e>' type=test.CompositeClientService.Stub origin=null
       CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:internal returnType:test.CompositeClientService.Stub [primary]
         VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:0 type:test.CompositeClientService
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.client.service.ClientServiceRegistrars
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.client.service.ClientEntryRegistrars
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Stub modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -105,64 +97,81 @@ FILE fqName:test fileName:/compositeService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[remex.client.stdlib.StdlibClientService.Provider]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeClientService.Provider
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.stdlib.StdlibClientService.Provider
+      FUN FAKE_OVERRIDE name:get visibility:public modality:ABSTRACT returnType:remex.client.stdlib.StdlibClientService.Stub [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.client.stdlib.StdlibClientService.Provider
+        VALUE_PARAMETER kind:Regular name:key index:1 type:remex.client.stdlib.StdlibClientService.Companion
+        overridden:
+          public abstract fun get (key: remex.client.stdlib.StdlibClientService.Companion): remex.client.stdlib.StdlibClientService.Stub declared in remex.client.stdlib.StdlibClientService.Provider
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+          public open fun hashCode (): kotlin.Int declared in remex.client.stdlib.StdlibClientService.Provider
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          public open fun toString (): kotlin.String declared in remex.client.stdlib.StdlibClientService.Provider
       FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:get visibility:public modality:ABSTRACT returnType:test.CompositeClientService.Stub [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientService.Provider
         VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:key index:1 type:test.CompositeClientService.Companion
-    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.CompositeClientService, test.CompositeClientService.Stub>]
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.CompositeClientService, test.CompositeClientService.Stub>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeClientService.Companion
       CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:private returnType:test.CompositeClientService.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.CompositeClientService, test.CompositeClientService.Stub>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.CompositeClientService, test.CompositeClientService.Stub>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.service.ClientServiceFactory
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.service.ClientStubFactory
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in remex.client.service.ClientServiceFactory
+          public open fun hashCode (): kotlin.Int declared in remex.client.service.ClientStubFactory
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in remex.client.service.ClientServiceFactory
+          public open fun toString (): kotlin.String declared in remex.client.service.ClientStubFactory
       FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.CompositeClientService.Stub
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientService.Companion
         VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:1 type:test.CompositeClientService
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:2 type:remex.client.service.ClientServiceRegistrars
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:2 type:remex.client.service.ClientEntryRegistrars
         overridden:
-          public abstract fun create (service: Service of remex.client.service.ClientServiceFactory, registrars: remex.client.service.ClientServiceRegistrars): Stub of remex.client.service.ClientServiceFactory declared in remex.client.service.ClientServiceFactory
+          public abstract fun create (service: Service of remex.client.service.ClientStubFactory, registrars: remex.client.service.ClientEntryRegistrars): Stub of remex.client.service.ClientStubFactory declared in remex.client.service.ClientStubFactory
         BLOCK_BODY
-          CALL 'public abstract fun create (key: kotlin.Long, mapper: remex.adapter.Mapper<*, *>): kotlin.Unit declared in remex.client.composite.ClientCompositeRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-composites> (): remex.client.composite.ClientCompositeRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.composite.ClientCompositeRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Companion.create' type=remex.client.service.ClientServiceRegistrars origin=null
-            ARG key: CONST Long type=kotlin.Long value=-5992660261784132971
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, mapper: remex.adapter.Mapper<*, *>): kotlin.Unit declared in remex.client.composite.ClientCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): remex.client.composite.ClientCompositeRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.composite.ClientCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CompositeClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=4907293888330987491
+            ARG name: CONST String type=kotlin.String value="Status"
             ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-          CALL 'public abstract fun create (key: kotlin.Long, mapper: remex.adapter.Mapper<*, *>): kotlin.Unit declared in remex.client.composite.ClientCompositeRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-composites> (): remex.client.composite.ClientCompositeRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.composite.ClientCompositeRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Companion.create' type=remex.client.service.ClientServiceRegistrars origin=null
-            ARG key: CONST Long type=kotlin.Long value=3856490244632556824
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, mapper: remex.adapter.Mapper<*, *>): kotlin.Unit declared in remex.client.composite.ClientCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): remex.client.composite.ClientCompositeRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.composite.ClientCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CompositeClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=2476424228903460289
+            ARG name: CONST String type=kotlin.String value="Span"
             ARG mapper: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
-          RETURN type=kotlin.Nothing from='public final fun create (service: test.CompositeClientService, registrars: remex.client.service.ClientServiceRegistrars): test.CompositeClientService.Stub declared in test.CompositeClientService.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> (service: test.CompositeClientService, registrars: remex.client.service.ClientServiceRegistrars) declared in test.CompositeClientService.Stub' type=test.CompositeClientService.Stub origin=null
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CompositeClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=-4362915537810084592
+            ARG name: CONST String type=kotlin.String value="SpanParts"
+            ARG fields: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=-6767717608970651810
+                CONST Long type=kotlin.Long value=6675584282368282627
+          RETURN type=kotlin.Nothing from='public final fun create (service: test.CompositeClientService, registrars: remex.client.service.ClientEntryRegistrars): test.CompositeClientService.Stub declared in test.CompositeClientService.Companion'
+            CONSTRUCTOR_CALL 'internal constructor <init> (service: test.CompositeClientService, registrars: remex.client.service.ClientEntryRegistrars) declared in test.CompositeClientService.Stub' type=test.CompositeClientService.Stub origin=null
               ARG service: GET_VAR 'service: test.CompositeClientService declared in test.CompositeClientService.Companion.create' type=test.CompositeClientService origin=null
-              ARG registrars: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Companion.create' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG registrars: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CompositeClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
     CONSTRUCTOR visibility:public returnType:test.CompositeClientService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -190,131 +199,143 @@ FILE fqName:test fileName:/compositeService.kt
     annotations:
       ServerService(service = CompositeService::class, dependencies = <null>, resources = <null>, handles = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeServerService
-    CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceFactory<test.CompositeServerService>]
+    CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CompositeServerService>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeServerService.Companion
       CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] visibility:private returnType:test.CompositeServerService.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceFactory<test.CompositeServerService>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.CompositeServerService>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.server.service.ServerServiceFactory
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.server.service.ServerServiceDefinition
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in remex.server.service.ServerServiceFactory
+          public open fun hashCode (): kotlin.Int declared in remex.server.service.ServerServiceDefinition
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in remex.server.service.ServerServiceFactory
-      FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:install visibility:public modality:FINAL returnType:kotlin.Unit
+          public open fun toString (): kotlin.String declared in remex.server.service.ServerServiceDefinition
+      FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:register visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeServerService.Companion
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.server.service.ServerServiceRegistrars<test.CompositeServerService>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.server.service.ServerEntryRegistrars<test.CompositeServerService>
         overridden:
-          public abstract fun install (registrars: remex.server.service.ServerServiceRegistrars<Service of remex.server.service.ServerServiceFactory>): kotlin.Unit declared in remex.server.service.ServerServiceFactory
+          public abstract fun register (registrars: remex.server.service.ServerEntryRegistrars<Service of remex.server.service.ServerServiceDefinition>): kotlin.Unit declared in remex.server.service.ServerServiceDefinition
         BLOCK_BODY
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] remex.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerServiceRegistrars> declared in remex.server.service.ServerServiceRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.CompositeServerService> origin=null
-              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerServiceRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.install' type=remex.server.service.ServerServiceRegistrars<test.CompositeServerService> origin=null
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.CompositeServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CompositeServerService> origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="waitFor"
-            ARG signature: CONST Long type=kotlin.Long value=-7873746214707059268
-            ARG call: FUN_EXPR type=kotlin.Function3<test.CompositeServerService, remex.server.adapter.CallArgumentReader, remex.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG signature: CONST Long type=kotlin.Long value=-7895846992375944270
+            ARG call: FUN_EXPR type=kotlin.Function3<test.CompositeServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:service index:0 type:test.CompositeServerService
-                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:test.Span [val]
                     CALL 'public open fun unmap (transfer: test.SpanParts): test.Span declared in test.SpanMapper' type=test.Span origin=null
                       ARG <this>: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
-                      ARG transfer: CONSTRUCTOR_CALL 'public constructor <init> (start: kotlin.Long, end: kotlin.Long) declared in test.SpanParts' type=test.SpanParts origin=null
-                        ARG start: CALL 'public abstract fun readLong (): kotlin.Long declared in remex.server.adapter.ArgumentReader' type=kotlin.Long origin=null
-                          ARG <this>: GET_VAR 'reader: remex.server.adapter.CallArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.CallArgumentReader origin=null
-                        ARG end: CALL 'public abstract fun readLong (): kotlin.Long declared in remex.server.adapter.ArgumentReader' type=kotlin.Long origin=null
-                          ARG <this>: GET_VAR 'reader: remex.server.adapter.CallArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.CallArgumentReader origin=null
+                      ARG transfer: CALL 'public final fun read (<this>: remex.adapter.LeafReader): test.SpanParts declared in test.SpanParts.Companion' type=test.SpanParts origin=null
+                        ARG <this>(index:0): GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.SpanParts, test.SpanParts.Reference>]' type=test.SpanParts.Companion
+                        ARG <this>(index:1): GET_VAR 'reader: remex.adapter.LeafReader declared in test.CompositeServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
                   VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:test.Status [val]
                     CALL 'public open fun unmap (transfer: kotlin.Int): test.Status declared in test.StatusMapper' type=test.Status origin=null
                       ARG <this>: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                      ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.server.adapter.ArgumentReader' type=kotlin.Int origin=null
-                        ARG <this>: GET_VAR 'reader: remex.server.adapter.CallArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.CallArgumentReader origin=null
-                  CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in remex.server.adapter.ResultWriter' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'writer: remex.server.adapter.FunctionResultWriter declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.FunctionResultWriter origin=null
+                      ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.adapter.LeafReader' type=kotlin.Int origin=null
+                        ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.CompositeServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
+                  CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: remex.adapter.LeafWriter declared in test.CompositeServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
                     ARG value: CALL 'public open fun map (value: test.Status): kotlin.Int declared in test.StatusMapper' type=kotlin.Int origin=null
                       ARG <this>: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
                       ARG value: CALL 'public open fun waitFor (span: test.Span, status: test.Status): test.Status declared in test.CompositeServerService' type=test.Status origin=null
-                        ARG <this>: GET_VAR 'service: test.CompositeServerService declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.CompositeServerService origin=null
-                        ARG span: GET_VAR 'val tmp_0: test.Span declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.Span origin=null
-                        ARG status: GET_VAR 'val tmp_1: test.Status declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.Status origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] remex.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerServiceRegistrars> declared in remex.server.service.ServerServiceRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.CompositeServerService> origin=null
-              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerServiceRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.install' type=remex.server.service.ServerServiceRegistrars<test.CompositeServerService> origin=null
+                        ARG <this>: GET_VAR 'service: test.CompositeServerService declared in test.CompositeServerService.Companion.register.<anonymous>' type=test.CompositeServerService origin=null
+                        ARG span: GET_VAR 'val tmp_0: test.Span declared in test.CompositeServerService.Companion.register.<anonymous>' type=test.Span origin=null
+                        ARG status: GET_VAR 'val tmp_1: test.Status declared in test.CompositeServerService.Companion.register.<anonymous>' type=test.Status origin=null
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.CompositeServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CompositeServerService> origin=null
             ARG receiver: CONST String type=kotlin.String value="Status"
             ARG name: CONST String type=kotlin.String value="label"
             ARG signature: CONST Long type=kotlin.Long value=8731563338231839765
-            ARG call: FUN_EXPR type=kotlin.Function3<test.CompositeServerService, remex.server.adapter.CallArgumentReader, remex.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function3<test.CompositeServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:service index:0 type:test.CompositeServerService
-                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:test.Status [val]
                     CALL 'public open fun unmap (transfer: kotlin.Int): test.Status declared in test.StatusMapper' type=test.Status origin=null
                       ARG <this>: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                      ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.server.adapter.ArgumentReader' type=kotlin.Int origin=null
-                        ARG <this>: GET_VAR 'reader: remex.server.adapter.CallArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.CallArgumentReader origin=null
-                  CALL 'public abstract fun writeString (value: kotlin.String): kotlin.Unit declared in remex.server.adapter.ResultWriter' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'writer: remex.server.adapter.FunctionResultWriter declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.FunctionResultWriter origin=null
+                      ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.adapter.LeafReader' type=kotlin.Int origin=null
+                        ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.CompositeServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
+                  CALL 'public abstract fun writeString (value: kotlin.String): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: remex.adapter.LeafWriter declared in test.CompositeServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
                     ARG value: CALL 'public open fun label (receiver: test.Status): kotlin.String declared in test.CompositeServerService' type=kotlin.String origin=null
-                      ARG <this>: GET_VAR 'service: test.CompositeServerService declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.CompositeServerService origin=null
-                      ARG receiver: GET_VAR 'val tmp_2: test.Status declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.Status origin=null
-          CALL 'public abstract fun create (key: kotlin.Long, text: kotlin.Function1<@[ParameterName(name = "transfer")] remex.server.adapter.ResourceArgumentReader, kotlin.String>, order: remex.server.composite.CompositeOrder<*>?): kotlin.Unit declared in remex.server.composite.ServerCompositeRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-composites> (): remex.server.composite.ServerCompositeRegistrar declared in remex.server.service.ServerServiceRegistrars' type=remex.server.composite.ServerCompositeRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerServiceRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.install' type=remex.server.service.ServerServiceRegistrars<test.CompositeServerService> origin=null
-            ARG key: CONST Long type=kotlin.Long value=-5992660261784132971
-            ARG text: FUN_EXPR type=kotlin.Function1<remex.server.adapter.ResourceArgumentReader, kotlin.String> origin=LAMBDA
+                      ARG <this>: GET_VAR 'service: test.CompositeServerService declared in test.CompositeServerService.Companion.register.<anonymous>' type=test.CompositeServerService origin=null
+                      ARG receiver: GET_VAR 'val tmp_2: test.Status declared in test.CompositeServerService.Companion.register.<anonymous>' type=test.Status origin=null
+          CALL 'public abstract fun register (key: kotlin.Long, text: kotlin.Function1<@[ParameterName(name = "transfer")] remex.adapter.LeafReader, kotlin.String>, order: remex.server.composite.CompositeOrder<*>?): kotlin.Unit declared in remex.server.composite.ServerCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): remex.server.composite.ServerCompositeRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.composite.ServerCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CompositeServerService> origin=null
+            ARG key: CONST Long type=kotlin.Long value=4907293888330987491
+            ARG text: FUN_EXPR type=kotlin.Function1<remex.adapter.LeafReader, kotlin.String> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.String
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:remex.server.adapter.ResourceArgumentReader
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:remex.adapter.LeafReader
                 BLOCK_BODY
-                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: remex.server.adapter.ResourceArgumentReader): kotlin.String declared in test.CompositeServerService.Companion.install'
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: remex.adapter.LeafReader): kotlin.String declared in test.CompositeServerService.Companion.register'
                     CALL 'public open fun toString (): kotlin.String declared in test.Status' type=kotlin.String origin=null
                       ARG <this>: CALL 'public open fun unmap (transfer: kotlin.Int): test.Status declared in test.StatusMapper' type=test.Status origin=null
                         ARG <this>: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                        ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.server.adapter.ArgumentReader' type=kotlin.Int origin=null
-                          ARG <this>: GET_VAR 'reader: remex.server.adapter.ResourceArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.ResourceArgumentReader origin=null
-            ARG order: CONSTRUCTOR_CALL 'public constructor <init> (read: kotlin.Function1<@[ParameterName(name = "transfer")] remex.server.adapter.ResourceArgumentReader, T of remex.server.composite.CompositeOrder>, comparator: java.util.Comparator<in T of remex.server.composite.CompositeOrder>) declared in remex.server.composite.CompositeOrder' type=remex.server.composite.CompositeOrder<test.Status> origin=null
+                        ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.adapter.LeafReader' type=kotlin.Int origin=null
+                          ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.CompositeServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
+            ARG order: CONSTRUCTOR_CALL 'public constructor <init> (read: kotlin.Function1<@[ParameterName(name = "transfer")] remex.adapter.LeafReader, T of remex.server.composite.CompositeOrder>, comparator: java.util.Comparator<in T of remex.server.composite.CompositeOrder>) declared in remex.server.composite.CompositeOrder' type=remex.server.composite.CompositeOrder<test.Status> origin=null
               TYPE_ARG (of class) T: test.Status
-              ARG read: FUN_EXPR type=kotlin.Function1<remex.server.adapter.ResourceArgumentReader, test.Status> origin=LAMBDA
+              ARG read: FUN_EXPR type=kotlin.Function1<remex.adapter.LeafReader, test.Status> origin=LAMBDA
                 FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Status
-                  VALUE_PARAMETER kind:Regular name:reader index:0 type:remex.server.adapter.ResourceArgumentReader
+                  VALUE_PARAMETER kind:Regular name:reader index:0 type:remex.adapter.LeafReader
                   BLOCK_BODY
-                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: remex.server.adapter.ResourceArgumentReader): test.Status declared in test.CompositeServerService.Companion.install'
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: remex.adapter.LeafReader): test.Status declared in test.CompositeServerService.Companion.register'
                       CALL 'public open fun unmap (transfer: kotlin.Int): test.Status declared in test.StatusMapper' type=test.Status origin=null
                         ARG <this>: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                        ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.server.adapter.ArgumentReader' type=kotlin.Int origin=null
-                          ARG <this>: GET_VAR 'reader: remex.server.adapter.ResourceArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.ResourceArgumentReader origin=null
+                        ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.adapter.LeafReader' type=kotlin.Int origin=null
+                          ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.CompositeServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
               ARG comparator: CALL 'public final fun naturalOrder <T> (): java.util.Comparator<T of kotlin.comparisons.naturalOrder> declared in kotlin.comparisons' type=java.util.Comparator<test.Status> origin=null
                 TYPE_ARG T: test.Status
-          CALL 'public abstract fun create (key: kotlin.Long, text: kotlin.Function1<@[ParameterName(name = "transfer")] remex.server.adapter.ResourceArgumentReader, kotlin.String>, order: remex.server.composite.CompositeOrder<*>?): kotlin.Unit declared in remex.server.composite.ServerCompositeRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-composites> (): remex.server.composite.ServerCompositeRegistrar declared in remex.server.service.ServerServiceRegistrars' type=remex.server.composite.ServerCompositeRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerServiceRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.install' type=remex.server.service.ServerServiceRegistrars<test.CompositeServerService> origin=null
-            ARG key: CONST Long type=kotlin.Long value=3856490244632556824
-            ARG text: FUN_EXPR type=kotlin.Function1<remex.server.adapter.ResourceArgumentReader, kotlin.String> origin=LAMBDA
+          CALL 'public abstract fun register (key: kotlin.Long, text: kotlin.Function1<@[ParameterName(name = "transfer")] remex.adapter.LeafReader, kotlin.String>, order: remex.server.composite.CompositeOrder<*>?): kotlin.Unit declared in remex.server.composite.ServerCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): remex.server.composite.ServerCompositeRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.composite.ServerCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CompositeServerService> origin=null
+            ARG key: CONST Long type=kotlin.Long value=2476424228903460289
+            ARG text: FUN_EXPR type=kotlin.Function1<remex.adapter.LeafReader, kotlin.String> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.String
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:remex.server.adapter.ResourceArgumentReader
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:remex.adapter.LeafReader
                 BLOCK_BODY
-                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: remex.server.adapter.ResourceArgumentReader): kotlin.String declared in test.CompositeServerService.Companion.install'
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: remex.adapter.LeafReader): kotlin.String declared in test.CompositeServerService.Companion.register'
                     CALL 'public open fun toString (): kotlin.String declared in test.Span' type=kotlin.String origin=null
                       ARG <this>: CALL 'public open fun unmap (transfer: test.SpanParts): test.Span declared in test.SpanMapper' type=test.Span origin=null
                         ARG <this>: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
-                        ARG transfer: CONSTRUCTOR_CALL 'public constructor <init> (start: kotlin.Long, end: kotlin.Long) declared in test.SpanParts' type=test.SpanParts origin=null
-                          ARG start: CALL 'public abstract fun readLong (): kotlin.Long declared in remex.server.adapter.ArgumentReader' type=kotlin.Long origin=null
-                            ARG <this>: GET_VAR 'reader: remex.server.adapter.ResourceArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.ResourceArgumentReader origin=null
-                          ARG end: CALL 'public abstract fun readLong (): kotlin.Long declared in remex.server.adapter.ArgumentReader' type=kotlin.Long origin=null
-                            ARG <this>: GET_VAR 'reader: remex.server.adapter.ResourceArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=remex.server.adapter.ResourceArgumentReader origin=null
+                        ARG transfer: CALL 'public final fun read (<this>: remex.adapter.LeafReader): test.SpanParts declared in test.SpanParts.Companion' type=test.SpanParts origin=null
+                          ARG <this>(index:0): GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.SpanParts, test.SpanParts.Reference>]' type=test.SpanParts.Companion
+                          ARG <this>(index:1): GET_VAR 'reader: remex.adapter.LeafReader declared in test.CompositeServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
             ARG order: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CompositeServerService> origin=null
+            ARG key: CONST Long type=kotlin.Long value=-4362915537810084592
+            ARG type: CLASS_REFERENCE 'CLASS CLASS name:SpanParts modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.SpanParts>
+            ARG name: CONST String type=kotlin.String value="SpanParts"
+            ARG fields: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
+              TYPE_ARG T: kotlin.Long
+              ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+                CONST Long type=kotlin.Long value=-6767717608970651810
+                CONST Long type=kotlin.Long value=6675584282368282627
+            ARG names: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
+              TYPE_ARG T: kotlin.String
+              ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+                CONST String type=kotlin.String value="start"
+                CONST String type=kotlin.String value="end"
     CONSTRUCTOR visibility:public returnType:test.CompositeServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -404,7 +425,7 @@ FILE fqName:test fileName:/compositeService.kt
         public open fun toString (): kotlin.String declared in kotlin.Any
   CLASS CLASS name:SpanParts modality:FINAL visibility:public superTypes:[kotlin.Any]
     annotations:
-      FunctionTransfer
+      Model
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SpanParts
     PROPERTY name:start visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:start type:kotlin.Long visibility:private [final]
@@ -428,36 +449,36 @@ FILE fqName:test fileName:/compositeService.kt
           RETURN type=kotlin.Nothing from='public final fun <get-end> (): kotlin.Long declared in test.SpanParts'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:kotlin.Long visibility:private [final]' type=kotlin.Long origin=null
               receiver: GET_VAR '<this>: test.SpanParts declared in test.SpanParts.<get-end>' type=test.SpanParts origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.SpanParts.Transfer>]
-      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SpanParts.Transfer
-      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:start type:remex.reference.LongReference visibility:private [final]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.SpanParts.Reference>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SpanParts.Reference
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Start visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:Start type:remex.reference.LongReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'start: remex.reference.LongReference declared in test.SpanParts.Transfer.<init>' type=remex.reference.LongReference origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-start> visibility:public modality:FINAL returnType:remex.reference.LongReference
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Transfer
-          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
+            GET_VAR 'start: remex.reference.LongReference declared in test.SpanParts.Reference.<init>' type=remex.reference.LongReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-Start> visibility:public modality:FINAL returnType:remex.reference.LongReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Reference
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Start visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-start> (): remex.reference.LongReference declared in test.SpanParts.Transfer'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:start type:remex.reference.LongReference visibility:private [final]' type=remex.reference.LongReference origin=null
-                receiver: GET_VAR '<this>: test.SpanParts.Transfer declared in test.SpanParts.Transfer.<get-start>' type=test.SpanParts.Transfer origin=null
-      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:end type:remex.reference.LongReference visibility:private [final]
+            RETURN type=kotlin.Nothing from='public final fun <get-Start> (): remex.reference.LongReference declared in test.SpanParts.Reference'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:Start type:remex.reference.LongReference visibility:private [final]' type=remex.reference.LongReference origin=null
+                receiver: GET_VAR '<this>: test.SpanParts.Reference declared in test.SpanParts.Reference.<get-Start>' type=test.SpanParts.Reference origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:End visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:End type:remex.reference.LongReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'end: remex.reference.LongReference declared in test.SpanParts.Transfer.<init>' type=remex.reference.LongReference origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-end> visibility:public modality:FINAL returnType:remex.reference.LongReference
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Transfer
-          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
+            GET_VAR 'end: remex.reference.LongReference declared in test.SpanParts.Reference.<init>' type=remex.reference.LongReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-End> visibility:public modality:FINAL returnType:remex.reference.LongReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Reference
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:End visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-end> (): remex.reference.LongReference declared in test.SpanParts.Transfer'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:remex.reference.LongReference visibility:private [final]' type=remex.reference.LongReference origin=null
-                receiver: GET_VAR '<this>: test.SpanParts.Transfer declared in test.SpanParts.Transfer.<get-end>' type=test.SpanParts.Transfer origin=null
-      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.SpanParts.Transfer [primary]
+            RETURN type=kotlin.Nothing from='public final fun <get-End> (): remex.reference.LongReference declared in test.SpanParts.Reference'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:End type:remex.reference.LongReference visibility:private [final]' type=remex.reference.LongReference origin=null
+                receiver: GET_VAR '<this>: test.SpanParts.Reference declared in test.SpanParts.Reference.<get-End>' type=test.SpanParts.Reference origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.SpanParts.Reference [primary]
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:0 type:remex.reference.LongReference
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:1 type:remex.reference.LongReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.SpanParts.Transfer>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.SpanParts.Reference>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -471,114 +492,210 @@ FILE fqName:test fileName:/compositeService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.SpanParts.Transfer
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Transfer
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.SpanParts.Reference>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Reference
+        annotations:
+          RemexGeneratedApi
         overridden:
-          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+          public abstract fun descriptor (): remex.adapter.TwinDescriptor<Self of remex.adapter.Twin> declared in remex.adapter.Twin
         BLOCK_BODY
-          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.SpanParts.Transfer.layout' type=remex.adapter.TwinScope origin=null
-            ARG name: CONST String type=kotlin.String value="SpanParts"
-          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.SpanParts.Transfer declared in test.SpanParts.Transfer'
-            CONSTRUCTOR_CALL 'public constructor <init> (start: remex.reference.LongReference, end: remex.reference.LongReference) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
-              ARG start: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.LongReference origin=null
-                TYPE_ARG T: remex.reference.LongReference
-                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.SpanParts.Transfer.layout' type=remex.adapter.TwinScope origin=null
-                ARG name: CONST String type=kotlin.String value="start"
-                ARG value: CALL 'public final fun <get-start> (): remex.reference.LongReference declared in test.SpanParts.Transfer' type=remex.reference.LongReference origin=null
-                  ARG <this>: GET_VAR '<this>: test.SpanParts.Transfer declared in test.SpanParts.Transfer.layout' type=test.SpanParts.Transfer origin=null
-              ARG end: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.LongReference origin=null
-                TYPE_ARG T: remex.reference.LongReference
-                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.SpanParts.Transfer.layout' type=remex.adapter.TwinScope origin=null
-                ARG name: CONST String type=kotlin.String value="end"
-                ARG value: CALL 'public final fun <get-end> (): remex.reference.LongReference declared in test.SpanParts.Transfer' type=remex.reference.LongReference origin=null
-                  ARG <this>: GET_VAR '<this>: test.SpanParts.Transfer declared in test.SpanParts.Transfer.layout' type=test.SpanParts.Transfer origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.SpanParts, test.SpanParts.Transfer>]
+          RETURN type=kotlin.Nothing from='public final fun descriptor (): remex.adapter.TwinDescriptor<test.SpanParts.Reference> declared in test.SpanParts.Reference'
+            GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.SpanParts, test.SpanParts.Reference>]' type=test.SpanParts.Companion
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.SpanParts, test.SpanParts.Reference>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SpanParts.Companion
       CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.SpanParts.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.SpanParts, test.SpanParts.Transfer>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.SpanParts, test.SpanParts.Reference>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:absentNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.SpanParts>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+        overridden:
+          public open fun absentNullable (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.TransferAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in remex.adapter.TransferAdapter
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:readNullable visibility:public modality:OPEN returnType:test.SpanParts? [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.SpanParts>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+        overridden:
+          public open fun readNullable (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter? declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in remex.adapter.TransferAdapter
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.SpanParts
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.SpanParts.Transfer
+          public open fun toString (): kotlin.String declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:writeNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.SpanParts>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER kind:Regular name:value index:2 type:test.SpanParts?
         overridden:
-          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.adapter.TransferAdapter): Model of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
-        BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.SpanParts.Transfer): test.SpanParts declared in test.SpanParts.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (start: kotlin.Long, end: kotlin.Long) declared in test.SpanParts' type=test.SpanParts origin=null
-              ARG start: CALL 'public abstract fun <get-longValue> (<this>: remex.reference.LongReference): kotlin.Long declared in remex.adapter.Converter' type=kotlin.Long origin=null
-                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.SpanParts.Companion.convert' type=remex.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-start> (): remex.reference.LongReference declared in test.SpanParts.Transfer' type=remex.reference.LongReference origin=null
-                  ARG <this>: GET_VAR 'export: test.SpanParts.Transfer declared in test.SpanParts.Companion.convert' type=test.SpanParts.Transfer origin=null
-              ARG end: CALL 'public abstract fun <get-longValue> (<this>: remex.reference.LongReference): kotlin.Long declared in remex.adapter.Converter' type=kotlin.Long origin=null
-                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.SpanParts.Companion.convert' type=remex.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-end> (): remex.reference.LongReference declared in test.SpanParts.Transfer' type=remex.reference.LongReference origin=null
-                  ARG <this>: GET_VAR 'export: test.SpanParts.Transfer declared in test.SpanParts.Companion.convert' type=test.SpanParts.Transfer origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.SpanParts.Transfer
+          public open fun writeNullable (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter?): kotlin.Unit declared in remex.adapter.ModelAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:absent visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.SpanParts>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
         overridden:
-          public abstract fun create (<this>: remex.adapter.Importer<Model of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+          public abstract fun absent (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.SpanParts>): test.SpanParts.Transfer declared in test.SpanParts.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (start: remex.reference.LongReference, end: remex.reference.LongReference) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
-              ARG start: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.Long>): remex.reference.LongReference declared in remex.adapter.Importer' type=remex.reference.LongReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.SpanParts> declared in test.SpanParts.Companion.create' type=remex.adapter.Importer<test.SpanParts> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final start: kotlin.Long declared in test.SpanParts' field=null getter='public final fun <get-start> (): kotlin.Long declared in test.SpanParts' setter=null type=kotlin.reflect.KProperty1<test.SpanParts, kotlin.Long> origin=null
-              ARG end: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.Long>): remex.reference.LongReference declared in remex.adapter.Importer' type=remex.reference.LongReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.SpanParts> declared in test.SpanParts.Companion.create' type=remex.adapter.Importer<test.SpanParts> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final end: kotlin.Long declared in test.SpanParts' field=null getter='public final fun <get-end> (): kotlin.Long declared in test.SpanParts' setter=null type=kotlin.reflect.KProperty1<test.SpanParts, kotlin.Long> origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:kotlin.BooleanArray [val]
+              CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.SpanParts.Companion.absent' type=remex.adapter.Leaves origin=null
+                ARG model: CLASS_REFERENCE 'CLASS CLASS name:SpanParts modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.SpanParts>
+                ARG fields: CONST Int type=kotlin.Int value=2
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_3: kotlin.BooleanArray declared in test.SpanParts.Companion.absent' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=0
+                then: CALL 'public abstract fun absent (leaves: kotlin.Int): kotlin.Unit declared in remex.adapter.Leaves' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.SpanParts.Companion.absent' type=remex.adapter.Leaves origin=null
+                  ARG leaves: CONST Int type=kotlin.Int value=1
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_3: kotlin.BooleanArray declared in test.SpanParts.Companion.absent' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=1
+                then: CALL 'public abstract fun absent (leaves: kotlin.Int): kotlin.Unit declared in remex.adapter.Leaves' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.SpanParts.Companion.absent' type=remex.adapter.Leaves origin=null
+                  ARG leaves: CONST Int type=kotlin.Int value=1
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:fields visibility:public modality:FINAL returnType:test.SpanParts.Reference
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.SpanParts.Transfer>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.FieldScope
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:twin index:2 type:test.SpanParts.Reference?
         overridden:
-          public abstract fun describe (<this>: remex.adapter.DescriptorScope<Transfer of remex.adapter.TransferAdapter>): kotlin.Unit declared in remex.adapter.TransferAdapter
+          public abstract fun fields (scope: remex.adapter.FieldScope, twin: Reference of remex.adapter.ModelAdapter?): Reference of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.SpanParts.Transfer> declared in test.SpanParts.Companion.describe' type=remex.adapter.DescriptorScope<test.SpanParts.Transfer> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final start: remex.reference.LongReference declared in test.SpanParts.Transfer' field=null getter='public final fun <get-start> (): remex.reference.LongReference declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, remex.reference.LongReference> origin=null
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.SpanParts.Transfer> declared in test.SpanParts.Companion.describe' type=remex.adapter.DescriptorScope<test.SpanParts.Transfer> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final end: remex.reference.LongReference declared in test.SpanParts.Transfer' field=null getter='public final fun <get-end> (): remex.reference.LongReference declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, remex.reference.LongReference> origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.SpanParts.Transfer
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.SpanParts.Transfer>
-        overridden:
-          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
-        BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.SpanParts.Transfer>): test.SpanParts.Transfer declared in test.SpanParts.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (start: remex.reference.LongReference, end: remex.reference.LongReference) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
-              ARG start: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.LongReference>): remex.reference.LongReference declared in remex.adapter.Exporter' type=remex.reference.LongReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.SpanParts.Transfer> declared in test.SpanParts.Companion.describe' type=remex.adapter.Exporter<test.SpanParts.Transfer> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final start: remex.reference.LongReference declared in test.SpanParts.Transfer' field=null getter='public final fun <get-start> (): remex.reference.LongReference declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, remex.reference.LongReference> origin=null
-              ARG end: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.LongReference>): remex.reference.LongReference declared in remex.adapter.Exporter' type=remex.reference.LongReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.SpanParts.Transfer> declared in test.SpanParts.Companion.describe' type=remex.adapter.Exporter<test.SpanParts.Transfer> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final end: remex.reference.LongReference declared in test.SpanParts.Transfer' field=null getter='public final fun <get-end> (): remex.reference.LongReference declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, remex.reference.LongReference> origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.SpanParts.Transfer [operator]
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.FieldScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.SpanParts.Companion.fields' type=remex.adapter.FieldScope origin=null
+            ARG name: CONST String type=kotlin.String value="SpanParts"
+          RETURN type=kotlin.Nothing from='public final fun fields (scope: remex.adapter.FieldScope, twin: test.SpanParts.Reference?): test.SpanParts.Reference declared in test.SpanParts.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (start: remex.reference.LongReference, end: remex.reference.LongReference) declared in test.SpanParts.Reference' type=test.SpanParts.Reference origin=null
+              ARG start: CALL 'public abstract fun field <R> (name: kotlin.String, value: R of remex.adapter.FieldScope.field?, adapter: remex.adapter.Adapter<*, R of remex.adapter.FieldScope.field>): R of remex.adapter.FieldScope.field declared in remex.adapter.FieldScope' type=remex.reference.LongReference origin=null
+                TYPE_ARG R: remex.reference.LongReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.SpanParts.Companion.fields' type=remex.adapter.FieldScope origin=null
+                ARG name: CONST String type=kotlin.String value="start"
+                ARG value: WHEN type=remex.reference.LongReference? origin=null
+                  BRANCH
+                    if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                      ARG arg0: GET_VAR 'twin: test.SpanParts.Reference? declared in test.SpanParts.Companion.fields' type=test.SpanParts.Reference? origin=null
+                      ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                    then: CONST Null type=kotlin.Nothing? value=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public final fun <get-Start> (): remex.reference.LongReference declared in test.SpanParts.Reference' type=remex.reference.LongReference origin=null
+                      ARG <this>: TYPE_OP type=test.SpanParts.Reference origin=IMPLICIT_CAST typeOperand=test.SpanParts.Reference
+                        GET_VAR 'twin: test.SpanParts.Reference? declared in test.SpanParts.Companion.fields' type=test.SpanParts.Reference? origin=null
+                ARG adapter: CALL 'public final fun <get-Long> (): remex.adapter.BuiltinAdapter<kotlin.Long, remex.reference.LongReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Long, remex.reference.LongReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+              ARG end: CALL 'public abstract fun field <R> (name: kotlin.String, value: R of remex.adapter.FieldScope.field?, adapter: remex.adapter.Adapter<*, R of remex.adapter.FieldScope.field>): R of remex.adapter.FieldScope.field declared in remex.adapter.FieldScope' type=remex.reference.LongReference origin=null
+                TYPE_ARG R: remex.reference.LongReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.SpanParts.Companion.fields' type=remex.adapter.FieldScope origin=null
+                ARG name: CONST String type=kotlin.String value="end"
+                ARG value: WHEN type=remex.reference.LongReference? origin=null
+                  BRANCH
+                    if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                      ARG arg0: GET_VAR 'twin: test.SpanParts.Reference? declared in test.SpanParts.Companion.fields' type=test.SpanParts.Reference? origin=null
+                      ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                    then: CONST Null type=kotlin.Nothing? value=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public final fun <get-End> (): remex.reference.LongReference declared in test.SpanParts.Reference' type=remex.reference.LongReference origin=null
+                      ARG <this>: TYPE_OP type=test.SpanParts.Reference origin=IMPLICIT_CAST typeOperand=test.SpanParts.Reference
+                        GET_VAR 'twin: test.SpanParts.Reference? declared in test.SpanParts.Companion.fields' type=test.SpanParts.Reference? origin=null
+                ARG adapter: CALL 'public final fun <get-Long> (): remex.adapter.BuiltinAdapter<kotlin.Long, remex.reference.LongReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Long, remex.reference.LongReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.SpanParts.Reference [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:1 type:remex.reference.LongReference
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:2 type:remex.reference.LongReference
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun invoke (start: remex.reference.LongReference, end: remex.reference.LongReference): test.SpanParts.Transfer declared in test.SpanParts.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (start: remex.reference.LongReference, end: remex.reference.LongReference) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
+          RETURN type=kotlin.Nothing from='public final fun invoke (start: remex.reference.LongReference, end: remex.reference.LongReference): test.SpanParts.Reference declared in test.SpanParts.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (start: remex.reference.LongReference, end: remex.reference.LongReference) declared in test.SpanParts.Reference' type=test.SpanParts.Reference origin=null
               ARG start: GET_VAR 'start: remex.reference.LongReference declared in test.SpanParts.Companion.invoke' type=remex.reference.LongReference origin=null
               ARG end: GET_VAR 'end: remex.reference.LongReference declared in test.SpanParts.Companion.invoke' type=remex.reference.LongReference origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:read visibility:public modality:FINAL returnType:test.SpanParts
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+        overridden:
+          public abstract fun read (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun read (<this>: remex.adapter.LeafReader): test.SpanParts declared in test.SpanParts.Companion'
+            BLOCK type=test.SpanParts origin=null
+              VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.BooleanArray [val]
+                CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.SpanParts.Companion.read' type=remex.adapter.LeafReader origin=null
+                  ARG model: CLASS_REFERENCE 'CLASS CLASS name:SpanParts modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.SpanParts>
+                  ARG fields: CONST Int type=kotlin.Int value=2
+              VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlin.Long [val]
+                WHEN type=kotlin.Long origin=null
+                  BRANCH
+                    if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                      ARG <this>: GET_VAR 'val tmp_4: kotlin.BooleanArray declared in test.SpanParts.Companion.read' type=kotlin.BooleanArray origin=null
+                      ARG index: CONST Int type=kotlin.Int value=0
+                    then: CALL 'public abstract fun readLong (): kotlin.Long declared in remex.adapter.LeafReader' type=kotlin.Long origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.SpanParts.Companion.read' type=remex.adapter.LeafReader origin=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public abstract fun missingField (model: kotlin.reflect.KClass<*>, position: kotlin.Int): kotlin.Nothing declared in remex.adapter.LeafReader' type=kotlin.Nothing origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.SpanParts.Companion.read' type=remex.adapter.LeafReader origin=null
+                      ARG model: CLASS_REFERENCE 'CLASS CLASS name:SpanParts modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.SpanParts>
+                      ARG position: CONST Int type=kotlin.Int value=0
+              VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.Long [val]
+                WHEN type=kotlin.Long origin=null
+                  BRANCH
+                    if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                      ARG <this>: GET_VAR 'val tmp_4: kotlin.BooleanArray declared in test.SpanParts.Companion.read' type=kotlin.BooleanArray origin=null
+                      ARG index: CONST Int type=kotlin.Int value=1
+                    then: CALL 'public abstract fun readLong (): kotlin.Long declared in remex.adapter.LeafReader' type=kotlin.Long origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.SpanParts.Companion.read' type=remex.adapter.LeafReader origin=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public abstract fun missingField (model: kotlin.reflect.KClass<*>, position: kotlin.Int): kotlin.Nothing declared in remex.adapter.LeafReader' type=kotlin.Nothing origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.SpanParts.Companion.read' type=remex.adapter.LeafReader origin=null
+                      ARG model: CLASS_REFERENCE 'CLASS CLASS name:SpanParts modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.SpanParts>
+                      ARG position: CONST Int type=kotlin.Int value=1
+              CONSTRUCTOR_CALL 'public constructor <init> (start: kotlin.Long, end: kotlin.Long) declared in test.SpanParts' type=test.SpanParts origin=null
+                ARG start: GET_VAR 'val tmp_5: kotlin.Long declared in test.SpanParts.Companion.read' type=kotlin.Long origin=null
+                ARG end: GET_VAR 'val tmp_6: kotlin.Long declared in test.SpanParts.Companion.read' type=kotlin.Long origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:write visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:2 type:test.SpanParts
+        overridden:
+          public abstract fun write (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter): kotlin.Unit declared in remex.adapter.ModelAdapter
+        BLOCK_BODY
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:test.SpanParts [val]
+              GET_VAR 'value: test.SpanParts declared in test.SpanParts.Companion.write' type=test.SpanParts origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.BooleanArray [val]
+              CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.SpanParts.Companion.write' type=remex.adapter.LeafWriter origin=null
+                ARG model: CLASS_REFERENCE 'CLASS CLASS name:SpanParts modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.reflect.KClass<test.SpanParts>
+                ARG fields: CONST Int type=kotlin.Int value=2
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_8: kotlin.BooleanArray declared in test.SpanParts.Companion.write' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=0
+                then: CALL 'public abstract fun writeLong (value: kotlin.Long): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.SpanParts.Companion.write' type=remex.adapter.LeafWriter origin=null
+                  ARG value: CALL 'public final fun <get-start> (): kotlin.Long declared in test.SpanParts' type=kotlin.Long origin=null
+                    ARG <this>: GET_VAR 'val tmp_7: test.SpanParts declared in test.SpanParts.Companion.write' type=test.SpanParts origin=null
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_8: kotlin.BooleanArray declared in test.SpanParts.Companion.write' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=1
+                then: CALL 'public abstract fun writeLong (value: kotlin.Long): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.SpanParts.Companion.write' type=remex.adapter.LeafWriter origin=null
+                  ARG value: CALL 'public final fun <get-end> (): kotlin.Long declared in test.SpanParts' type=kotlin.Long origin=null
+                    ARG <this>: GET_VAR 'val tmp_7: test.SpanParts declared in test.SpanParts.Companion.write' type=test.SpanParts origin=null
     CONSTRUCTOR visibility:public returnType:test.SpanParts [primary]
       VALUE_PARAMETER kind:Regular name:start index:0 type:kotlin.Long
       VALUE_PARAMETER kind:Regular name:end index:1 type:kotlin.Long
@@ -708,6 +825,25 @@ FILE fqName:test fileName:/compositeService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeService.Defaults
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] visibility:private returnType:test.CompositeService.Defaults [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -729,197 +865,36 @@ FILE fqName:test fileName:/compositeService.kt
       VALUE_PARAMETER kind:Regular name:span index:1 type:test.Span
       VALUE_PARAMETER kind:Regular name:status index:2 type:test.Status
   CLASS OBJECT name:CompositeClientServiceSignatures modality:FINAL visibility:internal superTypes:[kotlin.Any]
+    annotations:
+      OptIn(markerClass = [RemexGeneratedApi::class] type=kotlin.Array<out kotlin.reflect.KClass<out kotlin.Annotation>> varargElementType=kotlin.reflect.KClass<out kotlin.Annotation>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeClientServiceSignatures
-    CLASS CLASS name:WaitFord9844d34Input modality:FINAL visibility:public superTypes:[kotlin.Any]
-      annotations:
-        FunctionInput
-      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeClientServiceSignatures.WaitFord9844d34Input
-      PROPERTY name:span visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:span type:test.Span visibility:private [final]
-          EXPRESSION_BODY
-            GET_VAR 'span: test.Span declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.<init>' type=test.Span origin=INITIALIZE_PROPERTY_FROM_PARAMETER
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-span> visibility:public modality:FINAL returnType:test.Span
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientServiceSignatures.WaitFord9844d34Input
-          correspondingProperty: PROPERTY name:span visibility:public modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-span> (): test.Span declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:span type:test.Span visibility:private [final]' type=test.Span origin=null
-                receiver: GET_VAR '<this>: test.CompositeClientServiceSignatures.WaitFord9844d34Input declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.<get-span>' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input origin=null
-      PROPERTY name:status visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:status type:test.Status visibility:private [final]
-          EXPRESSION_BODY
-            GET_VAR 'status: test.Status declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.<init>' type=test.Status origin=INITIALIZE_PROPERTY_FROM_PARAMETER
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-status> visibility:public modality:FINAL returnType:test.Status
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientServiceSignatures.WaitFord9844d34Input
-          correspondingProperty: PROPERTY name:status visibility:public modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-status> (): test.Status declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:status type:test.Status visibility:private [final]' type=test.Status origin=null
-                receiver: GET_VAR '<this>: test.CompositeClientServiceSignatures.WaitFord9844d34Input declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.<get-status>' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input origin=null
-      CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>]
-        thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import
-        PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:span visibility:public modality:FINAL [val]
-          FIELD PROPERTY_BACKING_FIELD name:span type:remex.reference.CompositeReference<test.Span, test.SpanMapper> visibility:private [final]
-            EXPRESSION_BODY
-              GET_VAR 'span: remex.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import.<init>' type=remex.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
-          FUN DEFAULT_PROPERTY_ACCESSOR name:<get-span> visibility:public modality:FINAL returnType:remex.reference.CompositeReference<test.Span, test.SpanMapper>
-            VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import
-            correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:span visibility:public modality:FINAL [val]
-            BLOCK_BODY
-              RETURN type=kotlin.Nothing from='public final fun <get-span> (): remex.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import'
-                GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:span type:remex.reference.CompositeReference<test.Span, test.SpanMapper> visibility:private [final]' type=remex.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
-                  receiver: GET_VAR '<this>: test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import.<get-span>' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import origin=null
-        PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:status visibility:public modality:FINAL [val]
-          FIELD PROPERTY_BACKING_FIELD name:status type:remex.reference.CompositeReference<test.Status, test.StatusMapper> visibility:private [final]
-            EXPRESSION_BODY
-              GET_VAR 'status: remex.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import.<init>' type=remex.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
-          FUN DEFAULT_PROPERTY_ACCESSOR name:<get-status> visibility:public modality:FINAL returnType:remex.reference.CompositeReference<test.Status, test.StatusMapper>
-            VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import
-            correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:status visibility:public modality:FINAL [val]
-            BLOCK_BODY
-              RETURN type=kotlin.Nothing from='public final fun <get-status> (): remex.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import'
-                GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:status type:remex.reference.CompositeReference<test.Status, test.StatusMapper> visibility:private [final]' type=remex.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
-                  receiver: GET_VAR '<this>: test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import.<get-status>' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import origin=null
-        CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import [primary]
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:span index:0 type:remex.reference.CompositeReference<test.Span, test.SpanMapper>
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:status index:1 type:remex.reference.CompositeReference<test.Status, test.StatusMapper>
-          BLOCK_BODY
-            DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-            INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>]' type=kotlin.Unit
-        FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
-          overridden:
-            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
-        FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          overridden:
-            public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
-        FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          overridden:
-            public open fun toString (): kotlin.String declared in remex.adapter.Twin
-        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
-          overridden:
-            public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
-          BLOCK_BODY
-            CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
-              ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import.layout' type=remex.adapter.TwinScope origin=null
-              ARG name: CONST String type=kotlin.String value="WaitFord9844d34Input"
-            RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import'
-              CONSTRUCTOR_CALL 'public constructor <init> (span: remex.reference.CompositeReference<test.Span, test.SpanMapper>, status: remex.reference.CompositeReference<test.Status, test.StatusMapper>) declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import origin=null
-                ARG span: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
-                  TYPE_ARG T: remex.reference.CompositeReference<test.Span, test.SpanMapper>
-                  ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import.layout' type=remex.adapter.TwinScope origin=null
-                  ARG name: CONST String type=kotlin.String value="span"
-                  ARG value: CALL 'public final fun <get-span> (): remex.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import' type=remex.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
-                    ARG <this>: GET_VAR '<this>: test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import.layout' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import origin=null
-                ARG status: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
-                  TYPE_ARG T: remex.reference.CompositeReference<test.Status, test.StatusMapper>
-                  ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import.layout' type=remex.adapter.TwinScope origin=null
-                  ARG name: CONST String type=kotlin.String value="status"
-                  ARG value: CALL 'public final fun <get-status> (): remex.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import' type=remex.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
-                    ARG <this>: GET_VAR '<this>: test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import.layout' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import origin=null
-      CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>; remex.adapter.Descriptor<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>]
-        thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion
-        CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion [primary]
-          BLOCK_BODY
-            DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-            INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>; remex.adapter.Descriptor<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>]' type=kotlin.Unit
-        FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
-          overridden:
-            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ImportAdapter
-            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Descriptor
-        FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          overridden:
-            public open fun hashCode (): kotlin.Int declared in remex.adapter.ImportAdapter
-            public open fun hashCode (): kotlin.Int declared in remex.adapter.Descriptor
-        FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          overridden:
-            public open fun toString (): kotlin.String declared in remex.adapter.ImportAdapter
-            public open fun toString (): kotlin.String declared in remex.adapter.Descriptor
-        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion
-          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.CompositeClientServiceSignatures.WaitFord9844d34Input>
-          overridden:
-            public abstract fun create (<this>: remex.adapter.Importer<Input of remex.adapter.ImportAdapter>): Import of remex.adapter.ImportAdapter declared in remex.adapter.ImportAdapter
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.CompositeClientServiceSignatures.WaitFord9844d34Input>): test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion'
-              CONSTRUCTOR_CALL 'public constructor <init> (span: remex.reference.CompositeReference<test.Span, test.SpanMapper>, status: remex.reference.CompositeReference<test.Status, test.StatusMapper>) declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import origin=null
-                ARG span: CALL 'public abstract fun importComposite <T, M, X, P> (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, T of remex.adapter.Importer.importComposite>, mapper: remex.adapter.Mapper<T of remex.adapter.Importer.importComposite, X of remex.adapter.Importer.importComposite>, transfer: remex.adapter.TransferAdapter<X of remex.adapter.Importer.importComposite, P of remex.adapter.Importer.importComposite>): remex.reference.CompositeReference<T of remex.adapter.Importer.importComposite, M of remex.adapter.Importer.importComposite> declared in remex.adapter.Importer' type=remex.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
-                  TYPE_ARG T: test.Span
-                  TYPE_ARG M: test.SpanMapper
-                  TYPE_ARG X: test.SpanParts
-                  TYPE_ARG P: test.SpanParts.Transfer
-                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.CompositeClientServiceSignatures.WaitFord9844d34Input> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion.create' type=remex.adapter.Importer<test.CompositeClientServiceSignatures.WaitFord9844d34Input> origin=null
-                  ARG property: PROPERTY_REFERENCE 'public final span: test.Span declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input' field=null getter='public final fun <get-span> (): test.Span declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input' setter=null type=kotlin.reflect.KProperty1<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.Span> origin=null
-                  ARG mapper: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
-                  ARG transfer: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.SpanParts, test.SpanParts.Transfer>]' type=test.SpanParts.Companion
-                ARG status: CALL 'public abstract fun importComposite <T, M, X, P> (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, T of remex.adapter.Importer.importComposite>, mapper: remex.adapter.Mapper<T of remex.adapter.Importer.importComposite, X of remex.adapter.Importer.importComposite>, transfer: remex.adapter.TransferAdapter<X of remex.adapter.Importer.importComposite, P of remex.adapter.Importer.importComposite>): remex.reference.CompositeReference<T of remex.adapter.Importer.importComposite, M of remex.adapter.Importer.importComposite> declared in remex.adapter.Importer' type=remex.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
-                  TYPE_ARG T: test.Status
-                  TYPE_ARG M: test.StatusMapper
-                  TYPE_ARG X: kotlin.Int
-                  TYPE_ARG P: remex.reference.IntReference
-                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.CompositeClientServiceSignatures.WaitFord9844d34Input> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion.create' type=remex.adapter.Importer<test.CompositeClientServiceSignatures.WaitFord9844d34Input> origin=null
-                  ARG property: PROPERTY_REFERENCE 'public final status: test.Status declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input' field=null getter='public final fun <get-status> (): test.Status declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input' setter=null type=kotlin.reflect.KProperty1<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.Status> origin=null
-                  ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                  ARG transfer: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
-                    ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion
-          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>
-          overridden:
-            public abstract fun describe (<this>: remex.adapter.DescriptorScope<Model of remex.adapter.Descriptor>): kotlin.Unit declared in remex.adapter.Descriptor
-          BLOCK_BODY
-            CALL 'public abstract fun composite <T, M, P> (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.CompositeReference<T of remex.adapter.DescriptorScope.composite, M of remex.adapter.DescriptorScope.composite>>, transfer: remex.adapter.TransferAdapter<*, P of remex.adapter.DescriptorScope.composite>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-              TYPE_ARG T: test.Span
-              TYPE_ARG M: test.SpanMapper
-              TYPE_ARG P: test.SpanParts.Transfer
-              ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion.describe' type=remex.adapter.DescriptorScope<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import> origin=null
-              ARG property: PROPERTY_REFERENCE 'public final span: remex.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import' field=null getter='public final fun <get-span> (): remex.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import' setter=null type=kotlin.reflect.KProperty1<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, remex.reference.CompositeReference<test.Span, test.SpanMapper>> origin=null
-              ARG transfer: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.SpanParts, test.SpanParts.Transfer>]' type=test.SpanParts.Companion
-            CALL 'public abstract fun composite <T, M, P> (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.CompositeReference<T of remex.adapter.DescriptorScope.composite, M of remex.adapter.DescriptorScope.composite>>, transfer: remex.adapter.TransferAdapter<*, P of remex.adapter.DescriptorScope.composite>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-              TYPE_ARG T: test.Status
-              TYPE_ARG M: test.StatusMapper
-              TYPE_ARG P: remex.reference.IntReference
-              ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion.describe' type=remex.adapter.DescriptorScope<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import> origin=null
-              ARG property: PROPERTY_REFERENCE 'public final status: remex.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import' field=null getter='public final fun <get-status> (): remex.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import' setter=null type=kotlin.reflect.KProperty1<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, remex.reference.CompositeReference<test.Status, test.StatusMapper>> origin=null
-              ARG transfer: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import [operator]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:span index:1 type:remex.reference.CompositeReference<test.Span, test.SpanMapper>
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:status index:2 type:remex.reference.CompositeReference<test.Status, test.StatusMapper>
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun invoke (span: remex.reference.CompositeReference<test.Span, test.SpanMapper>, status: remex.reference.CompositeReference<test.Status, test.StatusMapper>): test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion'
-              CONSTRUCTOR_CALL 'public constructor <init> (span: remex.reference.CompositeReference<test.Span, test.SpanMapper>, status: remex.reference.CompositeReference<test.Status, test.StatusMapper>) declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import origin=null
-                ARG span: GET_VAR 'span: remex.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion.invoke' type=remex.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
-                ARG status: GET_VAR 'status: remex.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion.invoke' type=remex.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
-      CONSTRUCTOR visibility:public returnType:test.CompositeClientServiceSignatures.WaitFord9844d34Input [primary]
-        VALUE_PARAMETER kind:Regular name:span index:0 type:test.Span
-        VALUE_PARAMETER kind:Regular name:status index:1 type:test.Status
+    PROPERTY name:waitFord9844d34Input visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:waitFord9844d34Input type:remex.adapter.ArgumentsAdapter visibility:private [final]
+        EXPRESSION_BODY
+          CONSTRUCTOR_CALL 'public constructor <init> (vararg parameters: remex.adapter.Adapter<*, *>) declared in remex.adapter.ArgumentsAdapter' type=remex.adapter.ArgumentsAdapter origin=null
+            ARG parameters: VARARG type=kotlin.Array<out remex.adapter.Adapter<*, *>> varargElementType=remex.adapter.Adapter<*, *>
+              CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.adapter.CompositeAdapter, X of remex.adapter.CompositeAdapter>, transfer: remex.adapter.Adapter<X of remex.adapter.CompositeAdapter, P of remex.adapter.CompositeAdapter>) declared in remex.adapter.CompositeAdapter' type=remex.adapter.CompositeAdapter<test.Span, test.SpanMapper, test.SpanParts, test.SpanParts.Reference> origin=null
+                TYPE_ARG (of class) T: test.Span
+                TYPE_ARG (of class) M: test.SpanMapper
+                TYPE_ARG (of class) X: test.SpanParts
+                TYPE_ARG (of class) P: test.SpanParts.Reference
+                ARG mapper: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
+                ARG transfer: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.SpanParts, test.SpanParts.Reference>]' type=test.SpanParts.Companion
+              CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.adapter.CompositeAdapter, X of remex.adapter.CompositeAdapter>, transfer: remex.adapter.Adapter<X of remex.adapter.CompositeAdapter, P of remex.adapter.CompositeAdapter>) declared in remex.adapter.CompositeAdapter' type=remex.adapter.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, remex.reference.IntReference> origin=null
+                TYPE_ARG (of class) T: test.Status
+                TYPE_ARG (of class) M: test.StatusMapper
+                TYPE_ARG (of class) X: kotlin.Int
+                TYPE_ARG (of class) P: remex.reference.IntReference
+                ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
+                ARG transfer: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=GET_PROPERTY
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-waitFord9844d34Input> visibility:public modality:FINAL returnType:remex.adapter.ArgumentsAdapter
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientServiceSignatures
+        correspondingProperty: PROPERTY name:waitFord9844d34Input visibility:public modality:FINAL [val]
         BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:WaitFord9844d34Input modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
-      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
-        overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
-      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
-      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          RETURN type=kotlin.Nothing from='public final fun <get-waitFord9844d34Input> (): remex.adapter.ArgumentsAdapter declared in test.CompositeClientServiceSignatures'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:waitFord9844d34Input type:remex.adapter.ArgumentsAdapter visibility:private [final]' type=remex.adapter.ArgumentsAdapter origin=null
+              receiver: GET_VAR '<this>: test.CompositeClientServiceSignatures declared in test.CompositeClientServiceSignatures.<get-waitFord9844d34Input>' type=test.CompositeClientServiceSignatures origin=null
     CONSTRUCTOR visibility:private returnType:test.CompositeClientServiceSignatures [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'

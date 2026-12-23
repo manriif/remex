@@ -1,19 +1,18 @@
 package test
 
-import remex.annotation.FunctionOutput
-import remex.annotation.FunctionTransfer
+import remex.annotation.Model
 
 // A generic model has a generic twin, and an adapter class built from the adapters of its type
 // arguments.
-@FunctionOutput
+@Model
 class Page<T>(val items: List<T>, val next: String?)
 
-@FunctionOutput
+@Model
 class User(val name: String)
 
 // A use composes the adapters: Page.Adapter(User).
-@FunctionOutput
+@Model
 class Users(val page: Page<User>)
 
-@FunctionTransfer
+@Model
 class Box<T>(val value: T)

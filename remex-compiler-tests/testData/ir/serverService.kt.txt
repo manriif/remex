@@ -2,7 +2,7 @@
 @file:OptIn(markerClass = [RemexGeneratedApi::class])
 package test
 
-@FunctionInput
+@Model
 class Batch {
   val ranges: List<Range>
     field = ranges
@@ -16,51 +16,148 @@ class Batch {
     field = codes
     get
 
-  class Import : Twin<Import> {
-    val ranges: ListReference<Import>
+  class Reference : Twin<Reference> {
+    val Ranges: ListReference<Reference>
       field = ranges
       get
 
-    val tags: SetReference<StringReference>
+    val Tags: SetReference<StringReference>
       field = tags
       get
 
-    val codes: ArrayReference<IntReference>
+    val Codes: ArrayReference<IntReference>
       field = codes
       get
 
-    constructor(ranges: ListReference<Import>, tags: SetReference<StringReference>, codes: ArrayReference<IntReference>) /* primary */ {
+    constructor(ranges: ListReference<Reference>, tags: SetReference<StringReference>, codes: ArrayReference<IntReference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "Batch")
-      return Import(ranges = scope.field<ListReference<Import>>(name = "ranges", value = <this>.<get-ranges>()), tags = scope.field<SetReference<StringReference>>(name = "tags", value = <this>.<get-tags>()), codes = scope.field<ArrayReference<IntReference>>(name = "codes", value = <this>.<get-codes>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : Descriptor<Import>, ImportAdapter<Batch, Import> {
+  companion object Companion : ModelAdapter<Batch, Reference> {
+    private var adapterCache0: ListAdapter<Range, Reference>?
+    private var adapterCache1: SetAdapter<String, StringReference>?
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Importer<Batch>.create(): Import {
-      return Import(ranges = <this>.importList<Range, Import>(property = Batch::ranges, adapter = Companion), tags = <this>.importSet<String, StringReference>(property = Batch::tags, adapter = BuiltinAdapters.<get-String>()), codes = <this>.importArray<Int, IntReference>(property = Batch::codes, adapter = BuiltinAdapters.<get-Int>()))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Batch::class, fields = 3)
+        when {
+          tmp_0.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 2) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::ranges)
-      <this>.property(property = Import::tags)
-      <this>.property(property = Import::codes)
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Batch")
+      return Reference(ranges = scope.field<ListReference<Reference>>(name = "ranges", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Ranges>()
+      }, adapter = { // BLOCK
+        val tmp_1: ListAdapter<Range, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_1, arg1 = null) -> { // BLOCK
+            val tmp_2: ListAdapter<Range, Reference> = ListAdapter<Range, Reference>(element = Companion)
+            Companion.#adapterCache0 = tmp_2
+            tmp_2
+          }
+          else -> tmp_1 /*as ListAdapter<Range, Reference> */
+        }
+      }), tags = scope.field<SetReference<StringReference>>(name = "tags", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Tags>()
+      }, adapter = { // BLOCK
+        val tmp_3: SetAdapter<String, StringReference>? = Companion.#adapterCache1
+        when {
+          EQEQ(arg0 = tmp_3, arg1 = null) -> { // BLOCK
+            val tmp_4: SetAdapter<String, StringReference> = SetAdapter<String, StringReference>(element = BuiltinAdapters.<get-String>())
+            Companion.#adapterCache1 = tmp_4
+            tmp_4
+          }
+          else -> tmp_3 /*as SetAdapter<String, StringReference> */
+        }
+      }), codes = scope.field<ArrayReference<IntReference>>(name = "codes", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Codes>()
+      }, adapter = Companion.of<Int, IntReference>(element = BuiltinAdapters.<get-Int>(), toArray = local fun <anonymous>(list: List<Int>): Array<Int> {
+        return toTypedArray<Int>(/* <this> = list */)
+      }
+)))
     }
 
-    operator fun invoke(ranges: ListReference<Import>, tags: SetReference<StringReference>, codes: ArrayReference<IntReference>): Import {
-      return Import(ranges = ranges, tags = tags, codes = codes)
+    operator fun invoke(ranges: ListReference<Reference>, tags: SetReference<StringReference>, codes: ArrayReference<IntReference>): Reference {
+      return Reference(ranges = ranges, tags = tags, codes = codes)
+    }
+
+    override fun LeafReader.read(): Batch {
+      return { // BLOCK
+        val tmp_5: BooleanArray = <this>.knownFields(model = Batch::class, fields = 3)
+        val tmp_6: List<Range> = when {
+          tmp_5.get(index = 0) -> <this>.readList<Range>(element = local fun <anonymous>(elements: LeafReader): Range {
+            return Companion.read(/* <this> = elements */)
+          }
+)
+          else -> <this>.missingField(model = Batch::class, position = 0)
+        }
+        val tmp_7: Set<String> = when {
+          tmp_5.get(index = 1) -> <this>.readSet<String>(element = local fun <anonymous>(elements: LeafReader): String {
+            return elements.readString()
+          }
+)
+          else -> <this>.missingField(model = Batch::class, position = 1)
+        }
+        val tmp_8: Array<Int> = when {
+          tmp_5.get(index = 2) -> toTypedArray<Int>(/* <this> = <this>.readList<Int>(element = local fun <anonymous>(elements: LeafReader): Int {
+            return elements.readInt()
+          }
+) */)
+          else -> <this>.missingField(model = Batch::class, position = 2)
+        }
+        Batch(ranges = tmp_6, tags = tmp_7, codes = tmp_8)
+      }
+    }
+
+    override fun LeafWriter.write(value: Batch) {
+      { // BLOCK
+        val tmp_9: Batch = value
+        val tmp_10: BooleanArray = <this>.knownFields(model = Batch::class, fields = 3)
+        when {
+          tmp_10.get(index = 0) -> <this>.writeList<Range>(value = tmp_9.<get-ranges>(), element = local fun <anonymous>(value: Range, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+        }
+        when {
+          tmp_10.get(index = 1) -> <this>.writeSet<String>(value = tmp_9.<get-tags>(), element = local fun <anonymous>(value: String, results: LeafWriter) {
+            results.writeString(value = value)
+          }
+)
+        }
+        when {
+          tmp_10.get(index = 2) -> <this>.writeArray<Int>(value = tmp_9.<get-codes>(), element = local fun <anonymous>(value: Int, results: LeafWriter) {
+            results.writeInt(value = value)
+          }
+)
+        }
+      }
     }
 
   }
@@ -79,8 +176,8 @@ open class Failure : SearchFault {
     field = code
     get
 
-  class Export : Twin<Export> {
-    val code: IntReference
+  class Reference : Twin<Reference> {
+    val Code: IntReference
       field = code
       get
 
@@ -90,34 +187,56 @@ open class Failure : SearchFault {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Failure")
-      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<Failure, Export> {
+  companion object Companion : ModelAdapter<Failure, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Failure {
-      return Failure(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_11: BooleanArray = <this>.knownFields(model = Failure::class, fields = 1)
+        when {
+          tmp_11.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<Failure>.create(): Export {
-      return Export(code = <this>.importInt(property = Failure::code))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Failure")
+      return Reference(code = scope.field<IntReference>(name = "code", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Code>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
     }
 
-    override fun DescriptorScope<Export>.describe() {
-      <this>.property(property = Export::code)
+    override fun LeafReader.read(): Failure {
+      return { // BLOCK
+        val tmp_12: BooleanArray = <this>.knownFields(model = Failure::class, fields = 1)
+        val tmp_13: Int = when {
+          tmp_12.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Failure::class, position = 0)
+        }
+        Failure(code = tmp_13)
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(code = <this>.exportInt(property = Export::code))
+    override fun LeafWriter.write(value: Failure) {
+      { // BLOCK
+        val tmp_14: Failure = value
+        val tmp_15: BooleanArray = <this>.knownFields(model = Failure::class, fields = 1)
+        when {
+          tmp_15.get(index = 0) -> <this>.writeInt(value = tmp_14.<get-code>())
+        }
+      }
     }
 
   }
@@ -130,7 +249,7 @@ open class Failure : SearchFault {
 
 }
 
-@FunctionInput
+@Model
 class MaybePages {
   val pages: Pages?
     field = pages
@@ -140,46 +259,110 @@ class MaybePages {
     field = batch
     get
 
-  class Import : Twin<Import> {
-    val pages: OptionalReference<Import>
+  class Reference : Twin<Reference> {
+    val Pages: OptionalReference<Reference>
       field = pages
       get
 
-    val batch: OptionalReference<Import>
+    val Batch: OptionalReference<Reference>
       field = batch
       get
 
-    constructor(pages: OptionalReference<Import>, batch: OptionalReference<Import>) /* primary */ {
+    constructor(pages: OptionalReference<Reference>, batch: OptionalReference<Reference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "MaybePages")
-      return Import(pages = scope.optionalField<OptionalReference<Import>>(name = "pages", value = <this>.<get-pages>(), adapter = Companion), batch = scope.optionalField<OptionalReference<Import>>(name = "batch", value = <this>.<get-batch>(), adapter = Companion))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : Descriptor<Import>, ImportAdapter<MaybePages, Import> {
+  companion object Companion : ModelAdapter<MaybePages, Reference> {
+    private var adapterCache0: OptionalAdapter<Pages, Reference>?
+    private var adapterCache1: OptionalAdapter<Batch, Reference>?
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Importer<MaybePages>.create(): Import {
-      return Import(pages = <this>.importOptionalModel<Pages, Import>(property = MaybePages::pages, adapter = Companion), batch = <this>.importOptionalModel<Batch, Import>(property = MaybePages::batch, adapter = Companion))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_16: BooleanArray = <this>.knownFields(model = MaybePages::class, fields = 2)
+        when {
+          tmp_16.get(index = 0) -> Companion.absentNullable(/* <this> = <this> */)
+        }
+        when {
+          tmp_16.get(index = 1) -> Companion.absentNullable(/* <this> = <this> */)
+        }
+      }
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.optionalProperty<Import>(property = Import::pages, descriptor = Companion)
-      <this>.optionalProperty<Import>(property = Import::batch, descriptor = Companion)
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "MaybePages")
+      return Reference(pages = scope.field<OptionalReference<Reference>>(name = "pages", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Pages>()
+      }, adapter = { // BLOCK
+        val tmp_17: OptionalAdapter<Pages, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_17, arg1 = null) -> { // BLOCK
+            val tmp_18: OptionalAdapter<Pages, Reference> = OptionalAdapter<Pages, Reference>(adapter = Companion)
+            Companion.#adapterCache0 = tmp_18
+            tmp_18
+          }
+          else -> tmp_17 /*as OptionalAdapter<Pages, Reference> */
+        }
+      }), batch = scope.field<OptionalReference<Reference>>(name = "batch", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Batch>()
+      }, adapter = { // BLOCK
+        val tmp_19: OptionalAdapter<Batch, Reference>? = Companion.#adapterCache1
+        when {
+          EQEQ(arg0 = tmp_19, arg1 = null) -> { // BLOCK
+            val tmp_20: OptionalAdapter<Batch, Reference> = OptionalAdapter<Batch, Reference>(adapter = Companion)
+            Companion.#adapterCache1 = tmp_20
+            tmp_20
+          }
+          else -> tmp_19 /*as OptionalAdapter<Batch, Reference> */
+        }
+      }))
     }
 
-    operator fun invoke(pages: OptionalReference<Import>, batch: OptionalReference<Import>): Import {
-      return Import(pages = pages, batch = batch)
+    operator fun invoke(pages: OptionalReference<Reference>, batch: OptionalReference<Reference>): Reference {
+      return Reference(pages = pages, batch = batch)
+    }
+
+    override fun LeafReader.read(): MaybePages {
+      return { // BLOCK
+        val tmp_21: BooleanArray = <this>.knownFields(model = MaybePages::class, fields = 2)
+        val tmp_22: Pages? = when {
+          tmp_21.get(index = 0) -> Companion.readNullable(/* <this> = <this> */)
+          else -> <this>.missingField(model = MaybePages::class, position = 0)
+        }
+        val tmp_23: Batch? = when {
+          tmp_21.get(index = 1) -> Companion.readNullable(/* <this> = <this> */)
+          else -> <this>.missingField(model = MaybePages::class, position = 1)
+        }
+        MaybePages(pages = tmp_22, batch = tmp_23)
+      }
+    }
+
+    override fun LeafWriter.write(value: MaybePages) {
+      { // BLOCK
+        val tmp_24: MaybePages = value
+        val tmp_25: BooleanArray = <this>.knownFields(model = MaybePages::class, fields = 2)
+        when {
+          tmp_25.get(index = 0) -> Companion.writeNullable(/* <this> = <this>, */ value = tmp_24.<get-pages>())
+        }
+        when {
+          tmp_25.get(index = 1) -> Companion.writeNullable(/* <this> = <this>, */ value = tmp_24.<get-batch>())
+        }
+      }
     }
 
   }
@@ -192,7 +375,7 @@ class MaybePages {
 
 }
 
-@FunctionOutput
+@Model
 class Page {
   val items: Int
     field = items
@@ -202,12 +385,12 @@ class Page {
     field = last
     get
 
-  class Export : Twin<Export> {
-    val items: IntReference
+  class Reference : Twin<Reference> {
+    val Items: IntReference
       field = items
       get
 
-    val last: BooleanReference
+    val Last: BooleanReference
       field = last
       get
 
@@ -217,26 +400,73 @@ class Page {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Page")
-      return Export(items = scope.field<IntReference>(name = "items", value = <this>.<get-items>()), last = scope.field<BooleanReference>(name = "last", value = <this>.<get-last>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportAdapter<Export, Page> {
+  companion object Companion : ModelAdapter<Page, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Page {
-      return Page(items = <this>.<get-intValue>(/* <this> = export.<get-items>() */), last = <this>.<get-booleanValue>(/* <this> = export.<get-last>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_26: BooleanArray = <this>.knownFields(model = Page::class, fields = 2)
+        when {
+          tmp_26.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_26.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(items = <this>.exportInt(property = Export::items), last = <this>.exportBoolean(property = Export::last))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Page")
+      return Reference(items = scope.field<IntReference>(name = "items", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Items>()
+      }, adapter = BuiltinAdapters.<get-Int>()), last = scope.field<BooleanReference>(name = "last", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Last>()
+      }, adapter = BuiltinAdapters.<get-Boolean>()))
+    }
+
+    operator fun invoke(items: IntReference, last: BooleanReference): Reference {
+      return Reference(items = items, last = last)
+    }
+
+    override fun LeafReader.read(): Page {
+      return { // BLOCK
+        val tmp_27: BooleanArray = <this>.knownFields(model = Page::class, fields = 2)
+        val tmp_28: Int = when {
+          tmp_27.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Page::class, position = 0)
+        }
+        val tmp_29: Boolean = when {
+          tmp_27.get(index = 1) -> <this>.readBoolean()
+          else -> <this>.missingField(model = Page::class, position = 1)
+        }
+        Page(items = tmp_28, last = tmp_29)
+      }
+    }
+
+    override fun LeafWriter.write(value: Page) {
+      { // BLOCK
+        val tmp_30: Page = value
+        val tmp_31: BooleanArray = <this>.knownFields(model = Page::class, fields = 2)
+        when {
+          tmp_31.get(index = 0) -> <this>.writeInt(value = tmp_30.<get-items>())
+        }
+        when {
+          tmp_31.get(index = 1) -> <this>.writeBoolean(value = tmp_30.<get-last>())
+        }
+      }
     }
 
   }
@@ -249,7 +479,7 @@ class Page {
 
 }
 
-@FunctionInput
+@Model
 class Pages {
   val pages: Flow<Range>
     field = pages
@@ -259,46 +489,122 @@ class Pages {
     field = sink
     get
 
-  class Import : Twin<Import> {
-    val pages: FlowReference<Import>
+  class Reference : Twin<Reference> {
+    val Pages: FlowReference<Reference>
       field = pages
       get
 
-    val sink: FlowCollectorReference<Export>
+    val Sink: FlowCollectorReference<Reference>
       field = sink
       get
 
-    constructor(pages: FlowReference<Import>, sink: FlowCollectorReference<Export>) /* primary */ {
+    constructor(pages: FlowReference<Reference>, sink: FlowCollectorReference<Reference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "Pages")
-      return Import(pages = scope.field<FlowReference<Import>>(name = "pages", value = <this>.<get-pages>()), sink = scope.field<FlowCollectorReference<Export>>(name = "sink", value = <this>.<get-sink>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : Descriptor<Import>, ImportAdapter<Pages, Import> {
+  companion object Companion : ModelAdapter<Pages, Reference> {
+    private var adapterCache0: FlowAdapter<Range, Reference>?
+    private var adapterCache1: CollectorAdapter<Page, Reference>?
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Importer<Pages>.create(): Import {
-      return Import(pages = <this>.importFlow<Range, Import>(property = Pages::pages, adapter = Companion), sink = <this>.importFlowCollector<Page, Export>(property = Pages::sink, adapter = Companion))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_32: BooleanArray = <this>.knownFields(model = Pages::class, fields = 2)
+        when {
+          tmp_32.get(index = 0) -> <this>.absentFlow()
+        }
+        when {
+          tmp_32.get(index = 1) -> <this>.absentFlowCollector()
+        }
+      }
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::pages)
-      <this>.property(property = Import::sink)
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Pages")
+      return Reference(pages = scope.field<FlowReference<Reference>>(name = "pages", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Pages>()
+      }, adapter = { // BLOCK
+        val tmp_33: FlowAdapter<Range, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_33, arg1 = null) -> { // BLOCK
+            val tmp_34: FlowAdapter<Range, Reference> = FlowAdapter<Range, Reference>(element = Companion)
+            Companion.#adapterCache0 = tmp_34
+            tmp_34
+          }
+          else -> tmp_33 /*as FlowAdapter<Range, Reference> */
+        }
+      }), sink = scope.field<FlowCollectorReference<Reference>>(name = "sink", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Sink>()
+      }, adapter = { // BLOCK
+        val tmp_35: CollectorAdapter<Page, Reference>? = Companion.#adapterCache1
+        when {
+          EQEQ(arg0 = tmp_35, arg1 = null) -> { // BLOCK
+            val tmp_36: CollectorAdapter<Page, Reference> = CollectorAdapter<Page, Reference>(element = Companion)
+            Companion.#adapterCache1 = tmp_36
+            tmp_36
+          }
+          else -> tmp_35 /*as CollectorAdapter<Page, Reference> */
+        }
+      }))
     }
 
-    operator fun invoke(pages: FlowReference<Import>, sink: FlowCollectorReference<Export>): Import {
-      return Import(pages = pages, sink = sink)
+    operator fun invoke(pages: FlowReference<Reference>, sink: FlowCollectorReference<Reference>): Reference {
+      return Reference(pages = pages, sink = sink)
+    }
+
+    override fun LeafReader.read(): Pages {
+      return { // BLOCK
+        val tmp_37: BooleanArray = <this>.knownFields(model = Pages::class, fields = 2)
+        val tmp_38: Flow<Range> = when {
+          tmp_37.get(index = 0) -> <this>.readFlow<Range>(element = local fun <anonymous>(elements: LeafReader): Range {
+            return Companion.read(/* <this> = elements */)
+          }
+)
+          else -> <this>.missingField(model = Pages::class, position = 0)
+        }
+        val tmp_39: FlowCollector<Page> = when {
+          tmp_37.get(index = 1) -> <this>.readFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+          else -> <this>.missingField(model = Pages::class, position = 1)
+        }
+        Pages(pages = tmp_38, sink = tmp_39)
+      }
+    }
+
+    override fun LeafWriter.write(value: Pages) {
+      { // BLOCK
+        val tmp_40: Pages = value
+        val tmp_41: BooleanArray = <this>.knownFields(model = Pages::class, fields = 2)
+        when {
+          tmp_41.get(index = 0) -> <this>.writeFlow<Range>(value = tmp_40.<get-pages>(), element = local fun <anonymous>(value: Range, elements: LeafWriter) {
+            Companion.write(/* <this> = elements, */ value = value)
+          }
+)
+        }
+        when {
+          tmp_41.get(index = 1) -> <this>.writeFlowCollector<Page>(value = tmp_40.<get-sink>(), element = local fun <anonymous>(elements: LeafReader): Page {
+            return Companion.read(/* <this> = elements */)
+          }
+)
+        }
+      }
     }
 
   }
@@ -311,7 +617,7 @@ class Pages {
 
 }
 
-@FunctionInput
+@Model
 class Query {
   val text: String
     field = text
@@ -325,51 +631,105 @@ class Query {
     field = limit
     get
 
-  class Import : Twin<Import> {
-    val text: StringReference
+  class Reference : Twin<Reference> {
+    val Text: StringReference
       field = text
       get
 
-    val range: Import
+    val Range: Reference
       field = range
       get
 
-    val limit: OptionalReference<IntReference>
+    val Limit: OptionalReference<IntReference>
       field = limit
       get
 
-    constructor(text: StringReference, range: Import, limit: OptionalReference<IntReference>) /* primary */ {
+    constructor(text: StringReference, range: Reference, limit: OptionalReference<IntReference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "Query")
-      return Import(text = scope.field<StringReference>(name = "text", value = <this>.<get-text>()), range = scope.field<Import>(name = "range", value = <this>.<get-range>()), limit = scope.optionalField<OptionalReference<IntReference>>(name = "limit", value = <this>.<get-limit>(), adapter = BuiltinAdapters.<get-NullableInt>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : Descriptor<Import>, ImportAdapter<Query, Import> {
+  companion object Companion : ModelAdapter<Query, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Importer<Query>.create(): Import {
-      return Import(text = <this>.importString(property = Query::text), range = <this>.importModel<Range, Import>(property = Query::range, adapter = Companion), limit = <this>.importOptionalInt(property = Query::limit))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_42: BooleanArray = <this>.knownFields(model = Query::class, fields = 3)
+        when {
+          tmp_42.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_42.get(index = 1) -> Companion.absent(/* <this> = <this> */)
+        }
+        when {
+          tmp_42.get(index = 2) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::text)
-      <this>.property<Import>(property = Import::range, descriptor = Companion)
-      <this>.property(property = Import::limit)
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Query")
+      return Reference(text = scope.field<StringReference>(name = "text", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Text>()
+      }, adapter = BuiltinAdapters.<get-String>()), range = scope.field<Reference>(name = "range", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Range>()
+      }, adapter = Companion), limit = scope.field<OptionalReference<IntReference>>(name = "limit", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Limit>()
+      }, adapter = BuiltinAdapters.<get-NullableInt>()))
     }
 
-    operator fun invoke(text: StringReference, range: Import, limit: OptionalReference<IntReference>): Import {
-      return Import(text = text, range = range, limit = limit)
+    operator fun invoke(text: StringReference, range: Reference, limit: OptionalReference<IntReference>): Reference {
+      return Reference(text = text, range = range, limit = limit)
+    }
+
+    override fun LeafReader.read(): Query {
+      return { // BLOCK
+        val tmp_43: BooleanArray = <this>.knownFields(model = Query::class, fields = 3)
+        val tmp_44: String = when {
+          tmp_43.get(index = 0) -> <this>.readString()
+          else -> <this>.missingField(model = Query::class, position = 0)
+        }
+        val tmp_45: Range = when {
+          tmp_43.get(index = 1) -> Companion.read(/* <this> = <this> */)
+          else -> <this>.missingField(model = Query::class, position = 1)
+        }
+        val tmp_46: Int? = when {
+          tmp_43.get(index = 2) -> <this>.readNullableInt()
+          else -> <this>.missingField(model = Query::class, position = 2)
+        }
+        Query(text = tmp_44, range = tmp_45, limit = tmp_46)
+      }
+    }
+
+    override fun LeafWriter.write(value: Query) {
+      { // BLOCK
+        val tmp_47: Query = value
+        val tmp_48: BooleanArray = <this>.knownFields(model = Query::class, fields = 3)
+        when {
+          tmp_48.get(index = 0) -> <this>.writeString(value = tmp_47.<get-text>())
+        }
+        when {
+          tmp_48.get(index = 1) -> Companion.write(/* <this> = <this>, */ value = tmp_47.<get-range>())
+        }
+        when {
+          tmp_48.get(index = 2) -> <this>.writeNullableInt(value = tmp_47.<get-limit>())
+        }
+      }
     }
 
   }
@@ -382,7 +742,7 @@ class Query {
 
 }
 
-@FunctionInput
+@Model
 class Range {
   val start: Int
     field = start
@@ -392,12 +752,12 @@ class Range {
     field = end
     get
 
-  class Import : Twin<Import> {
-    val start: IntReference
+  class Reference : Twin<Reference> {
+    val Start: IntReference
       field = start
       get
 
-    val end: IntReference
+    val End: IntReference
       field = end
       get
 
@@ -407,31 +767,73 @@ class Range {
 
     }
 
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "Range")
-      return Import(start = scope.field<IntReference>(name = "start", value = <this>.<get-start>()), end = scope.field<IntReference>(name = "end", value = <this>.<get-end>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : Descriptor<Import>, ImportAdapter<Range, Import> {
+  companion object Companion : ModelAdapter<Range, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Importer<Range>.create(): Import {
-      return Import(start = <this>.importInt(property = Range::start), end = <this>.importInt(property = Range::end))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_49: BooleanArray = <this>.knownFields(model = Range::class, fields = 2)
+        when {
+          tmp_49.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_49.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::start)
-      <this>.property(property = Import::end)
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Range")
+      return Reference(start = scope.field<IntReference>(name = "start", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Start>()
+      }, adapter = BuiltinAdapters.<get-Int>()), end = scope.field<IntReference>(name = "end", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-End>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
     }
 
-    operator fun invoke(start: IntReference, end: IntReference): Import {
-      return Import(start = start, end = end)
+    operator fun invoke(start: IntReference, end: IntReference): Reference {
+      return Reference(start = start, end = end)
+    }
+
+    override fun LeafReader.read(): Range {
+      return { // BLOCK
+        val tmp_50: BooleanArray = <this>.knownFields(model = Range::class, fields = 2)
+        val tmp_51: Int = when {
+          tmp_50.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Range::class, position = 0)
+        }
+        val tmp_52: Int = when {
+          tmp_50.get(index = 1) -> <this>.readInt()
+          else -> <this>.missingField(model = Range::class, position = 1)
+        }
+        Range(start = tmp_51, end = tmp_52)
+      }
+    }
+
+    override fun LeafWriter.write(value: Range) {
+      { // BLOCK
+        val tmp_53: Range = value
+        val tmp_54: BooleanArray = <this>.knownFields(model = Range::class, fields = 2)
+        when {
+          tmp_54.get(index = 0) -> <this>.writeInt(value = tmp_53.<get-start>())
+        }
+        when {
+          tmp_54.get(index = 1) -> <this>.writeInt(value = tmp_53.<get-end>())
+        }
+      }
     }
 
   }
@@ -446,8 +848,8 @@ class Range {
 
 @Fault
 sealed class SearchFault : IllegalStateException {
-  class Export : Twin<Export> {
-    val message: OptionalReference<StringReference>
+  class Reference : Twin<Reference> {
+    val Message: OptionalReference<StringReference>
       field = message
       get
 
@@ -457,22 +859,26 @@ sealed class SearchFault : IllegalStateException {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "SearchFault")
-      return Export(message = scope.optionalField<OptionalReference<StringReference>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportDescriptor<Export> {
+  companion object Companion : TwinDescriptor<Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(message = <this>.exportOptionalString(property = Export::message))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "SearchFault")
+      return Reference(message = scope.field<OptionalReference<StringReference>>(name = "message", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Message>()
+      }, adapter = BuiltinAdapters.<get-NullableString>()))
     }
 
   }
@@ -487,132 +893,88 @@ sealed class SearchFault : IllegalStateException {
 
 @ServerService(service = TestService::class)
 class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, Faults {
-  companion object Companion : ServerServiceFactory<TestServerService> {
+  companion object Companion : ServerServiceDefinition<TestServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun install(registrars: ServerServiceRegistrars<TestServerService>) {
-      registrars.<get-functions>().create(receiver = null, name = "ping", signature = 1723162355480751964L, call = local fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
+    override fun register(registrars: ServerEntryRegistrars<TestServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "ping", signature = 1723162355480751964L, call = local fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
         service.ping()
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
-        val tmp_0: Int = reader.readInt()
-        writer.writeInt(value = service.twice(value = tmp_0))
+      registrars.<get-functions>().register(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_55: Int = reader.readInt()
+        writer.writeInt(value = service.twice(value = tmp_55))
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "search", signature = 6567670232800341477L, call = local suspend fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
-        val tmp_1: String = reader.readString()
-        val tmp_2: Range = Range(start = reader.readInt(), end = reader.readInt())
-        val tmp_3: Int? = reader.readNullableInt()
-        { // BLOCK
-          val tmp_4: Page = service.search(text = tmp_1, range = tmp_2, limit = tmp_3)
-          writer.writeInt(value = tmp_4.<get-items>())
-          writer.writeBoolean(value = tmp_4.<get-last>())
-        }
+      registrars.<get-functions>().register(receiver = null, name = "search", signature = 137547539944427832L, call = local suspend fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_56: String = reader.readString()
+        val tmp_57: Range = Companion.read(/* <this> = reader */)
+        val tmp_58: Int? = reader.readNullableInt()
+        Companion.write(/* <this> = writer, */ value = service.search(text = tmp_56, range = tmp_57, limit = tmp_58))
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "paginate", signature = -4482100081306618439L, call = local suspend fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
-        val tmp_5: Flow<Range> = reader.readFlow<Range>(element = local fun <anonymous>(elements: FunctionArgumentReader): Range {
-          return Range(start = elements.readInt(), end = elements.readInt())
+      registrars.<get-functions>().register(receiver = null, name = "paginate", signature = 8574859125986884317L, call = local suspend fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_59: Flow<Range> = reader.readFlow<Range>(element = local fun <anonymous>(elements: LeafReader): Range {
+          return Companion.read(/* <this> = elements */)
         }
 )
-        val tmp_6: FlowCollector<Page> = reader.readFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: FunctionResultWriter) {
-          { // BLOCK
-            val tmp_7: Page = value
-            results.writeInt(value = tmp_7.<get-items>())
-            results.writeBoolean(value = tmp_7.<get-last>())
-          }
+        val tmp_60: FlowCollector<Page> = reader.readFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: LeafWriter) {
+          Companion.write(/* <this> = results, */ value = value)
         }
 )
-        service.paginate(pages = tmp_5, sink = tmp_6)
+        service.paginate(pages = tmp_59, sink = tmp_60)
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "count", signature = 8622624234749028898L, call = local fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
-        val tmp_8: List<Range> = reader.readList<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
-          return Range(start = elements.readInt(), end = elements.readInt())
+      registrars.<get-functions>().register(receiver = null, name = "count", signature = 7177024391709144589L, call = local fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_61: List<Range> = reader.readList<Range>(element = local fun <anonymous>(elements: LeafReader): Range {
+          return Companion.read(/* <this> = elements */)
         }
 )
-        val tmp_9: Set<String> = reader.readSet<String>(element = local fun <anonymous>(elements: ResourceArgumentReader): String {
+        val tmp_62: Set<String> = reader.readSet<String>(element = local fun <anonymous>(elements: LeafReader): String {
           return elements.readString()
         }
 )
-        val tmp_10: Array<Int> = toTypedArray<Int>(/* <this> = reader.readList<Int>(element = local fun <anonymous>(elements: ResourceArgumentReader): Int {
+        val tmp_63: Array<Int> = toTypedArray<Int>(/* <this> = reader.readList<Int>(element = local fun <anonymous>(elements: LeafReader): Int {
           return elements.readInt()
         }
 ) */)
-        writer.writeInt(value = service.count(ranges = tmp_8, tags = tmp_9, codes = tmp_10))
+        writer.writeInt(value = service.count(ranges = tmp_61, tags = tmp_62, codes = tmp_63))
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "paginateIfAny", signature = -6323297389688436434L, call = local suspend fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
-        val tmp_11: Pages? = { // BLOCK
-          val tmp_12: Boolean? = reader.readNullableBoolean()
-          val tmp_13: Flow<Range>? = reader.readNullableFlow<Range>(element = local fun <anonymous>(elements: FunctionArgumentReader): Range {
-            return Range(start = elements.readInt(), end = elements.readInt())
-          }
-)
-          val tmp_14: FlowCollector<Page>? = reader.readNullableFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: FunctionResultWriter) {
-            { // BLOCK
-              val tmp_15: Page = value
-              results.writeInt(value = tmp_15.<get-items>())
-              results.writeBoolean(value = tmp_15.<get-last>())
-            }
-          }
-)
-          when {
-            EQEQ(arg0 = tmp_12, arg1 = null) -> null
-            else -> Pages(pages = CHECK_NOT_NULL<Flow<Range>>(arg0 = tmp_13), sink = CHECK_NOT_NULL<FlowCollector<Page>>(arg0 = tmp_14))
-          }
-        }
-        val tmp_16: Batch? = { // BLOCK
-          val tmp_17: Boolean? = reader.readNullableBoolean()
-          val tmp_18: List<Range>? = reader.readNullableList<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
-            return Range(start = elements.readInt(), end = elements.readInt())
-          }
-)
-          val tmp_19: Set<String>? = reader.readNullableSet<String>(element = local fun <anonymous>(elements: ResourceArgumentReader): String {
-            return elements.readString()
-          }
-)
-          val tmp_20: List<Int>? = reader.readNullableList<Int>(element = local fun <anonymous>(elements: ResourceArgumentReader): Int {
-            return elements.readInt()
-          }
-)
-          when {
-            EQEQ(arg0 = tmp_17, arg1 = null) -> null
-            else -> Batch(ranges = CHECK_NOT_NULL<List<Range>>(arg0 = tmp_18), tags = CHECK_NOT_NULL<Set<String>>(arg0 = tmp_19), codes = toTypedArray<Int>(/* <this> = CHECK_NOT_NULL<List<Int>>(arg0 = tmp_20) */))
-          }
-        }
-        service.paginateIfAny(pages = tmp_11, batch = tmp_16)
+      registrars.<get-functions>().register(receiver = null, name = "paginateIfAny", signature = 5019067483251493083L, call = local suspend fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_64: Pages? = Companion.readNullable(/* <this> = reader */)
+        val tmp_65: Batch? = Companion.readNullable(/* <this> = reader */)
+        service.paginateIfAny(pages = tmp_64, batch = tmp_65)
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "sizes", signature = 7674705445131796625L, call = local suspend fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
-        val tmp_21: Int = reader.readInt()
-        val tmp_22: FlowCollector<Int> = reader.readFlowCollector<Int>(element = local fun <anonymous>(value: Int, results: FunctionResultWriter) {
+      registrars.<get-functions>().register(receiver = null, name = "sizes", signature = 7674705445131796625L, call = local suspend fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_66: Int = reader.readInt()
+        val tmp_67: FlowCollector<Int> = reader.readFlowCollector<Int>(element = local fun <anonymous>(value: Int, results: LeafWriter) {
           results.writeInt(value = value)
         }
 )
-        service.sizes(count = tmp_21).collect(collector = tmp_22)
+        service.sizes(count = tmp_66).collect(collector = tmp_67)
       }
 )
-      registrars.<get-faults>().createAbstract<SearchFault>(name = "searchFault", signature = 7739714717159714384L, model = SearchFault::class, parent = IllegalStateException::class, write = local fun <anonymous>(model: SearchFault, writer: FunctionResultWriter) {
+      registrars.<get-faults>().registerAbstract<SearchFault>(name = "searchFault", signature = -2986892091256906039L, model = SearchFault::class, parent = IllegalStateException::class, write = local fun <anonymous>(model: SearchFault, writer: LeafWriter) {
         { // BLOCK
-          val tmp_23: SearchFault = model
-          writer.writeNullableString(value = tmp_23.<get-message>())
+          val tmp_68: SearchFault = model
+          val tmp_69: BooleanArray = writer.knownFields(model = SearchFault::class, fields = 1)
+          when {
+            tmp_69.get(index = 0) -> writer.writeNullableString(value = tmp_68.<get-message>())
+          }
         }
       }
 )
-      registrars.<get-faults>().create<Failure>(name = "failure", signature = -7476765898300731422L, model = Failure::class, parent = SearchFault::class, read = local fun <anonymous>(reader: ResourceArgumentReader): Failure {
-        return Failure(code = reader.readInt())
+      registrars.<get-faults>().register<Failure>(name = "failure", signature = 8671958114080299710L, model = Failure::class, parent = SearchFault::class, read = local fun <anonymous>(reader: LeafReader): Failure {
+        return Companion.read(/* <this> = reader */)
       }
-, write = local fun <anonymous>(model: Failure, writer: FunctionResultWriter) {
-        { // BLOCK
-          val tmp_24: Failure = model
-          writer.writeInt(value = tmp_24.<get-code>())
-        }
+, write = local fun <anonymous>(model: Failure, writer: LeafWriter) {
+        Companion.write(/* <this> = writer, */ value = model)
       }
 , match = local fun <anonymous>(service: TestServerService, throwable: Throwable): Failure? {
         return service.failure(throwable = throwable)
@@ -621,15 +983,11 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
         return service.failure(model = model, cause = cause)
       }
 )
-      registrars.<get-faults>().create<Timeout>(name = "timeout", signature = -4143169545375666585L, model = Timeout::class, parent = Failure::class, read = local fun <anonymous>(reader: ResourceArgumentReader): Timeout {
-        return Timeout(code = reader.readInt(), seconds = reader.readLong())
+      registrars.<get-faults>().register<Timeout>(name = "timeout", signature = 7435536832083056818L, model = Timeout::class, parent = Failure::class, read = local fun <anonymous>(reader: LeafReader): Timeout {
+        return Companion.read(/* <this> = reader */)
       }
-, write = local fun <anonymous>(model: Timeout, writer: FunctionResultWriter) {
-        { // BLOCK
-          val tmp_25: Timeout = model
-          writer.writeInt(value = tmp_25.<get-code>())
-          writer.writeLong(value = tmp_25.<get-seconds>())
-        }
+, write = local fun <anonymous>(model: Timeout, writer: LeafWriter) {
+        Companion.write(/* <this> = writer, */ value = model)
       }
 , match = local fun <anonymous>(service: TestServerService, throwable: Throwable): Timeout? {
         return service.timeout(throwable = throwable)
@@ -638,6 +996,13 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
         return service.timeout(model = model, cause = cause)
       }
 )
+      registrars.<get-models>().register(key = 4321693176824314441L, type = Range::class, name = "Range", fields = listOf<Long>(elements = [7531249702205655006L, 3375170658300171637L]), names = listOf<String>(elements = ["start", "end"]))
+      registrars.<get-models>().register(key = 5671502376081522340L, type = Page::class, name = "Page", fields = listOf<Long>(elements = [7302886575465535068L, -6342061927151309779L]), names = listOf<String>(elements = ["items", "last"]))
+      registrars.<get-models>().register(key = -2231654848548037985L, type = Pages::class, name = "Pages", fields = listOf<Long>(elements = [1566056398004013660L, -23490704232416931L]), names = listOf<String>(elements = ["pages", "sink"]))
+      registrars.<get-models>().register(key = -3944057303904022622L, type = Batch::class, name = "Batch", fields = listOf<Long>(elements = [7428820335102980921L, 8832901179193310201L, -3127983203908474316L]), names = listOf<String>(elements = ["ranges", "tags", "codes"]))
+      registrars.<get-models>().register(key = -8831640223623043152L, type = SearchFault::class, name = "SearchFault", fields = listOf<Long>(elements = [-6223792610800007606L]), names = listOf<String>(elements = ["message"]))
+      registrars.<get-models>().register(key = -4432277726971012120L, type = Failure::class, name = "Failure", fields = listOf<Long>(elements = [-1306378497062575515L]), names = listOf<String>(elements = ["code"]))
+      registrars.<get-models>().register(key = -7116919648400349937L, type = Timeout::class, name = "Timeout", fields = listOf<Long>(elements = [-1306378497062575515L, -6258656168792716508L]), names = listOf<String>(elements = ["code", "seconds"]))
     }
 
   }
@@ -658,10 +1023,10 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
 
   override fun failure(throwable: Throwable): Failure? {
     return { // BLOCK
-      val tmp_26: Throwable = throwable
+      val tmp_70: Throwable = throwable
       when {
-        tmp_26 is IllegalStateException -> Failure(code = 1)
-        tmp_26 is ArithmeticException -> Failure(code = 2)
+        tmp_70 is IllegalStateException -> Failure(code = 1)
+        tmp_70 is ArithmeticException -> Failure(code = 2)
         else -> null
       }
     }
@@ -676,10 +1041,10 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
 
   override suspend fun paginateIfAny(pages: Pages?, batch: Batch?) {
     { // BLOCK
-      val tmp_27: Pages? = pages
+      val tmp_71: Pages? = pages
       when {
-        EQEQ(arg0 = tmp_27, arg1 = null) -> null
-        else -> let<Pages, Unit>(/* <this> = tmp_27 /*as Pages */, */ block = local fun <anonymous>(it: Pages) {
+        EQEQ(arg0 = tmp_71, arg1 = null) -> null
+        else -> let<Pages, Unit>(/* <this> = tmp_71 /*as Pages */, */ block = local fun <anonymous>(it: Pages) {
           <this>.paginate(pages = it.<get-pages>(), sink = it.<get-sink>())
         }
 )
@@ -718,12 +1083,12 @@ class Timeout : Failure {
     field = seconds
     get
 
-  class Export : Twin<Export> {
-    val code: IntReference
+  class Reference : Twin<Reference> {
+    val Code: IntReference
       field = code
       get
 
-    val seconds: LongReference
+    val Seconds: LongReference
       field = seconds
       get
 
@@ -733,35 +1098,69 @@ class Timeout : Failure {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Timeout")
-      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()), seconds = scope.field<LongReference>(name = "seconds", value = <this>.<get-seconds>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<Timeout, Export> {
+  companion object Companion : ModelAdapter<Timeout, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Timeout {
-      return Timeout(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */), seconds = <this>.<get-longValue>(/* <this> = export.<get-seconds>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_72: BooleanArray = <this>.knownFields(model = Timeout::class, fields = 2)
+        when {
+          tmp_72.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_72.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<Timeout>.create(): Export {
-      return Export(code = <this>.importInt(property = Timeout::code), seconds = <this>.importLong(property = Timeout::seconds))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Timeout")
+      return Reference(code = scope.field<IntReference>(name = "code", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Code>()
+      }, adapter = BuiltinAdapters.<get-Int>()), seconds = scope.field<LongReference>(name = "seconds", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Seconds>()
+      }, adapter = BuiltinAdapters.<get-Long>()))
     }
 
-    override fun DescriptorScope<Export>.describe() {
-      <this>.property(property = Export::code)
-      <this>.property(property = Export::seconds)
+    override fun LeafReader.read(): Timeout {
+      return { // BLOCK
+        val tmp_73: BooleanArray = <this>.knownFields(model = Timeout::class, fields = 2)
+        val tmp_74: Int = when {
+          tmp_73.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Timeout::class, position = 0)
+        }
+        val tmp_75: Long = when {
+          tmp_73.get(index = 1) -> <this>.readLong()
+          else -> <this>.missingField(model = Timeout::class, position = 1)
+        }
+        Timeout(code = tmp_74, seconds = tmp_75)
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(code = <this>.exportInt(property = Export::code), seconds = <this>.exportLong(property = Export::seconds))
+    override fun LeafWriter.write(value: Timeout) {
+      { // BLOCK
+        val tmp_76: Timeout = value
+        val tmp_77: BooleanArray = <this>.knownFields(model = Timeout::class, fields = 2)
+        when {
+          tmp_77.get(index = 0) -> <this>.writeInt(value = tmp_76.<get-code>())
+        }
+        when {
+          tmp_77.get(index = 1) -> <this>.writeLong(value = tmp_76.<get-seconds>())
+        }
+      }
     }
 
   }
@@ -790,6 +1189,15 @@ interface TestService {
 
   }
 
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
   abstract fun count(ranges: List<Range>, tags: Set<String>, codes: Array<Int>): Int
 
   abstract suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>)
@@ -806,7 +1214,7 @@ interface TestService {
 
 }
 
-fun factory(): ServerServiceFactory<TestServerService> {
+fun definition(): ServerServiceDefinition<TestServerService> {
   return Companion
 }
 
@@ -835,4 +1243,3 @@ package test
 
 interface TestServerServiceHandles {
 }
-

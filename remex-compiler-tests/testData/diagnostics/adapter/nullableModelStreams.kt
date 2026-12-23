@@ -4,25 +4,24 @@ package test
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 
-@ProgramOutput
+@Model
 class Size(val value: Int)
 
-@ProgramInput
+@Model
 class Stream(val values: Flow<Int>)
 
-@ProgramInput
+@Model
 class Sink(val sizes: FlowCollector<Size>)
 
-@ProgramInput
+@Model
 class Tags(val tags: List<String>)
 
 // A model nesting a stream deeper down.
-@ProgramInput
+@Model
 class Holder(val stream: Stream)
 
 // A nullable model may hold streams and collections, an absent one never opens them.
-@ProgramInput
+@Model
 class Request(val stream: Stream?, val sink: Sink?, val tags: Tags?, val holder: Holder?)

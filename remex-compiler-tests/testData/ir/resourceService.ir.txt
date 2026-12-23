@@ -17,90 +17,85 @@ FILE fqName:test fileName:/resourceService.kt
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:service type:test.DatabaseClientService visibility:private [final]' type=test.DatabaseClientService origin=null
                 receiver: GET_VAR '<this>: test.DatabaseClientService.Stub declared in test.DatabaseClientService.Stub.<get-service>' type=test.DatabaseClientService.Stub origin=null
       PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:open$7b566338 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:open$7b566338 type:remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.resource.ResourceHandle<test.Connection>> visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:open$7b566338 type:remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.handle.ResourceHandle<test.Connection>> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: remex.adapter.ImportAdapter<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create>, descriptor: remex.adapter.Descriptor<Import of remex.client.function.ClientFunctionRegistrar.create>, exportAdapter: remex.adapter.ExportAdapter<Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create, Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.resource.ResourceHandle<test.Connection>> origin=null
+            CALL 'public abstract fun register <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, input: remex.adapter.Adapter<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register>, output: remex.adapter.Adapter<Output of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register, Output of remex.client.function.ClientFunctionRegistrar.register> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.handle.ResourceHandle<test.Connection>> origin=null
               TYPE_ARG Input: kotlin.String
               TYPE_ARG Import: remex.reference.StringReference
               TYPE_ARG Export: remex.reference.ResourceReference<test.Connection>
-              TYPE_ARG Output: remex.resource.ResourceHandle<test.Connection>
-              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Stub.<init>' type=remex.client.service.ClientServiceRegistrars origin=null
+              TYPE_ARG Output: remex.handle.ResourceHandle<test.Connection>
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.DatabaseClientService.Stub.<init>' type=remex.client.service.ClientEntryRegistrars origin=null
               ARG receiver: CONST Null type=kotlin.Nothing? value=null
               ARG name: CONST String type=kotlin.String value="open"
               ARG signature: CONST Long type=kotlin.Long value=-4349600526021363467
               ARG suspend: CONST Boolean type=kotlin.Boolean value=false
-              ARG importAdapter: CALL 'public final fun <get-String> (): remex.reference.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-              ARG descriptor: CALL 'public final fun <get-String> (): remex.reference.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-              ARG exportAdapter: CALL 'public final fun of <T> (): remex.reference.ResourceAdapter<T of remex.reference.ResourceAdapter.Companion.of> declared in remex.reference.ResourceAdapter.Companion' type=remex.reference.ResourceAdapter<test.Connection> origin=null
+              ARG input: CALL 'public final fun <get-String> (): remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+              ARG output: CALL 'public final fun of <T> (): remex.adapter.ResourceAdapter<T of remex.adapter.ResourceAdapter.Companion.of> declared in remex.adapter.ResourceAdapter.Companion' type=remex.adapter.ResourceAdapter<test.Connection> origin=null
                 TYPE_ARG T: test.Connection
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=remex.reference.ResourceAdapter.Companion
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-open$7b566338> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.resource.ResourceHandle<test.Connection>>
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=remex.adapter.ResourceAdapter.Companion
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-open$7b566338> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.handle.ResourceHandle<test.Connection>>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Stub
           correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:open$7b566338 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-open$7b566338> (): remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.resource.ResourceHandle<test.Connection>> declared in test.DatabaseClientService.Stub'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:open$7b566338 type:remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.resource.ResourceHandle<test.Connection>> visibility:private [final]' type=remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.resource.ResourceHandle<test.Connection>> origin=null
+            RETURN type=kotlin.Nothing from='internal final fun <get-open$7b566338> (): remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.handle.ResourceHandle<test.Connection>> declared in test.DatabaseClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:open$7b566338 type:remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.handle.ResourceHandle<test.Connection>> visibility:private [final]' type=remex.client.invocable.Invocable<kotlin.String, remex.reference.StringReference, remex.reference.ResourceReference<test.Connection>, remex.handle.ResourceHandle<test.Connection>> origin=null
                 receiver: GET_VAR '<this>: test.DatabaseClientService.Stub declared in test.DatabaseClientService.Stub.<get-open$7b566338>' type=test.DatabaseClientService.Stub origin=null
       PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:name$b8dceb48 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:name$b8dceb48 type:remex.client.invocable.Invocable<remex.resource.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:name$b8dceb48 type:remex.client.invocable.Invocable<remex.handle.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: remex.adapter.ImportAdapter<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create>, descriptor: remex.adapter.Descriptor<Import of remex.client.function.ClientFunctionRegistrar.create>, exportAdapter: remex.adapter.ExportAdapter<Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create, Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<remex.resource.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> origin=null
-              TYPE_ARG Input: remex.resource.ResourceHandle<test.Connection>
+            CALL 'public abstract fun register <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, input: remex.adapter.Adapter<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register>, output: remex.adapter.Adapter<Output of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register, Output of remex.client.function.ClientFunctionRegistrar.register> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<remex.handle.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> origin=null
+              TYPE_ARG Input: remex.handle.ResourceHandle<test.Connection>
               TYPE_ARG Import: remex.reference.ResourceReference<test.Connection>
               TYPE_ARG Export: remex.reference.StringReference
               TYPE_ARG Output: kotlin.String
-              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Stub.<init>' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.DatabaseClientService.Stub.<init>' type=remex.client.service.ClientEntryRegistrars origin=null
               ARG receiver: CONST String type=kotlin.String value="Connection"
               ARG name: CONST String type=kotlin.String value="name"
               ARG signature: CONST Long type=kotlin.Long value=3035469629968515690
               ARG suspend: CONST Boolean type=kotlin.Boolean value=false
-              ARG importAdapter: CALL 'public final fun of <T> (): remex.reference.ResourceAdapter<T of remex.reference.ResourceAdapter.Companion.of> declared in remex.reference.ResourceAdapter.Companion' type=remex.reference.ResourceAdapter<test.Connection> origin=null
+              ARG input: CALL 'public final fun of <T> (): remex.adapter.ResourceAdapter<T of remex.adapter.ResourceAdapter.Companion.of> declared in remex.adapter.ResourceAdapter.Companion' type=remex.adapter.ResourceAdapter<test.Connection> origin=null
                 TYPE_ARG T: test.Connection
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=remex.reference.ResourceAdapter.Companion
-              ARG descriptor: CALL 'public final fun of <T> (): remex.reference.ResourceAdapter<T of remex.reference.ResourceAdapter.Companion.of> declared in remex.reference.ResourceAdapter.Companion' type=remex.reference.ResourceAdapter<test.Connection> origin=null
-                TYPE_ARG T: test.Connection
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=remex.reference.ResourceAdapter.Companion
-              ARG exportAdapter: CALL 'public final fun <get-String> (): remex.reference.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name$b8dceb48> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<remex.resource.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String>
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=remex.adapter.ResourceAdapter.Companion
+              ARG output: CALL 'public final fun <get-String> (): remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name$b8dceb48> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<remex.handle.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Stub
           correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:name$b8dceb48 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-name$b8dceb48> (): remex.client.invocable.Invocable<remex.resource.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> declared in test.DatabaseClientService.Stub'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name$b8dceb48 type:remex.client.invocable.Invocable<remex.resource.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> visibility:private [final]' type=remex.client.invocable.Invocable<remex.resource.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> origin=null
+            RETURN type=kotlin.Nothing from='internal final fun <get-name$b8dceb48> (): remex.client.invocable.Invocable<remex.handle.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> declared in test.DatabaseClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name$b8dceb48 type:remex.client.invocable.Invocable<remex.handle.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> visibility:private [final]' type=remex.client.invocable.Invocable<remex.handle.ResourceHandle<test.Connection>, remex.reference.ResourceReference<test.Connection>, remex.reference.StringReference, kotlin.String> origin=null
                 receiver: GET_VAR '<this>: test.DatabaseClientService.Stub declared in test.DatabaseClientService.Stub.<get-name$b8dceb48>' type=test.DatabaseClientService.Stub origin=null
       PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:query$ad99b496 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:query$ad99b496 type:remex.client.invocable.Invocable<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import, remex.reference.IntReference, kotlin.Int> visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:query$ad99b496 type:remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.IntReference, kotlin.Int> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: remex.adapter.ImportAdapter<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create>, descriptor: remex.adapter.Descriptor<Import of remex.client.function.ClientFunctionRegistrar.create>, exportAdapter: remex.adapter.ExportAdapter<Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create, Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import, remex.reference.IntReference, kotlin.Int> origin=null
-              TYPE_ARG Input: test.DatabaseClientServiceSignatures.Queryad99b496Input
-              TYPE_ARG Import: test.DatabaseClientServiceSignatures.Queryad99b496Input.Import
+            CALL 'public abstract fun register <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, input: remex.adapter.Adapter<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register>, output: remex.adapter.Adapter<Output of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.register, Import of remex.client.function.ClientFunctionRegistrar.register, Export of remex.client.function.ClientFunctionRegistrar.register, Output of remex.client.function.ClientFunctionRegistrar.register> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.IntReference, kotlin.Int> origin=null
+              TYPE_ARG Input: kotlin.Array<kotlin.Any?>
+              TYPE_ARG Import: remex.adapter.Arguments
               TYPE_ARG Export: remex.reference.IntReference
               TYPE_ARG Output: kotlin.Int
-              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Stub.<init>' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.DatabaseClientService.Stub.<init>' type=remex.client.service.ClientEntryRegistrars origin=null
               ARG receiver: CONST String type=kotlin.String value="Connection"
               ARG name: CONST String type=kotlin.String value="query"
               ARG signature: CONST Long type=kotlin.Long value=-1698330285617836860
               ARG suspend: CONST Boolean type=kotlin.Boolean value=false
-              ARG importAdapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>; remex.adapter.Descriptor<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>]' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion
-              ARG descriptor: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>; remex.adapter.Descriptor<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>]' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion
-              ARG exportAdapter: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-query$ad99b496> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import, remex.reference.IntReference, kotlin.Int>
+              ARG input: CALL 'public final fun <get-queryad99b496Input> (): remex.adapter.ArgumentsAdapter declared in test.DatabaseClientServiceSignatures' type=remex.adapter.ArgumentsAdapter origin=null
+                ARG <this>: GET_OBJECT 'CLASS OBJECT name:DatabaseClientServiceSignatures modality:FINAL visibility:internal superTypes:[kotlin.Any]' type=test.DatabaseClientServiceSignatures
+              ARG output: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-query$ad99b496> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.IntReference, kotlin.Int>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Stub
           correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:query$ad99b496 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-query$ad99b496> (): remex.client.invocable.Invocable<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import, remex.reference.IntReference, kotlin.Int> declared in test.DatabaseClientService.Stub'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:query$ad99b496 type:remex.client.invocable.Invocable<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import, remex.reference.IntReference, kotlin.Int> visibility:private [final]' type=remex.client.invocable.Invocable<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import, remex.reference.IntReference, kotlin.Int> origin=null
+            RETURN type=kotlin.Nothing from='internal final fun <get-query$ad99b496> (): remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.IntReference, kotlin.Int> declared in test.DatabaseClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:query$ad99b496 type:remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.IntReference, kotlin.Int> visibility:private [final]' type=remex.client.invocable.Invocable<kotlin.Array<kotlin.Any?>, remex.adapter.Arguments, remex.reference.IntReference, kotlin.Int> origin=null
                 receiver: GET_VAR '<this>: test.DatabaseClientService.Stub declared in test.DatabaseClientService.Stub.<get-query$ad99b496>' type=test.DatabaseClientService.Stub origin=null
       CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:internal returnType:test.DatabaseClientService.Stub [primary]
         VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:0 type:test.DatabaseClientService
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.client.service.ClientServiceRegistrars
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.client.service.ClientEntryRegistrars
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Stub modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
@@ -117,54 +112,59 @@ FILE fqName:test fileName:/resourceService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[remex.client.stdlib.StdlibClientService.Provider]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientService.Provider
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.stdlib.StdlibClientService.Provider
+      FUN FAKE_OVERRIDE name:get visibility:public modality:ABSTRACT returnType:remex.client.stdlib.StdlibClientService.Stub [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.client.stdlib.StdlibClientService.Provider
+        VALUE_PARAMETER kind:Regular name:key index:1 type:remex.client.stdlib.StdlibClientService.Companion
+        overridden:
+          public abstract fun get (key: remex.client.stdlib.StdlibClientService.Companion): remex.client.stdlib.StdlibClientService.Stub declared in remex.client.stdlib.StdlibClientService.Provider
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+          public open fun hashCode (): kotlin.Int declared in remex.client.stdlib.StdlibClientService.Provider
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          public open fun toString (): kotlin.String declared in remex.client.stdlib.StdlibClientService.Provider
       FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:get visibility:public modality:ABSTRACT returnType:test.DatabaseClientService.Stub [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Provider
         VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:key index:1 type:test.DatabaseClientService.Companion
-    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.DatabaseClientService, test.DatabaseClientService.Stub>]
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.DatabaseClientService, test.DatabaseClientService.Stub>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientService.Companion
       CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:private returnType:test.DatabaseClientService.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.DatabaseClientService, test.DatabaseClientService.Stub>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientStubFactory<test.DatabaseClientService, test.DatabaseClientService.Stub>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.service.ClientServiceFactory
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.service.ClientStubFactory
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in remex.client.service.ClientServiceFactory
+          public open fun hashCode (): kotlin.Int declared in remex.client.service.ClientStubFactory
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in remex.client.service.ClientServiceFactory
+          public open fun toString (): kotlin.String declared in remex.client.service.ClientStubFactory
       FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.DatabaseClientService.Stub
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Companion
         VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:1 type:test.DatabaseClientService
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:2 type:remex.client.service.ClientServiceRegistrars
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:2 type:remex.client.service.ClientEntryRegistrars
         overridden:
-          public abstract fun create (service: Service of remex.client.service.ClientServiceFactory, registrars: remex.client.service.ClientServiceRegistrars): Stub of remex.client.service.ClientServiceFactory declared in remex.client.service.ClientServiceFactory
+          public abstract fun create (service: Service of remex.client.service.ClientStubFactory, registrars: remex.client.service.ClientEntryRegistrars): Stub of remex.client.service.ClientStubFactory declared in remex.client.service.ClientStubFactory
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun create (service: test.DatabaseClientService, registrars: remex.client.service.ClientServiceRegistrars): test.DatabaseClientService.Stub declared in test.DatabaseClientService.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> (service: test.DatabaseClientService, registrars: remex.client.service.ClientServiceRegistrars) declared in test.DatabaseClientService.Stub' type=test.DatabaseClientService.Stub origin=null
+          RETURN type=kotlin.Nothing from='public final fun create (service: test.DatabaseClientService, registrars: remex.client.service.ClientEntryRegistrars): test.DatabaseClientService.Stub declared in test.DatabaseClientService.Companion'
+            CONSTRUCTOR_CALL 'internal constructor <init> (service: test.DatabaseClientService, registrars: remex.client.service.ClientEntryRegistrars) declared in test.DatabaseClientService.Stub' type=test.DatabaseClientService.Stub origin=null
               ARG service: GET_VAR 'service: test.DatabaseClientService declared in test.DatabaseClientService.Companion.create' type=test.DatabaseClientService origin=null
-              ARG registrars: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Companion.create' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG registrars: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.DatabaseClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
     CONSTRUCTOR visibility:public returnType:test.DatabaseClientService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -228,108 +228,108 @@ FILE fqName:test fileName:/resourceService.kt
     annotations:
       ServerService(service = DatabaseService::class, dependencies = <null>, resources = [ResourceBinding(resource = Connection::class, type = DatabaseConnection::class)] type=kotlin.Array<remex.annotation.ResourceBinding> varargElementType=remex.annotation.ResourceBinding, handles = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseServerService
-    CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceFactory<test.DatabaseServerService>]
+    CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.DatabaseServerService>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseServerService.Companion
       CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] visibility:private returnType:test.DatabaseServerService.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceFactory<test.DatabaseServerService>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.DatabaseServerService>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.server.service.ServerServiceFactory
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.server.service.ServerServiceDefinition
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in remex.server.service.ServerServiceFactory
+          public open fun hashCode (): kotlin.Int declared in remex.server.service.ServerServiceDefinition
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in remex.server.service.ServerServiceFactory
-      FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:install visibility:public modality:FINAL returnType:kotlin.Unit
+          public open fun toString (): kotlin.String declared in remex.server.service.ServerServiceDefinition
+      FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:register visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerService.Companion
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.server.service.ServerServiceRegistrars<test.DatabaseServerService>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.server.service.ServerEntryRegistrars<test.DatabaseServerService>
         overridden:
-          public abstract fun install (registrars: remex.server.service.ServerServiceRegistrars<Service of remex.server.service.ServerServiceFactory>): kotlin.Unit declared in remex.server.service.ServerServiceFactory
+          public abstract fun register (registrars: remex.server.service.ServerEntryRegistrars<Service of remex.server.service.ServerServiceDefinition>): kotlin.Unit declared in remex.server.service.ServerServiceDefinition
         BLOCK_BODY
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] remex.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerServiceRegistrars> declared in remex.server.service.ServerServiceRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.DatabaseServerService> origin=null
-              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerServiceRegistrars<test.DatabaseServerService> declared in test.DatabaseServerService.Companion.install' type=remex.server.service.ServerServiceRegistrars<test.DatabaseServerService> origin=null
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.DatabaseServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.DatabaseServerService> declared in test.DatabaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.DatabaseServerService> origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="open"
             ARG signature: CONST Long type=kotlin.Long value=-4349600526021363467
-            ARG call: FUN_EXPR type=kotlin.Function3<test.DatabaseServerService, remex.server.adapter.CallArgumentReader, remex.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function3<test.DatabaseServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:service index:0 type:test.DatabaseServerService
-                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.String [val]
-                    CALL 'public abstract fun readString (): kotlin.String declared in remex.server.adapter.ArgumentReader' type=kotlin.String origin=null
-                      ARG <this>: GET_VAR 'reader: remex.server.adapter.CallArgumentReader declared in test.DatabaseServerService.Companion.install.<anonymous>' type=remex.server.adapter.CallArgumentReader origin=null
-                  CALL 'public abstract fun writeResource (value: java.lang.AutoCloseable): kotlin.Unit declared in remex.server.adapter.FunctionResultWriter' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'writer: remex.server.adapter.FunctionResultWriter declared in test.DatabaseServerService.Companion.install.<anonymous>' type=remex.server.adapter.FunctionResultWriter origin=null
+                    CALL 'public abstract fun readString (): kotlin.String declared in remex.adapter.LeafReader' type=kotlin.String origin=null
+                      ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.DatabaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
+                  CALL 'public abstract fun writeResource (value: kotlin.Any): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: remex.adapter.LeafWriter declared in test.DatabaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
                     ARG value: CALL 'public open fun open (value: kotlin.String): test.DatabaseConnection declared in test.DatabaseServerService' type=test.DatabaseConnection origin=null
-                      ARG <this>: GET_VAR 'service: test.DatabaseServerService declared in test.DatabaseServerService.Companion.install.<anonymous>' type=test.DatabaseServerService origin=null
-                      ARG value: GET_VAR 'val tmp_0: kotlin.String declared in test.DatabaseServerService.Companion.install.<anonymous>' type=kotlin.String origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] remex.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerServiceRegistrars> declared in remex.server.service.ServerServiceRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.DatabaseServerService> origin=null
-              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerServiceRegistrars<test.DatabaseServerService> declared in test.DatabaseServerService.Companion.install' type=remex.server.service.ServerServiceRegistrars<test.DatabaseServerService> origin=null
+                      ARG <this>: GET_VAR 'service: test.DatabaseServerService declared in test.DatabaseServerService.Companion.register.<anonymous>' type=test.DatabaseServerService origin=null
+                      ARG value: GET_VAR 'val tmp_0: kotlin.String declared in test.DatabaseServerService.Companion.register.<anonymous>' type=kotlin.String origin=null
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.DatabaseServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.DatabaseServerService> declared in test.DatabaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.DatabaseServerService> origin=null
             ARG receiver: CONST String type=kotlin.String value="Connection"
             ARG name: CONST String type=kotlin.String value="name"
             ARG signature: CONST Long type=kotlin.Long value=3035469629968515690
-            ARG call: FUN_EXPR type=kotlin.Function3<test.DatabaseServerService, remex.server.adapter.CallArgumentReader, remex.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function3<test.DatabaseServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:service index:0 type:test.DatabaseServerService
-                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:test.DatabaseConnection [val]
-                    CALL 'public abstract fun readResource <T> (type: kotlin.reflect.KClass<T of remex.server.adapter.ResourceArgumentReader.readResource>): T of remex.server.adapter.ResourceArgumentReader.readResource declared in remex.server.adapter.ResourceArgumentReader' type=test.DatabaseConnection origin=null
+                    CALL 'public abstract fun readResource <T> (type: kotlin.reflect.KClass<T of remex.adapter.LeafReader.readResource>): T of remex.adapter.LeafReader.readResource declared in remex.adapter.LeafReader' type=test.DatabaseConnection origin=null
                       TYPE_ARG T: test.DatabaseConnection
-                      ARG <this>: GET_VAR 'reader: remex.server.adapter.CallArgumentReader declared in test.DatabaseServerService.Companion.install.<anonymous>' type=remex.server.adapter.CallArgumentReader origin=null
+                      ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.DatabaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
                       ARG type: CLASS_REFERENCE 'CLASS CLASS name:DatabaseConnection modality:FINAL visibility:public superTypes:[java.lang.AutoCloseable]' type=kotlin.reflect.KClass<test.DatabaseConnection>
-                  CALL 'public abstract fun writeString (value: kotlin.String): kotlin.Unit declared in remex.server.adapter.ResultWriter' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'writer: remex.server.adapter.FunctionResultWriter declared in test.DatabaseServerService.Companion.install.<anonymous>' type=remex.server.adapter.FunctionResultWriter origin=null
+                  CALL 'public abstract fun writeString (value: kotlin.String): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: remex.adapter.LeafWriter declared in test.DatabaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
                     ARG value: CALL 'public open fun name (receiver: test.DatabaseConnection): kotlin.String declared in test.DatabaseServerService' type=kotlin.String origin=null
-                      ARG <this>: GET_VAR 'service: test.DatabaseServerService declared in test.DatabaseServerService.Companion.install.<anonymous>' type=test.DatabaseServerService origin=null
-                      ARG receiver: GET_VAR 'val tmp_1: test.DatabaseConnection declared in test.DatabaseServerService.Companion.install.<anonymous>' type=test.DatabaseConnection origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] remex.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerServiceRegistrars> declared in remex.server.service.ServerServiceRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.DatabaseServerService> origin=null
-              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerServiceRegistrars<test.DatabaseServerService> declared in test.DatabaseServerService.Companion.install' type=remex.server.service.ServerServiceRegistrars<test.DatabaseServerService> origin=null
+                      ARG <this>: GET_VAR 'service: test.DatabaseServerService declared in test.DatabaseServerService.Companion.register.<anonymous>' type=test.DatabaseServerService origin=null
+                      ARG receiver: GET_VAR 'val tmp_1: test.DatabaseConnection declared in test.DatabaseServerService.Companion.register.<anonymous>' type=test.DatabaseConnection origin=null
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.DatabaseServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.DatabaseServerService> declared in test.DatabaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.DatabaseServerService> origin=null
             ARG receiver: CONST String type=kotlin.String value="Connection"
             ARG name: CONST String type=kotlin.String value="query"
             ARG signature: CONST Long type=kotlin.Long value=-1698330285617836860
-            ARG call: FUN_EXPR type=kotlin.Function3<test.DatabaseServerService, remex.server.adapter.CallArgumentReader, remex.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function3<test.DatabaseServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:service index:0 type:test.DatabaseServerService
-                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:test.DatabaseConnection [val]
-                    CALL 'public abstract fun readResource <T> (type: kotlin.reflect.KClass<T of remex.server.adapter.ResourceArgumentReader.readResource>): T of remex.server.adapter.ResourceArgumentReader.readResource declared in remex.server.adapter.ResourceArgumentReader' type=test.DatabaseConnection origin=null
+                    CALL 'public abstract fun readResource <T> (type: kotlin.reflect.KClass<T of remex.adapter.LeafReader.readResource>): T of remex.adapter.LeafReader.readResource declared in remex.adapter.LeafReader' type=test.DatabaseConnection origin=null
                       TYPE_ARG T: test.DatabaseConnection
-                      ARG <this>: GET_VAR 'reader: remex.server.adapter.CallArgumentReader declared in test.DatabaseServerService.Companion.install.<anonymous>' type=remex.server.adapter.CallArgumentReader origin=null
+                      ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.DatabaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
                       ARG type: CLASS_REFERENCE 'CLASS CLASS name:DatabaseConnection modality:FINAL visibility:public superTypes:[java.lang.AutoCloseable]' type=kotlin.reflect.KClass<test.DatabaseConnection>
                   VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:kotlin.String [val]
-                    CALL 'public abstract fun readString (): kotlin.String declared in remex.server.adapter.ArgumentReader' type=kotlin.String origin=null
-                      ARG <this>: GET_VAR 'reader: remex.server.adapter.CallArgumentReader declared in test.DatabaseServerService.Companion.install.<anonymous>' type=remex.server.adapter.CallArgumentReader origin=null
-                  CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in remex.server.adapter.ResultWriter' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'writer: remex.server.adapter.FunctionResultWriter declared in test.DatabaseServerService.Companion.install.<anonymous>' type=remex.server.adapter.FunctionResultWriter origin=null
+                    CALL 'public abstract fun readString (): kotlin.String declared in remex.adapter.LeafReader' type=kotlin.String origin=null
+                      ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.DatabaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
+                  CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: remex.adapter.LeafWriter declared in test.DatabaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
                     ARG value: CALL 'public open fun query (receiver: test.DatabaseConnection, sql: kotlin.String): kotlin.Int declared in test.DatabaseServerService' type=kotlin.Int origin=null
-                      ARG <this>: GET_VAR 'service: test.DatabaseServerService declared in test.DatabaseServerService.Companion.install.<anonymous>' type=test.DatabaseServerService origin=null
-                      ARG receiver: GET_VAR 'val tmp_2: test.DatabaseConnection declared in test.DatabaseServerService.Companion.install.<anonymous>' type=test.DatabaseConnection origin=null
-                      ARG sql: GET_VAR 'val tmp_3: kotlin.String declared in test.DatabaseServerService.Companion.install.<anonymous>' type=kotlin.String origin=null
+                      ARG <this>: GET_VAR 'service: test.DatabaseServerService declared in test.DatabaseServerService.Companion.register.<anonymous>' type=test.DatabaseServerService origin=null
+                      ARG receiver: GET_VAR 'val tmp_2: test.DatabaseConnection declared in test.DatabaseServerService.Companion.register.<anonymous>' type=test.DatabaseConnection origin=null
+                      ARG sql: GET_VAR 'val tmp_3: kotlin.String declared in test.DatabaseServerService.Companion.register.<anonymous>' type=kotlin.String origin=null
     CONSTRUCTOR visibility:public returnType:test.DatabaseServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
         INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:DatabaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.DatabaseServerServiceFunctions; test.DatabaseServerServiceHandles; test.DatabaseServerServiceFunctions.Connection; test.DatabaseService.Faults]' type=kotlin.Unit
-    FUN FAKE_OVERRIDE name:asHandle visibility:public modality:OPEN returnType:remex.resource.ResourceHandle<test.Connection> [fake_override]
+    FUN FAKE_OVERRIDE name:asHandle visibility:public modality:OPEN returnType:remex.handle.ResourceHandle<test.Connection> [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceHandles
       VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:test.DatabaseConnection
       overridden:
-        public open fun asHandle (<this>: test.DatabaseConnection): remex.resource.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceHandles
+        public open fun asHandle (<this>: test.DatabaseConnection): remex.handle.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceHandles
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -388,12 +388,12 @@ FILE fqName:test fileName:/resourceService.kt
         public open resource: test.DatabaseConnection declared in test.DatabaseServerServiceHandles
       FUN FAKE_OVERRIDE name:<get-resource> visibility:public modality:OPEN returnType:test.DatabaseConnection [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceHandles
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.resource.ResourceHandle<test.Connection>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.handle.ResourceHandle<test.Connection>
         annotations:
           JvmName(name = "getResourceOfConnection")
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:resource visibility:public modality:OPEN [fake_override,val]
         overridden:
-          public open fun <get-resource> (<this>: remex.resource.ResourceHandle<test.Connection>): test.DatabaseConnection declared in test.DatabaseServerServiceHandles
+          public open fun <get-resource> (<this>: remex.handle.ResourceHandle<test.Connection>): test.DatabaseConnection declared in test.DatabaseServerServiceHandles
   CLASS INTERFACE name:Connection modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Connection
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
@@ -443,6 +443,25 @@ FILE fqName:test fileName:/resourceService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseService.Defaults
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] visibility:private returnType:test.DatabaseService.Defaults [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -467,176 +486,26 @@ FILE fqName:test fileName:/resourceService.kt
       VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:test.Connection
       VALUE_PARAMETER kind:Regular name:sql index:2 type:kotlin.String
   CLASS OBJECT name:DatabaseClientServiceSignatures modality:FINAL visibility:internal superTypes:[kotlin.Any]
+    annotations:
+      OptIn(markerClass = [RemexGeneratedApi::class] type=kotlin.Array<out kotlin.reflect.KClass<out kotlin.Annotation>> varargElementType=kotlin.reflect.KClass<out kotlin.Annotation>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientServiceSignatures
-    CLASS CLASS name:Queryad99b496Input modality:FINAL visibility:public superTypes:[kotlin.Any]
-      annotations:
-        FunctionInput
-      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientServiceSignatures.Queryad99b496Input
-      PROPERTY name:receiver visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:receiver type:remex.resource.ResourceHandle<test.Connection> visibility:private [final]
-          EXPRESSION_BODY
-            GET_VAR 'receiver: remex.resource.ResourceHandle<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.<init>' type=remex.resource.ResourceHandle<test.Connection> origin=INITIALIZE_PROPERTY_FROM_PARAMETER
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-receiver> visibility:public modality:FINAL returnType:remex.resource.ResourceHandle<test.Connection>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientServiceSignatures.Queryad99b496Input
-          correspondingProperty: PROPERTY name:receiver visibility:public modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-receiver> (): remex.resource.ResourceHandle<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:receiver type:remex.resource.ResourceHandle<test.Connection> visibility:private [final]' type=remex.resource.ResourceHandle<test.Connection> origin=null
-                receiver: GET_VAR '<this>: test.DatabaseClientServiceSignatures.Queryad99b496Input declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.<get-receiver>' type=test.DatabaseClientServiceSignatures.Queryad99b496Input origin=null
-      PROPERTY name:sql visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:sql type:kotlin.String visibility:private [final]
-          EXPRESSION_BODY
-            GET_VAR 'sql: kotlin.String declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sql> visibility:public modality:FINAL returnType:kotlin.String
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientServiceSignatures.Queryad99b496Input
-          correspondingProperty: PROPERTY name:sql visibility:public modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-sql> (): kotlin.String declared in test.DatabaseClientServiceSignatures.Queryad99b496Input'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sql type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
-                receiver: GET_VAR '<this>: test.DatabaseClientServiceSignatures.Queryad99b496Input declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.<get-sql>' type=test.DatabaseClientServiceSignatures.Queryad99b496Input origin=null
-      CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>]
-        thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientServiceSignatures.Queryad99b496Input.Import
-        PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:receiver visibility:public modality:FINAL [val]
-          FIELD PROPERTY_BACKING_FIELD name:receiver type:remex.reference.ResourceReference<test.Connection> visibility:private [final]
-            EXPRESSION_BODY
-              GET_VAR 'receiver: remex.reference.ResourceReference<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import.<init>' type=remex.reference.ResourceReference<test.Connection> origin=null
-          FUN DEFAULT_PROPERTY_ACCESSOR name:<get-receiver> visibility:public modality:FINAL returnType:remex.reference.ResourceReference<test.Connection>
-            VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientServiceSignatures.Queryad99b496Input.Import
-            correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:receiver visibility:public modality:FINAL [val]
-            BLOCK_BODY
-              RETURN type=kotlin.Nothing from='public final fun <get-receiver> (): remex.reference.ResourceReference<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import'
-                GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:receiver type:remex.reference.ResourceReference<test.Connection> visibility:private [final]' type=remex.reference.ResourceReference<test.Connection> origin=null
-                  receiver: GET_VAR '<this>: test.DatabaseClientServiceSignatures.Queryad99b496Input.Import declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import.<get-receiver>' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Import origin=null
-        PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sql visibility:public modality:FINAL [val]
-          FIELD PROPERTY_BACKING_FIELD name:sql type:remex.reference.StringReference visibility:private [final]
-            EXPRESSION_BODY
-              GET_VAR 'sql: remex.reference.StringReference declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import.<init>' type=remex.reference.StringReference origin=null
-          FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sql> visibility:public modality:FINAL returnType:remex.reference.StringReference
-            VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientServiceSignatures.Queryad99b496Input.Import
-            correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sql visibility:public modality:FINAL [val]
-            BLOCK_BODY
-              RETURN type=kotlin.Nothing from='public final fun <get-sql> (): remex.reference.StringReference declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import'
-                GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sql type:remex.reference.StringReference visibility:private [final]' type=remex.reference.StringReference origin=null
-                  receiver: GET_VAR '<this>: test.DatabaseClientServiceSignatures.Queryad99b496Input.Import declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import.<get-sql>' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Import origin=null
-        CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.DatabaseClientServiceSignatures.Queryad99b496Input.Import [primary]
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:receiver index:0 type:remex.reference.ResourceReference<test.Connection>
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sql index:1 type:remex.reference.StringReference
-          BLOCK_BODY
-            DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-            INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>]' type=kotlin.Unit
-        FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
-          overridden:
-            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
-        FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          overridden:
-            public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
-        FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          overridden:
-            public open fun toString (): kotlin.String declared in remex.adapter.Twin
-        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.DatabaseClientServiceSignatures.Queryad99b496Input.Import
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientServiceSignatures.Queryad99b496Input.Import
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
-          overridden:
-            public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
-          BLOCK_BODY
-            CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
-              ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import.layout' type=remex.adapter.TwinScope origin=null
-              ARG name: CONST String type=kotlin.String value="Queryad99b496Input"
-            RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.DatabaseClientServiceSignatures.Queryad99b496Input.Import declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import'
-              CONSTRUCTOR_CALL 'public constructor <init> (receiver: remex.reference.ResourceReference<test.Connection>, sql: remex.reference.StringReference) declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Import origin=null
-                ARG receiver: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.ResourceReference<test.Connection> origin=null
-                  TYPE_ARG T: remex.reference.ResourceReference<test.Connection>
-                  ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import.layout' type=remex.adapter.TwinScope origin=null
-                  ARG name: CONST String type=kotlin.String value="receiver"
-                  ARG value: CALL 'public final fun <get-receiver> (): remex.reference.ResourceReference<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import' type=remex.reference.ResourceReference<test.Connection> origin=null
-                    ARG <this>: GET_VAR '<this>: test.DatabaseClientServiceSignatures.Queryad99b496Input.Import declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import.layout' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Import origin=null
-                ARG sql: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.StringReference origin=null
-                  TYPE_ARG T: remex.reference.StringReference
-                  ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import.layout' type=remex.adapter.TwinScope origin=null
-                  ARG name: CONST String type=kotlin.String value="sql"
-                  ARG value: CALL 'public final fun <get-sql> (): remex.reference.StringReference declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import' type=remex.reference.StringReference origin=null
-                    ARG <this>: GET_VAR '<this>: test.DatabaseClientServiceSignatures.Queryad99b496Input.Import declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import.layout' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Import origin=null
-      CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>; remex.adapter.Descriptor<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>]
-        thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion
-        CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion [primary]
-          BLOCK_BODY
-            DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-            INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>; remex.adapter.Descriptor<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>]' type=kotlin.Unit
-        FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
-          overridden:
-            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ImportAdapter
-            public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Descriptor
-        FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          overridden:
-            public open fun hashCode (): kotlin.Int declared in remex.adapter.ImportAdapter
-            public open fun hashCode (): kotlin.Int declared in remex.adapter.Descriptor
-        FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-          overridden:
-            public open fun toString (): kotlin.String declared in remex.adapter.ImportAdapter
-            public open fun toString (): kotlin.String declared in remex.adapter.Descriptor
-        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.DatabaseClientServiceSignatures.Queryad99b496Input.Import
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion
-          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.DatabaseClientServiceSignatures.Queryad99b496Input>
-          overridden:
-            public abstract fun create (<this>: remex.adapter.Importer<Input of remex.adapter.ImportAdapter>): Import of remex.adapter.ImportAdapter declared in remex.adapter.ImportAdapter
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.DatabaseClientServiceSignatures.Queryad99b496Input>): test.DatabaseClientServiceSignatures.Queryad99b496Input.Import declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion'
-              CONSTRUCTOR_CALL 'public constructor <init> (receiver: remex.reference.ResourceReference<test.Connection>, sql: remex.reference.StringReference) declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Import origin=null
-                ARG receiver: CALL 'public abstract fun importResource <T> (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, remex.resource.ResourceHandle<T of remex.adapter.Importer.importResource>>): remex.reference.ResourceReference<T of remex.adapter.Importer.importResource> declared in remex.adapter.Importer' type=remex.reference.ResourceReference<test.Connection> origin=null
-                  TYPE_ARG T: test.Connection
-                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.DatabaseClientServiceSignatures.Queryad99b496Input> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion.create' type=remex.adapter.Importer<test.DatabaseClientServiceSignatures.Queryad99b496Input> origin=null
-                  ARG property: PROPERTY_REFERENCE 'public final receiver: remex.resource.ResourceHandle<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input' field=null getter='public final fun <get-receiver> (): remex.resource.ResourceHandle<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input' setter=null type=kotlin.reflect.KProperty1<test.DatabaseClientServiceSignatures.Queryad99b496Input, remex.resource.ResourceHandle<test.Connection>> origin=null
-                ARG sql: CALL 'public abstract fun importString (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.String>): remex.reference.StringReference declared in remex.adapter.Importer' type=remex.reference.StringReference origin=null
-                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.DatabaseClientServiceSignatures.Queryad99b496Input> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion.create' type=remex.adapter.Importer<test.DatabaseClientServiceSignatures.Queryad99b496Input> origin=null
-                  ARG property: PROPERTY_REFERENCE 'public final sql: kotlin.String declared in test.DatabaseClientServiceSignatures.Queryad99b496Input' field=null getter='public final fun <get-sql> (): kotlin.String declared in test.DatabaseClientServiceSignatures.Queryad99b496Input' setter=null type=kotlin.reflect.KProperty1<test.DatabaseClientServiceSignatures.Queryad99b496Input, kotlin.String> origin=null
-        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion
-          VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>
-          overridden:
-            public abstract fun describe (<this>: remex.adapter.DescriptorScope<Model of remex.adapter.Descriptor>): kotlin.Unit declared in remex.adapter.Descriptor
-          BLOCK_BODY
-            CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-              ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion.describe' type=remex.adapter.DescriptorScope<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import> origin=null
-              ARG property: PROPERTY_REFERENCE 'public final receiver: remex.reference.ResourceReference<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import' field=null getter='public final fun <get-receiver> (): remex.reference.ResourceReference<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import' setter=null type=kotlin.reflect.KProperty1<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import, remex.reference.ResourceReference<test.Connection>> origin=null
-            CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-              ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion.describe' type=remex.adapter.DescriptorScope<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import> origin=null
-              ARG property: PROPERTY_REFERENCE 'public final sql: remex.reference.StringReference declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import' field=null getter='public final fun <get-sql> (): remex.reference.StringReference declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import' setter=null type=kotlin.reflect.KProperty1<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import, remex.reference.StringReference> origin=null
-        FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.DatabaseClientServiceSignatures.Queryad99b496Input.Import [operator]
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:receiver index:1 type:remex.reference.ResourceReference<test.Connection>
-          VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sql index:2 type:remex.reference.StringReference
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun invoke (receiver: remex.reference.ResourceReference<test.Connection>, sql: remex.reference.StringReference): test.DatabaseClientServiceSignatures.Queryad99b496Input.Import declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion'
-              CONSTRUCTOR_CALL 'public constructor <init> (receiver: remex.reference.ResourceReference<test.Connection>, sql: remex.reference.StringReference) declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Import' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Import origin=null
-                ARG receiver: GET_VAR 'receiver: remex.reference.ResourceReference<test.Connection> declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion.invoke' type=remex.reference.ResourceReference<test.Connection> origin=null
-                ARG sql: GET_VAR 'sql: remex.reference.StringReference declared in test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion.invoke' type=remex.reference.StringReference origin=null
-      CONSTRUCTOR visibility:public returnType:test.DatabaseClientServiceSignatures.Queryad99b496Input [primary]
-        VALUE_PARAMETER kind:Regular name:receiver index:0 type:remex.resource.ResourceHandle<test.Connection>
-        VALUE_PARAMETER kind:Regular name:sql index:1 type:kotlin.String
+    PROPERTY name:queryad99b496Input visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:queryad99b496Input type:remex.adapter.ArgumentsAdapter visibility:private [final]
+        EXPRESSION_BODY
+          CONSTRUCTOR_CALL 'public constructor <init> (vararg parameters: remex.adapter.Adapter<*, *>) declared in remex.adapter.ArgumentsAdapter' type=remex.adapter.ArgumentsAdapter origin=null
+            ARG parameters: VARARG type=kotlin.Array<out remex.adapter.Adapter<*, *>> varargElementType=remex.adapter.Adapter<*, *>
+              CALL 'public final fun of <T> (): remex.adapter.ResourceAdapter<T of remex.adapter.ResourceAdapter.Companion.of> declared in remex.adapter.ResourceAdapter.Companion' type=remex.adapter.ResourceAdapter<test.Connection> origin=null
+                TYPE_ARG T: test.Connection
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=remex.adapter.ResourceAdapter.Companion
+              CALL 'public final fun <get-adapter> (<this>: kotlin.String.Companion): remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.client.adapter' type=remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=GET_PROPERTY
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=kotlin.String.Companion
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-queryad99b496Input> visibility:public modality:FINAL returnType:remex.adapter.ArgumentsAdapter
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientServiceSignatures
+        correspondingProperty: PROPERTY name:queryad99b496Input visibility:public modality:FINAL [val]
         BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Queryad99b496Input modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
-      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
-        overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
-      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
-      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          RETURN type=kotlin.Nothing from='public final fun <get-queryad99b496Input> (): remex.adapter.ArgumentsAdapter declared in test.DatabaseClientServiceSignatures'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:queryad99b496Input type:remex.adapter.ArgumentsAdapter visibility:private [final]' type=remex.adapter.ArgumentsAdapter origin=null
+              receiver: GET_VAR '<this>: test.DatabaseClientServiceSignatures declared in test.DatabaseClientServiceSignatures.<get-queryad99b496Input>' type=test.DatabaseClientServiceSignatures origin=null
     CONSTRUCTOR visibility:private returnType:test.DatabaseClientServiceSignatures [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -727,24 +596,24 @@ FILE fqName:test fileName:test/DatabaseServerServiceHandles.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
-    FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:asHandle visibility:public modality:OPEN returnType:remex.resource.ResourceHandle<test.Connection>
+    FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:asHandle visibility:public modality:OPEN returnType:remex.handle.ResourceHandle<test.Connection>
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceHandles
       VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:test.DatabaseConnection
       BLOCK_BODY
-        RETURN type=kotlin.Nothing from='public open fun asHandle (<this>: test.DatabaseConnection): remex.resource.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceHandles'
-          CALL 'public final fun resourceHandle <T> (resource: java.lang.AutoCloseable): remex.resource.ResourceHandle<T of remex.server.adapter.resourceHandle> declared in remex.server.adapter' type=remex.resource.ResourceHandle<test.Connection> origin=null
+        RETURN type=kotlin.Nothing from='public open fun asHandle (<this>: test.DatabaseConnection): remex.handle.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceHandles'
+          CALL 'public final fun resourceHandle <T> (resource: kotlin.Any): remex.handle.ResourceHandle<T of remex.server.adapter.resourceHandle> declared in remex.server.adapter' type=remex.handle.ResourceHandle<test.Connection> origin=null
             TYPE_ARG T: test.Connection
             ARG resource: GET_VAR '<this>(index:1): test.DatabaseConnection declared in test.DatabaseServerServiceHandles.asHandle' type=test.DatabaseConnection origin=null
     PROPERTY GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:resource visibility:public modality:OPEN [val]
       FUN DEFAULT_PROPERTY_ACCESSOR name:<get-resource> visibility:public modality:OPEN returnType:test.DatabaseConnection
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceHandles
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.resource.ResourceHandle<test.Connection>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.handle.ResourceHandle<test.Connection>
         annotations:
           JvmName(name = "getResourceOfConnection")
         correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:resource visibility:public modality:OPEN [val]
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public open fun <get-resource> (<this>: remex.resource.ResourceHandle<test.Connection>): test.DatabaseConnection declared in test.DatabaseServerServiceHandles'
-            CALL 'public final fun resource <R> (handle: remex.resource.ResourceHandle<*>, type: kotlin.reflect.KClass<R of remex.server.adapter.resource>): R of remex.server.adapter.resource declared in remex.server.adapter' type=test.DatabaseConnection origin=null
+          RETURN type=kotlin.Nothing from='public open fun <get-resource> (<this>: remex.handle.ResourceHandle<test.Connection>): test.DatabaseConnection declared in test.DatabaseServerServiceHandles'
+            CALL 'public final fun resource <R> (handle: remex.handle.ResourceHandle<*>, type: kotlin.reflect.KClass<R of remex.server.adapter.resource>): R of remex.server.adapter.resource declared in remex.server.adapter' type=test.DatabaseConnection origin=null
               TYPE_ARG R: test.DatabaseConnection
-              ARG handle: GET_VAR '<this>(index:1): remex.resource.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceHandles.<get-resource>' type=remex.resource.ResourceHandle<test.Connection> origin=null
+              ARG handle: GET_VAR '<this>(index:1): remex.handle.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceHandles.<get-resource>' type=remex.handle.ResourceHandle<test.Connection> origin=null
               ARG type: CLASS_REFERENCE 'CLASS CLASS name:DatabaseConnection modality:FINAL visibility:public superTypes:[java.lang.AutoCloseable]' type=kotlin.reflect.KClass<test.DatabaseConnection>

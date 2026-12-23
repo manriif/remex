@@ -43,5 +43,5 @@ class OrderClientService {
 }
 
 context(provider: OrderClientService.Provider)
-fun catchable(): Catchable<CardExpired, CardExpired.Export> =
+fun catchable(): Catchable<CardExpired, CardExpired.Reference> =
     provider[OrderClientService].`cardExpired$2`

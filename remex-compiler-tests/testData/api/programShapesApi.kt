@@ -37,6 +37,11 @@ interface ShapesService {
 
     @Inline
     fun String.visit(action: (Int, Char) -> Boolean): Int
+
+    // Without a lambda, it gives an expression of its values, which the API marks as computed
+    // again.
+    @Inline
+    fun String.initial(): Char
 }
 
 @ClientService(ShapesService::class)

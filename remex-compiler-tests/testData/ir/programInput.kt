@@ -2,10 +2,9 @@ package test
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import remex.annotation.FunctionOutput
-import remex.annotation.ProgramInput
+import remex.annotation.Model
 
-@ProgramInput
+@Model
 class Model(
     val boolean: Boolean,
     val byte: Byte,
@@ -36,8 +35,8 @@ class Model(
     val nestedFlowCollector: FlowCollector<Collected>,
 )
 
-@ProgramInput
+@Model
 class Nested(val value: Int)
 
-@FunctionOutput
+@Model
 class Collected(val value: Int)

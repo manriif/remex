@@ -1,0 +1,743 @@
+package test
+
+@Model
+class Box<T : Any?> {
+  val value: T
+    field = value
+    get
+
+  class Adapter<T : Any?, TTwin : Any?> : ModelAdapter<Box<T>, Reference<T, TTwin>> {
+    val t: Adapter<T, TTwin>
+      field = t
+      get
+
+    constructor(t: Adapter<T, TTwin>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Box<*>::class, fields = 1)
+        when {
+          tmp_0.get(index = 0) -> <this>.<get-t>().absent(/* <this> = <this> */)
+        }
+      }
+    }
+
+    override operator fun equals(other: Any?): Boolean {
+      return when {
+        other is Adapter<*, *> -> EQEQ(arg0 = <this>.<get-t>(), arg1 = other /*as Adapter<*, *> */.<get-t>())
+        else -> false
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference<T, TTwin>?): Reference<T, TTwin> {
+      scope.model(name = "Box")
+      return Reference<T, TTwin>(t = <this>.<get-t>(), value = scope.field<TTwin>(name = "value", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference<T, TTwin> */.<get-Value>()
+      }, adapter = <this>.<get-t>()))
+    }
+
+    override fun hashCode(): Int {
+      return 1.times(other = 31).plus(other = <this>.<get-t>().hashCode())
+    }
+
+    override fun LeafReader.read(): Box<T> {
+      return { // BLOCK
+        val tmp_1: BooleanArray = <this>.knownFields(model = Box<*>::class, fields = 1)
+        val tmp_2: T = when {
+          tmp_1.get(index = 0) -> <this>.<get-t>().read(/* <this> = <this> */)
+          else -> <this>.missingField(model = Box<*>::class, position = 0)
+        }
+        Box<T>(value = tmp_2)
+      }
+    }
+
+    override fun LeafWriter.write(value: Box<T>) {
+      { // BLOCK
+        val tmp_3: Box<T> = value
+        val tmp_4: BooleanArray = <this>.knownFields(model = Box<*>::class, fields = 1)
+        when {
+          tmp_4.get(index = 0) -> <this>.<get-t>().write(/* <this> = <this>, */ value = tmp_3.<get-value>())
+        }
+      }
+    }
+
+  }
+
+  class Reference<T : Any?, TTwin : Any?> : Twin<Reference<T, TTwin>> {
+    val Value: TTwin
+      field = value
+      get
+
+    private val t: Adapter<T, TTwin>
+      field = t
+      private get
+
+    constructor(t: Adapter<T, TTwin>, value: TTwin) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference<T, TTwin>> {
+      return Adapter<T, TTwin>(t = <this>.<get-t>())
+    }
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    operator fun <T : Any?, TTwin : Any?> invoke(t: Adapter<T, TTwin>, value: TTwin): Reference<T, TTwin> {
+      return Reference<T, TTwin>(t = t, value = value)
+    }
+
+  }
+
+  constructor(value: T) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Found {
+  val name: String
+    field = name
+    get
+
+  val spot: Spot?
+    field = spot
+    get
+
+  class Reference : Twin<Reference> {
+    val Name: StringReference
+      field = name
+      get
+
+    val Spot: OptionalReference<Reference>
+      field = spot
+      get
+
+    constructor(name: StringReference, spot: OptionalReference<Reference>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Found, Reference> {
+    private var adapterCache0: OptionalAdapter<Spot, Reference>?
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_5: BooleanArray = <this>.knownFields(model = Found::class, fields = 2)
+        when {
+          tmp_5.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_5.get(index = 1) -> Companion.absentNullable(/* <this> = <this> */)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Found")
+      return Reference(name = scope.field<StringReference>(name = "name", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Name>()
+      }, adapter = BuiltinAdapters.<get-String>()), spot = scope.field<OptionalReference<Reference>>(name = "spot", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Spot>()
+      }, adapter = { // BLOCK
+        val tmp_6: OptionalAdapter<Spot, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_6, arg1 = null) -> { // BLOCK
+            val tmp_7: OptionalAdapter<Spot, Reference> = OptionalAdapter<Spot, Reference>(adapter = Companion)
+            Companion.#adapterCache0 = tmp_7
+            tmp_7
+          }
+          else -> tmp_6 /*as OptionalAdapter<Spot, Reference> */
+        }
+      }))
+    }
+
+    operator fun invoke(name: StringReference, spot: OptionalReference<Reference>): Reference {
+      return Reference(name = name, spot = spot)
+    }
+
+    override fun LeafReader.read(): Found {
+      return { // BLOCK
+        val tmp_8: BooleanArray = <this>.knownFields(model = Found::class, fields = 2)
+        val tmp_9: String = when {
+          tmp_8.get(index = 0) -> <this>.readString()
+          else -> <this>.missingField(model = Found::class, position = 0)
+        }
+        val tmp_10: Spot? = when {
+          tmp_8.get(index = 1) -> Companion.readNullable(/* <this> = <this> */)
+          else -> <this>.missingField(model = Found::class, position = 1)
+        }
+        Found(name = tmp_9, spot = tmp_10)
+      }
+    }
+
+    override fun LeafWriter.write(value: Found) {
+      { // BLOCK
+        val tmp_11: Found = value
+        val tmp_12: BooleanArray = <this>.knownFields(model = Found::class, fields = 2)
+        when {
+          tmp_12.get(index = 0) -> <this>.writeString(value = tmp_11.<get-name>())
+        }
+        when {
+          tmp_12.get(index = 1) -> Companion.writeNullable(/* <this> = <this>, */ value = tmp_11.<get-spot>())
+        }
+      }
+    }
+
+  }
+
+  constructor(name: String, spot: Spot?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Slot<T : Any?> {
+  val held: T?
+    field = held
+    get
+
+  class Adapter<T : Any?, TTwin : Any?> : ModelAdapter<Slot<T>, Reference<T, TTwin>> {
+    val t: Adapter<T, TTwin>
+      field = t
+      get
+
+    constructor(t: Adapter<T, TTwin>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_13: BooleanArray = <this>.knownFields(model = Slot<*>::class, fields = 1)
+        when {
+          tmp_13.get(index = 0) -> <this>.<get-t>().absentNullable(/* <this> = <this> */)
+        }
+      }
+    }
+
+    override operator fun equals(other: Any?): Boolean {
+      return when {
+        other is Adapter<*, *> -> EQEQ(arg0 = <this>.<get-t>(), arg1 = other /*as Adapter<*, *> */.<get-t>())
+        else -> false
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference<T, TTwin>?): Reference<T, TTwin> {
+      scope.model(name = "Slot")
+      return Reference<T, TTwin>(t = <this>.<get-t>(), held = scope.field<OptionalReference<TTwin>>(name = "held", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference<T, TTwin> */.<get-Held>()
+      }, adapter = OptionalAdapter<(T & Any), TTwin>(adapter = <this>.<get-t>())))
+    }
+
+    override fun hashCode(): Int {
+      return 1.times(other = 31).plus(other = <this>.<get-t>().hashCode())
+    }
+
+    override fun LeafReader.read(): Slot<T> {
+      return { // BLOCK
+        val tmp_14: BooleanArray = <this>.knownFields(model = Slot<*>::class, fields = 1)
+        val tmp_15: T? = when {
+          tmp_14.get(index = 0) -> <this>.<get-t>().readNullable(/* <this> = <this> */)
+          else -> <this>.missingField(model = Slot<*>::class, position = 0)
+        }
+        Slot<T>(held = tmp_15)
+      }
+    }
+
+    override fun LeafWriter.write(value: Slot<T>) {
+      { // BLOCK
+        val tmp_16: Slot<T> = value
+        val tmp_17: BooleanArray = <this>.knownFields(model = Slot<*>::class, fields = 1)
+        when {
+          tmp_17.get(index = 0) -> <this>.<get-t>().writeNullable(/* <this> = <this>, */ value = tmp_16.<get-held>())
+        }
+      }
+    }
+
+  }
+
+  class Reference<T : Any?, TTwin : Any?> : Twin<Reference<T, TTwin>> {
+    val Held: OptionalReference<TTwin>
+      field = held
+      get
+
+    private val t: Adapter<T, TTwin>
+      field = t
+      private get
+
+    constructor(t: Adapter<T, TTwin>, held: OptionalReference<TTwin>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference<T, TTwin>> {
+      return Adapter<T, TTwin>(t = <this>.<get-t>())
+    }
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    operator fun <T : Any?, TTwin : Any?> invoke(t: Adapter<T, TTwin>, held: OptionalReference<TTwin>): Reference<T, TTwin> {
+      return Reference<T, TTwin>(t = t, held = held)
+    }
+
+  }
+
+  constructor(held: T?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Spot {
+  val x: Int
+    field = x
+    get
+
+  val y: Int
+    field = y
+    get
+
+  class Reference : Twin<Reference> {
+    val X: IntReference
+      field = x
+      get
+
+    val Y: IntReference
+      field = y
+      get
+
+    constructor(x: IntReference, y: IntReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Spot, Reference> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_18: BooleanArray = <this>.knownFields(model = Spot::class, fields = 2)
+        when {
+          tmp_18.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_18.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Spot")
+      return Reference(x = scope.field<IntReference>(name = "x", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-X>()
+      }, adapter = BuiltinAdapters.<get-Int>()), y = scope.field<IntReference>(name = "y", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Y>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
+    }
+
+    operator fun invoke(x: IntReference, y: IntReference): Reference {
+      return Reference(x = x, y = y)
+    }
+
+    override fun LeafReader.read(): Spot {
+      return { // BLOCK
+        val tmp_19: BooleanArray = <this>.knownFields(model = Spot::class, fields = 2)
+        val tmp_20: Int = when {
+          tmp_19.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Spot::class, position = 0)
+        }
+        val tmp_21: Int = when {
+          tmp_19.get(index = 1) -> <this>.readInt()
+          else -> <this>.missingField(model = Spot::class, position = 1)
+        }
+        Spot(x = tmp_20, y = tmp_21)
+      }
+    }
+
+    override fun LeafWriter.write(value: Spot) {
+      { // BLOCK
+        val tmp_22: Spot = value
+        val tmp_23: BooleanArray = <this>.knownFields(model = Spot::class, fields = 2)
+        when {
+          tmp_23.get(index = 0) -> <this>.writeInt(value = tmp_22.<get-x>())
+        }
+        when {
+          tmp_23.get(index = 1) -> <this>.writeInt(value = tmp_22.<get-y>())
+        }
+      }
+    }
+
+  }
+
+  constructor(x: Int, y: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+sealed interface Figure {
+  @Model
+  class Disc : Figure {
+    val radius: Int
+      field = radius
+      get
+
+    class Reference : SealedTwin<Reference, Disc> {
+      val Radius: IntReference
+        field = radius
+        get
+
+      constructor(radius: IntReference) /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      @RemexGeneratedApi
+      override fun caseType(): SealedCaseType<Disc, Reference> {
+        return Companion
+      }
+
+      @RemexGeneratedApi
+      override fun descriptor(): TwinDescriptor<Reference> {
+        return Companion
+      }
+
+    }
+
+    companion object Companion : ModelAdapter<Disc, Reference>, SealedCaseType<Disc, Reference> {
+      private var casesCache: List<SealedCase>?
+      private constructor() /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      override fun Leaves.absent() {
+        { // BLOCK
+          val tmp_24: BooleanArray = <this>.knownFields(model = Disc::class, fields = 1)
+          when {
+            tmp_24.get(index = 0) -> <this>.absent(leaves = 1)
+          }
+        }
+      }
+
+      override fun fields(scope: FieldScope, twin: Reference?): Reference {
+        scope.model(name = "Disc")
+        return Reference(radius = scope.field<IntReference>(name = "radius", value = when {
+          EQEQ(arg0 = twin, arg1 = null) -> null
+          else -> twin /*as Reference */.<get-Radius>()
+        }, adapter = BuiltinAdapters.<get-Int>()))
+      }
+
+      operator fun invoke(radius: IntReference): Reference {
+        return Reference(radius = radius)
+      }
+
+      override fun LeafReader.read(): Disc {
+        return { // BLOCK
+          val tmp_25: BooleanArray = <this>.knownFields(model = Disc::class, fields = 1)
+          val tmp_26: Int = when {
+            tmp_25.get(index = 0) -> <this>.readInt()
+            else -> <this>.missingField(model = Disc::class, position = 0)
+          }
+          Disc(radius = tmp_26)
+        }
+      }
+
+      override fun LeafWriter.write(value: Disc) {
+        { // BLOCK
+          val tmp_27: Disc = value
+          val tmp_28: BooleanArray = <this>.knownFields(model = Disc::class, fields = 1)
+          when {
+            tmp_28.get(index = 0) -> <this>.writeInt(value = tmp_27.<get-radius>())
+          }
+        }
+      }
+
+      @RemexGeneratedApi
+      override val cases: List<SealedCase>
+        override get
+
+    }
+
+    constructor(radius: Int) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : SealedAdapter<Figure> {
+    private var casesCache: List<SealedCase>?
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      <this>.absent(leaves = 1)
+    }
+
+    override fun Leaves.absentNullable() {
+      <this>.absent(leaves = 1)
+    }
+
+    override fun LeafReader.read(): Figure {
+      return <this>.readSealed<Figure>(type = Figure::class, first = 0S, cases = 2, read = local fun <anonymous>(index: Int, fields: LeafReader): Figure {
+        return when {
+          EQEQ(arg0 = index, arg1 = 0) -> Blank
+          else -> Companion.read(/* <this> = fields */)
+        }
+      }
+)
+    }
+
+    override fun LeafReader.readNullable(): Figure? {
+      return <this>.readNullableSealed<Figure>(type = Figure::class, first = 0S, cases = 2, read = local fun <anonymous>(index: Int, fields: LeafReader): Figure {
+        return when {
+          EQEQ(arg0 = index, arg1 = 0) -> Blank
+          else -> Companion.read(/* <this> = fields */)
+        }
+      }
+)
+    }
+
+    override fun LeafWriter.write(value: Figure) {
+      { // BLOCK
+        val tmp_29: Figure = value
+        when {
+          tmp_29 is Blank -> <this>.writeSealed<Blank>(type = Figure::class, case = 0S, value = tmp_29 /*as Blank */, fields = local fun <anonymous>(value: Blank, results: LeafWriter) {
+            Blank.write(/* <this> = results, */ value = value)
+          }
+)
+          tmp_29 is Disc -> <this>.writeSealed<Disc>(type = Figure::class, case = 1S, value = tmp_29 /*as Disc */, fields = local fun <anonymous>(value: Disc, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+        }
+      }
+    }
+
+    override fun LeafWriter.writeNullable(value: Figure?) {
+      { // BLOCK
+        val tmp_30: Figure? = value
+        when {
+          EQEQ(arg0 = tmp_30, arg1 = null) -> <this>.writeNullSealed()
+          tmp_30 is Blank -> <this>.writeSealed<Blank>(type = Figure::class, case = 0S, value = tmp_30 /*as Blank */, fields = local fun <anonymous>(value: Blank, results: LeafWriter) {
+            Blank.write(/* <this> = results, */ value = value)
+          }
+)
+          tmp_30 is Disc -> <this>.writeSealed<Disc>(type = Figure::class, case = 1S, value = tmp_30 /*as Disc */, fields = local fun <anonymous>(value: Disc, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+        }
+      }
+    }
+
+    @RemexGeneratedApi
+    override val cases: List<SealedCase>
+      override get
+
+  }
+
+  @Model
+  data object Blank : ModelAdapter<Blank, Reference>, SealedCaseType<Blank, Reference>, Figure {
+    private var casesCache: List<SealedCase>?
+    class Reference : SealedTwin<Reference, Blank> {
+      constructor() /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      @RemexGeneratedApi
+      override fun caseType(): SealedCaseType<Blank, Reference> {
+        return Blank
+      }
+
+      @RemexGeneratedApi
+      override fun descriptor(): TwinDescriptor<Reference> {
+        return Blank
+      }
+
+    }
+
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Blank")
+      return Reference()
+    }
+
+    operator fun invoke(): Reference {
+      return Reference()
+    }
+
+    override fun LeafReader.read(): Blank {
+      return Blank
+    }
+
+    override fun LeafWriter.write(value: Blank) {
+      { // BLOCK
+        val tmp_31: Blank = value
+      }
+    }
+
+    override operator fun equals(other: Any?): Boolean {
+      when {
+        EQEQEQ(arg0 = <this>, arg1 = other) -> return true
+      }
+      when {
+        other !is Blank -> return false
+      }
+      val tmp_32: Blank = other /*as Blank */
+      return true
+    }
+
+    override fun hashCode(): Int {
+      return -909961818
+    }
+
+    override fun toString(): String {
+      return "Blank"
+    }
+
+    @RemexGeneratedApi
+    override val cases: List<SealedCase>
+      override get
+
+  }
+
+}
+
+fun BlockScope<Unit>.cases(radius: IntReference, figure: SealedReference<Figure>) {
+  val wide: SealedReference<Figure> = widened<SealedReference<Figure>>(value = Companion.invoke(radius = radius), shape = Value(adapter = Companion))
+  val absent: SealedReference<Figure?> = widened<SealedReference<Figure?>>(value = figure, shape = Value(adapter = NullableSealedAdapter<Figure>(type = Companion)))
+  val figures: MutableListReference<SealedReference<Figure>> = <this>.MutableListOf<SealedReference<Figure>>(first = widened<SealedReference<Figure>>(value = Companion.invoke(radius = radius), shape = Value(adapter = Companion)), rest = [widened<SealedReference<Figure>>(value = Blank.invoke(), shape = Value(adapter = Companion))])
+  val task: DeferredReference<SealedReference<Figure>> = <this>.Async<SealedReference<Figure>>(body = local fun BlockScope<SealedReference<Figure>>.<anonymous>(): SealedReference<Figure> {
+    return widened<SealedReference<Figure>>(value = Companion.invoke(radius = radius), shape = Value(adapter = Companion))
+  }
+)
+  val same: SealedReference<Figure> = figure
+  val disc: Reference = Companion.invoke(radius = radius)
+}
+
+fun BlockScope<Unit>.genericNulls() {
+  val number: OptionalReference<Reference<Int?, OptionalReference<IntReference>>> = widened<OptionalReference<Reference<Int?, OptionalReference<IntReference>>>>(value = <this>.<get-Null>(), shape = Nullable(value = Value(adapter = Adapter<Int?, OptionalReference<IntReference>>(t = OptionalAdapter<Int, IntReference>(adapter = BuiltinAdapters.<get-Int>())))))
+  val list: OptionalReference<Reference<List<Spot?>, ListReference<OptionalReference<Reference>>>> = widened<OptionalReference<Reference<List<Spot?>, ListReference<OptionalReference<Reference>>>>>(value = <this>.<get-Null>(), shape = Nullable(value = Value(adapter = Adapter<List<Spot?>, ListReference<OptionalReference<Reference>>>(t = ListAdapter<Spot?, OptionalReference<Reference>>(element = OptionalAdapter<Spot, Reference>(adapter = Companion))))))
+  val pair: OptionalReference<Reference<Pair<Int, String>, PairReference<IntReference, StringReference>>> = widened<OptionalReference<Reference<Pair<Int, String>, PairReference<IntReference, StringReference>>>>(value = <this>.<get-Null>(), shape = Nullable(value = Value(adapter = Adapter<Pair<Int, String>, PairReference<IntReference, StringReference>>(t = PairAdapter<Int, IntReference, String, StringReference>(first = BuiltinAdapters.<get-Int>(), second = BuiltinAdapters.<get-String>())))))
+  val map: OptionalReference<Reference<Map<String, Int?>, MapReference<StringReference, OptionalReference<IntReference>>>> = widened<OptionalReference<Reference<Map<String, Int?>, MapReference<StringReference, OptionalReference<IntReference>>>>>(value = <this>.<get-Null>(), shape = Nullable(value = Value(adapter = Adapter<Map<String, Int?>, MapReference<StringReference, OptionalReference<IntReference>>>(t = MapAdapter<String, Int?, StringReference, OptionalReference<IntReference>>(key = BuiltinAdapters.<get-String>(), value = OptionalAdapter<Int, IntReference>(adapter = BuiltinAdapters.<get-Int>()))))))
+}
+
+fun BlockScope<Unit>.literals(spot: Reference, count: IntReference) {
+  val spots: MutableListReference<OptionalReference<Reference>> = <this>.MutableListOf<OptionalReference<Reference>>(first = widened<OptionalReference<Reference>>(value = spot, shape = Nullable(value = Value(adapter = Companion))))
+  val numbers: ListReference<OptionalReference<IntReference>> = <this>.ListOf<IntReference>(first = count)
+}
+
+fun BlockScope<Unit>.nulls() {
+  val count: OptionalReference<IntReference> = widened<OptionalReference<IntReference>>(value = <this>.<get-Null>(), shape = Nullable(value = Value(adapter = BuiltinAdapters.<get-Int>())))
+  val spot: OptionalReference<Reference> = widened<OptionalReference<Reference>>(value = <this>.<get-Null>(), shape = Nullable(value = Value(adapter = Companion)))
+  val spots: OptionalReference<ListReference<Reference>> = widened<OptionalReference<ListReference<Reference>>>(value = <this>.<get-Null>(), shape = Nullable(value = Elements(kind = Kind.List, element = Value(adapter = Companion))))
+  val left: OptionalReference<OptionalReference<IntReference>> = <this>.<get-Null>()
+  val nothing: NullLiterals = <this>.<get-Null>()
+}
+
+fun BlockScope<Unit>.places(spots: ListReference<Reference>): ListReference<OptionalReference<Reference>> {
+  val wide: ListReference<OptionalReference<Reference>> = widened<ListReference<OptionalReference<Reference>>>(value = spots, shape = Elements(kind = Kind.List, element = Nullable(value = Value(adapter = Companion))))
+  val run: Function0<ListReference<OptionalReference<Reference>>> = local fun <anonymous>(): ListReference<OptionalReference<Reference>> {
+    return widened<ListReference<OptionalReference<Reference>>>(value = spots, shape = Elements(kind = Kind.List, element = Nullable(value = Value(adapter = Companion))))
+  }
+
+  return widened<ListReference<OptionalReference<Reference>>>(value = spots, shape = Elements(kind = Kind.List, element = Nullable(value = Value(adapter = Companion))))
+}
+
+fun BlockScope<Unit>.spreads(spot: Reference, others: Array<ListReference<Reference>>) {
+  val nested: ListReference<ListReference<OptionalReference<Reference>>> = <this>.ListOf<ListReference<OptionalReference<Reference>>>(first = widened<ListReference<OptionalReference<Reference>>>(value = <this>.ListOf<Reference>(first = spot), shape = Elements(kind = Kind.List, element = Nullable(value = Value(adapter = Companion)))), rest = [*widenedElements<ListReference<Reference>>(values = others, shape = Elements(kind = Kind.List, element = Nullable(value = Value(adapter = Companion))))])
+}
+
+fun BlockScope<Unit>.twins(name: StringReference, spot: Reference, count: IntReference) {
+  val found: Reference = shaped<Reference>(twin = Companion.invoke(name = name, spot = widened<OptionalReference<Reference>>(value = <this>.<get-Null>(), shape = Nullable(value = Value(adapter = Companion)))))
+  val built: Reference = shaped<Reference>(twin = Reference(name = name, spot = widened<OptionalReference<Reference>>(value = spot, shape = Nullable(value = Value(adapter = Companion)))))
+  val slot: Reference<Int, IntReference> = shaped<Reference<Int, IntReference>>(twin = Companion.invoke<Int, IntReference>(t = <get-adapter>(/* <this> = Companion */), held = count))
+  val plain: Reference = Companion.invoke(x = count, y = count)
+}

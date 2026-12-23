@@ -1,0 +1,134 @@
+// FILE: dependentService.kt
+package test
+
+@ServerService(service = BaseService::class)
+class BaseServerService : BaseServerServiceFunctions, BaseServerServiceHandles, Faults {
+  companion object Companion : ServerServiceDefinition<BaseServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun register(registrars: ServerEntryRegistrars<BaseServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "base", signature = -6316509800873539603L, call = local fun <anonymous>(service: BaseServerService, reader: LeafReader, writer: LeafWriter) {
+        writer.writeInt(value = service.base())
+      }
+)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun base(): Int {
+    return 1
+  }
+
+}
+
+@ServerService(service = TestService::class, dependencies = [BaseServerService::class])
+class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, Faults {
+  companion object Companion : ServerServiceDefinition<TestServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun register(registrars: ServerEntryRegistrars<TestServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_0: Int = reader.readInt()
+        writer.writeInt(value = service.twice(value = tmp_0))
+      }
+)
+      registrars.<get-dependencies>().register(id = "test.BaseService")
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun twice(value: Int): Int {
+    return value.times(other = 2)
+  }
+
+}
+
+@Service(id = "test.BaseService")
+interface BaseService {
+  internal interface Documentation {
+  }
+
+  interface Faults {
+  }
+
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  abstract fun base(): Int
+
+}
+
+@Service(id = "test.TestService", dependencies = [BaseService::class])
+interface TestService {
+  internal interface Documentation {
+  }
+
+  interface Faults {
+  }
+
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  abstract fun twice(value: Int): Int
+
+}
+
+// FILE: BaseServerServiceFunctions.kt
+package test
+
+interface BaseServerServiceFunctions {
+  abstract fun base(): Int
+
+}
+
+// FILE: BaseServerServiceHandles.kt
+package test
+
+interface BaseServerServiceHandles {
+}
+
+// FILE: TestServerServiceFunctions.kt
+package test
+
+interface TestServerServiceFunctions {
+  abstract fun twice(value: Int): Int
+
+}
+
+// FILE: TestServerServiceHandles.kt
+package test
+
+interface TestServerServiceHandles {
+}

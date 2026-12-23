@@ -1,0 +1,374 @@
+FILE fqName:test fileName:/dependentService.kt
+  CLASS CLASS name:BaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.BaseServerServiceFunctions; test.BaseServerServiceHandles; test.BaseService.Faults]
+    annotations:
+      ServerService(service = BaseService::class, dependencies = <null>, resources = <null>, handles = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.BaseServerService
+    CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.BaseServerService>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.BaseServerService.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] visibility:private returnType:test.BaseServerService.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.BaseServerService>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.server.service.ServerServiceDefinition
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.server.service.ServerServiceDefinition
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.server.service.ServerServiceDefinition
+      FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:register visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.BaseServerService.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.server.service.ServerEntryRegistrars<test.BaseServerService>
+        overridden:
+          public abstract fun register (registrars: remex.server.service.ServerEntryRegistrars<Service of remex.server.service.ServerServiceDefinition>): kotlin.Unit declared in remex.server.service.ServerServiceDefinition
+        BLOCK_BODY
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.BaseServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.BaseServerService> declared in test.BaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.BaseServerService> origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
+            ARG name: CONST String type=kotlin.String value="base"
+            ARG signature: CONST Long type=kotlin.Long value=-6316509800873539603
+            ARG call: FUN_EXPR type=kotlin.Function3<test.BaseServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.BaseServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
+                BLOCK_BODY
+                  CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: remex.adapter.LeafWriter declared in test.BaseServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
+                    ARG value: CALL 'public open fun base (): kotlin.Int declared in test.BaseServerService' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'service: test.BaseServerService declared in test.BaseServerService.Companion.register.<anonymous>' type=test.BaseServerService origin=null
+    CONSTRUCTOR visibility:public returnType:test.BaseServerService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:BaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.BaseServerServiceFunctions; test.BaseServerServiceHandles; test.BaseService.Faults]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.BaseServerServiceFunctions
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.BaseServerServiceHandles
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.BaseService.Faults
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+        public open fun hashCode (): kotlin.Int declared in test.BaseServerServiceFunctions
+        public open fun hashCode (): kotlin.Int declared in test.BaseServerServiceHandles
+        public open fun hashCode (): kotlin.Int declared in test.BaseService.Faults
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+        public open fun toString (): kotlin.String declared in test.BaseServerServiceFunctions
+        public open fun toString (): kotlin.String declared in test.BaseServerServiceHandles
+        public open fun toString (): kotlin.String declared in test.BaseService.Faults
+    FUN name:base visibility:public modality:OPEN returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.BaseServerService
+      overridden:
+        public abstract fun base (): kotlin.Int declared in test.BaseServerServiceFunctions
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun base (): kotlin.Int declared in test.BaseServerService'
+          CONST Int type=kotlin.Int value=1
+  CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestServerServiceFunctions; test.TestServerServiceHandles; test.TestService.Faults]
+    annotations:
+      ServerService(service = TestService::class, dependencies = [BaseServerService::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, resources = <null>, handles = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService
+    CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.TestServerService>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] visibility:private returnType:test.TestServerService.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.server.service.ServerServiceDefinition<test.TestServerService>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.server.service.ServerServiceDefinition
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.server.service.ServerServiceDefinition
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.server.service.ServerServiceDefinition
+      FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:register visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.server.service.ServerEntryRegistrars<test.TestServerService>
+        overridden:
+          public abstract fun register (registrars: remex.server.service.ServerEntryRegistrars<Service of remex.server.service.ServerServiceDefinition>): kotlin.Unit declared in remex.server.service.ServerServiceDefinition
+        BLOCK_BODY
+          CALL 'public abstract fun register (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of remex.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] remex.adapter.LeafReader, @[ParameterName(name = "results")] remex.adapter.LeafWriter, kotlin.Unit>): kotlin.Unit declared in remex.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): remex.server.function.ServerFunctionRegistrar<Service of remex.server.service.ServerEntryRegistrars> declared in remex.server.service.ServerEntryRegistrars' type=remex.server.function.ServerFunctionRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.TestServerService> declared in test.TestServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.TestServerService> origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
+            ARG name: CONST String type=kotlin.String value="twice"
+            ARG signature: CONST Long type=kotlin.Long value=-8857848578108606258
+            ARG call: FUN_EXPR type=kotlin.Function3<test.TestServerService, remex.adapter.LeafReader, remex.adapter.LeafWriter, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:remex.adapter.LeafReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:remex.adapter.LeafWriter
+                BLOCK_BODY
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.Int [val]
+                    CALL 'public abstract fun readInt (): kotlin.Int declared in remex.adapter.LeafReader' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'reader: remex.adapter.LeafReader declared in test.TestServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
+                  CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: remex.adapter.LeafWriter declared in test.TestServerService.Companion.register.<anonymous>' type=remex.adapter.LeafWriter origin=null
+                    ARG value: CALL 'public open fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.register.<anonymous>' type=test.TestServerService origin=null
+                      ARG value: GET_VAR 'val tmp_0: kotlin.Int declared in test.TestServerService.Companion.register.<anonymous>' type=kotlin.Int origin=null
+          CALL 'public abstract fun register (id: kotlin.String): kotlin.Unit declared in remex.server.service.ServerDependencyRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-dependencies> (): remex.server.service.ServerDependencyRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerDependencyRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.TestServerService> declared in test.TestServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.TestServerService> origin=null
+            ARG id: CONST String type=kotlin.String value="test.BaseService"
+    CONSTRUCTOR visibility:public returnType:test.TestServerService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestServerServiceFunctions; test.TestServerServiceHandles; test.TestService.Faults]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestServerServiceFunctions
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestServerServiceHandles
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestService.Faults
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+        public open fun hashCode (): kotlin.Int declared in test.TestServerServiceFunctions
+        public open fun hashCode (): kotlin.Int declared in test.TestServerServiceHandles
+        public open fun hashCode (): kotlin.Int declared in test.TestService.Faults
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+        public open fun toString (): kotlin.String declared in test.TestServerServiceFunctions
+        public open fun toString (): kotlin.String declared in test.TestServerServiceHandles
+        public open fun toString (): kotlin.String declared in test.TestService.Faults
+    FUN name:twice visibility:public modality:OPEN returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
+      VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int
+      overridden:
+        public abstract fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerServiceFunctions
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService'
+          CALL 'public final fun times (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=MUL
+            ARG <this>: GET_VAR 'value: kotlin.Int declared in test.TestServerService.twice' type=kotlin.Int origin=null
+            ARG other: CONST Int type=kotlin.Int value=2
+  CLASS INTERFACE name:BaseService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Service(id = "test.BaseService", faults = <null>, dependencies = <null>, composites = <null>, resources = <null>, handles = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.BaseService
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Documentation modality:ABSTRACT visibility:internal superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.BaseService.Documentation
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.BaseService.Faults
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.BaseService.Defaults
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] visibility:private returnType:test.BaseService.Defaults [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:base visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.BaseService
+  CLASS INTERFACE name:TestService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Service(id = "test.TestService", faults = <null>, dependencies = [BaseService::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, composites = <null>, resources = <null>, handles = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Documentation modality:ABSTRACT visibility:internal superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService.Documentation
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService.Faults
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService.Defaults
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] visibility:private returnType:test.TestService.Defaults [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] OBJECT name:Defaults modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestService
+      VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int
+FILE fqName:test fileName:test/BaseServerServiceFunctions.kt
+  CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:BaseServerServiceFunctions modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.BaseServerServiceFunctions
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:base visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.BaseServerServiceFunctions
+FILE fqName:test fileName:test/BaseServerServiceHandles.kt
+  CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:BaseServerServiceHandles modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.BaseServerServiceHandles
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+FILE fqName:test fileName:test/TestServerServiceFunctions.kt
+  CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:TestServerServiceFunctions modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerServiceFunctions
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+      VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:kotlin.Int
+FILE fqName:test fileName:test/TestServerServiceHandles.kt
+  CLASS GENERATED[remex.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:TestServerServiceHandles modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerServiceHandles
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any

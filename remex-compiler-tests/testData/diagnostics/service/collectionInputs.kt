@@ -2,39 +2,36 @@
 
 package test
 
-import remex.annotation.FunctionInput
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
-import remex.annotation.ProgramTransfer
+import remex.annotation.Model
 
-// A collection travels whole, in inputs, outputs and transfers.
-@ProgramInput
+// A collection travels whole, in inputs, outputs and in-out models.
+@Model
 class Numbers(val values: List<Int>, val tags: Set<String>, val words: Array<String>)
 
 // A collection may hold collections, nullable ones behind their presence, like models.
-@ProgramInput
+@Model
 class Grid(val rows: List<List<Int>>, val maybe: List<List<Int>?>)
 
-@ProgramOutput
+@Model
 class Listed(val values: List<Int>, val tags: Set<String>, val rows: Array<Set<Int>>)
 
-// A transfer model also travels out of a program.
-@ProgramTransfer
+// An in-out model also travels out of a program.
+@Model
 class Shared(val values: List<Int>, val words: Array<String>)
 
 // A function receives it collected, the server owner chooses to buffer it.
-@FunctionInput
+@Model
 class Values(val values: List<Int>, val tags: Set<String>, val words: Array<String>)
 
-@FunctionInput
+@Model
 class Table(val rows: List<List<Int>>)
 
 // A nullable collection travels behind its presence, in both kinds of inputs.
-@FunctionInput
+@Model
 class MaybeValues(val values: List<Int>?, val tags: Set<String>?, val words: Array<String>?)
 
-@ProgramInput
+@Model
 class MaybeNumbers(val values: List<Int>?)
 
-@ProgramOutput
+@Model
 class MaybeListed(val values: List<Int>?)

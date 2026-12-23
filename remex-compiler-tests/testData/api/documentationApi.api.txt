@@ -49,21 +49,31 @@ public suspend fun ServiceContainer<out TableClientService.Provider>.undocumente
 
 package test.dsl
 
+import kotlin.Nothing
 import kotlin.OptIn
 import kotlin.Suppress
+import kotlin.jvm.JvmName
 import remex.`annotation`.RemexGeneratedApi
 import remex.client.dsl.BlockScope
+import remex.client.dsl.ExpressionScope
+import remex.client.dsl.reference.FaultReference
+import remex.client.dsl.reference.ThrowableReference
+import remex.client.fault.ConcreteCatchable
 import remex.reference.BooleanReference
 import remex.reference.HandleReference
 import remex.reference.IntReference
+import remex.reference.OptionalReference
 import remex.reference.StringReference
+import test.Corrupted
 import test.Cursor
+import test.Full
+import test.Locked
 import test.TableClientService
 
 /**
  * Counts the rows.
  */
-context(provider: TableClientService.Provider, scope: BlockScope<*>)
+context(provider: TableClientService.Provider, scope: ExpressionScope<*>)
 public fun Count(): IntReference {
   return with(scope) { provider[TableClientService].`count$3c5bb3f2`() }
 }
@@ -77,7 +87,7 @@ public fun Count(): IntReference {
  *
  * @param index from zero.
  */
-context(provider: TableClientService.Provider, scope: BlockScope<*>)
+context(provider: TableClientService.Provider, scope: ExpressionScope<*>)
 public fun Find(index: IntReference): StringReference {
   return with(scope) { provider[TableClientService].`find$cde4fc46`(index) }
 }
@@ -85,20 +95,16 @@ public fun Find(index: IntReference): StringReference {
 /**
  * The name of the table.
  */
-context(provider: TableClientService.Provider, scope: BlockScope<*>)
-public fun Name(): StringReference {
-  return with(scope) { provider[TableClientService].`name$30349689`() }
-}
+context(provider: TableClientService.Provider, scope: ExpressionScope<*>)
+public var Name: StringReference
+  get() {
+    return with(scope) { provider[TableClientService].`name$30349689`() }
+  }
+  set(`value`) {
+    scope.InBlock { provider[TableClientService].`name$9f651b50`(`value`) }
+  }
 
-/**
- * The name of the table.
- */
-context(provider: TableClientService.Provider, scope: BlockScope<*>)
-public fun SetName(`value`: StringReference) {
-  with(scope) { provider[TableClientService].`name$9f651b50`(`value`) }
-}
-
-context(provider: TableClientService.Provider, scope: BlockScope<*>)
+context(provider: TableClientService.Provider, scope: ExpressionScope<*>)
 public fun Undocumented(): IntReference {
   return with(scope) { provider[TableClientService].`undocumented$a467365c`() }
 }
@@ -106,7 +112,64 @@ public fun Undocumented(): IntReference {
 /**
  * Moves to the next row.
  */
-context(provider: TableClientService.Provider, scope: BlockScope<*>)
+context(provider: TableClientService.Provider, scope: ExpressionScope<*>)
 public fun HandleReference<Cursor>.Next(): BooleanReference {
   return with(scope) { provider[TableClientService].`next$659ae936`(this@Next) }
 }
+
+/**
+ * Matches the `Locked` fault and its descendants, in `Catch`, `Is` and `As`.
+ *
+ * The table is locked by another connection.
+ */
+context(provider: TableClientService.Provider)
+public val Locked: ConcreteCatchable<Locked, Locked.Reference>
+  get() = provider[TableClientService].`locked$0`
+
+/**
+ * Matches the `Full` fault and its descendants, in `Catch`, `Is` and `As`.
+ *
+ * The table holds no more rows.
+ */
+context(provider: TableClientService.Provider)
+public val Full: ConcreteCatchable<Full, Full.Reference>
+  get() = provider[TableClientService].`full$1`
+
+/**
+ * Matches the `Corrupted` fault and its descendants, in `Catch`, `Is` and `As`.
+ */
+context(provider: TableClientService.Provider)
+public val Corrupted: ConcreteCatchable<Corrupted, Corrupted.Reference>
+  get() = provider[TableClientService].`corrupted$2`
+
+/**
+ * Creates the `Locked` fault, which `Throw` throws.
+ *
+ * The table is locked by another connection.
+ *
+ * @param owner the connection that holds the lock.
+ * @param cause the throwable that caused the fault, if any
+ */
+context(provider: TableClientService.Provider, scope: ExpressionScope<*>)
+public fun Locked(owner: IntReference, cause: ThrowableReference? = null): FaultReference<Locked.Reference> = with(scope) { provider[TableClientService].`locked$0`(test.Locked.Reference(owner), cause) }
+
+/**
+ * Throws the `Full` fault, which has no fields.
+ *
+ * The table holds no more rows.
+ *
+ * @param cause the throwable that caused the fault, if any
+ */
+@JvmName("ThrowFull")
+context(provider: TableClientService.Provider, scope: BlockScope<*>)
+public fun Throw(fault: ConcreteCatchable<Full, Full.Reference>, cause: ThrowableReference? = null): Nothing {
+  with(scope) { Throw(fault(test.Full.Reference(), cause)) }
+}
+
+/**
+ * Creates the `Corrupted` fault, which `Throw` throws.
+ *
+ * @param cause the throwable that caused the fault, if any
+ */
+context(provider: TableClientService.Provider, scope: ExpressionScope<*>)
+public fun Corrupted(message: OptionalReference<StringReference>, cause: ThrowableReference? = null): FaultReference<Corrupted.Reference> = with(scope) { provider[TableClientService].`corrupted$2`(test.Corrupted.Reference(message), cause) }

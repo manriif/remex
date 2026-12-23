@@ -9,18 +9,18 @@ class DatabaseClientService : DatabaseClientServiceInlines, Faults {
       get
 
     internal val open$7b566338: Invocable<String, StringReference, ResourceReference<Connection>, ResourceHandle<Connection>>
-      field = registrars.<get-functions>().create<String, StringReference, ResourceReference<Connection>, ResourceHandle<Connection>>(receiver = null, name = "open", signature = -4349600526021363467L, suspend = false, importAdapter = BuiltinAdapters.<get-String>(), descriptor = BuiltinAdapters.<get-String>(), exportAdapter = Companion.of<Connection>())
+      field = registrars.<get-functions>().register<String, StringReference, ResourceReference<Connection>, ResourceHandle<Connection>>(receiver = null, name = "open", signature = -4349600526021363467L, suspend = false, input = BuiltinAdapters.<get-String>(), output = Companion.of<Connection>())
       internal get
 
     internal val name$b8dceb48: Invocable<ResourceHandle<Connection>, ResourceReference<Connection>, StringReference, String>
-      field = registrars.<get-functions>().create<ResourceHandle<Connection>, ResourceReference<Connection>, StringReference, String>(receiver = "Connection", name = "name", signature = 3035469629968515690L, suspend = false, importAdapter = Companion.of<Connection>(), descriptor = Companion.of<Connection>(), exportAdapter = BuiltinAdapters.<get-String>())
+      field = registrars.<get-functions>().register<ResourceHandle<Connection>, ResourceReference<Connection>, StringReference, String>(receiver = "Connection", name = "name", signature = 3035469629968515690L, suspend = false, input = Companion.of<Connection>(), output = BuiltinAdapters.<get-String>())
       internal get
 
-    internal val query$ad99b496: Invocable<Queryad99b496Input, Import, IntReference, Int>
-      field = registrars.<get-functions>().create<Queryad99b496Input, Import, IntReference, Int>(receiver = "Connection", name = "query", signature = -1698330285617836860L, suspend = false, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+    internal val query$ad99b496: Invocable<Array<Any?>, Arguments, IntReference, Int>
+      field = registrars.<get-functions>().register<Array<Any?>, Arguments, IntReference, Int>(receiver = "Connection", name = "query", signature = -1698330285617836860L, suspend = false, input = DatabaseClientServiceSignatures.<get-queryad99b496Input>(), output = BuiltinAdapters.<get-Int>())
       internal get
 
-    internal constructor(service: DatabaseClientService, registrars: ClientServiceRegistrars) /* primary */ {
+    internal constructor(service: DatabaseClientService, registrars: ClientEntryRegistrars) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -28,19 +28,19 @@ class DatabaseClientService : DatabaseClientServiceInlines, Faults {
 
   }
 
-  interface Provider {
+  interface Provider : Provider {
     abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<DatabaseClientService, Stub> {
+  companion object Companion : ClientStubFactory<DatabaseClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(service: DatabaseClientService, registrars: ClientServiceRegistrars): Stub {
+    override fun create(service: DatabaseClientService, registrars: ClientEntryRegistrars): Stub {
       return Stub(service = service, registrars = registrars)
     }
 
@@ -72,25 +72,25 @@ class DatabaseConnection : AutoCloseable {
 
 @ServerService(service = DatabaseService::class, resources = [ResourceBinding(resource = Connection::class, type = DatabaseConnection::class)])
 class DatabaseServerService : DatabaseServerServiceFunctions, Connection, DatabaseServerServiceHandles, Faults {
-  companion object Companion : ServerServiceFactory<DatabaseServerService> {
+  companion object Companion : ServerServiceDefinition<DatabaseServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun install(registrars: ServerServiceRegistrars<DatabaseServerService>) {
-      registrars.<get-functions>().create(receiver = null, name = "open", signature = -4349600526021363467L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
+    override fun register(registrars: ServerEntryRegistrars<DatabaseServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "open", signature = -4349600526021363467L, call = local fun <anonymous>(service: DatabaseServerService, reader: LeafReader, writer: LeafWriter) {
         val tmp_0: String = reader.readString()
         writer.writeResource(value = service.open(value = tmp_0))
       }
 )
-      registrars.<get-functions>().create(receiver = "Connection", name = "name", signature = 3035469629968515690L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().register(receiver = "Connection", name = "name", signature = 3035469629968515690L, call = local fun <anonymous>(service: DatabaseServerService, reader: LeafReader, writer: LeafWriter) {
         val tmp_1: DatabaseConnection = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class)
         writer.writeString(value = service.name(receiver = tmp_1))
       }
 )
-      registrars.<get-functions>().create(receiver = "Connection", name = "query", signature = -1698330285617836860L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().register(receiver = "Connection", name = "query", signature = -1698330285617836860L, call = local fun <anonymous>(service: DatabaseServerService, reader: LeafReader, writer: LeafWriter) {
         val tmp_2: DatabaseConnection = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class)
         val tmp_3: String = reader.readString()
         writer.writeInt(value = service.query(receiver = tmp_2, sql = tmp_3))
@@ -131,6 +131,15 @@ interface DatabaseService {
   interface Faults {
   }
 
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
   abstract fun Connection.name(): String
 
   abstract fun open(value: String): Connection
@@ -139,68 +148,11 @@ interface DatabaseService {
 
 }
 
+@OptIn(markerClass = [RemexGeneratedApi::class])
 internal object DatabaseClientServiceSignatures {
-  @FunctionInput
-  class Queryad99b496Input {
-    val receiver: ResourceHandle<Connection>
-      field = receiver
-      get
-
-    val sql: String
-      field = sql
-      get
-
-    class Import : Twin<Import> {
-      val receiver: ResourceReference<Connection>
-        field = receiver
-        get
-
-      val sql: StringReference
-        field = sql
-        get
-
-      constructor(receiver: ResourceReference<Connection>, sql: StringReference) /* primary */ {
-        super/*Any*/()
-        /* <init>() */
-
-      }
-
-      override fun layout(scope: TwinScope): Import {
-        scope.model(name = "Queryad99b496Input")
-        return Import(receiver = scope.field<ResourceReference<Connection>>(name = "receiver", value = <this>.<get-receiver>()), sql = scope.field<StringReference>(name = "sql", value = <this>.<get-sql>()))
-      }
-
-    }
-
-    companion object Companion : Descriptor<Import>, ImportAdapter<Queryad99b496Input, Import> {
-      private constructor() /* primary */ {
-        super/*Any*/()
-        /* <init>() */
-
-      }
-
-      override fun Importer<Queryad99b496Input>.create(): Import {
-        return Import(receiver = <this>.importResource<Connection>(property = Queryad99b496Input::receiver), sql = <this>.importString(property = Queryad99b496Input::sql))
-      }
-
-      override fun DescriptorScope<Import>.describe() {
-        <this>.property(property = Import::receiver)
-        <this>.property(property = Import::sql)
-      }
-
-      operator fun invoke(receiver: ResourceReference<Connection>, sql: StringReference): Import {
-        return Import(receiver = receiver, sql = sql)
-      }
-
-    }
-
-    constructor(receiver: ResourceHandle<Connection>, sql: String) /* primary */ {
-      super/*Any*/()
-      /* <init>() */
-
-    }
-
-  }
+  val queryad99b496Input: ArgumentsAdapter
+    field = ArgumentsAdapter(parameters = [Companion.of<Connection>(), <get-adapter>(/* <this> = Companion */)])
+    get
 
   private constructor() /* primary */ {
     super/*Any*/()

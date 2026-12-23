@@ -1,11 +1,13 @@
 package test
 
+import remex.adapter.ArgumentsAdapter
+import remex.adapter.ResourceAdapter
 import remex.annotation.ClientService
-import remex.annotation.FunctionInput
+import remex.annotation.RemexGeneratedApi
 import remex.annotation.ResourceBinding
 import remex.annotation.ServerService
 import remex.annotation.Service
-import remex.resource.ResourceHandle
+import remex.client.adapter.adapter
 
 // A marker, the server binds it to its concrete type.
 interface Connection
@@ -46,9 +48,10 @@ class DatabaseServerService {
 @ClientService(DatabaseService::class)
 class DatabaseClientService
 
-// What the API writer generates for the inputs crossing through models.
+// What the API writer generates for the function that takes more than one plain value.
+@OptIn(RemexGeneratedApi::class)
 internal object DatabaseClientServiceSignatures {
 
-    @FunctionInput
-    class Queryad99b496Input(val receiver: ResourceHandle<Connection>, val sql: String)
+    val queryad99b496Input: ArgumentsAdapter =
+        ArgumentsAdapter(ResourceAdapter.of<Connection>(), String.adapter)
 }

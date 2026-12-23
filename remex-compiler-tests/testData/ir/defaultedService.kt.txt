@@ -1,0 +1,98 @@
+// FILE: defaultedService.kt
+package test
+
+@ServerService(service = DefaultedService::class)
+class DefaultedServerService : DefaultedServerServiceFunctions, DefaultedServerServiceHandles, Faults {
+  companion object Companion : ServerServiceDefinition<DefaultedServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun register(registrars: ServerEntryRegistrars<DefaultedServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "greet", signature = 811872380385078531L, call = local fun <anonymous>(service: DefaultedServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_0: String = reader.readString()
+        val tmp_1: String = when {
+          reader.knowsInput(index = 1, inputs = 3) -> { // BLOCK
+            val tmp_2: String? = reader.readNullableString()
+            when {
+              EQEQ(arg0 = tmp_2, arg1 = null) -> Defaults.greet75170156Greeting(name = tmp_0)
+              else -> tmp_2 /*as String */
+            }
+          }
+          else -> Defaults.greet75170156Greeting(name = tmp_0)
+        }
+        val tmp_3: Int = when {
+          reader.knowsInput(index = 2, inputs = 3) -> { // BLOCK
+            val tmp_4: Int? = reader.readNullableInt()
+            when {
+              EQEQ(arg0 = tmp_4, arg1 = null) -> Defaults.greet75170156Times(name = tmp_0, greeting = tmp_1)
+              else -> tmp_4 /*as Int */
+            }
+          }
+          else -> Defaults.greet75170156Times(name = tmp_0, greeting = tmp_1)
+        }
+        writer.writeString(value = service.greet(name = tmp_0, greeting = tmp_1, times = tmp_3))
+      }
+)
+      registrars.<get-functions>().alias(signature = 811872380385078531L, alias = 7818200231776043874L, unknownInputs = 1)
+      registrars.<get-functions>().alias(signature = 811872380385078531L, alias = -2302384918532262439L, unknownInputs = 2)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun greet(name: String, greeting: String, times: Int): String {
+    return repeat(/* <this> = greeting + " " + name, */ n = times)
+  }
+
+}
+
+@Service(id = "test.DefaultedService")
+interface DefaultedService {
+  internal interface Documentation {
+  }
+
+  interface Faults {
+  }
+
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    fun greet75170156Greeting(name: String): String {
+      return "Hello"
+    }
+
+    fun greet75170156Times(name: String, greeting: String): Int {
+      return 1
+    }
+
+  }
+
+  abstract fun greet(name: String, greeting: String = "Hello", times: Int = 1): String
+
+}
+
+// FILE: DefaultedServerServiceFunctions.kt
+package test
+
+interface DefaultedServerServiceFunctions {
+  abstract fun greet(name: String, greeting: String, times: Int): String
+
+}
+
+// FILE: DefaultedServerServiceHandles.kt
+package test
+
+interface DefaultedServerServiceHandles {
+}

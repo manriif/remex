@@ -1,12 +1,16 @@
 package test
 
+import remex.adapter.ArgumentsAdapter
+import remex.adapter.BuiltinAdapters
+import remex.adapter.CompositeAdapter
 import remex.adapter.Mapper
 import remex.annotation.ClientService
 import remex.annotation.Composite
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionTransfer
+import remex.annotation.Model
+import remex.annotation.RemexGeneratedApi
 import remex.annotation.ServerService
 import remex.annotation.Service
+import remex.reference.IntReference
 
 enum class Status(val code: Int) { Ok(0), Busy(5) }
 
@@ -19,7 +23,7 @@ object StatusMapper : Mapper<Status, Int> {
 
 class Span(val start: Long, val end: Long)
 
-@FunctionTransfer
+@Model
 class SpanParts(val start: Long, val end: Long)
 
 object SpanMapper : Mapper<Span, SpanParts> {
@@ -55,9 +59,12 @@ class CompositeServerService {
 @ClientService(CompositeService::class)
 class CompositeClientService
 
-// What the API writer generates for the inputs crossing through models.
+// What the API writer generates for the function that takes more than one plain value.
+@OptIn(RemexGeneratedApi::class)
 internal object CompositeClientServiceSignatures {
 
-    @FunctionInput
-    class WaitFord9844d34Input(val span: Span, val status: Status)
+    val waitFord9844d34Input: ArgumentsAdapter = ArgumentsAdapter(
+        CompositeAdapter<Span, SpanMapper, SpanParts, SpanParts.Reference>(SpanMapper, SpanParts),
+        CompositeAdapter<Status, StatusMapper, Int, IntReference>(StatusMapper, BuiltinAdapters.Int)
+    )
 }

@@ -1,0 +1,127 @@
+package test
+
+fun BlockScope<Unit>.branches(count: IntReference) {
+  <this>.When<Unit>(body = local fun WhenScope<Unit, Unit>.<anonymous>() {
+    $this$When.invoke(/* <this> = $this$When.And(/* <this> = $this$When.GreaterThan<IntReference>(/* <this> = count, */ other = $this$When.Literal(value = 0)), */ other = local fun <anonymous>(lazyScope: BlockScope<Unit>): BooleanReference {
+      return lazyScope.LessThan<IntReference>(/* <this> = count, */ other = lazyScope.Literal(value = 9))
+    }
+), */ body = local fun BlockScope<Unit>.<anonymous>() {
+      return Unit
+    }
+)
+  }
+) /*~> Unit */
+}
+
+fun BlockScope<Unit>.conditions(count: IntReference) {
+  <this>.While(condition = local fun <anonymous>(lazyScope: BlockScope<Unit>): BooleanReference {
+    return lazyScope.LessThan<IntReference>(/* <this> = count, */ other = lazyScope.Literal(value = 3))
+  }
+, body = local fun BlockScope<Unit>.<anonymous>(it: LoopControl) {
+    return Unit
+  }
+)
+  <this>.Do(body = local fun DoWhileScope<Unit>.<anonymous>(it: LoopControl): DoWhileCondition {
+    return $this$Do.While(condition = local fun <anonymous>(lazyScope: BlockScope<Unit>): BooleanReference {
+      return lazyScope.LessThan<IntReference>(/* <this> = count, */ other = lazyScope.Literal(value = 3))
+    }
+)
+  }
+)
+  <this>.If<Unit>(condition = <this>.Equals<IntReference>(/* <this> = count, */ other = <this>.Literal(value = 0)), body = local fun BlockScope<Unit>.<anonymous>() {
+    return Unit
+  }
+).ElseIf(condition = local fun <anonymous>(lazyScope: BlockScope<Unit>): BooleanReference {
+    return lazyScope.Equals<IntReference>(/* <this> = count, */ other = lazyScope.Literal(value = 1))
+  }
+, body = local fun BlockScope<Unit>.<anonymous>() {
+    return Unit
+  }
+) /*~> Unit */
+}
+
+fun BlockScope<Unit>.fallback(value: OptionalReference<IntReference>, other: OptionalReference<IntReference>) {
+  val number: IntReference
+    val number$delegate: ReadWriteProperty<Any?, IntReference> = <this>.provideDelegate<IntReference>(/* <this> = <this>.OrElse<IntReference>(/* <this> = value, */ fallback = local fun <anonymous>(lazyScope: BlockScope<Unit>): IntReference {
+      return lazyScope.Literal(value = 0)
+    }
+), */ thisRef = null, property = KProperty0<IntReference>(
+      /* bound = */ [],
+      /* getter = */      local fun(): IntReference    )
+)
+    local get(): IntReference {
+      return number$delegate.getValue(thisRef = null, property = KProperty0<IntReference>(
+        /* bound = */ [],
+        /* getter = */        local fun(): IntReference      )
+)
+    }
+
+  val optional: OptionalReference<IntReference>
+    val optional$delegate: ReadWriteProperty<Any?, OptionalReference<IntReference>> = <this>.provideDelegate<OptionalReference<IntReference>>(/* <this> = <this>.OrElseOptional<IntReference>(/* <this> = value, */ fallback = local fun <anonymous>(lazyScope: BlockScope<Unit>): OptionalReference<IntReference> {
+      return other
+    }
+), */ thisRef = null, property = KProperty0<OptionalReference<IntReference>>(
+      /* bound = */ [],
+      /* getter = */      local fun(): OptionalReference<IntReference>    )
+)
+    local get(): OptionalReference<IntReference> {
+      return optional$delegate.getValue(thisRef = null, property = KProperty0<OptionalReference<IntReference>>(
+        /* bound = */ [],
+        /* getter = */        local fun(): OptionalReference<IntReference>      )
+)
+    }
+
+}
+
+fun BlockScope<Unit>.guards(count: IntReference) {
+  <this>.When<Unit>(value = count, body = local fun RangeWhenScope<Unit, IntReference, Int, Unit>.<anonymous>() {
+    $this$When.Equals(first = 0).If(guard = local fun <anonymous>(lazyScope: BlockScope<Unit>): BooleanReference {
+      return lazyScope.LessThan<IntReference>(/* <this> = count, */ other = lazyScope.Literal(value = 3))
+    }
+, body = local fun BlockScope<Unit>.<anonymous>() {
+      return Unit
+    }
+)
+    $this$When.ElseIf(condition = local fun <anonymous>(lazyScope: BlockScope<Unit>): BooleanReference {
+      return lazyScope.GreaterThan<IntReference>(/* <this> = count, */ other = lazyScope.Literal(value = 9))
+    }
+, body = local fun BlockScope<Unit>.<anonymous>() {
+      return Unit
+    }
+)
+  }
+) /*~> Unit */
+}
+
+fun BlockScope<Unit>.shortCircuit(left: BooleanReference, right: BooleanReference) {
+  val both: BooleanReference
+    val both$delegate: ReadWriteProperty<Any?, BooleanReference> = <this>.provideDelegate<BooleanReference>(/* <this> = <this>.And(/* <this> = left, */ other = local fun <anonymous>(lazyScope: BlockScope<Unit>): BooleanReference {
+      return right
+    }
+), */ thisRef = null, property = KProperty0<BooleanReference>(
+      /* bound = */ [],
+      /* getter = */      local fun(): BooleanReference    )
+)
+    local get(): BooleanReference {
+      return both$delegate.getValue(thisRef = null, property = KProperty0<BooleanReference>(
+        /* bound = */ [],
+        /* getter = */        local fun(): BooleanReference      )
+)
+    }
+
+  val either: BooleanReference
+    val either$delegate: ReadWriteProperty<Any?, BooleanReference> = <this>.provideDelegate<BooleanReference>(/* <this> = <this>.Or(/* <this> = left, */ other = local fun <anonymous>(lazyScope: BlockScope<Unit>): BooleanReference {
+      return right
+    }
+), */ thisRef = null, property = KProperty0<BooleanReference>(
+      /* bound = */ [],
+      /* getter = */      local fun(): BooleanReference    )
+)
+    local get(): BooleanReference {
+      return either$delegate.getValue(thisRef = null, property = KProperty0<BooleanReference>(
+        /* bound = */ [],
+        /* getter = */        local fun(): BooleanReference      )
+)
+    }
+
+}

@@ -1,0 +1,547 @@
+// FILE: caseService.kt
+package test
+
+@ClientService(service = CaseService::class)
+class CaseClientService : CaseClientServiceInlines, Faults {
+  class Stub {
+    val service: CaseClientService
+      field = service
+      get
+
+    internal val next$2689621e: Invocable<Level, CompositeReference<Level, EnumMapper<Level>>, CompositeReference<Level, EnumMapper<Level>>, Level>
+      field = registrars.<get-functions>().register<Level, CompositeReference<Level, EnumMapper<Level>>, CompositeReference<Level, EnumMapper<Level>>, Level>(receiver = null, name = "next", signature = -8459701278623307267L, suspend = false, input = CompositeAdapter<Level, EnumMapper<Level>, Int, IntReference>(mapper = EnumMapper<Level>(entries = <get-entries>()), transfer = BuiltinAdapters.<get-Int>()), output = CompositeAdapter<Level, EnumMapper<Level>, Int, IntReference>(mapper = EnumMapper<Level>(entries = <get-entries>()), transfer = BuiltinAdapters.<get-Int>()))
+      internal get
+
+    internal val scaled$13f30a36: Invocable<Array<Any?>, Arguments, SealedReference<Shape>, Shape>
+      field = registrars.<get-functions>().register<Array<Any?>, Arguments, SealedReference<Shape>, Shape>(receiver = null, name = "scaled", signature = 3489302416807541925L, suspend = false, input = CaseClientServiceSignatures.<get-scaled13f30a36Input>(), output = CaseClientServiceSignatures.<get-scaled13f30a36Output>())
+      internal get
+
+    internal val signalOf$f5fd3581: Invocable<String, StringReference, CompositeReference<Signal, SealedObjectMapper<Signal>>, Signal>
+      field = registrars.<get-functions>().register<String, StringReference, CompositeReference<Signal, SealedObjectMapper<Signal>>, Signal>(receiver = null, name = "signalOf", signature = 5441606488467928993L, suspend = false, input = BuiltinAdapters.<get-String>(), output = CompositeAdapter<Signal, SealedObjectMapper<Signal>, Int, IntReference>(mapper = SealedObjectMapper<Signal>(objects = listOf<Signal>(elements = [Hangup, Kill]), sizes = listOf<Int>(elements = [1, 1])), transfer = BuiltinAdapters.<get-Int>()))
+      internal get
+
+    internal constructor(service: CaseClientService, registrars: ClientEntryRegistrars) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  interface Provider : Provider {
+    abstract operator fun get(key: Companion): Stub
+
+  }
+
+  companion object Companion : ClientStubFactory<CaseClientService, Stub> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(service: CaseClientService, registrars: ClientEntryRegistrars): Stub {
+      registrars.<get-cases>().register(key = -2731535953508299649L, cases = listOf<Long>(elements = [-606897294156145981L, -4257090406136468263L]))
+      registrars.<get-cases>().register(key = 75399815667926274L, cases = listOf<Long>(elements = [-2532324321239876932L, 5859553101233650898L]))
+      registrars.<get-cases>().register(key = 2911545951922517591L, cases = listOf<Long>(elements = [-3505938208261118335L, 3907229687982824772L]))
+      registrars.<get-models>().register(key = -281913265591957946L, name = "Shape.Circle", fields = listOf<Long>(elements = [7716199101147864468L]))
+      registrars.<get-models>().register(key = -2637393355854563478L, name = "Shape.Empty", fields = listOf<Long>(elements = []))
+      return Stub(service = service, registrars = registrars)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ServerService(service = CaseService::class)
+class CaseServerService : CaseServerServiceFunctions, CaseServerServiceHandles, Faults {
+  companion object Companion : ServerServiceDefinition<CaseServerService> {
+    private var adapterCache0: EnumMapper<Level>?
+    private var adapterCache1: SealedObjectMapper<Signal>?
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun register(registrars: ServerEntryRegistrars<CaseServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "next", signature = -8459701278623307267L, call = local fun <anonymous>(service: CaseServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_0: Level = { // BLOCK
+          val tmp_1: EnumMapper<Level>? = Companion.#adapterCache0
+          when {
+            EQEQ(arg0 = tmp_1, arg1 = null) -> { // BLOCK
+              val tmp_2: EnumMapper<Level> = EnumMapper<Level>(entries = <get-entries>())
+              Companion.#adapterCache0 = tmp_2
+              tmp_2
+            }
+            else -> tmp_1 /*as EnumMapper<Level> */
+          }
+        }.unmap(transfer = reader.readCase(type = Level::class))
+        writer.writeCase(type = Level::class, case = { // BLOCK
+          val tmp_3: EnumMapper<Level>? = Companion.#adapterCache0
+          when {
+            EQEQ(arg0 = tmp_3, arg1 = null) -> { // BLOCK
+              val tmp_4: EnumMapper<Level> = EnumMapper<Level>(entries = <get-entries>())
+              Companion.#adapterCache0 = tmp_4
+              tmp_4
+            }
+            else -> tmp_3 /*as EnumMapper<Level> */
+          }
+        }.map(value = service.next(level = tmp_0)))
+      }
+)
+      registrars.<get-functions>().register(receiver = null, name = "scaled", signature = 3489302416807541925L, call = local fun <anonymous>(service: CaseServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_5: Shape = Companion.read(/* <this> = reader */)
+        Companion.write(/* <this> = writer, */ value = service.scaled(shape = tmp_5))
+      }
+)
+      registrars.<get-functions>().register(receiver = null, name = "signalOf", signature = 5441606488467928993L, call = local fun <anonymous>(service: CaseServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_6: String = reader.readString()
+        writer.writeCase(type = Signal::class, case = { // BLOCK
+          val tmp_7: SealedObjectMapper<Signal>? = Companion.#adapterCache1
+          when {
+            EQEQ(arg0 = tmp_7, arg1 = null) -> { // BLOCK
+              val tmp_8: SealedObjectMapper<Signal> = SealedObjectMapper<Signal>(objects = listOf<Signal>(elements = [Hangup, Kill]), sizes = listOf<Int>(elements = [1, 1]))
+              Companion.#adapterCache1 = tmp_8
+              tmp_8
+            }
+            else -> tmp_7 /*as SealedObjectMapper<Signal> */
+          }
+        }.map(value = service.signalOf(name = tmp_6)))
+      }
+)
+      registrars.<get-cases>().register(key = -2731535953508299649L, type = Level::class, name = "Level", cases = listOf<Long>(elements = [-606897294156145981L, -4257090406136468263L]), names = listOf<String>(elements = ["Level.Low", "Level.High"]))
+      registrars.<get-cases>().register(key = 75399815667926274L, type = Shape::class, name = "Shape", cases = listOf<Long>(elements = [-2532324321239876932L, 5859553101233650898L]), names = listOf<String>(elements = ["Shape.Circle", "Shape.Empty"]))
+      registrars.<get-cases>().register(key = 2911545951922517591L, type = Signal::class, name = "Signal", cases = listOf<Long>(elements = [-3505938208261118335L, 3907229687982824772L]), names = listOf<String>(elements = ["Signal.Hangup", "Signal.Kill"]))
+      registrars.<get-models>().register(key = -281913265591957946L, type = Circle::class, name = "Shape.Circle", fields = listOf<Long>(elements = [7716199101147864468L]), names = listOf<String>(elements = ["radius"]))
+      registrars.<get-models>().register(key = -2637393355854563478L, type = Empty::class, name = "Shape.Empty", fields = listOf<Long>(elements = []), names = listOf<String>(elements = []))
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun next(level: Level): Level {
+    return level
+  }
+
+  override fun scaled(shape: Shape): Shape {
+    return shape
+  }
+
+  override fun signalOf(name: String): Signal {
+    return Hangup
+  }
+
+}
+
+sealed class Signal {
+  data object Hangup : Signal {
+    private constructor() /* primary */ {
+      super/*Signal*/()
+      /* <init>() */
+
+    }
+
+    override operator fun equals(other: Any?): Boolean {
+      when {
+        EQEQEQ(arg0 = <this>, arg1 = other) -> return true
+      }
+      when {
+        other !is Hangup -> return false
+      }
+      val tmp_9: Hangup = other /*as Hangup */
+      return true
+    }
+
+    override fun hashCode(): Int {
+      return -443967433
+    }
+
+    override fun toString(): String {
+      return "Hangup"
+    }
+
+  }
+
+  data object Kill : Signal {
+    private constructor() /* primary */ {
+      super/*Signal*/()
+      /* <init>() */
+
+    }
+
+    override operator fun equals(other: Any?): Boolean {
+      when {
+        EQEQEQ(arg0 = <this>, arg1 = other) -> return true
+      }
+      when {
+        other !is Kill -> return false
+      }
+      val tmp_10: Kill = other /*as Kill */
+      return true
+    }
+
+    override fun hashCode(): Int {
+      return 509131656
+    }
+
+    override fun toString(): String {
+      return "Kill"
+    }
+
+  }
+
+  protected constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+enum class Level : Enum<Level> {
+  Low = Level()
+
+  High = Level()
+
+  private constructor() /* primary */ {
+    super/*Enum*/<Level>()
+    /* <init>() */
+
+  }
+
+  companion fun valueOf(value: String): Level /* Synthetic body for ENUM_VALUEOF */
+
+  companion fun values(): Array<Level> /* Synthetic body for ENUM_VALUES */
+
+  companion val entries: EnumEntries<Level>
+    companion get(): EnumEntries<Level> /* Synthetic body for ENUM_ENTRIES */
+
+}
+
+@Service(id = "test.CaseService")
+interface CaseService {
+  internal interface Documentation {
+  }
+
+  interface Faults {
+  }
+
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  abstract fun next(level: Level): Level
+
+  abstract fun scaled(shape: Shape): Shape
+
+  abstract fun signalOf(name: String): Signal
+
+}
+
+@Model
+sealed interface Shape {
+  @Model
+  class Circle : Shape {
+    val radius: Double
+      field = radius
+      get
+
+    class Reference : SealedTwin<Reference, Circle> {
+      val Radius: DoubleReference
+        field = radius
+        get
+
+      constructor(radius: DoubleReference) /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      @RemexGeneratedApi
+      override fun caseType(): SealedCaseType<Circle, Reference> {
+        return Companion
+      }
+
+      @RemexGeneratedApi
+      override fun descriptor(): TwinDescriptor<Reference> {
+        return Companion
+      }
+
+    }
+
+    companion object Companion : ModelAdapter<Circle, Reference>, SealedCaseType<Circle, Reference> {
+      private var casesCache: List<SealedCase>?
+      private constructor() /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      override fun Leaves.absent() {
+        { // BLOCK
+          val tmp_11: BooleanArray = <this>.knownFields(model = Circle::class, fields = 1)
+          when {
+            tmp_11.get(index = 0) -> <this>.absent(leaves = 1)
+          }
+        }
+      }
+
+      override fun fields(scope: FieldScope, twin: Reference?): Reference {
+        scope.model(name = "Circle")
+        return Reference(radius = scope.field<DoubleReference>(name = "radius", value = when {
+          EQEQ(arg0 = twin, arg1 = null) -> null
+          else -> twin /*as Reference */.<get-Radius>()
+        }, adapter = BuiltinAdapters.<get-Double>()))
+      }
+
+      operator fun invoke(radius: DoubleReference): Reference {
+        return Reference(radius = radius)
+      }
+
+      override fun LeafReader.read(): Circle {
+        return { // BLOCK
+          val tmp_12: BooleanArray = <this>.knownFields(model = Circle::class, fields = 1)
+          val tmp_13: Double = when {
+            tmp_12.get(index = 0) -> <this>.readDouble()
+            else -> <this>.missingField(model = Circle::class, position = 0)
+          }
+          Circle(radius = tmp_13)
+        }
+      }
+
+      override fun LeafWriter.write(value: Circle) {
+        { // BLOCK
+          val tmp_14: Circle = value
+          val tmp_15: BooleanArray = <this>.knownFields(model = Circle::class, fields = 1)
+          when {
+            tmp_15.get(index = 0) -> <this>.writeDouble(value = tmp_14.<get-radius>())
+          }
+        }
+      }
+
+      @RemexGeneratedApi
+      override val cases: List<SealedCase>
+        override get
+
+    }
+
+    constructor(radius: Double) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : SealedAdapter<Shape> {
+    private var casesCache: List<SealedCase>?
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      <this>.absent(leaves = 1)
+    }
+
+    override fun Leaves.absentNullable() {
+      <this>.absent(leaves = 1)
+    }
+
+    override fun LeafReader.read(): Shape {
+      return <this>.readSealed<Shape>(type = Shape::class, first = 0S, cases = 2, read = local fun <anonymous>(index: Int, fields: LeafReader): Shape {
+        return when {
+          EQEQ(arg0 = index, arg1 = 0) -> Companion.read(/* <this> = fields */)
+          else -> Empty
+        }
+      }
+)
+    }
+
+    override fun LeafReader.readNullable(): Shape? {
+      return <this>.readNullableSealed<Shape>(type = Shape::class, first = 0S, cases = 2, read = local fun <anonymous>(index: Int, fields: LeafReader): Shape {
+        return when {
+          EQEQ(arg0 = index, arg1 = 0) -> Companion.read(/* <this> = fields */)
+          else -> Empty
+        }
+      }
+)
+    }
+
+    override fun LeafWriter.write(value: Shape) {
+      { // BLOCK
+        val tmp_16: Shape = value
+        when {
+          tmp_16 is Circle -> <this>.writeSealed<Circle>(type = Shape::class, case = 0S, value = tmp_16 /*as Circle */, fields = local fun <anonymous>(value: Circle, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+          tmp_16 is Empty -> <this>.writeSealed<Empty>(type = Shape::class, case = 1S, value = tmp_16 /*as Empty */, fields = local fun <anonymous>(value: Empty, results: LeafWriter) {
+            Empty.write(/* <this> = results, */ value = value)
+          }
+)
+        }
+      }
+    }
+
+    override fun LeafWriter.writeNullable(value: Shape?) {
+      { // BLOCK
+        val tmp_17: Shape? = value
+        when {
+          EQEQ(arg0 = tmp_17, arg1 = null) -> <this>.writeNullSealed()
+          tmp_17 is Circle -> <this>.writeSealed<Circle>(type = Shape::class, case = 0S, value = tmp_17 /*as Circle */, fields = local fun <anonymous>(value: Circle, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+          tmp_17 is Empty -> <this>.writeSealed<Empty>(type = Shape::class, case = 1S, value = tmp_17 /*as Empty */, fields = local fun <anonymous>(value: Empty, results: LeafWriter) {
+            Empty.write(/* <this> = results, */ value = value)
+          }
+)
+        }
+      }
+    }
+
+    @RemexGeneratedApi
+    override val cases: List<SealedCase>
+      override get
+
+  }
+
+  @Model
+  data object Empty : ModelAdapter<Empty, Reference>, SealedCaseType<Empty, Reference>, Shape {
+    private var casesCache: List<SealedCase>?
+    class Reference : SealedTwin<Reference, Empty> {
+      constructor() /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      @RemexGeneratedApi
+      override fun caseType(): SealedCaseType<Empty, Reference> {
+        return Empty
+      }
+
+      @RemexGeneratedApi
+      override fun descriptor(): TwinDescriptor<Reference> {
+        return Empty
+      }
+
+    }
+
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Empty")
+      return Reference()
+    }
+
+    operator fun invoke(): Reference {
+      return Reference()
+    }
+
+    override fun LeafReader.read(): Empty {
+      return Empty
+    }
+
+    override fun LeafWriter.write(value: Empty) {
+      { // BLOCK
+        val tmp_18: Empty = value
+      }
+    }
+
+    override operator fun equals(other: Any?): Boolean {
+      when {
+        EQEQEQ(arg0 = <this>, arg1 = other) -> return true
+      }
+      when {
+        other !is Empty -> return false
+      }
+      val tmp_19: Empty = other /*as Empty */
+      return true
+    }
+
+    override fun hashCode(): Int {
+      return -346608348
+    }
+
+    override fun toString(): String {
+      return "Empty"
+    }
+
+    @RemexGeneratedApi
+    override val cases: List<SealedCase>
+      override get
+
+  }
+
+}
+
+@OptIn(markerClass = [RemexGeneratedApi::class])
+internal object CaseClientServiceSignatures {
+  val scaled13f30a36Input: ArgumentsAdapter
+    field = ArgumentsAdapter(parameters = [Companion])
+    get
+
+  val scaled13f30a36Output: Adapter<Shape, SealedReference<Shape>>
+    field = Companion
+    get
+
+  private constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+// FILE: CaseClientServiceInlines.kt
+package test
+
+interface CaseClientServiceInlines {
+}
+
+// FILE: CaseServerServiceFunctions.kt
+package test
+
+interface CaseServerServiceFunctions {
+  abstract fun next(level: Level): Level
+
+  abstract fun scaled(shape: Shape): Shape
+
+  abstract fun signalOf(name: String): Signal
+
+}
+
+// FILE: CaseServerServiceHandles.kt
+package test
+
+interface CaseServerServiceHandles {
+}

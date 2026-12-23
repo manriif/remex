@@ -4,8 +4,7 @@ package test
 
 import remex.adapter.Mapper
 import remex.annotation.Composite
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 import remex.annotation.Service
 
 enum class Status { Ok }
@@ -17,10 +16,10 @@ object StatusMapper : Mapper<Status, Int> {
     override fun unmap(transfer: Int): Status = Status.Ok
 }
 
-@FunctionInput
+@Model
 class Check(val status: Status)
 
-@FunctionOutput
+@Model
 class Report(val status: Status)
 
 // Declares the composite, so the twins of the module map it.

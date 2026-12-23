@@ -4,20 +4,19 @@ package test
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 import remex.annotation.Service
 
-@FunctionInput
+@Model
 class Numbers(val values: Flow<Int>)
 
-@FunctionOutput
+@Model
 class Size(val value: Int)
 
-@FunctionInput
+@Model
 class Box(val sizes: Flow<Int>)
 
-@FunctionInput
+@Model
 class Tags(val tags: List<String>, val codes: Set<Int>, val names: Array<String>)
 
 // A stream needs a suspend function, nested in a model or nullable too. A flow element may hold

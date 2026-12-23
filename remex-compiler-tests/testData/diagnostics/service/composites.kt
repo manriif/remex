@@ -25,7 +25,7 @@ class ClassMapper : Mapper<Status, Int> {
     override fun unmap(transfer: Int): Status = Status.Ok
 }
 
-// The transfer is neither a builtin nor a @FunctionTransfer model.
+// The transfer is neither a builtin nor a @Model model.
 object PlainMapper : Mapper<Status, Plain> {
 
     override fun map(value: Status): Plain = Plain(0)

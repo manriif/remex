@@ -3,15 +3,15 @@ package test
 
 @ServerService(service = TestService::class)
 class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, Faults {
-  companion object Companion : ServerServiceFactory<TestServerService> {
+  companion object Companion : ServerServiceDefinition<TestServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun install(registrars: ServerServiceRegistrars<TestServerService>) {
-      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
+    override fun register(registrars: ServerEntryRegistrars<TestServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
         val tmp_0: Int = reader.readInt()
         writer.writeInt(value = service.twice(value = tmp_0))
       }
@@ -41,11 +41,11 @@ interface TestEnvironment {
 
     }
 
-    operator fun <C : Connection> invoke(testServerService: Function1<C, TestServerService> = sharedService<C, TestServerService>(service = TestServerService())): ServerEnvironmentFactory<C> {
-      return local fun <anonymous>(registrar: ServerServiceRegistrar<C>) {
-        registrar.install<TestServerService>(id = "test.TestService", provide = testServerService, factory = Companion)
+    operator fun <M : Any?> invoke(testServerService: Function1<M, TestServerService> = sharedService<M, TestServerService>(service = TestServerService())): ServerEnvironmentDefinition<M> {
+      return local fun <anonymous>(registrar: ServerServiceRegistrar<M>) {
+        registrar.register<TestServerService>(id = "test.TestService", provide = testServerService, definition = Companion)
       }
- /*-> ServerEnvironmentFactory<C> */
+ /*-> ServerEnvironmentDefinition<M> */
     }
 
   }
@@ -60,12 +60,21 @@ interface TestService {
   interface Faults {
   }
 
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
   abstract fun twice(value: Int): Int
 
 }
 
-fun environment(): ServerEnvironmentFactory<Connection> {
-  return Companion.invoke<Connection>(testServerService = local fun <anonymous>(it: Connection): TestServerService {
+fun environment(): ServerEnvironmentDefinition<Unit> {
+  return Companion.invoke<Unit>(testServerService = local fun <anonymous>(it: Unit): TestServerService {
     return TestServerService()
   }
 )
@@ -84,4 +93,3 @@ package test
 
 interface TestServerServiceHandles {
 }
-

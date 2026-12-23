@@ -22,20 +22,23 @@ public suspend fun ServiceContainer<out CodeClientService.Provider>.prefix(code:
 
 package test.dsl
 
+import kotlin.IgnorableReturnValue
 import kotlin.OptIn
 import kotlin.Suppress
 import kotlin.Unit
 import kotlin.jvm.JvmName
 import kotlin.reflect.KClass
 import remex.`annotation`.RemexGeneratedApi
+import remex.adapter.BuiltinAdapters
 import remex.adapter.SealedObjectMapper
 import remex.client.dsl.BlockScope
-import remex.client.dsl.flow.Conditional
+import remex.client.dsl.ExpressionScope
+import remex.client.dsl.flow.ExhaustiveWhen
+import remex.client.dsl.flow.NullableSealedObjectWhenScope
 import remex.client.dsl.flow.SealedObjectWhenScope
 import remex.client.dsl.literal.LiteralScope
 import remex.client.dsl.sealedObjectIs
 import remex.reference.BooleanReference
-import remex.reference.BuiltinAdapters
 import remex.reference.CompositeReference
 import remex.reference.IntReference
 import remex.reference.OptionalReference
@@ -43,12 +46,12 @@ import test.Code
 import test.CodeClientService
 import test.Prefix
 
-context(provider: CodeClientService.Provider, scope: BlockScope<*>)
+context(provider: CodeClientService.Provider, scope: ExpressionScope<*>)
 public fun Code(`value`: IntReference): CompositeReference<Code, SealedObjectMapper<Code>> {
   return with(scope) { provider[CodeClientService].`code$57fd4eeb`(`value`) }
 }
 
-context(provider: CodeClientService.Provider, scope: BlockScope<*>)
+context(provider: CodeClientService.Provider, scope: ExpressionScope<*>)
 public fun Prefix(code: CompositeReference<Code, SealedObjectMapper<Code>>): CompositeReference<Prefix, SealedObjectMapper<Prefix>> {
   return with(scope) { provider[CodeClientService].`prefix$64d0cb4a`(code) }
 }
@@ -56,41 +59,103 @@ public fun Prefix(code: CompositeReference<Code, SealedObjectMapper<Code>>): Com
 internal val CodeObjects: SealedObjectMapper<Code> =
     SealedObjectMapper(listOf(Code.ERROR.Companion, Code.ERROR.RETRY, Code.OK), listOf(2, 1, 1))
 
+/**
+ * A reference to an object of the sealed hierarchy `Code`, which crosses as its position.
+ */
 public typealias CodeReference = CompositeReference<Code, SealedObjectMapper<Code>>
 
+/**
+ * Returns [value] as a constant of the program.
+ */
 context(scope: LiteralScope)
 public fun Literal(`value`: Code): CodeReference = scope.CompositeLiteral(`value`, CodeObjects, BuiltinAdapters.Int)
 
+/**
+ * Returns [value] as a constant of the program.
+ */
 @JvmName("OptionalLiteralCode")
 context(scope: LiteralScope)
 public fun Literal(`value`: Code?): OptionalReference<CodeReference> = scope.OptionalCompositeLiteral(`value`, CodeObjects, BuiltinAdapters.Int)
 
+/**
+ * Returns a typed `null`, called with the class `Code`, like `Null(Code::class)`.
+ */
 @JvmName("NullCode")
 context(scope: LiteralScope)
 public fun Null(type: KClass<Code>): OptionalReference<CodeReference> = scope.OptionalCompositeLiteral(null, CodeObjects, BuiltinAdapters.Int)
 
+/**
+ * Tells whether it is [value], like Kotlin's `is`: the object itself, or any object of the
+ * class of a companion.
+ */
 public infix fun CodeReference.Is(`value`: Code): BooleanReference = sealedObjectIs(this, CodeObjects, `value`)
 
+/**
+ * Runs the first branch that [value] matches, like Kotlin's `when` on a sealed hierarchy of
+ * objects. Like Kotlin's, it covers every object or takes an `Else`, and gives its value
+ * without one when it covers them all.
+ */
 @JvmName("WhenCode")
-public fun <R, T> BlockScope<R>.When(`value`: CodeReference, body: SealedObjectWhenScope<R, Code, CodeReference, T>.() -> Unit): Conditional<R, T> = When(`value`, CodeObjects, body)
+@IgnorableReturnValue
+public fun <R, T> BlockScope<R>.When(`value`: CodeReference, body: SealedObjectWhenScope<R, Code, CodeReference, T>.() -> Unit): ExhaustiveWhen<R, T> = When(`value`, CodeObjects, body)
+
+/**
+ * Runs the first branch that [value] matches, like Kotlin's `when` on a nullable object of a
+ * sealed hierarchy. A null value runs the branch of `Is(Null)`, or the `Else`. Like Kotlin's,
+ * it covers every object and `Null`, or takes an `Else`.
+ */
+@JvmName("WhenCodeOrNull")
+@IgnorableReturnValue
+public fun <R, T> BlockScope<R>.When(`value`: OptionalReference<CodeReference>, body: NullableSealedObjectWhenScope<R, Code, CodeReference, T>.() -> Unit): ExhaustiveWhen<R, T> = When(`value`, CodeObjects, body)
 
 internal val PrefixObjects: SealedObjectMapper<Prefix> =
     SealedObjectMapper(listOf(Prefix.Main, Prefix.Temp), listOf(1, 1))
 
+/**
+ * A reference to an object of the sealed hierarchy `Prefix`, which crosses as its position.
+ */
 public typealias PrefixReference = CompositeReference<Prefix, SealedObjectMapper<Prefix>>
 
+/**
+ * Returns [value] as a constant of the program.
+ */
 context(scope: LiteralScope)
 public fun Literal(`value`: Prefix): PrefixReference = scope.CompositeLiteral(`value`, PrefixObjects, BuiltinAdapters.Int)
 
+/**
+ * Returns [value] as a constant of the program.
+ */
 @JvmName("OptionalLiteralPrefix")
 context(scope: LiteralScope)
 public fun Literal(`value`: Prefix?): OptionalReference<PrefixReference> = scope.OptionalCompositeLiteral(`value`, PrefixObjects, BuiltinAdapters.Int)
 
+/**
+ * Returns a typed `null`, called with the class `Prefix`, like `Null(Prefix::class)`.
+ */
 @JvmName("NullPrefix")
 context(scope: LiteralScope)
 public fun Null(type: KClass<Prefix>): OptionalReference<PrefixReference> = scope.OptionalCompositeLiteral(null, PrefixObjects, BuiltinAdapters.Int)
 
+/**
+ * Tells whether it is [value], like Kotlin's `is`: the object itself, or any object of the
+ * class of a companion.
+ */
 public infix fun PrefixReference.Is(`value`: Prefix): BooleanReference = sealedObjectIs(this, PrefixObjects, `value`)
 
+/**
+ * Runs the first branch that [value] matches, like Kotlin's `when` on a sealed hierarchy of
+ * objects. Like Kotlin's, it covers every object or takes an `Else`, and gives its value
+ * without one when it covers them all.
+ */
 @JvmName("WhenPrefix")
-public fun <R, T> BlockScope<R>.When(`value`: PrefixReference, body: SealedObjectWhenScope<R, Prefix, PrefixReference, T>.() -> Unit): Conditional<R, T> = When(`value`, PrefixObjects, body)
+@IgnorableReturnValue
+public fun <R, T> BlockScope<R>.When(`value`: PrefixReference, body: SealedObjectWhenScope<R, Prefix, PrefixReference, T>.() -> Unit): ExhaustiveWhen<R, T> = When(`value`, PrefixObjects, body)
+
+/**
+ * Runs the first branch that [value] matches, like Kotlin's `when` on a nullable object of a
+ * sealed hierarchy. A null value runs the branch of `Is(Null)`, or the `Else`. Like Kotlin's,
+ * it covers every object and `Null`, or takes an `Else`.
+ */
+@JvmName("WhenPrefixOrNull")
+@IgnorableReturnValue
+public fun <R, T> BlockScope<R>.When(`value`: OptionalReference<PrefixReference>, body: NullableSealedObjectWhenScope<R, Prefix, PrefixReference, T>.() -> Unit): ExhaustiveWhen<R, T> = When(`value`, PrefixObjects, body)

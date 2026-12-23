@@ -2,7 +2,7 @@
 
 package test
 
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 import remex.annotation.HandleBinding
 import remex.annotation.ServerService
 import remex.annotation.Service
@@ -19,7 +19,7 @@ interface Unknown
 
 class ServerRow
 
-@FunctionOutput
+@Model
 class Found(val rows: List<ServerHandle<Unknown>>)
 
 // A server handle must name a handle of the service, at any depth.

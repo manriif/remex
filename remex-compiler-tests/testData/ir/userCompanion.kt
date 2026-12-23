@@ -1,8 +1,8 @@
 package test
 
-import remex.annotation.FunctionTransfer
+import remex.annotation.Model
 
-@FunctionTransfer
+@Model
 class Model(val value: Int) {
 
     companion object {

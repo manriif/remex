@@ -3,10 +3,10 @@
 package test
 
 import kotlinx.coroutines.flow.Flow
-import remex.annotation.FunctionInput
+import remex.annotation.Model
 import remex.annotation.Service
 
-@FunctionInput
+@Model
 class Step(val value: Int)
 
 // Trailing lambdas of up to three values, suspend or not, giving nothing, a builtin or a model.
@@ -78,11 +78,26 @@ interface WideService {
     )<!>
 }
 
-// A nullable result is not supported yet.
-@Service(id = "test.NullableResultService")
-interface NullableResultService {
+interface Tape
 
-    <!UNSUPPORTED_LAMBDA!>fun find(predicate: (Int) -> String?): String<!>
+// A result crosses like an input of the function, nullable or not, a pair or a triple too. A
+// flow would outlive the call of the lambda.
+@Service(id = "test.ResultService", resources = [Tape::class])
+interface ResultService {
+
+    fun find(predicate: (Int) -> Pair<Int, String?>?): String
+
+    fun label(name: (Int) -> String?): String
+
+    fun split(parts: (Int) -> Triple<Int, List<Int>?, Step?>): String
+
+    fun open(tape: (Int) -> Tape?): String
+
+    fun record(tape: (Int) -> Pair<Int, Tape>): String
+
+    <!UNSUPPORTED_LAMBDA!>fun numbers(source: (Int) -> Flow<Int>): String<!>
+
+    <!UNSUPPORTED_LAMBDA!>fun pairs(source: (Int) -> Pair<Int, Flow<Int>>): String<!>
 }
 
 // The receiver of a lambda is a marker, which programs get as a context.

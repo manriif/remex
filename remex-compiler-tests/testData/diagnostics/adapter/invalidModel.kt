@@ -2,28 +2,25 @@
 
 package test
 
-import remex.annotation.FunctionInput
+import remex.annotation.Model
 
-<!INVALID_MODEL!>@FunctionInput<!>
+<!INVALID_MODEL!>@Model<!>
 interface Interface
 
 // An object is a model without fields.
-@FunctionInput
+@Model
 object Object
 
-<!INVALID_MODEL!>@FunctionInput<!>
+<!INVALID_MODEL!>@Model<!>
 abstract class Abstract(val value: Int)
 
-<!UNSUPPORTED_GENERIC_MODEL!>@FunctionInput<!>
-class Generic<T>(val value: Int)
-
-<!INVALID_MODEL!>@FunctionInput<!>
+<!INVALID_MODEL!>@Model<!>
 class NoPrimaryConstructor {
     constructor(value: Int)
 }
 
 class Outer {
 
-    <!INVALID_MODEL!>@FunctionInput<!>
+    <!INVALID_MODEL!>@Model<!>
     inner class Inner(val value: Int)
 }

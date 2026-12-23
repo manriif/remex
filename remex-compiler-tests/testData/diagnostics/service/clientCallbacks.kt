@@ -2,20 +2,26 @@
 
 package test
 
+import kotlinx.coroutines.flow.Flow
 import remex.annotation.ClientCallback
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionTransfer
+import remex.annotation.Model
 import remex.annotation.Service
 
-@FunctionTransfer
+@Model
 class Row(val id: Int)
 
-@FunctionInput
+@Model
 class Query(val text: String)
 
-// A callback of the client is suspend exactly when its function is. It takes builtins and models,
-// which leave the server like an output, and gives one or nothing. It is a value, so a value may
-// follow it.
+@Model
+class Rows(val rows: Flow<Row>)
+
+enum class Level { Low, High }
+
+// A callback of the client is suspend exactly when its function is. It takes builtins, models and
+// enums, and gives one or nothing. What it takes crosses to the client and what it gives comes
+// from it, so neither holds a stream. It is a value, so a value may follow it. A nullable one
+// defaults to null only.
 @Service(id = "test.CallbackService")
 interface CallbackService {
 
@@ -31,7 +37,19 @@ interface CallbackService {
 
     <!UNSUPPORTED_CALLBACK!>suspend fun plain(@ClientCallback ask: (String) -> Boolean): String<!>
 
-    <!UNSUPPORTED_CALLBACK!>suspend fun queries(@ClientCallback run: suspend (Query) -> Unit): Int<!>
+    suspend fun queries(@ClientCallback run: suspend (Query) -> Unit): Int
+
+    <!UNSUPPORTED_CALLBACK!>suspend fun streams(@ClientCallback run: suspend (Rows) -> Unit): Int<!>
+
+    <!UNSUPPORTED_CALLBACK!>suspend fun streamed(@ClientCallback open: suspend (Int) -> Rows): Int<!>
 
     <!UNSUPPORTED_CALLBACK!>suspend fun lists(@ClientCallback sum: suspend (List<Int>) -> Int): Int<!>
+
+    suspend fun levels(@ClientCallback pick: suspend (Level) -> Level?): Int
+
+    suspend fun optional(@ClientCallback report: (suspend (Int) -> Unit)? = null): Int
+
+    <!UNSUPPORTED_CALLBACK!>suspend fun defaulted(
+        @ClientCallback report: suspend (Int) -> Unit = {}
+    ): Int<!>
 }

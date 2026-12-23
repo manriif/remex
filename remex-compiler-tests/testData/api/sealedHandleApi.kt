@@ -3,20 +3,20 @@
 package test
 
 import remex.annotation.ClientService
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 import remex.annotation.Service
 import remex.handle.ServerHandle
 
 interface Buffer
 
 // A case holding a handle makes the whole sealed output one, so only programs call serialize.
-@FunctionOutput
+@Model
 sealed interface Serialized {
 
-    @FunctionOutput
+    @Model
     class Copied(val bytes: ByteArray) : Serialized
 
-    @FunctionOutput
+    @Model
     class Borrowed(val buffer: ServerHandle<Buffer>) : Serialized
 }
 

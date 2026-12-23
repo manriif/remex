@@ -6,12 +6,12 @@ import remex.adapter.Mapper
 import remex.annotation.ClientService
 import remex.annotation.Composite
 import remex.annotation.Fault
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 import remex.annotation.Service
 import remex.stdlib.Exception
 import remex.stdlib.IllegalStateException
 
-@FunctionOutput
+@Model
 class Page(val items: Int, val last: Boolean)
 
 @Fault
@@ -62,6 +62,8 @@ interface ApiService {
     val Int.level: Level
 
     fun Level.Companion.of(value: Int): Level
+
+    fun <T> echo(value: T): T
 }
 
 @ClientService(ApiService::class)

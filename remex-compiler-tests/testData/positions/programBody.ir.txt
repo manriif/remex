@@ -31,7 +31,7 @@ FILE fqName:test fileName:/programBody.kt
                 TYPE_ARG N: remex.reference.IntReference
                 ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
                 ARG <this>(index:1): GET_VAR 'value: remex.reference.IntReference declared in test.body' type=remex.reference.IntReference origin=null
-                ARG other: CALL 'public abstract fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
+                ARG other: CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
                   ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
                   ARG value: CONST Int type=kotlin.Int value=0
               ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, kotlin.Unit> origin=LAMBDA
@@ -232,7 +232,7 @@ FILE fqName:test fileName:/programBody.kt
               ARG file: CONST String type=kotlin.String value="programBody.kt"
               ARG line: CONST Int type=kotlin.Int value=38
             RETURN type=kotlin.Nothing from='public final fun <get-property> (<this>: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.IntReference declared in test'
-              CALL 'public abstract fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
+              CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
                 ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.<get-property>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
                 ARG value: CONST Int type=kotlin.Int value=1
           finally: CALL 'public abstract fun SourceExit (call: remex.client.dsl.SourceCall): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null

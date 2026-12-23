@@ -1,54 +1,91 @@
 package test
 
-@FunctionTransfer
+@Model
 class Box<T : Any?> {
   val value: T
     field = value
     get
 
-  class Adapter<T : Any?, TTwin : Any?> : TransferAdapter<Box<T>, Transfer<TTwin>> {
-    val t: TransferAdapter<T, TTwin>
+  class Adapter<T : Any?, TTwin : Any?> : ModelAdapter<Box<T>, Reference<T, TTwin>> {
+    val t: Adapter<T, TTwin>
       field = t
       get
 
-    constructor(t: TransferAdapter<T, TTwin>) /* primary */ {
+    constructor(t: Adapter<T, TTwin>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Transfer<TTwin>): Box<T> {
-      return Box<T>(value = <this>.modelValue<TTwin, T>(/* <this> = export.<get-value>(), */ adapter = <this>.<get-t>()))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Box<*>::class, fields = 1)
+        when {
+          tmp_0.get(index = 0) -> <this>.<get-t>().absent(/* <this> = <this> */)
+        }
+      }
     }
 
-    override fun Importer<Box<T>>.create(): Transfer<TTwin> {
-      return Transfer<TTwin>(value = <this>.importModel<T, TTwin>(property = Box::value, adapter = <this>.<get-t>()))
+    override operator fun equals(other: Any?): Boolean {
+      return when {
+        other is Adapter<*, *> -> EQEQ(arg0 = <this>.<get-t>(), arg1 = other /*as Adapter<*, *> */.<get-t>())
+        else -> false
+      }
     }
 
-    override fun DescriptorScope<Transfer<TTwin>>.describe() {
-      <this>.property<TTwin>(property = Transfer::value, descriptor = <this>.<get-t>())
+    override fun fields(scope: FieldScope, twin: Reference<T, TTwin>?): Reference<T, TTwin> {
+      scope.model(name = "Box")
+      return Reference<T, TTwin>(t = <this>.<get-t>(), value = scope.field<TTwin>(name = "value", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference<T, TTwin> */.<get-Value>()
+      }, adapter = <this>.<get-t>()))
     }
 
-    override fun Exporter<Transfer<TTwin>>.describe(): Transfer<TTwin> {
-      return Transfer<TTwin>(value = <this>.exportModel<TTwin>(property = Transfer::value, adapter = <this>.<get-t>()))
+    override fun hashCode(): Int {
+      return 1.times(other = 31).plus(other = <this>.<get-t>().hashCode())
+    }
+
+    override fun LeafReader.read(): Box<T> {
+      return { // BLOCK
+        val tmp_1: BooleanArray = <this>.knownFields(model = Box<*>::class, fields = 1)
+        val tmp_2: T = when {
+          tmp_1.get(index = 0) -> <this>.<get-t>().read(/* <this> = <this> */)
+          else -> <this>.missingField(model = Box<*>::class, position = 0)
+        }
+        Box<T>(value = tmp_2)
+      }
+    }
+
+    override fun LeafWriter.write(value: Box<T>) {
+      { // BLOCK
+        val tmp_3: Box<T> = value
+        val tmp_4: BooleanArray = <this>.knownFields(model = Box<*>::class, fields = 1)
+        when {
+          tmp_4.get(index = 0) -> <this>.<get-t>().write(/* <this> = <this>, */ value = tmp_3.<get-value>())
+        }
+      }
     }
 
   }
 
-  class Transfer<T : Any?> : Twin<Transfer<T>> {
-    val value: T
+  class Reference<T : Any?, TTwin : Any?> : Twin<Reference<T, TTwin>> {
+    val Value: TTwin
       field = value
       get
 
-    constructor(value: T) /* primary */ {
+    private val t: Adapter<T, TTwin>
+      field = t
+      private get
+
+    constructor(t: Adapter<T, TTwin>, value: TTwin) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Transfer<T> {
-      scope.model(name = "Box")
-      return Transfer<T>(value = scope.field<T>(name = "value", value = <this>.<get-value>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference<T, TTwin>> {
+      return Adapter<T, TTwin>(t = <this>.<get-t>())
     }
 
   }
@@ -60,8 +97,8 @@ class Box<T : Any?> {
 
     }
 
-    operator fun <T : Any?> invoke(value: T): Transfer<T> {
-      return Transfer<T>(value = value)
+    operator fun <T : Any?, TTwin : Any?> invoke(t: Adapter<T, TTwin>, value: TTwin): Reference<T, TTwin> {
+      return Reference<T, TTwin>(t = t, value = value)
     }
 
   }
@@ -74,7 +111,7 @@ class Box<T : Any?> {
 
 }
 
-@FunctionOutput
+@Model
 class Page<T : Any?> {
   val items: List<T>
     field = items
@@ -84,45 +121,109 @@ class Page<T : Any?> {
     field = next
     get
 
-  class Adapter<T : Any?, TTwin : Any?> : ExportAdapter<Export<TTwin>, Page<T>> {
-    val t: ExportAdapter<TTwin, T>
+  class Adapter<T : Any?, TTwin : Any?> : ModelAdapter<Page<T>, Reference<T, TTwin>> {
+    val t: Adapter<T, TTwin>
       field = t
       get
 
-    constructor(t: ExportAdapter<TTwin, T>) /* primary */ {
+    constructor(t: Adapter<T, TTwin>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export<TTwin>): Page<T> {
-      return Page<T>(items = <this>.listValue<TTwin, T>(/* <this> = export.<get-items>(), */ adapter = <this>.<get-t>()), next = <this>.<get-optionalStringValue>(/* <this> = export.<get-next>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_5: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 2)
+        when {
+          tmp_5.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_5.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Exporter<Export<TTwin>>.describe(): Export<TTwin> {
-      return Export<TTwin>(items = <this>.exportList<TTwin>(property = Export::items, adapter = <this>.<get-t>()), next = <this>.exportOptionalString(property = Export::next))
+    override operator fun equals(other: Any?): Boolean {
+      return when {
+        other is Adapter<*, *> -> EQEQ(arg0 = <this>.<get-t>(), arg1 = other /*as Adapter<*, *> */.<get-t>())
+        else -> false
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference<T, TTwin>?): Reference<T, TTwin> {
+      scope.model(name = "Page")
+      return Reference<T, TTwin>(t = <this>.<get-t>(), items = scope.field<ListReference<TTwin>>(name = "items", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference<T, TTwin> */.<get-Items>()
+      }, adapter = ListAdapter<T, TTwin>(element = <this>.<get-t>())), next = scope.field<OptionalReference<StringReference>>(name = "next", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference<T, TTwin> */.<get-Next>()
+      }, adapter = BuiltinAdapters.<get-NullableString>()))
+    }
+
+    override fun hashCode(): Int {
+      return 1.times(other = 31).plus(other = <this>.<get-t>().hashCode())
+    }
+
+    override fun LeafReader.read(): Page<T> {
+      return { // BLOCK
+        val tmp_6: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 2)
+        val tmp_7: List<T> = when {
+          tmp_6.get(index = 0) -> <this>.readList<T>(element = local fun <anonymous>(elements: LeafReader): T {
+            return <this>.<get-t>().read(/* <this> = elements */)
+          }
+)
+          else -> <this>.missingField(model = Page<*>::class, position = 0)
+        }
+        val tmp_8: String? = when {
+          tmp_6.get(index = 1) -> <this>.readNullableString()
+          else -> <this>.missingField(model = Page<*>::class, position = 1)
+        }
+        Page<T>(items = tmp_7, next = tmp_8)
+      }
+    }
+
+    override fun LeafWriter.write(value: Page<T>) {
+      { // BLOCK
+        val tmp_9: Page<T> = value
+        val tmp_10: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 2)
+        when {
+          tmp_10.get(index = 0) -> <this>.writeList<T>(value = tmp_9.<get-items>(), element = local fun <anonymous>(value: T, results: LeafWriter) {
+            <this>.<get-t>().write(/* <this> = results, */ value = value)
+          }
+)
+        }
+        when {
+          tmp_10.get(index = 1) -> <this>.writeNullableString(value = tmp_9.<get-next>())
+        }
+      }
     }
 
   }
 
-  class Export<T : Any?> : Twin<Export<T>> {
-    val items: ListReference<T>
+  class Reference<T : Any?, TTwin : Any?> : Twin<Reference<T, TTwin>> {
+    val Items: ListReference<TTwin>
       field = items
       get
 
-    val next: OptionalReference<StringReference>
+    val Next: OptionalReference<StringReference>
       field = next
       get
 
-    constructor(items: ListReference<T>, next: OptionalReference<StringReference>) /* primary */ {
+    private val t: Adapter<T, TTwin>
+      field = t
+      private get
+
+    constructor(t: Adapter<T, TTwin>, items: ListReference<TTwin>, next: OptionalReference<StringReference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Export<T> {
-      scope.model(name = "Page")
-      return Export<T>(items = scope.field<ListReference<T>>(name = "items", value = <this>.<get-items>()), next = scope.optionalField<OptionalReference<StringReference>>(name = "next", value = <this>.<get-next>(), adapter = BuiltinAdapters.<get-NullableString>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference<T, TTwin>> {
+      return Adapter<T, TTwin>(t = <this>.<get-t>())
     }
 
   }
@@ -132,6 +233,10 @@ class Page<T : Any?> {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    operator fun <T : Any?, TTwin : Any?> invoke(t: Adapter<T, TTwin>, items: ListReference<TTwin>, next: OptionalReference<StringReference>): Reference<T, TTwin> {
+      return Reference<T, TTwin>(t = t, items = items, next = next)
     }
 
   }
@@ -144,14 +249,14 @@ class Page<T : Any?> {
 
 }
 
-@FunctionOutput
+@Model
 class User {
   val name: String
     field = name
     get
 
-  class Export : Twin<Export> {
-    val name: StringReference
+  class Reference : Twin<Reference> {
+    val Name: StringReference
       field = name
       get
 
@@ -161,26 +266,60 @@ class User {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "User")
-      return Export(name = scope.field<StringReference>(name = "name", value = <this>.<get-name>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportAdapter<Export, User> {
+  companion object Companion : ModelAdapter<User, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): User {
-      return User(name = <this>.<get-stringValue>(/* <this> = export.<get-name>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_11: BooleanArray = <this>.knownFields(model = User::class, fields = 1)
+        when {
+          tmp_11.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(name = <this>.exportString(property = Export::name))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "User")
+      return Reference(name = scope.field<StringReference>(name = "name", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Name>()
+      }, adapter = BuiltinAdapters.<get-String>()))
+    }
+
+    operator fun invoke(name: StringReference): Reference {
+      return Reference(name = name)
+    }
+
+    override fun LeafReader.read(): User {
+      return { // BLOCK
+        val tmp_12: BooleanArray = <this>.knownFields(model = User::class, fields = 1)
+        val tmp_13: String = when {
+          tmp_12.get(index = 0) -> <this>.readString()
+          else -> <this>.missingField(model = User::class, position = 0)
+        }
+        User(name = tmp_13)
+      }
+    }
+
+    override fun LeafWriter.write(value: User) {
+      { // BLOCK
+        val tmp_14: User = value
+        val tmp_15: BooleanArray = <this>.knownFields(model = User::class, fields = 1)
+        when {
+          tmp_15.get(index = 0) -> <this>.writeString(value = tmp_14.<get-name>())
+        }
+      }
     }
 
   }
@@ -193,64 +332,122 @@ class User {
 
 }
 
-@FunctionOutput
+@Model
 class Users {
   val page: Page<User>
     field = page
     get
 
-  class Export : Twin<Export> {
-    val page: Export<Export>
+  class Reference : Twin<Reference> {
+    val Page: Reference<User, Reference>
       field = page
       get
 
-    constructor(page: Export<Export>) /* primary */ {
+    constructor(page: Reference<User, Reference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Users")
-      return Export(page = scope.field<Export<Export>>(name = "page", value = <this>.<get-page>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportAdapter<Export, Users> {
-    private var adapterCache0: Adapter<User, Export>?
+  companion object Companion : ModelAdapter<Users, Reference> {
+    private var adapterCache0: Adapter<User, Reference>?
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Users {
-      return Users(page = <this>.modelValue<Export<Export>, Page<User>>(/* <this> = export.<get-page>(), */ adapter = { // BLOCK
-        val tmp_0: Adapter<User, Export>? = Companion.#adapterCache0
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_16: BooleanArray = <this>.knownFields(model = Users::class, fields = 1)
         when {
-          EQEQ(arg0 = tmp_0, arg1 = null) -> { // BLOCK
-            val tmp_1: Adapter<User, Export> = Adapter<User, Export>(t = Companion)
-            Companion.#adapterCache0 = tmp_1
-            tmp_1
+          tmp_16.get(index = 0) -> { // BLOCK
+            val tmp_17: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 2)
+            when {
+              tmp_17.get(index = 0) -> <this>.absent(leaves = 1)
+            }
+            when {
+              tmp_17.get(index = 1) -> <this>.absent(leaves = 1)
+            }
           }
-          else -> tmp_0 /*as Adapter<User, Export> */
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Users")
+      return Reference(page = scope.field<Reference<User, Reference>>(name = "page", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Page>()
+      }, adapter = { // BLOCK
+        val tmp_18: Adapter<User, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_18, arg1 = null) -> { // BLOCK
+            val tmp_19: Adapter<User, Reference> = Adapter<User, Reference>(t = Companion)
+            Companion.#adapterCache0 = tmp_19
+            tmp_19
+          }
+          else -> tmp_18 /*as Adapter<User, Reference> */
         }
       }))
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(page = <this>.exportModel<Export<Export>>(property = Export::page, adapter = { // BLOCK
-        val tmp_2: Adapter<User, Export>? = Companion.#adapterCache0
-        when {
-          EQEQ(arg0 = tmp_2, arg1 = null) -> { // BLOCK
-            val tmp_3: Adapter<User, Export> = Adapter<User, Export>(t = Companion)
-            Companion.#adapterCache0 = tmp_3
-            tmp_3
+    operator fun invoke(page: Reference<User, Reference>): Reference {
+      return Reference(page = page)
+    }
+
+    override fun LeafReader.read(): Users {
+      return { // BLOCK
+        val tmp_20: BooleanArray = <this>.knownFields(model = Users::class, fields = 1)
+        val tmp_21: Page<User> = when {
+          tmp_20.get(index = 0) -> { // BLOCK
+            val tmp_22: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 2)
+            val tmp_23: List<User> = when {
+              tmp_22.get(index = 0) -> <this>.readList<User>(element = local fun <anonymous>(elements: LeafReader): User {
+                return Companion.read(/* <this> = elements */)
+              }
+)
+              else -> <this>.missingField(model = Page<*>::class, position = 0)
+            }
+            val tmp_24: String? = when {
+              tmp_22.get(index = 1) -> <this>.readNullableString()
+              else -> <this>.missingField(model = Page<*>::class, position = 1)
+            }
+            Page<User>(items = tmp_23, next = tmp_24)
           }
-          else -> tmp_2 /*as Adapter<User, Export> */
+          else -> <this>.missingField(model = Users::class, position = 0)
         }
-      }))
+        Users(page = tmp_21)
+      }
+    }
+
+    override fun LeafWriter.write(value: Users) {
+      { // BLOCK
+        val tmp_25: Users = value
+        val tmp_26: BooleanArray = <this>.knownFields(model = Users::class, fields = 1)
+        when {
+          tmp_26.get(index = 0) -> { // BLOCK
+            val tmp_27: Page<User> = tmp_25.<get-page>()
+            val tmp_28: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 2)
+            when {
+              tmp_28.get(index = 0) -> <this>.writeList<User>(value = tmp_27.<get-items>(), element = local fun <anonymous>(value: User, results: LeafWriter) {
+                Companion.write(/* <this> = results, */ value = value)
+              }
+)
+            }
+            when {
+              tmp_28.get(index = 1) -> <this>.writeNullableString(value = tmp_27.<get-next>())
+            }
+          }
+        }
+      }
     }
 
   }

@@ -1,7 +1,7 @@
 // FILE: nullableModel.kt
 package test
 
-@FunctionOutput
+@Model
 class Found {
   val name: String
     field = name
@@ -11,41 +11,99 @@ class Found {
     field = window
     get
 
-  class Export : Twin<Export> {
-    val name: StringReference
+  class Reference : Twin<Reference> {
+    val Name: StringReference
       field = name
       get
 
-    val window: OptionalReference<Export>
+    val Window: OptionalReference<Reference>
       field = window
       get
 
-    constructor(name: StringReference, window: OptionalReference<Export>) /* primary */ {
+    constructor(name: StringReference, window: OptionalReference<Reference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Found")
-      return Export(name = scope.field<StringReference>(name = "name", value = <this>.<get-name>()), window = scope.optionalField<OptionalReference<Export>>(name = "window", value = <this>.<get-window>(), adapter = Companion))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportAdapter<Export, Found> {
+  companion object Companion : ModelAdapter<Found, Reference> {
+    private var adapterCache0: OptionalAdapter<Window, Reference>?
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Found {
-      return Found(name = <this>.<get-stringValue>(/* <this> = export.<get-name>() */), window = <this>.optionalModelValue<Export, Window>(/* <this> = export.<get-window>(), */ adapter = Companion))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Found::class, fields = 2)
+        when {
+          tmp_0.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 1) -> Companion.absentNullable(/* <this> = <this> */)
+        }
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(name = <this>.exportString(property = Export::name), window = <this>.exportOptionalModel<Export>(property = Export::window, adapter = Companion))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Found")
+      return Reference(name = scope.field<StringReference>(name = "name", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Name>()
+      }, adapter = BuiltinAdapters.<get-String>()), window = scope.field<OptionalReference<Reference>>(name = "window", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Window>()
+      }, adapter = { // BLOCK
+        val tmp_1: OptionalAdapter<Window, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_1, arg1 = null) -> { // BLOCK
+            val tmp_2: OptionalAdapter<Window, Reference> = OptionalAdapter<Window, Reference>(adapter = Companion)
+            Companion.#adapterCache0 = tmp_2
+            tmp_2
+          }
+          else -> tmp_1 /*as OptionalAdapter<Window, Reference> */
+        }
+      }))
+    }
+
+    operator fun invoke(name: StringReference, window: OptionalReference<Reference>): Reference {
+      return Reference(name = name, window = window)
+    }
+
+    override fun LeafReader.read(): Found {
+      return { // BLOCK
+        val tmp_3: BooleanArray = <this>.knownFields(model = Found::class, fields = 2)
+        val tmp_4: String = when {
+          tmp_3.get(index = 0) -> <this>.readString()
+          else -> <this>.missingField(model = Found::class, position = 0)
+        }
+        val tmp_5: Window? = when {
+          tmp_3.get(index = 1) -> Companion.readNullable(/* <this> = <this> */)
+          else -> <this>.missingField(model = Found::class, position = 1)
+        }
+        Found(name = tmp_4, window = tmp_5)
+      }
+    }
+
+    override fun LeafWriter.write(value: Found) {
+      { // BLOCK
+        val tmp_6: Found = value
+        val tmp_7: BooleanArray = <this>.knownFields(model = Found::class, fields = 2)
+        when {
+          tmp_7.get(index = 0) -> <this>.writeString(value = tmp_6.<get-name>())
+        }
+        when {
+          tmp_7.get(index = 1) -> Companion.writeNullable(/* <this> = <this>, */ value = tmp_6.<get-window>())
+        }
+      }
     }
 
   }
@@ -58,14 +116,14 @@ class Found {
 
 }
 
-@FunctionInput
+@Model
 class Limit {
   val value: Int
     field = value
     get
 
-  class Import : Twin<Import> {
-    val value: IntReference
+  class Reference : Twin<Reference> {
+    val Value: IntReference
       field = value
       get
 
@@ -75,30 +133,60 @@ class Limit {
 
     }
 
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "Limit")
-      return Import(value = scope.field<IntReference>(name = "value", value = <this>.<get-value>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : Descriptor<Import>, ImportAdapter<Limit, Import> {
+  companion object Companion : ModelAdapter<Limit, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Importer<Limit>.create(): Import {
-      return Import(value = <this>.importInt(property = Limit::value))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_8: BooleanArray = <this>.knownFields(model = Limit::class, fields = 1)
+        when {
+          tmp_8.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::value)
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Limit")
+      return Reference(value = scope.field<IntReference>(name = "value", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Value>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
     }
 
-    operator fun invoke(value: IntReference): Import {
-      return Import(value = value)
+    operator fun invoke(value: IntReference): Reference {
+      return Reference(value = value)
+    }
+
+    override fun LeafReader.read(): Limit {
+      return { // BLOCK
+        val tmp_9: BooleanArray = <this>.knownFields(model = Limit::class, fields = 1)
+        val tmp_10: Int = when {
+          tmp_9.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Limit::class, position = 0)
+        }
+        Limit(value = tmp_10)
+      }
+    }
+
+    override fun LeafWriter.write(value: Limit) {
+      { // BLOCK
+        val tmp_11: Limit = value
+        val tmp_12: BooleanArray = <this>.knownFields(model = Limit::class, fields = 1)
+        when {
+          tmp_12.get(index = 0) -> <this>.writeInt(value = tmp_11.<get-value>())
+        }
+      }
     }
 
   }
@@ -118,11 +206,11 @@ class NullableClientService : NullableClientServiceInlines, Faults {
       field = service
       get
 
-    internal val find$16388a8b: Invocable<Find16388a8bInput, Import, Export, Found>
-      field = registrars.<get-functions>().create<Find16388a8bInput, Import, Export, Found>(receiver = null, name = "find", signature = -1844146563236463924L, suspend = false, importAdapter = Companion, descriptor = Companion, exportAdapter = Companion)
+    internal val find$16388a8b: Invocable<Array<Any?>, Arguments, Reference, Found>
+      field = registrars.<get-functions>().register<Array<Any?>, Arguments, Reference, Found>(receiver = null, name = "find", signature = 724958821909098972L, suspend = false, input = NullableClientServiceSignatures.<get-find16388a8bInput>(), output = Companion)
       internal get
 
-    internal constructor(service: NullableClientService, registrars: ClientServiceRegistrars) /* primary */ {
+    internal constructor(service: NullableClientService, registrars: ClientEntryRegistrars) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -130,20 +218,25 @@ class NullableClientService : NullableClientServiceInlines, Faults {
 
   }
 
-  interface Provider {
+  interface Provider : Provider {
     abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<NullableClientService, Stub> {
+  companion object Companion : ClientStubFactory<NullableClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(service: NullableClientService, registrars: ClientServiceRegistrars): Stub {
-      registrars.<get-composites>().create(key = 3856490244632556824L, mapper = SpanMapper)
+    override fun create(service: NullableClientService, registrars: ClientEntryRegistrars): Stub {
+      registrars.<get-composites>().register(key = 2476424228903460289L, name = "Span", mapper = SpanMapper)
+      registrars.<get-models>().register(key = -8228888574178173657L, name = "Range", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L, 9051751749016326014L, 6460412212574738582L]))
+      registrars.<get-models>().register(key = -8419827294817988853L, name = "Limit", fields = listOf<Long>(elements = [3154209260158645253L]))
+      registrars.<get-models>().register(key = -4066458154395787236L, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]))
+      registrars.<get-models>().register(key = 7108367046754350190L, name = "Found", fields = listOf<Long>(elements = [-5421828525975113411L, -5946470321599707597L]))
+      registrars.<get-models>().register(key = 2289684174479729719L, name = "Window", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L]))
       return Stub(service = service, registrars = registrars)
     }
 
@@ -159,57 +252,29 @@ class NullableClientService : NullableClientServiceInlines, Faults {
 
 @ServerService(service = NullableService::class)
 class NullableServerService : NullableServerServiceFunctions, NullableServerServiceHandles, Faults {
-  companion object Companion : ServerServiceFactory<NullableServerService> {
+  companion object Companion : ServerServiceDefinition<NullableServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun install(registrars: ServerServiceRegistrars<NullableServerService>) {
-      registrars.<get-functions>().create(receiver = null, name = "find", signature = -1844146563236463924L, call = local fun <anonymous>(service: NullableServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
-        val tmp_0: String = reader.readString()
-        val tmp_1: Range? = { // BLOCK
-          val tmp_2: Boolean? = reader.readNullableBoolean()
-          val tmp_3: Int? = reader.readNullableInt()
-          val tmp_4: Int? = reader.readNullableInt()
-          val tmp_5: Boolean? = reader.readNullableBoolean()
-          val tmp_6: Int? = reader.readNullableInt()
-          val tmp_7: Long? = reader.readNullableLong()
-          val tmp_8: Long? = reader.readNullableLong()
-          when {
-            EQEQ(arg0 = tmp_2, arg1 = null) -> null
-            else -> Range(start = CHECK_NOT_NULL<Int>(arg0 = tmp_3), end = tmp_4, limit = when {
-              EQEQ(arg0 = tmp_5, arg1 = null) -> null
-              else -> Limit(value = CHECK_NOT_NULL<Int>(arg0 = tmp_6))
-            }, span = SpanMapper.unmap(transfer = SpanParts(start = CHECK_NOT_NULL<Long>(arg0 = tmp_7), end = CHECK_NOT_NULL<Long>(arg0 = tmp_8))))
-          }
-        }
-        { // BLOCK
-          val tmp_9: Found = service.find(name = tmp_0, range = tmp_1)
-          writer.writeString(value = tmp_9.<get-name>())
-          { // BLOCK
-            val tmp_10: Window? = tmp_9.<get-window>()
-            writer.writeNullableBoolean(value = when {
-              EQEQ(arg0 = tmp_10, arg1 = null) -> null
-              else -> true
-            })
-            writer.writeNullableInt(value = when {
-              EQEQ(arg0 = tmp_10, arg1 = null) -> null
-              else -> tmp_10 /*as Window */.<get-start>()
-            })
-            writer.writeNullableInt(value = when {
-              EQEQ(arg0 = tmp_10, arg1 = null) -> null
-              else -> tmp_10 /*as Window */.<get-end>()
-            })
-          }
-        }
+    override fun register(registrars: ServerEntryRegistrars<NullableServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "find", signature = 724958821909098972L, call = local fun <anonymous>(service: NullableServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_13: String = reader.readString()
+        val tmp_14: Range? = Companion.readNullable(/* <this> = reader */)
+        Companion.write(/* <this> = writer, */ value = service.find(name = tmp_13, range = tmp_14))
       }
 )
-      registrars.<get-composites>().create(key = 3856490244632556824L, text = local fun <anonymous>(reader: ResourceArgumentReader): String {
-        return SpanMapper.unmap(transfer = SpanParts(start = reader.readLong(), end = reader.readLong())).toString()
+      registrars.<get-composites>().register(key = 2476424228903460289L, text = local fun <anonymous>(reader: LeafReader): String {
+        return SpanMapper.unmap(transfer = Companion.read(/* <this> = reader */)).toString()
       }
 , order = null)
+      registrars.<get-models>().register(key = -8228888574178173657L, type = Range::class, name = "Range", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L, 9051751749016326014L, 6460412212574738582L]), names = listOf<String>(elements = ["start", "end", "limit", "span"]))
+      registrars.<get-models>().register(key = -8419827294817988853L, type = Limit::class, name = "Limit", fields = listOf<Long>(elements = [3154209260158645253L]), names = listOf<String>(elements = ["value"]))
+      registrars.<get-models>().register(key = -4066458154395787236L, type = SpanParts::class, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]), names = listOf<String>(elements = ["start", "end"]))
+      registrars.<get-models>().register(key = 7108367046754350190L, type = Found::class, name = "Found", fields = listOf<Long>(elements = [-5421828525975113411L, -5946470321599707597L]), names = listOf<String>(elements = ["name", "window"]))
+      registrars.<get-models>().register(key = 2289684174479729719L, type = Window::class, name = "Window", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L]), names = listOf<String>(elements = ["start", "end"]))
     }
 
   }
@@ -226,7 +291,7 @@ class NullableServerService : NullableServerServiceFunctions, NullableServerServ
 
 }
 
-@FunctionInput
+@Model
 class Range {
   val start: Int
     field = start
@@ -244,56 +309,144 @@ class Range {
     field = span
     get
 
-  class Import : Twin<Import> {
-    val start: IntReference
+  class Reference : Twin<Reference> {
+    val Start: IntReference
       field = start
       get
 
-    val end: OptionalReference<IntReference>
+    val End: OptionalReference<IntReference>
       field = end
       get
 
-    val limit: OptionalReference<Import>
+    val Limit: OptionalReference<Reference>
       field = limit
       get
 
-    val span: CompositeReference<Span, SpanMapper>
+    val Span: CompositeReference<Span, SpanMapper>
       field = span
       get
 
-    constructor(start: IntReference, end: OptionalReference<IntReference>, limit: OptionalReference<Import>, span: CompositeReference<Span, SpanMapper>) /* primary */ {
+    constructor(start: IntReference, end: OptionalReference<IntReference>, limit: OptionalReference<Reference>, span: CompositeReference<Span, SpanMapper>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "Range")
-      return Import(start = scope.field<IntReference>(name = "start", value = <this>.<get-start>()), end = scope.optionalField<OptionalReference<IntReference>>(name = "end", value = <this>.<get-end>(), adapter = BuiltinAdapters.<get-NullableInt>()), limit = scope.optionalField<OptionalReference<Import>>(name = "limit", value = <this>.<get-limit>(), adapter = Companion), span = scope.field<CompositeReference<Span, SpanMapper>>(name = "span", value = <this>.<get-span>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : Descriptor<Import>, ImportAdapter<Range, Import> {
+  companion object Companion : ModelAdapter<Range, Reference> {
+    private var adapterCache0: OptionalAdapter<Limit, Reference>?
+    private var adapterCache1: CompositeAdapter<Span, SpanMapper, SpanParts, Reference>?
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Importer<Range>.create(): Import {
-      return Import(start = <this>.importInt(property = Range::start), end = <this>.importOptionalInt(property = Range::end), limit = <this>.importOptionalModel<Limit, Import>(property = Range::limit, adapter = Companion), span = <this>.importComposite<Span, SpanMapper, SpanParts, Transfer>(property = Range::span, mapper = SpanMapper, transfer = Companion))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_15: BooleanArray = <this>.knownFields(model = Range::class, fields = 4)
+        when {
+          tmp_15.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_15.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_15.get(index = 2) -> Companion.absentNullable(/* <this> = <this> */)
+        }
+        when {
+          tmp_15.get(index = 3) -> Companion.absent(/* <this> = <this> */)
+        }
+      }
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::start)
-      <this>.property(property = Import::end)
-      <this>.optionalProperty<Import>(property = Import::limit, descriptor = Companion)
-      <this>.composite<Span, SpanMapper, Transfer>(property = Import::span, transfer = Companion)
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Range")
+      return Reference(start = scope.field<IntReference>(name = "start", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Start>()
+      }, adapter = BuiltinAdapters.<get-Int>()), end = scope.field<OptionalReference<IntReference>>(name = "end", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-End>()
+      }, adapter = BuiltinAdapters.<get-NullableInt>()), limit = scope.field<OptionalReference<Reference>>(name = "limit", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Limit>()
+      }, adapter = { // BLOCK
+        val tmp_16: OptionalAdapter<Limit, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_16, arg1 = null) -> { // BLOCK
+            val tmp_17: OptionalAdapter<Limit, Reference> = OptionalAdapter<Limit, Reference>(adapter = Companion)
+            Companion.#adapterCache0 = tmp_17
+            tmp_17
+          }
+          else -> tmp_16 /*as OptionalAdapter<Limit, Reference> */
+        }
+      }), span = scope.field<CompositeReference<Span, SpanMapper>>(name = "span", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Span>()
+      }, adapter = { // BLOCK
+        val tmp_18: CompositeAdapter<Span, SpanMapper, SpanParts, Reference>? = Companion.#adapterCache1
+        when {
+          EQEQ(arg0 = tmp_18, arg1 = null) -> { // BLOCK
+            val tmp_19: CompositeAdapter<Span, SpanMapper, SpanParts, Reference> = CompositeAdapter<Span, SpanMapper, SpanParts, Reference>(mapper = SpanMapper, transfer = Companion)
+            Companion.#adapterCache1 = tmp_19
+            tmp_19
+          }
+          else -> tmp_18 /*as CompositeAdapter<Span, SpanMapper, SpanParts, Reference> */
+        }
+      }))
     }
 
-    operator fun invoke(start: IntReference, end: OptionalReference<IntReference>, limit: OptionalReference<Import>, span: CompositeReference<Span, SpanMapper>): Import {
-      return Import(start = start, end = end, limit = limit, span = span)
+    operator fun invoke(start: IntReference, end: OptionalReference<IntReference>, limit: OptionalReference<Reference>, span: CompositeReference<Span, SpanMapper>): Reference {
+      return Reference(start = start, end = end, limit = limit, span = span)
+    }
+
+    override fun LeafReader.read(): Range {
+      return { // BLOCK
+        val tmp_20: BooleanArray = <this>.knownFields(model = Range::class, fields = 4)
+        val tmp_21: Int = when {
+          tmp_20.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Range::class, position = 0)
+        }
+        val tmp_22: Int? = when {
+          tmp_20.get(index = 1) -> <this>.readNullableInt()
+          else -> <this>.missingField(model = Range::class, position = 1)
+        }
+        val tmp_23: Limit? = when {
+          tmp_20.get(index = 2) -> Companion.readNullable(/* <this> = <this> */)
+          else -> <this>.missingField(model = Range::class, position = 2)
+        }
+        val tmp_24: Span = when {
+          tmp_20.get(index = 3) -> SpanMapper.unmap(transfer = Companion.read(/* <this> = <this> */))
+          else -> <this>.missingField(model = Range::class, position = 3)
+        }
+        Range(start = tmp_21, end = tmp_22, limit = tmp_23, span = tmp_24)
+      }
+    }
+
+    override fun LeafWriter.write(value: Range) {
+      { // BLOCK
+        val tmp_25: Range = value
+        val tmp_26: BooleanArray = <this>.knownFields(model = Range::class, fields = 4)
+        when {
+          tmp_26.get(index = 0) -> <this>.writeInt(value = tmp_25.<get-start>())
+        }
+        when {
+          tmp_26.get(index = 1) -> <this>.writeNullableInt(value = tmp_25.<get-end>())
+        }
+        when {
+          tmp_26.get(index = 2) -> Companion.writeNullable(/* <this> = <this>, */ value = tmp_25.<get-limit>())
+        }
+        when {
+          tmp_26.get(index = 3) -> Companion.write(/* <this> = <this>, */ value = SpanMapper.map(value = tmp_25.<get-span>()))
+        }
+      }
     }
 
   }
@@ -323,7 +476,7 @@ class Span {
 
 }
 
-@FunctionTransfer
+@Model
 class SpanParts {
   val start: Long
     field = start
@@ -333,12 +486,12 @@ class SpanParts {
     field = end
     get
 
-  class Transfer : Twin<Transfer> {
-    val start: LongReference
+  class Reference : Twin<Reference> {
+    val Start: LongReference
       field = start
       get
 
-    val end: LongReference
+    val End: LongReference
       field = end
       get
 
@@ -348,39 +501,73 @@ class SpanParts {
 
     }
 
-    override fun layout(scope: TwinScope): Transfer {
-      scope.model(name = "SpanParts")
-      return Transfer(start = scope.field<LongReference>(name = "start", value = <this>.<get-start>()), end = scope.field<LongReference>(name = "end", value = <this>.<get-end>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<SpanParts, Transfer> {
+  companion object Companion : ModelAdapter<SpanParts, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Transfer): SpanParts {
-      return SpanParts(start = <this>.<get-longValue>(/* <this> = export.<get-start>() */), end = <this>.<get-longValue>(/* <this> = export.<get-end>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_27: BooleanArray = <this>.knownFields(model = SpanParts::class, fields = 2)
+        when {
+          tmp_27.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_27.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<SpanParts>.create(): Transfer {
-      return Transfer(start = <this>.importLong(property = SpanParts::start), end = <this>.importLong(property = SpanParts::end))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "SpanParts")
+      return Reference(start = scope.field<LongReference>(name = "start", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Start>()
+      }, adapter = BuiltinAdapters.<get-Long>()), end = scope.field<LongReference>(name = "end", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-End>()
+      }, adapter = BuiltinAdapters.<get-Long>()))
     }
 
-    override fun DescriptorScope<Transfer>.describe() {
-      <this>.property(property = Transfer::start)
-      <this>.property(property = Transfer::end)
+    operator fun invoke(start: LongReference, end: LongReference): Reference {
+      return Reference(start = start, end = end)
     }
 
-    override fun Exporter<Transfer>.describe(): Transfer {
-      return Transfer(start = <this>.exportLong(property = Transfer::start), end = <this>.exportLong(property = Transfer::end))
+    override fun LeafReader.read(): SpanParts {
+      return { // BLOCK
+        val tmp_28: BooleanArray = <this>.knownFields(model = SpanParts::class, fields = 2)
+        val tmp_29: Long = when {
+          tmp_28.get(index = 0) -> <this>.readLong()
+          else -> <this>.missingField(model = SpanParts::class, position = 0)
+        }
+        val tmp_30: Long = when {
+          tmp_28.get(index = 1) -> <this>.readLong()
+          else -> <this>.missingField(model = SpanParts::class, position = 1)
+        }
+        SpanParts(start = tmp_29, end = tmp_30)
+      }
     }
 
-    operator fun invoke(start: LongReference, end: LongReference): Transfer {
-      return Transfer(start = start, end = end)
+    override fun LeafWriter.write(value: SpanParts) {
+      { // BLOCK
+        val tmp_31: SpanParts = value
+        val tmp_32: BooleanArray = <this>.knownFields(model = SpanParts::class, fields = 2)
+        when {
+          tmp_32.get(index = 0) -> <this>.writeLong(value = tmp_31.<get-start>())
+        }
+        when {
+          tmp_32.get(index = 1) -> <this>.writeLong(value = tmp_31.<get-end>())
+        }
+      }
     }
 
   }
@@ -393,7 +580,7 @@ class SpanParts {
 
 }
 
-@FunctionOutput
+@Model
 class Window {
   val start: Int
     field = start
@@ -403,12 +590,12 @@ class Window {
     field = end
     get
 
-  class Export : Twin<Export> {
-    val start: IntReference
+  class Reference : Twin<Reference> {
+    val Start: IntReference
       field = start
       get
 
-    val end: OptionalReference<IntReference>
+    val End: OptionalReference<IntReference>
       field = end
       get
 
@@ -418,26 +605,73 @@ class Window {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Window")
-      return Export(start = scope.field<IntReference>(name = "start", value = <this>.<get-start>()), end = scope.optionalField<OptionalReference<IntReference>>(name = "end", value = <this>.<get-end>(), adapter = BuiltinAdapters.<get-NullableInt>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportAdapter<Export, Window> {
+  companion object Companion : ModelAdapter<Window, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Window {
-      return Window(start = <this>.<get-intValue>(/* <this> = export.<get-start>() */), end = <this>.<get-optionalIntValue>(/* <this> = export.<get-end>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_33: BooleanArray = <this>.knownFields(model = Window::class, fields = 2)
+        when {
+          tmp_33.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_33.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(start = <this>.exportInt(property = Export::start), end = <this>.exportOptionalInt(property = Export::end))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Window")
+      return Reference(start = scope.field<IntReference>(name = "start", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Start>()
+      }, adapter = BuiltinAdapters.<get-Int>()), end = scope.field<OptionalReference<IntReference>>(name = "end", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-End>()
+      }, adapter = BuiltinAdapters.<get-NullableInt>()))
+    }
+
+    operator fun invoke(start: IntReference, end: OptionalReference<IntReference>): Reference {
+      return Reference(start = start, end = end)
+    }
+
+    override fun LeafReader.read(): Window {
+      return { // BLOCK
+        val tmp_34: BooleanArray = <this>.knownFields(model = Window::class, fields = 2)
+        val tmp_35: Int = when {
+          tmp_34.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Window::class, position = 0)
+        }
+        val tmp_36: Int? = when {
+          tmp_34.get(index = 1) -> <this>.readNullableInt()
+          else -> <this>.missingField(model = Window::class, position = 1)
+        }
+        Window(start = tmp_35, end = tmp_36)
+      }
+    }
+
+    override fun LeafWriter.write(value: Window) {
+      { // BLOCK
+        val tmp_37: Window = value
+        val tmp_38: BooleanArray = <this>.knownFields(model = Window::class, fields = 2)
+        when {
+          tmp_38.get(index = 0) -> <this>.writeInt(value = tmp_37.<get-start>())
+        }
+        when {
+          tmp_38.get(index = 1) -> <this>.writeNullableInt(value = tmp_37.<get-end>())
+        }
+      }
     }
 
   }
@@ -458,72 +692,24 @@ interface NullableService {
   interface Faults {
   }
 
-  abstract fun find(name: String, range: Range?): Found
-
-}
-
-internal object NullableClientServiceSignatures {
-  @FunctionInput
-  class Find16388a8bInput {
-    val name: String
-      field = name
-      get
-
-    val range: Range?
-      field = range
-      get
-
-    class Import : Twin<Import> {
-      val name: StringReference
-        field = name
-        get
-
-      val range: OptionalReference<Import>
-        field = range
-        get
-
-      constructor(name: StringReference, range: OptionalReference<Import>) /* primary */ {
-        super/*Any*/()
-        /* <init>() */
-
-      }
-
-      override fun layout(scope: TwinScope): Import {
-        scope.model(name = "Find16388a8bInput")
-        return Import(name = scope.field<StringReference>(name = "name", value = <this>.<get-name>()), range = scope.optionalField<OptionalReference<Import>>(name = "range", value = <this>.<get-range>(), adapter = Companion))
-      }
-
-    }
-
-    companion object Companion : Descriptor<Import>, ImportAdapter<Find16388a8bInput, Import> {
-      private constructor() /* primary */ {
-        super/*Any*/()
-        /* <init>() */
-
-      }
-
-      override fun Importer<Find16388a8bInput>.create(): Import {
-        return Import(name = <this>.importString(property = Find16388a8bInput::name), range = <this>.importOptionalModel<Range, Import>(property = Find16388a8bInput::range, adapter = Companion))
-      }
-
-      override fun DescriptorScope<Import>.describe() {
-        <this>.property(property = Import::name)
-        <this>.optionalProperty<Import>(property = Import::range, descriptor = Companion)
-      }
-
-      operator fun invoke(name: StringReference, range: OptionalReference<Import>): Import {
-        return Import(name = name, range = range)
-      }
-
-    }
-
-    constructor(name: String, range: Range?) /* primary */ {
+  object Defaults {
+    private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
   }
+
+  abstract fun find(name: String, range: Range?): Found
+
+}
+
+@OptIn(markerClass = [RemexGeneratedApi::class])
+internal object NullableClientServiceSignatures {
+  val find16388a8bInput: ArgumentsAdapter
+    field = ArgumentsAdapter(parameters = [<get-adapter>(/* <this> = Companion */), OptionalAdapter<Range, Reference>(adapter = Companion)])
+    get
 
   private constructor() /* primary */ {
     super/*Any*/()
@@ -569,4 +755,3 @@ package test
 
 interface NullableServerServiceHandles {
 }
-

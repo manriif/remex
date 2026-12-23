@@ -3,13 +3,13 @@
 package test
 
 import kotlinx.coroutines.flow.Flow
-import remex.annotation.FunctionInput
+import remex.annotation.Model
 
 // A map travels whole, nullable or inside a collection too. A flow never sits in a flow or a
 // collection.
 typealias Numbers = Map<String, Int>?
 
-@FunctionInput
+@Model
 class Model(
     val map: Map<String, Int>,
     val nullableMap: Map<String, Int>?,
@@ -20,9 +20,9 @@ class Model(
     val alias: Numbers,
 )
 
-@FunctionInput
+@Model
 class Nested(val value: Int)
 
 // A nullable flow travels behind its presence, like a nullable model.
-@FunctionInput
+@Model
 class Maybe(val flow: Flow<Int>?)

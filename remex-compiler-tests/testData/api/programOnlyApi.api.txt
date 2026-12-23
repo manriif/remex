@@ -7,7 +7,7 @@ package test
 import kotlin.String
 import kotlin.Suppress
 import remex.client.service.ServiceContainer
-import remex.resource.ResourceHandle
+import remex.handle.ResourceHandle
 
 public suspend fun ServiceContainer<out TextClientService.Provider>.version(): String = services[TextClientService].`version$85b19fde`(Unit)
 
@@ -29,6 +29,7 @@ import kotlin.OptIn
 import kotlin.Suppress
 import remex.`annotation`.RemexGeneratedApi
 import remex.client.dsl.BlockScope
+import remex.client.dsl.ExpressionScope
 import remex.reference.BooleanReference
 import remex.reference.IntReference
 import remex.reference.ResourceReference
@@ -37,28 +38,28 @@ import test.Connection
 import test.Statement
 import test.TextClientService
 
-context(provider: TextClientService.Provider, scope: BlockScope<*>)
+context(provider: TextClientService.Provider, scope: ExpressionScope<*>)
 public fun StringReference.Trim(): StringReference {
   return with(scope) { provider[TextClientService].`trim$db2df33b`(this@Trim) }
 }
 
-context(provider: TextClientService.Provider, scope: BlockScope<*>)
+context(provider: TextClientService.Provider, scope: ExpressionScope<*>)
 public val StringReference.Size: IntReference
   get() {
     return with(scope) { provider[TextClientService].`size$2afee80c`(this@Size) }
   }
 
-context(provider: TextClientService.Provider, scope: BlockScope<*>)
+context(provider: TextClientService.Provider, scope: ExpressionScope<*>)
 public fun Version(): StringReference {
   return with(scope) { provider[TextClientService].`version$85b19fde`() }
 }
 
 context(provider: TextClientService.Provider, scope: BlockScope<*>)
 public fun ResourceReference<Connection>.Close() {
-  with(scope) { provider[TextClientService].`close$ff3fd62f`(this@Close) }
+  scope.InBlock { provider[TextClientService].`close$ff3fd62f`(this@Close) }
 }
 
-context(provider: TextClientService.Provider, scope: BlockScope<*>)
+context(provider: TextClientService.Provider, scope: ExpressionScope<*>)
 public fun ResourceReference<Statement>.Step(): BooleanReference {
   return with(scope) { provider[TextClientService].`step$e38e1dea`(this@Step) }
 }

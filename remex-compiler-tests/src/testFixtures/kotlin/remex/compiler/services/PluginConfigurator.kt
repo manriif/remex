@@ -12,8 +12,10 @@ import java.io.File
 import java.net.URLClassLoader
 import java.util.ServiceLoader
 
-internal fun TestConfigurationBuilder.configurePlugin() {
-    useConfigurators(::PluginConfigurator)
+// A shared module declares services and models for a client module and a server module. It has
+// neither the client nor the server on its classpath.
+internal fun TestConfigurationBuilder.configurePlugin(shared: Boolean = false) {
+    useConfigurators({ PluginConfigurator(it, shared) })
 }
 
 // The plugin jar holds a build for each Kotlin version, and its entry points load the one of the
@@ -31,7 +33,7 @@ internal val PluginClassLoader: ClassLoader by lazy {
 }
 
 // Registers the Remex extensions and adds the test data classpath to every test compilation.
-private class PluginConfigurator(testServices: TestServices) :
+private class PluginConfigurator(testServices: TestServices, private val shared: Boolean) :
     EnvironmentConfigurator(testServices) {
 
     private val registrar =
@@ -45,8 +47,17 @@ private class PluginConfigurator(testServices: TestServices) :
             "Missing the 'remex.testData.classpath' system property"
         }
 
-        configuration.addJvmClasspathRoots(classpath.split(File.pathSeparator).map(::File))
+        val libraries = classpath.split(File.pathSeparator).map(::File)
+
+        configuration.addJvmClasspathRoots(
+            if (shared) libraries.filter(::isSharedLibrary) else libraries
+        )
     }
+
+    // What a shared module depends on: the annotations, the core and the stdlib of Remex, and
+    // the libraries that are not of Remex.
+    private fun isSharedLibrary(library: File): Boolean =
+        !library.name.startsWith("remex-") || SharedLibraries.any(library.name::startsWith)
 
     // The plugin closes its class loader when its storage is disposed, while the tests share that
     // loader and run concurrently. So it registers into a storage of its own, never disposed, and
@@ -58,10 +69,12 @@ private class PluginConfigurator(testServices: TestServices) :
         val plugin = CompilerPluginRegistrar.ExtensionStorage()
         with(registrar) { plugin.registerExtensions(configuration) }
 
-        plugin.registeredExtensions.forEach { (descriptor, extensions) ->
+        plugin.registeredExtensions.forEach { [descriptor, extensions] ->
             @Suppress("UNCHECKED_CAST")
             val target = descriptor as ExtensionPointDescriptor<Any>
             extensions.forEach { target.registerExtension(it) }
         }
     }
 }
+
+private val SharedLibraries = listOf("remex-annotations", "remex-core", "remex-stdlib")

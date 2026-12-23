@@ -1,17 +1,19 @@
 package test
 
+import remex.adapter.ArgumentsAdapter
 import remex.adapter.Mapper
+import remex.adapter.OptionalAdapter
 import remex.annotation.ClientService
 import remex.annotation.Composite
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
-import remex.annotation.FunctionTransfer
+import remex.annotation.Model
+import remex.annotation.RemexGeneratedApi
 import remex.annotation.ServerService
 import remex.annotation.Service
+import remex.client.adapter.adapter
 
 class Span(val start: Long, val end: Long)
 
-@FunctionTransfer
+@Model
 class SpanParts(val start: Long, val end: Long)
 
 object SpanMapper : Mapper<Span, SpanParts> {
@@ -22,16 +24,16 @@ object SpanMapper : Mapper<Span, SpanParts> {
 }
 
 // A nullable model with a nullable leaf, a nested nullable model and a composite.
-@FunctionInput
+@Model
 class Limit(val value: Int)
 
-@FunctionInput
+@Model
 class Range(val start: Int, val end: Int?, val limit: Limit?, val span: Span)
 
-@FunctionOutput
+@Model
 class Window(val start: Int, val end: Int?)
 
-@FunctionOutput
+@Model
 class Found(val name: String, val window: Window?)
 
 @Service(
@@ -52,9 +54,10 @@ class NullableServerService {
 @ClientService(NullableService::class)
 class NullableClientService
 
-// What the API writer generates for the inputs crossing through models.
+// What the API writer generates for the function that takes more than one plain value.
+@OptIn(RemexGeneratedApi::class)
 internal object NullableClientServiceSignatures {
 
-    @FunctionInput
-    class Find16388a8bInput(val name: String, val range: Range?)
+    val find16388a8bInput: ArgumentsAdapter =
+        ArgumentsAdapter(String.adapter, OptionalAdapter(Range))
 }

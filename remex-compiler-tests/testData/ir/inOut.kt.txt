@@ -1,0 +1,789 @@
+package test
+
+@Model
+class Nested {
+  val value: Long
+    field = value
+    get
+
+  class Reference : Twin<Reference> {
+    val Value: LongReference
+      field = value
+      get
+
+    constructor(value: LongReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Nested, Reference> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Nested::class, fields = 1)
+        when {
+          tmp_0.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Nested")
+      return Reference(value = scope.field<LongReference>(name = "value", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Value>()
+      }, adapter = BuiltinAdapters.<get-Long>()))
+    }
+
+    operator fun invoke(value: LongReference): Reference {
+      return Reference(value = value)
+    }
+
+    override fun LeafReader.read(): Nested {
+      return { // BLOCK
+        val tmp_1: BooleanArray = <this>.knownFields(model = Nested::class, fields = 1)
+        val tmp_2: Long = when {
+          tmp_1.get(index = 0) -> <this>.readLong()
+          else -> <this>.missingField(model = Nested::class, position = 0)
+        }
+        Nested(value = tmp_2)
+      }
+    }
+
+    override fun LeafWriter.write(value: Nested) {
+      { // BLOCK
+        val tmp_3: Nested = value
+        val tmp_4: BooleanArray = <this>.knownFields(model = Nested::class, fields = 1)
+        when {
+          tmp_4.get(index = 0) -> <this>.writeLong(value = tmp_3.<get-value>())
+        }
+      }
+    }
+
+  }
+
+  constructor(value: Long) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class ProgramNested {
+  val value: Long
+    field = value
+    get
+
+  class Reference : Twin<Reference> {
+    val Value: LongReference
+      field = value
+      get
+
+    constructor(value: LongReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<ProgramNested, Reference> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_5: BooleanArray = <this>.knownFields(model = ProgramNested::class, fields = 1)
+        when {
+          tmp_5.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "ProgramNested")
+      return Reference(value = scope.field<LongReference>(name = "value", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Value>()
+      }, adapter = BuiltinAdapters.<get-Long>()))
+    }
+
+    operator fun invoke(value: LongReference): Reference {
+      return Reference(value = value)
+    }
+
+    override fun LeafReader.read(): ProgramNested {
+      return { // BLOCK
+        val tmp_6: BooleanArray = <this>.knownFields(model = ProgramNested::class, fields = 1)
+        val tmp_7: Long = when {
+          tmp_6.get(index = 0) -> <this>.readLong()
+          else -> <this>.missingField(model = ProgramNested::class, position = 0)
+        }
+        ProgramNested(value = tmp_7)
+      }
+    }
+
+    override fun LeafWriter.write(value: ProgramNested) {
+      { // BLOCK
+        val tmp_8: ProgramNested = value
+        val tmp_9: BooleanArray = <this>.knownFields(model = ProgramNested::class, fields = 1)
+        when {
+          tmp_9.get(index = 0) -> <this>.writeLong(value = tmp_8.<get-value>())
+        }
+      }
+    }
+
+  }
+
+  constructor(value: Long) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class ProgramRow {
+  val id: Int
+    field = id
+    get
+
+  val name: String?
+    field = name
+    get
+
+  val nested: ProgramNested
+    field = nested
+    get
+
+  val at: Instant?
+    field = at
+    get
+
+  class Reference : Twin<Reference> {
+    val Id: IntReference
+      field = id
+      get
+
+    val Name: OptionalReference<StringReference>
+      field = name
+      get
+
+    val Nested: Reference
+      field = nested
+      get
+
+    val At: OptionalReference<CompositeReference<Instant, InstantMapper>>
+      field = at
+      get
+
+    constructor(id: IntReference, name: OptionalReference<StringReference>, nested: Reference, at: OptionalReference<CompositeReference<Instant, InstantMapper>>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<ProgramRow, Reference> {
+    private var adapterCache0: OptionalAdapter<Instant, CompositeReference<Instant, InstantMapper>>?
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_10: BooleanArray = <this>.knownFields(model = ProgramRow::class, fields = 4)
+        when {
+          tmp_10.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_10.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_10.get(index = 2) -> Companion.absent(/* <this> = <this> */)
+        }
+        when {
+          tmp_10.get(index = 3) -> { // BLOCK
+            <this>.absent(leaves = 1)
+            Companion.absent(/* <this> = <this> */)
+          }
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "ProgramRow")
+      return Reference(id = scope.field<IntReference>(name = "id", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Id>()
+      }, adapter = BuiltinAdapters.<get-Int>()), name = scope.field<OptionalReference<StringReference>>(name = "name", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Name>()
+      }, adapter = BuiltinAdapters.<get-NullableString>()), nested = scope.field<Reference>(name = "nested", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Nested>()
+      }, adapter = Companion), at = scope.field<OptionalReference<CompositeReference<Instant, InstantMapper>>>(name = "at", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-At>()
+      }, adapter = { // BLOCK
+        val tmp_11: OptionalAdapter<Instant, CompositeReference<Instant, InstantMapper>>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_11, arg1 = null) -> { // BLOCK
+            val tmp_12: OptionalAdapter<Instant, CompositeReference<Instant, InstantMapper>> = OptionalAdapter<Instant, CompositeReference<Instant, InstantMapper>>(adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Reference>(mapper = InstantMapper, transfer = Companion))
+            Companion.#adapterCache0 = tmp_12
+            tmp_12
+          }
+          else -> tmp_11 /*as OptionalAdapter<Instant, CompositeReference<Instant, InstantMapper>> */
+        }
+      }))
+    }
+
+    operator fun invoke(id: IntReference, name: OptionalReference<StringReference>, nested: Reference, at: OptionalReference<CompositeReference<Instant, InstantMapper>>): Reference {
+      return Reference(id = id, name = name, nested = nested, at = at)
+    }
+
+    override fun LeafReader.read(): ProgramRow {
+      return { // BLOCK
+        val tmp_13: BooleanArray = <this>.knownFields(model = ProgramRow::class, fields = 4)
+        val tmp_14: Int = when {
+          tmp_13.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = ProgramRow::class, position = 0)
+        }
+        val tmp_15: String? = when {
+          tmp_13.get(index = 1) -> <this>.readNullableString()
+          else -> <this>.missingField(model = ProgramRow::class, position = 1)
+        }
+        val tmp_16: ProgramNested = when {
+          tmp_13.get(index = 2) -> Companion.read(/* <this> = <this> */)
+          else -> <this>.missingField(model = ProgramRow::class, position = 2)
+        }
+        val tmp_17: Instant? = when {
+          tmp_13.get(index = 3) -> { // BLOCK
+            val tmp_18: Boolean? = <this>.readNullableBoolean()
+            when {
+              EQEQ(arg0 = tmp_18, arg1 = null) -> { // BLOCK
+                Companion.absent(/* <this> = <this> */)
+                null
+              }
+              else -> InstantMapper.unmap(transfer = Companion.read(/* <this> = <this> */))
+            }
+          }
+          else -> <this>.missingField(model = ProgramRow::class, position = 3)
+        }
+        ProgramRow(id = tmp_14, name = tmp_15, nested = tmp_16, at = tmp_17)
+      }
+    }
+
+    override fun LeafWriter.write(value: ProgramRow) {
+      { // BLOCK
+        val tmp_19: ProgramRow = value
+        val tmp_20: BooleanArray = <this>.knownFields(model = ProgramRow::class, fields = 4)
+        when {
+          tmp_20.get(index = 0) -> <this>.writeInt(value = tmp_19.<get-id>())
+        }
+        when {
+          tmp_20.get(index = 1) -> <this>.writeNullableString(value = tmp_19.<get-name>())
+        }
+        when {
+          tmp_20.get(index = 2) -> Companion.write(/* <this> = <this>, */ value = tmp_19.<get-nested>())
+        }
+        when {
+          tmp_20.get(index = 3) -> { // BLOCK
+            val tmp_21: Instant? = tmp_19.<get-at>()
+            <this>.writeNullableBoolean(value = when {
+              EQEQ(arg0 = tmp_21, arg1 = null) -> null
+              else -> true
+            })
+            when {
+              EQEQ(arg0 = tmp_21, arg1 = null) -> Companion.absent(/* <this> = <this> */)
+              else -> Companion.write(/* <this> = <this>, */ value = InstantMapper.map(value = tmp_21 /*as Instant */))
+            }
+          }
+        }
+      }
+    }
+
+  }
+
+  constructor(id: Int, name: String?, nested: ProgramNested, at: Instant?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class ProgramRows {
+  val rows: Flow<ProgramRow>
+    field = rows
+    get
+
+  val sink: FlowCollector<ProgramRow>
+    field = sink
+    get
+
+  val first: ProgramRow
+    field = first
+    get
+
+  class Reference : Twin<Reference> {
+    val Rows: FlowReference<Reference>
+      field = rows
+      get
+
+    val Sink: FlowCollectorReference<Reference>
+      field = sink
+      get
+
+    val First: Reference
+      field = first
+      get
+
+    constructor(rows: FlowReference<Reference>, sink: FlowCollectorReference<Reference>, first: Reference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<ProgramRows, Reference> {
+    private var adapterCache0: FlowAdapter<ProgramRow, Reference>?
+    private var adapterCache1: CollectorAdapter<ProgramRow, Reference>?
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_22: BooleanArray = <this>.knownFields(model = ProgramRows::class, fields = 3)
+        when {
+          tmp_22.get(index = 0) -> <this>.absentFlow()
+        }
+        when {
+          tmp_22.get(index = 1) -> <this>.absentFlowCollector()
+        }
+        when {
+          tmp_22.get(index = 2) -> Companion.absent(/* <this> = <this> */)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "ProgramRows")
+      return Reference(rows = scope.field<FlowReference<Reference>>(name = "rows", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Rows>()
+      }, adapter = { // BLOCK
+        val tmp_23: FlowAdapter<ProgramRow, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_23, arg1 = null) -> { // BLOCK
+            val tmp_24: FlowAdapter<ProgramRow, Reference> = FlowAdapter<ProgramRow, Reference>(element = Companion)
+            Companion.#adapterCache0 = tmp_24
+            tmp_24
+          }
+          else -> tmp_23 /*as FlowAdapter<ProgramRow, Reference> */
+        }
+      }), sink = scope.field<FlowCollectorReference<Reference>>(name = "sink", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Sink>()
+      }, adapter = { // BLOCK
+        val tmp_25: CollectorAdapter<ProgramRow, Reference>? = Companion.#adapterCache1
+        when {
+          EQEQ(arg0 = tmp_25, arg1 = null) -> { // BLOCK
+            val tmp_26: CollectorAdapter<ProgramRow, Reference> = CollectorAdapter<ProgramRow, Reference>(element = Companion)
+            Companion.#adapterCache1 = tmp_26
+            tmp_26
+          }
+          else -> tmp_25 /*as CollectorAdapter<ProgramRow, Reference> */
+        }
+      }), first = scope.field<Reference>(name = "first", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-First>()
+      }, adapter = Companion))
+    }
+
+    operator fun invoke(rows: FlowReference<Reference>, sink: FlowCollectorReference<Reference>, first: Reference): Reference {
+      return Reference(rows = rows, sink = sink, first = first)
+    }
+
+    override fun LeafReader.read(): ProgramRows {
+      return { // BLOCK
+        val tmp_27: BooleanArray = <this>.knownFields(model = ProgramRows::class, fields = 3)
+        val tmp_28: Flow<ProgramRow> = when {
+          tmp_27.get(index = 0) -> <this>.readFlow<ProgramRow>(element = local fun <anonymous>(elements: LeafReader): ProgramRow {
+            return Companion.read(/* <this> = elements */)
+          }
+)
+          else -> <this>.missingField(model = ProgramRows::class, position = 0)
+        }
+        val tmp_29: FlowCollector<ProgramRow> = when {
+          tmp_27.get(index = 1) -> <this>.readFlowCollector<ProgramRow>(element = local fun <anonymous>(value: ProgramRow, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+          else -> <this>.missingField(model = ProgramRows::class, position = 1)
+        }
+        val tmp_30: ProgramRow = when {
+          tmp_27.get(index = 2) -> Companion.read(/* <this> = <this> */)
+          else -> <this>.missingField(model = ProgramRows::class, position = 2)
+        }
+        ProgramRows(rows = tmp_28, sink = tmp_29, first = tmp_30)
+      }
+    }
+
+    override fun LeafWriter.write(value: ProgramRows) {
+      { // BLOCK
+        val tmp_31: ProgramRows = value
+        val tmp_32: BooleanArray = <this>.knownFields(model = ProgramRows::class, fields = 3)
+        when {
+          tmp_32.get(index = 0) -> <this>.writeFlow<ProgramRow>(value = tmp_31.<get-rows>(), element = local fun <anonymous>(value: ProgramRow, elements: LeafWriter) {
+            Companion.write(/* <this> = elements, */ value = value)
+          }
+)
+        }
+        when {
+          tmp_32.get(index = 1) -> <this>.writeFlowCollector<ProgramRow>(value = tmp_31.<get-sink>(), element = local fun <anonymous>(elements: LeafReader): ProgramRow {
+            return Companion.read(/* <this> = elements */)
+          }
+)
+        }
+        when {
+          tmp_32.get(index = 2) -> Companion.write(/* <this> = <this>, */ value = tmp_31.<get-first>())
+        }
+      }
+    }
+
+  }
+
+  constructor(rows: Flow<ProgramRow>, sink: FlowCollector<ProgramRow>, first: ProgramRow) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Row {
+  val id: Int
+    field = id
+    get
+
+  val name: String?
+    field = name
+    get
+
+  val nested: Nested
+    field = nested
+    get
+
+  class Reference : Twin<Reference> {
+    val Id: IntReference
+      field = id
+      get
+
+    val Name: OptionalReference<StringReference>
+      field = name
+      get
+
+    val Nested: Reference
+      field = nested
+      get
+
+    constructor(id: IntReference, name: OptionalReference<StringReference>, nested: Reference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Row, Reference> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_33: BooleanArray = <this>.knownFields(model = Row::class, fields = 3)
+        when {
+          tmp_33.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_33.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_33.get(index = 2) -> Companion.absent(/* <this> = <this> */)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Row")
+      return Reference(id = scope.field<IntReference>(name = "id", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Id>()
+      }, adapter = BuiltinAdapters.<get-Int>()), name = scope.field<OptionalReference<StringReference>>(name = "name", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Name>()
+      }, adapter = BuiltinAdapters.<get-NullableString>()), nested = scope.field<Reference>(name = "nested", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Nested>()
+      }, adapter = Companion))
+    }
+
+    operator fun invoke(id: IntReference, name: OptionalReference<StringReference>, nested: Reference): Reference {
+      return Reference(id = id, name = name, nested = nested)
+    }
+
+    override fun LeafReader.read(): Row {
+      return { // BLOCK
+        val tmp_34: BooleanArray = <this>.knownFields(model = Row::class, fields = 3)
+        val tmp_35: Int = when {
+          tmp_34.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Row::class, position = 0)
+        }
+        val tmp_36: String? = when {
+          tmp_34.get(index = 1) -> <this>.readNullableString()
+          else -> <this>.missingField(model = Row::class, position = 1)
+        }
+        val tmp_37: Nested = when {
+          tmp_34.get(index = 2) -> Companion.read(/* <this> = <this> */)
+          else -> <this>.missingField(model = Row::class, position = 2)
+        }
+        Row(id = tmp_35, name = tmp_36, nested = tmp_37)
+      }
+    }
+
+    override fun LeafWriter.write(value: Row) {
+      { // BLOCK
+        val tmp_38: Row = value
+        val tmp_39: BooleanArray = <this>.knownFields(model = Row::class, fields = 3)
+        when {
+          tmp_39.get(index = 0) -> <this>.writeInt(value = tmp_38.<get-id>())
+        }
+        when {
+          tmp_39.get(index = 1) -> <this>.writeNullableString(value = tmp_38.<get-name>())
+        }
+        when {
+          tmp_39.get(index = 2) -> Companion.write(/* <this> = <this>, */ value = tmp_38.<get-nested>())
+        }
+      }
+    }
+
+  }
+
+  constructor(id: Int, name: String?, nested: Nested) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Rows {
+  val rows: Flow<Row>
+    field = rows
+    get
+
+  val sink: FlowCollector<Row>
+    field = sink
+    get
+
+  val first: Row
+    field = first
+    get
+
+  class Reference : Twin<Reference> {
+    val Rows: FlowReference<Reference>
+      field = rows
+      get
+
+    val Sink: FlowCollectorReference<Reference>
+      field = sink
+      get
+
+    val First: Reference
+      field = first
+      get
+
+    constructor(rows: FlowReference<Reference>, sink: FlowCollectorReference<Reference>, first: Reference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Rows, Reference> {
+    private var adapterCache0: FlowAdapter<Row, Reference>?
+    private var adapterCache1: CollectorAdapter<Row, Reference>?
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_40: BooleanArray = <this>.knownFields(model = Rows::class, fields = 3)
+        when {
+          tmp_40.get(index = 0) -> <this>.absentFlow()
+        }
+        when {
+          tmp_40.get(index = 1) -> <this>.absentFlowCollector()
+        }
+        when {
+          tmp_40.get(index = 2) -> Companion.absent(/* <this> = <this> */)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Rows")
+      return Reference(rows = scope.field<FlowReference<Reference>>(name = "rows", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Rows>()
+      }, adapter = { // BLOCK
+        val tmp_41: FlowAdapter<Row, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_41, arg1 = null) -> { // BLOCK
+            val tmp_42: FlowAdapter<Row, Reference> = FlowAdapter<Row, Reference>(element = Companion)
+            Companion.#adapterCache0 = tmp_42
+            tmp_42
+          }
+          else -> tmp_41 /*as FlowAdapter<Row, Reference> */
+        }
+      }), sink = scope.field<FlowCollectorReference<Reference>>(name = "sink", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Sink>()
+      }, adapter = { // BLOCK
+        val tmp_43: CollectorAdapter<Row, Reference>? = Companion.#adapterCache1
+        when {
+          EQEQ(arg0 = tmp_43, arg1 = null) -> { // BLOCK
+            val tmp_44: CollectorAdapter<Row, Reference> = CollectorAdapter<Row, Reference>(element = Companion)
+            Companion.#adapterCache1 = tmp_44
+            tmp_44
+          }
+          else -> tmp_43 /*as CollectorAdapter<Row, Reference> */
+        }
+      }), first = scope.field<Reference>(name = "first", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-First>()
+      }, adapter = Companion))
+    }
+
+    operator fun invoke(rows: FlowReference<Reference>, sink: FlowCollectorReference<Reference>, first: Reference): Reference {
+      return Reference(rows = rows, sink = sink, first = first)
+    }
+
+    override fun LeafReader.read(): Rows {
+      return { // BLOCK
+        val tmp_45: BooleanArray = <this>.knownFields(model = Rows::class, fields = 3)
+        val tmp_46: Flow<Row> = when {
+          tmp_45.get(index = 0) -> <this>.readFlow<Row>(element = local fun <anonymous>(elements: LeafReader): Row {
+            return Companion.read(/* <this> = elements */)
+          }
+)
+          else -> <this>.missingField(model = Rows::class, position = 0)
+        }
+        val tmp_47: FlowCollector<Row> = when {
+          tmp_45.get(index = 1) -> <this>.readFlowCollector<Row>(element = local fun <anonymous>(value: Row, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+          else -> <this>.missingField(model = Rows::class, position = 1)
+        }
+        val tmp_48: Row = when {
+          tmp_45.get(index = 2) -> Companion.read(/* <this> = <this> */)
+          else -> <this>.missingField(model = Rows::class, position = 2)
+        }
+        Rows(rows = tmp_46, sink = tmp_47, first = tmp_48)
+      }
+    }
+
+    override fun LeafWriter.write(value: Rows) {
+      { // BLOCK
+        val tmp_49: Rows = value
+        val tmp_50: BooleanArray = <this>.knownFields(model = Rows::class, fields = 3)
+        when {
+          tmp_50.get(index = 0) -> <this>.writeFlow<Row>(value = tmp_49.<get-rows>(), element = local fun <anonymous>(value: Row, elements: LeafWriter) {
+            Companion.write(/* <this> = elements, */ value = value)
+          }
+)
+        }
+        when {
+          tmp_50.get(index = 1) -> <this>.writeFlowCollector<Row>(value = tmp_49.<get-sink>(), element = local fun <anonymous>(elements: LeafReader): Row {
+            return Companion.read(/* <this> = elements */)
+          }
+)
+        }
+        when {
+          tmp_50.get(index = 2) -> Companion.write(/* <this> = <this>, */ value = tmp_49.<get-first>())
+        }
+      }
+    }
+
+  }
+
+  constructor(rows: Flow<Row>, sink: FlowCollector<Row>, first: Row) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}

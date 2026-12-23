@@ -20,12 +20,12 @@ class CardExpired : PaymentRefused {
     field = expiry
     get
 
-  class Export : Twin<Export> {
-    val code: IntReference
+  class Reference : Twin<Reference> {
+    val Code: IntReference
       field = code
       get
 
-    val expiry: LongReference
+    val Expiry: LongReference
       field = expiry
       get
 
@@ -35,35 +35,69 @@ class CardExpired : PaymentRefused {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "CardExpired")
-      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()), expiry = scope.field<LongReference>(name = "expiry", value = <this>.<get-expiry>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<CardExpired, Export> {
+  companion object Companion : ModelAdapter<CardExpired, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): CardExpired {
-      return CardExpired(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */), expiry = <this>.<get-longValue>(/* <this> = export.<get-expiry>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = CardExpired::class, fields = 2)
+        when {
+          tmp_0.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<CardExpired>.create(): Export {
-      return Export(code = <this>.importInt(property = CardExpired::code), expiry = <this>.importLong(property = CardExpired::expiry))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "CardExpired")
+      return Reference(code = scope.field<IntReference>(name = "code", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Code>()
+      }, adapter = BuiltinAdapters.<get-Int>()), expiry = scope.field<LongReference>(name = "expiry", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Expiry>()
+      }, adapter = BuiltinAdapters.<get-Long>()))
     }
 
-    override fun DescriptorScope<Export>.describe() {
-      <this>.property(property = Export::code)
-      <this>.property(property = Export::expiry)
+    override fun LeafReader.read(): CardExpired {
+      return { // BLOCK
+        val tmp_1: BooleanArray = <this>.knownFields(model = CardExpired::class, fields = 2)
+        val tmp_2: Int = when {
+          tmp_1.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = CardExpired::class, position = 0)
+        }
+        val tmp_3: Long = when {
+          tmp_1.get(index = 1) -> <this>.readLong()
+          else -> <this>.missingField(model = CardExpired::class, position = 1)
+        }
+        CardExpired(code = tmp_2, expiry = tmp_3)
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(code = <this>.exportInt(property = Export::code), expiry = <this>.exportLong(property = Export::expiry))
+    override fun LeafWriter.write(value: CardExpired) {
+      { // BLOCK
+        val tmp_4: CardExpired = value
+        val tmp_5: BooleanArray = <this>.knownFields(model = CardExpired::class, fields = 2)
+        when {
+          tmp_5.get(index = 0) -> <this>.writeInt(value = tmp_4.<get-code>())
+        }
+        when {
+          tmp_5.get(index = 1) -> <this>.writeLong(value = tmp_4.<get-expiry>())
+        }
+      }
     }
 
   }
@@ -83,12 +117,12 @@ class OrderClientService : OrderClientServiceInlines, Faults {
       field = service
       get
 
-    internal val orderFault$0: Catchable<OrderFault, Export>
-      field = registrars.<get-faults>().createAbstract<OrderFault, Export>(name = "orderFault", signature = -7719174513543286661L, model = OrderFault::class, parent = IllegalStateException::class, exportDescriptor = Companion)
+    internal val orderFault$0: Catchable<OrderFault, Reference>
+      field = registrars.<get-faults>().registerAbstract<OrderFault, Reference>(name = "orderFault", signature = -7813884973353597126L, model = OrderFault::class, parent = IllegalStateException::class, descriptor = Companion)
       internal get
 
-    internal val paymentRefused$1: ConcreteCatchable<PaymentRefused, Export>
-      field = registrars.<get-faults>().create<PaymentRefused, Export>(name = "paymentRefused", signature = -8108192760817218913L, model = PaymentRefused::class, parent = OrderFault::class, adapter = Companion, reconstructor = local fun <anonymous>(model: PaymentRefused, cause: Throwable?): Throwable {
+    internal val paymentRefused$1: ConcreteCatchable<PaymentRefused, Reference>
+      field = registrars.<get-faults>().register<PaymentRefused, Reference>(name = "paymentRefused", signature = -8727316275858238834L, model = PaymentRefused::class, parent = OrderFault::class, adapter = Companion, reconstructor = local fun <anonymous>(model: PaymentRefused, cause: Throwable?): Throwable {
         return <this>.<get-service>().paymentRefused(model = model, cause = cause)
       }
  /*-> FaultReconstructor<PaymentRefused> */, match = local fun <anonymous>(throwable: Throwable): PaymentRefused? {
@@ -97,8 +131,8 @@ class OrderClientService : OrderClientServiceInlines, Faults {
 )
       internal get
 
-    internal val cardExpired$2: ConcreteCatchable<CardExpired, Export>
-      field = registrars.<get-faults>().create<CardExpired, Export>(name = "cardExpired", signature = -615198889031504329L, model = CardExpired::class, parent = PaymentRefused::class, adapter = Companion, reconstructor = local fun <anonymous>(model: CardExpired, cause: Throwable?): Throwable {
+    internal val cardExpired$2: ConcreteCatchable<CardExpired, Reference>
+      field = registrars.<get-faults>().register<CardExpired, Reference>(name = "cardExpired", signature = 4020186925196073959L, model = CardExpired::class, parent = PaymentRefused::class, adapter = Companion, reconstructor = local fun <anonymous>(model: CardExpired, cause: Throwable?): Throwable {
         return <this>.<get-service>().cardExpired(model = model, cause = cause)
       }
  /*-> FaultReconstructor<CardExpired> */, match = local fun <anonymous>(throwable: Throwable): CardExpired? {
@@ -107,7 +141,7 @@ class OrderClientService : OrderClientServiceInlines, Faults {
 )
       internal get
 
-    internal constructor(service: OrderClientService, registrars: ClientServiceRegistrars) /* primary */ {
+    internal constructor(service: OrderClientService, registrars: ClientEntryRegistrars) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -115,19 +149,22 @@ class OrderClientService : OrderClientServiceInlines, Faults {
 
   }
 
-  interface Provider {
+  interface Provider : Provider {
     abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<OrderClientService, Stub> {
+  companion object Companion : ClientStubFactory<OrderClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(service: OrderClientService, registrars: ClientServiceRegistrars): Stub {
+    override fun create(service: OrderClientService, registrars: ClientEntryRegistrars): Stub {
+      registrars.<get-models>().register(key = 3627565788458082684L, name = "OrderFault", fields = listOf<Long>(elements = [-6223792610800007606L]))
+      registrars.<get-models>().register(key = -3632792906230914220L, name = "PaymentRefused", fields = listOf<Long>(elements = [-1306378497062575515L]))
+      registrars.<get-models>().register(key = 2889341894978180426L, name = "CardExpired", fields = listOf<Long>(elements = [-1306378497062575515L, -7399868392279909947L]))
       return Stub(service = service, registrars = registrars)
     }
 
@@ -145,10 +182,10 @@ class OrderClientService : OrderClientServiceInlines, Faults {
 
   override fun cardExpired(throwable: Throwable): CardExpired? {
     return { // BLOCK
-      val tmp_0: CardException? = throwable as? CardException
+      val tmp_6: CardException? = throwable as? CardException
       when {
-        EQEQ(arg0 = tmp_0, arg1 = null) -> null
-        else -> let<CardException, CardExpired>(/* <this> = tmp_0 /*as CardException */, */ block = local fun <anonymous>(it: CardException): CardExpired {
+        EQEQ(arg0 = tmp_6, arg1 = null) -> null
+        else -> let<CardException, CardExpired>(/* <this> = tmp_6 /*as CardException */, */ block = local fun <anonymous>(it: CardException): CardExpired {
           return CardExpired(code = it.<get-code>(), expiry = it.<get-expiry>())
         }
 )
@@ -162,10 +199,10 @@ class OrderClientService : OrderClientServiceInlines, Faults {
 
   override fun paymentRefused(throwable: Throwable): PaymentRefused? {
     return { // BLOCK
-      val tmp_1: PaymentException? = throwable as? PaymentException
+      val tmp_7: PaymentException? = throwable as? PaymentException
       when {
-        EQEQ(arg0 = tmp_1, arg1 = null) -> null
-        else -> let<PaymentException, PaymentRefused>(/* <this> = tmp_1 /*as PaymentException */, */ block = local fun <anonymous>(it: PaymentException): PaymentRefused {
+        EQEQ(arg0 = tmp_7, arg1 = null) -> null
+        else -> let<PaymentException, PaymentRefused>(/* <this> = tmp_7 /*as PaymentException */, */ block = local fun <anonymous>(it: PaymentException): PaymentRefused {
           return PaymentRefused(code = it.<get-code>())
         }
 )
@@ -177,8 +214,8 @@ class OrderClientService : OrderClientServiceInlines, Faults {
 
 @Fault
 sealed class OrderFault : IllegalStateException {
-  class Export : Twin<Export> {
-    val message: OptionalReference<StringReference>
+  class Reference : Twin<Reference> {
+    val Message: OptionalReference<StringReference>
       field = message
       get
 
@@ -188,22 +225,26 @@ sealed class OrderFault : IllegalStateException {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "OrderFault")
-      return Export(message = scope.optionalField<OptionalReference<StringReference>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportDescriptor<Export> {
+  companion object Companion : TwinDescriptor<Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(message = <this>.exportOptionalString(property = Export::message))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "OrderFault")
+      return Reference(message = scope.field<OptionalReference<StringReference>>(name = "message", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Message>()
+      }, adapter = BuiltinAdapters.<get-NullableString>()))
     }
 
   }
@@ -235,8 +276,8 @@ open class PaymentRefused : OrderFault {
     field = code
     get
 
-  class Export : Twin<Export> {
-    val code: IntReference
+  class Reference : Twin<Reference> {
+    val Code: IntReference
       field = code
       get
 
@@ -246,34 +287,56 @@ open class PaymentRefused : OrderFault {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "PaymentRefused")
-      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<PaymentRefused, Export> {
+  companion object Companion : ModelAdapter<PaymentRefused, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): PaymentRefused {
-      return PaymentRefused(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_8: BooleanArray = <this>.knownFields(model = PaymentRefused::class, fields = 1)
+        when {
+          tmp_8.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<PaymentRefused>.create(): Export {
-      return Export(code = <this>.importInt(property = PaymentRefused::code))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "PaymentRefused")
+      return Reference(code = scope.field<IntReference>(name = "code", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Code>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
     }
 
-    override fun DescriptorScope<Export>.describe() {
-      <this>.property(property = Export::code)
+    override fun LeafReader.read(): PaymentRefused {
+      return { // BLOCK
+        val tmp_9: BooleanArray = <this>.knownFields(model = PaymentRefused::class, fields = 1)
+        val tmp_10: Int = when {
+          tmp_9.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = PaymentRefused::class, position = 0)
+        }
+        PaymentRefused(code = tmp_10)
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(code = <this>.exportInt(property = Export::code))
+    override fun LeafWriter.write(value: PaymentRefused) {
+      { // BLOCK
+        val tmp_11: PaymentRefused = value
+        val tmp_12: BooleanArray = <this>.knownFields(model = PaymentRefused::class, fields = 1)
+        when {
+          tmp_12.get(index = 0) -> <this>.writeInt(value = tmp_11.<get-code>())
+        }
+      }
     }
 
   }
@@ -302,10 +365,19 @@ interface OrderService {
 
   }
 
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
 }
 
 context(provider: Provider)
-fun catchable(): Catchable<CardExpired, Export> {
+fun catchable(): Catchable<CardExpired, Reference> {
   return provider.get(key = Companion).<get-cardExpired$2>()
 }
 
@@ -314,4 +386,3 @@ package test
 
 interface OrderClientServiceInlines {
 }
-

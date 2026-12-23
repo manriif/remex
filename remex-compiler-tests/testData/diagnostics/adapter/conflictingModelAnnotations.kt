@@ -2,15 +2,11 @@
 
 package test
 
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
+import remex.annotation.Fault
+import remex.annotation.Model
+import remex.stdlib.Exception
 
-@FunctionInput
-<!CONFLICTING_MODEL_ANNOTATIONS!>@ProgramInput<!>
-class Import(val value: Int)
-
-@FunctionOutput
-<!CONFLICTING_MODEL_ANNOTATIONS!>@ProgramOutput<!>
-class Export(val value: Int)
+// A model and a fault would both generate the nested Reference.
+@Model
+<!CONFLICTING_MODEL_ANNOTATIONS!>@Fault<!>
+class Both(val value: Int) : Exception("both")

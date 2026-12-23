@@ -19,5 +19,5 @@ class TestServerService {
 @ServerEnvironment(TestServerService::class)
 interface TestEnvironment
 
-fun environment(): remex.server.ServerEnvironmentFactory<remex.transport.Connection> =
+fun environment(): remex.server.ServerEnvironmentDefinition<Unit> =
     TestEnvironment { TestServerService() }

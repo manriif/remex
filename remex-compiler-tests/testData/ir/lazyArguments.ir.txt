@@ -1,0 +1,294 @@
+FILE fqName:test fileName:/lazyArguments.kt
+  FUN name:branches visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    VALUE_PARAMETER kind:Regular name:count index:1 type:remex.reference.IntReference
+    BLOCK_BODY
+      TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+        CALL 'public abstract fun When <T> (body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.flow.WhenScope<Return of remex.client.dsl.BlockScope, T of remex.client.dsl.BlockScope.When>, kotlin.Unit>): remex.client.dsl.flow.Conditional<Return of remex.client.dsl.BlockScope, T of remex.client.dsl.BlockScope.When> declared in remex.client.dsl.BlockScope' type=remex.client.dsl.flow.Conditional<kotlin.Unit, kotlin.Unit> origin=null
+          TYPE_ARG T: kotlin.Unit
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.branches' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+          ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit>, kotlin.Unit> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+              VALUE_PARAMETER kind:ExtensionReceiver name:$this$When index:0 type:remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit>
+              BLOCK_BODY
+                CALL 'public abstract fun invoke (<this>: remex.reference.BooleanReference, body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<R of remex.client.dsl.flow.WhenScope>, T of remex.client.dsl.flow.WhenScope>): kotlin.Unit declared in remex.client.dsl.flow.WhenScope' type=kotlin.Unit origin=null
+                  ARG <this>(index:0): GET_VAR '$this$When: remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit> declared in test.branches.<anonymous>' type=remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                  ARG <this>(index:1): CALL 'public abstract fun And (<this>: remex.reference.BooleanReference, other: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<Return of remex.client.dsl.ExpressionScope>, remex.reference.BooleanReference>): remex.reference.BooleanReference declared in remex.client.dsl.ExpressionScope' type=remex.reference.BooleanReference origin=null
+                    ARG <this>(index:0): GET_VAR '$this$When: remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit> declared in test.branches.<anonymous>' type=remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                    ARG <this>(index:1): CALL 'public open fun GreaterThan <N> (<this>: N of remex.client.dsl.flow.WhenScope.GreaterThan, other: remex.reference.NumberReference<*>): remex.reference.BooleanReference declared in remex.client.dsl.flow.WhenScope' type=remex.reference.BooleanReference origin=null
+                      TYPE_ARG N: remex.reference.IntReference
+                      ARG <this>(index:0): GET_VAR '$this$When: remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit> declared in test.branches.<anonymous>' type=remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                      ARG <this>(index:1): GET_VAR 'count: remex.reference.IntReference declared in test.branches' type=remex.reference.IntReference origin=null
+                      ARG other: CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.flow.WhenScope' type=remex.reference.IntReference origin=null
+                        ARG <this>: GET_VAR '$this$When: remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit> declared in test.branches.<anonymous>' type=remex.client.dsl.flow.WhenScope<kotlin.Unit, kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                        ARG value: CONST Int type=kotlin.Int value=0
+                    ARG other: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.BooleanReference> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+                        VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                        BLOCK_BODY
+                          RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.BooleanReference declared in test.branches.<anonymous>'
+                            CALL 'public open fun LessThan <N> (<this>: N of remex.client.dsl.ExpressionScope.LessThan, other: remex.reference.NumberReference<*>): remex.reference.BooleanReference declared in remex.client.dsl.ExpressionScope' type=remex.reference.BooleanReference origin=null
+                              TYPE_ARG N: remex.reference.IntReference
+                              ARG <this>(index:0): GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.branches.<anonymous>.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                              ARG <this>(index:1): GET_VAR 'count: remex.reference.IntReference declared in test.branches' type=remex.reference.IntReference origin=null
+                              ARG other: CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.ExpressionScope' type=remex.reference.IntReference origin=null
+                                ARG <this>: GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.branches.<anonymous>.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                                ARG value: CONST Int type=kotlin.Int value=9
+                  ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, kotlin.Unit> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                      VALUE_PARAMETER kind:ExtensionReceiver name:$this$invoke index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> ($this$invoke: remex.client.dsl.BlockScope<kotlin.Unit>): kotlin.Unit declared in test.branches.<anonymous>'
+                          GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+  FUN name:conditions visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    VALUE_PARAMETER kind:Regular name:count index:1 type:remex.reference.IntReference
+    BLOCK_BODY
+      CALL 'public abstract fun While (condition: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<Return of remex.client.dsl.BlockScope>, remex.reference.BooleanReference>, body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function2<remex.client.dsl.BlockScope<Return of remex.client.dsl.BlockScope>, remex.client.dsl.flow.LoopControl, kotlin.Unit>): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+        ARG condition: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.BooleanReference> origin=LAMBDA
+          FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+            VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+            BLOCK_BODY
+              RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.BooleanReference declared in test.conditions'
+                CALL 'public open fun LessThan <N> (<this>: N of remex.client.dsl.BlockScope.LessThan, other: remex.reference.NumberReference<*>): remex.reference.BooleanReference declared in remex.client.dsl.BlockScope' type=remex.reference.BooleanReference origin=null
+                  TYPE_ARG N: remex.reference.IntReference
+                  ARG <this>(index:0): GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                  ARG <this>(index:1): GET_VAR 'count: remex.reference.IntReference declared in test.conditions' type=remex.reference.IntReference origin=null
+                  ARG other: CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
+                    ARG <this>: GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                    ARG value: CONST Int type=kotlin.Int value=3
+        ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function2<remex.client.dsl.BlockScope<kotlin.Unit>, remex.client.dsl.flow.LoopControl, kotlin.Unit> origin=LAMBDA
+          FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+            VALUE_PARAMETER kind:ExtensionReceiver name:$this$While index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+            VALUE_PARAMETER kind:Regular name:it index:1 type:remex.client.dsl.flow.LoopControl
+            BLOCK_BODY
+              RETURN type=kotlin.Nothing from='local final fun <anonymous> ($this$While: remex.client.dsl.BlockScope<kotlin.Unit>, it: remex.client.dsl.flow.LoopControl): kotlin.Unit declared in test.conditions'
+                GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      CALL 'public abstract fun Do (body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function2<remex.client.dsl.flow.DoWhileScope<Return of remex.client.dsl.BlockScope>, remex.client.dsl.flow.LoopControl, remex.client.dsl.flow.DoWhileCondition>): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+        ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function2<remex.client.dsl.flow.DoWhileScope<kotlin.Unit>, remex.client.dsl.flow.LoopControl, remex.client.dsl.flow.DoWhileCondition> origin=LAMBDA
+          FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.client.dsl.flow.DoWhileCondition
+            VALUE_PARAMETER kind:ExtensionReceiver name:$this$Do index:0 type:remex.client.dsl.flow.DoWhileScope<kotlin.Unit>
+            VALUE_PARAMETER kind:Regular name:it index:1 type:remex.client.dsl.flow.LoopControl
+            BLOCK_BODY
+              RETURN type=kotlin.Nothing from='local final fun <anonymous> ($this$Do: remex.client.dsl.flow.DoWhileScope<kotlin.Unit>, it: remex.client.dsl.flow.LoopControl): remex.client.dsl.flow.DoWhileCondition declared in test.conditions'
+                CALL 'public abstract fun While (condition: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<R of remex.client.dsl.flow.DoWhileScope>, remex.reference.BooleanReference>): remex.client.dsl.flow.DoWhileCondition declared in remex.client.dsl.flow.DoWhileScope' type=remex.client.dsl.flow.DoWhileCondition origin=null
+                  ARG <this>: GET_VAR '$this$Do: remex.client.dsl.flow.DoWhileScope<kotlin.Unit> declared in test.conditions.<anonymous>' type=remex.client.dsl.flow.DoWhileScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                  ARG condition: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.BooleanReference> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+                      VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.BooleanReference declared in test.conditions.<anonymous>'
+                          CALL 'public open fun LessThan <N> (<this>: N of remex.client.dsl.BlockScope.LessThan, other: remex.reference.NumberReference<*>): remex.reference.BooleanReference declared in remex.client.dsl.BlockScope' type=remex.reference.BooleanReference origin=null
+                            TYPE_ARG N: remex.reference.IntReference
+                            ARG <this>(index:0): GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions.<anonymous>.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                            ARG <this>(index:1): GET_VAR 'count: remex.reference.IntReference declared in test.conditions' type=remex.reference.IntReference origin=null
+                            ARG other: CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
+                              ARG <this>: GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions.<anonymous>.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                              ARG value: CONST Int type=kotlin.Int value=3
+      TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+        CALL 'public abstract fun ElseIf (condition: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<R of remex.client.dsl.flow.If>, remex.reference.BooleanReference>, body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<R of remex.client.dsl.flow.If>, T of remex.client.dsl.flow.If>): remex.client.dsl.flow.If<R of remex.client.dsl.flow.If, T of remex.client.dsl.flow.If> declared in remex.client.dsl.flow.If' type=remex.client.dsl.flow.If<kotlin.Unit, kotlin.Unit> origin=null
+          ARG <this>: CALL 'public abstract fun If <T> (condition: remex.reference.BooleanReference, body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<Return of remex.client.dsl.BlockScope>, T of remex.client.dsl.BlockScope.If>): remex.client.dsl.flow.If<Return of remex.client.dsl.BlockScope, T of remex.client.dsl.BlockScope.If> declared in remex.client.dsl.BlockScope' type=remex.client.dsl.flow.If<kotlin.Unit, kotlin.Unit> origin=null
+            TYPE_ARG T: kotlin.Unit
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+            ARG condition: CALL 'public open fun Equals <T> (<this>: remex.reference.OptionalReference<T of remex.client.dsl.BlockScope.Equals>, other: remex.reference.OptionalReference<T of remex.client.dsl.BlockScope.Equals>): remex.reference.BooleanReference declared in remex.client.dsl.BlockScope' type=remex.reference.BooleanReference origin=null
+              TYPE_ARG T: remex.reference.IntReference
+              ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+              ARG <this>(index:1): GET_VAR 'count: remex.reference.IntReference declared in test.conditions' type=remex.reference.IntReference origin=null
+              ARG other: CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                ARG value: CONST Int type=kotlin.Int value=0
+            ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:ExtensionReceiver name:$this$If index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                BLOCK_BODY
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> ($this$If: remex.client.dsl.BlockScope<kotlin.Unit>): kotlin.Unit declared in test.conditions'
+                    GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+          ARG condition: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.BooleanReference> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+              VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+              BLOCK_BODY
+                RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.BooleanReference declared in test.conditions'
+                  CALL 'public open fun Equals <T> (<this>: remex.reference.OptionalReference<T of remex.client.dsl.BlockScope.Equals>, other: remex.reference.OptionalReference<T of remex.client.dsl.BlockScope.Equals>): remex.reference.BooleanReference declared in remex.client.dsl.BlockScope' type=remex.reference.BooleanReference origin=null
+                    TYPE_ARG T: remex.reference.IntReference
+                    ARG <this>(index:0): GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                    ARG <this>(index:1): GET_VAR 'count: remex.reference.IntReference declared in test.conditions' type=remex.reference.IntReference origin=null
+                    ARG other: CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
+                      ARG <this>: GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.conditions.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                      ARG value: CONST Int type=kotlin.Int value=1
+          ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, kotlin.Unit> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+              VALUE_PARAMETER kind:ExtensionReceiver name:$this$ElseIf index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+              BLOCK_BODY
+                RETURN type=kotlin.Nothing from='local final fun <anonymous> ($this$ElseIf: remex.client.dsl.BlockScope<kotlin.Unit>): kotlin.Unit declared in test.conditions'
+                  GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+  FUN name:fallback visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    VALUE_PARAMETER kind:Regular name:value index:1 type:remex.reference.OptionalReference<remex.reference.IntReference>
+    VALUE_PARAMETER kind:Regular name:other index:2 type:remex.reference.OptionalReference<remex.reference.IntReference>
+    BLOCK_BODY
+      LOCAL_DELEGATED_PROPERTY name:number type:remex.reference.IntReference flags:val
+        VAR PROPERTY_DELEGATE name:number$delegate type:kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.IntReference> [val]
+          CALL 'public abstract fun provideDelegate <R> (<this>: R of remex.client.dsl.BlockScope.provideDelegate, thisRef: kotlin.Any?, property: kotlin.reflect.KProperty<*>): kotlin.properties.ReadWriteProperty<kotlin.Any?, R of remex.client.dsl.BlockScope.provideDelegate> declared in remex.client.dsl.BlockScope' type=kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.IntReference> origin=null
+            TYPE_ARG R: remex.reference.IntReference
+            ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.fallback' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+            ARG <this>(index:1): CALL 'public abstract fun OrElse <T> (<this>: remex.reference.OptionalReference<T of remex.client.dsl.ExpressionScope.OrElse>, fallback: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<Return of remex.client.dsl.ExpressionScope>, T of remex.client.dsl.ExpressionScope.OrElse>): T of remex.client.dsl.ExpressionScope.OrElse declared in remex.client.dsl.ExpressionScope' type=remex.reference.IntReference origin=null
+              TYPE_ARG T: remex.reference.IntReference
+              ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.fallback' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+              ARG <this>(index:1): GET_VAR 'value: remex.reference.OptionalReference<remex.reference.IntReference> declared in test.fallback' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+              ARG fallback: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.IntReference> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.IntReference
+                  VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.IntReference declared in test.fallback'
+                      CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
+                        ARG <this>: GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.fallback.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                        ARG value: CONST Int type=kotlin.Int value=0
+            ARG thisRef: CONST Null type=kotlin.Nothing? value=null
+            ARG property: RICH_PROPERTY_REFERENCE type=kotlin.reflect.KProperty0<remex.reference.IntReference> origin=PROPERTY_REFERENCE_FOR_DELEGATE reflectionTarget='val number: remex.reference.IntReference by (...)'
+              getter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:number visibility:local modality:FINAL returnType:remex.reference.IntReference
+        FUN DELEGATED_PROPERTY_ACCESSOR name:<get-number> visibility:local modality:FINAL returnType:remex.reference.IntReference
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='local final fun <get-number> (): remex.reference.IntReference declared in test.fallback'
+              CALL 'public abstract fun getValue (thisRef: T of kotlin.properties.ReadWriteProperty, property: kotlin.reflect.KProperty<*>): V of kotlin.properties.ReadWriteProperty declared in kotlin.properties.ReadWriteProperty' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR 'val number$delegate: kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.IntReference> declared in test.fallback' type=kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.IntReference> origin=null
+                ARG thisRef: CONST Null type=kotlin.Nothing? value=null
+                ARG property: RICH_PROPERTY_REFERENCE type=kotlin.reflect.KProperty0<remex.reference.IntReference> origin=PROPERTY_REFERENCE_FOR_DELEGATE reflectionTarget='val number: remex.reference.IntReference by (...)'
+                  getter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:number visibility:local modality:FINAL returnType:remex.reference.IntReference
+      LOCAL_DELEGATED_PROPERTY name:optional type:remex.reference.OptionalReference<remex.reference.IntReference> flags:val
+        VAR PROPERTY_DELEGATE name:optional$delegate type:kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.OptionalReference<remex.reference.IntReference>> [val]
+          CALL 'public abstract fun provideDelegate <R> (<this>: R of remex.client.dsl.BlockScope.provideDelegate, thisRef: kotlin.Any?, property: kotlin.reflect.KProperty<*>): kotlin.properties.ReadWriteProperty<kotlin.Any?, R of remex.client.dsl.BlockScope.provideDelegate> declared in remex.client.dsl.BlockScope' type=kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.OptionalReference<remex.reference.IntReference>> origin=null
+            TYPE_ARG R: remex.reference.OptionalReference<remex.reference.IntReference>
+            ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.fallback' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+            ARG <this>(index:1): CALL 'public abstract fun OrElseOptional <T> (<this>: remex.reference.OptionalReference<T of remex.client.dsl.ExpressionScope.OrElseOptional>, fallback: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<Return of remex.client.dsl.ExpressionScope>, remex.reference.OptionalReference<T of remex.client.dsl.ExpressionScope.OrElseOptional>>): remex.reference.OptionalReference<T of remex.client.dsl.ExpressionScope.OrElseOptional> declared in remex.client.dsl.ExpressionScope' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+              TYPE_ARG T: remex.reference.IntReference
+              ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.fallback' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+              ARG <this>(index:1): GET_VAR 'value: remex.reference.OptionalReference<remex.reference.IntReference> declared in test.fallback' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+              ARG fallback: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.OptionalReference<remex.reference.IntReference>> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.IntReference>
+                  VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.OptionalReference<remex.reference.IntReference> declared in test.fallback'
+                      GET_VAR 'other: remex.reference.OptionalReference<remex.reference.IntReference> declared in test.fallback' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+            ARG thisRef: CONST Null type=kotlin.Nothing? value=null
+            ARG property: RICH_PROPERTY_REFERENCE type=kotlin.reflect.KProperty0<remex.reference.OptionalReference<remex.reference.IntReference>> origin=PROPERTY_REFERENCE_FOR_DELEGATE reflectionTarget='val optional: remex.reference.OptionalReference<remex.reference.IntReference> by (...)'
+              getter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:optional visibility:local modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.IntReference>
+        FUN DELEGATED_PROPERTY_ACCESSOR name:<get-optional> visibility:local modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.IntReference>
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='local final fun <get-optional> (): remex.reference.OptionalReference<remex.reference.IntReference> declared in test.fallback'
+              CALL 'public abstract fun getValue (thisRef: T of kotlin.properties.ReadWriteProperty, property: kotlin.reflect.KProperty<*>): V of kotlin.properties.ReadWriteProperty declared in kotlin.properties.ReadWriteProperty' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+                ARG <this>: GET_VAR 'val optional$delegate: kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.OptionalReference<remex.reference.IntReference>> declared in test.fallback' type=kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.OptionalReference<remex.reference.IntReference>> origin=null
+                ARG thisRef: CONST Null type=kotlin.Nothing? value=null
+                ARG property: RICH_PROPERTY_REFERENCE type=kotlin.reflect.KProperty0<remex.reference.OptionalReference<remex.reference.IntReference>> origin=PROPERTY_REFERENCE_FOR_DELEGATE reflectionTarget='val optional: remex.reference.OptionalReference<remex.reference.IntReference> by (...)'
+                  getter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:optional visibility:local modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.IntReference>
+  FUN name:guards visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    VALUE_PARAMETER kind:Regular name:count index:1 type:remex.reference.IntReference
+    BLOCK_BODY
+      TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+        CALL 'public abstract fun When <T> (value: remex.reference.IntReference, body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.flow.RangeWhenScope<Return of remex.client.dsl.BlockScope, remex.reference.IntReference, kotlin.Int, T of remex.client.dsl.BlockScope.When>, kotlin.Unit>): remex.client.dsl.flow.Conditional<Return of remex.client.dsl.BlockScope, T of remex.client.dsl.BlockScope.When> declared in remex.client.dsl.BlockScope' type=remex.client.dsl.flow.Conditional<kotlin.Unit, kotlin.Unit> origin=null
+          TYPE_ARG T: kotlin.Unit
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.guards' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+          ARG value: GET_VAR 'count: remex.reference.IntReference declared in test.guards' type=remex.reference.IntReference origin=null
+          ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.flow.RangeWhenScope<kotlin.Unit, remex.reference.IntReference, kotlin.Int, kotlin.Unit>, kotlin.Unit> origin=LAMBDA
+            FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+              VALUE_PARAMETER kind:ExtensionReceiver name:$this$When index:0 type:remex.client.dsl.flow.RangeWhenScope<kotlin.Unit, remex.reference.IntReference, kotlin.Int, kotlin.Unit>
+              BLOCK_BODY
+                CALL 'public abstract fun If (guard: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<R of remex.client.dsl.flow.WhenBranch>, remex.reference.BooleanReference>, body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<R of remex.client.dsl.flow.WhenBranch>, T of remex.client.dsl.flow.WhenBranch>): kotlin.Unit declared in remex.client.dsl.flow.WhenBranch' type=kotlin.Unit origin=null
+                  ARG <this>: CALL 'public abstract fun Equals (first: K of remex.client.dsl.flow.RangeWhenScope, vararg rest: K of remex.client.dsl.flow.RangeWhenScope): remex.client.dsl.flow.WhenBranch<R of remex.client.dsl.flow.RangeWhenScope, T of remex.client.dsl.flow.RangeWhenScope> declared in remex.client.dsl.flow.RangeWhenScope' type=remex.client.dsl.flow.WhenBranch<kotlin.Unit, kotlin.Unit> origin=null
+                    ARG <this>: GET_VAR '$this$When: remex.client.dsl.flow.RangeWhenScope<kotlin.Unit, remex.reference.IntReference, kotlin.Int, kotlin.Unit> declared in test.guards.<anonymous>' type=remex.client.dsl.flow.RangeWhenScope<kotlin.Unit, remex.reference.IntReference, kotlin.Int, kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                    ARG first: CONST Int type=kotlin.Int value=0
+                  ARG guard: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.BooleanReference> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+                      VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.BooleanReference declared in test.guards.<anonymous>'
+                          CALL 'public open fun LessThan <N> (<this>: N of remex.client.dsl.ExpressionScope.LessThan, other: remex.reference.NumberReference<*>): remex.reference.BooleanReference declared in remex.client.dsl.ExpressionScope' type=remex.reference.BooleanReference origin=null
+                            TYPE_ARG N: remex.reference.IntReference
+                            ARG <this>(index:0): GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.guards.<anonymous>.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                            ARG <this>(index:1): GET_VAR 'count: remex.reference.IntReference declared in test.guards' type=remex.reference.IntReference origin=null
+                            ARG other: CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.ExpressionScope' type=remex.reference.IntReference origin=null
+                              ARG <this>: GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.guards.<anonymous>.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                              ARG value: CONST Int type=kotlin.Int value=3
+                  ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, kotlin.Unit> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                      VALUE_PARAMETER kind:ExtensionReceiver name:$this$If index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> ($this$If: remex.client.dsl.BlockScope<kotlin.Unit>): kotlin.Unit declared in test.guards.<anonymous>'
+                          GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+                CALL 'public abstract fun ElseIf (condition: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<R of remex.client.dsl.flow.GuardedWhenScope>, remex.reference.BooleanReference>, body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<R of remex.client.dsl.flow.GuardedWhenScope>, T of remex.client.dsl.flow.GuardedWhenScope>): kotlin.Unit declared in remex.client.dsl.flow.GuardedWhenScope' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '$this$When: remex.client.dsl.flow.RangeWhenScope<kotlin.Unit, remex.reference.IntReference, kotlin.Int, kotlin.Unit> declared in test.guards.<anonymous>' type=remex.client.dsl.flow.RangeWhenScope<kotlin.Unit, remex.reference.IntReference, kotlin.Int, kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                  ARG condition: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.BooleanReference> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+                      VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.BooleanReference declared in test.guards.<anonymous>'
+                          CALL 'public open fun GreaterThan <N> (<this>: N of remex.client.dsl.ExpressionScope.GreaterThan, other: remex.reference.NumberReference<*>): remex.reference.BooleanReference declared in remex.client.dsl.ExpressionScope' type=remex.reference.BooleanReference origin=null
+                            TYPE_ARG N: remex.reference.IntReference
+                            ARG <this>(index:0): GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.guards.<anonymous>.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                            ARG <this>(index:1): GET_VAR 'count: remex.reference.IntReference declared in test.guards' type=remex.reference.IntReference origin=null
+                            ARG other: CALL 'public open fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.ExpressionScope' type=remex.reference.IntReference origin=null
+                              ARG <this>: GET_VAR 'lazyScope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.guards.<anonymous>.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                              ARG value: CONST Int type=kotlin.Int value=9
+                  ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, kotlin.Unit> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                      VALUE_PARAMETER kind:ExtensionReceiver name:$this$ElseIf index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> ($this$ElseIf: remex.client.dsl.BlockScope<kotlin.Unit>): kotlin.Unit declared in test.guards.<anonymous>'
+                          GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Unit modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+  FUN name:shortCircuit visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    VALUE_PARAMETER kind:Regular name:left index:1 type:remex.reference.BooleanReference
+    VALUE_PARAMETER kind:Regular name:right index:2 type:remex.reference.BooleanReference
+    BLOCK_BODY
+      LOCAL_DELEGATED_PROPERTY name:both type:remex.reference.BooleanReference flags:val
+        VAR PROPERTY_DELEGATE name:both$delegate type:kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.BooleanReference> [val]
+          CALL 'public abstract fun provideDelegate <R> (<this>: R of remex.client.dsl.BlockScope.provideDelegate, thisRef: kotlin.Any?, property: kotlin.reflect.KProperty<*>): kotlin.properties.ReadWriteProperty<kotlin.Any?, R of remex.client.dsl.BlockScope.provideDelegate> declared in remex.client.dsl.BlockScope' type=kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.BooleanReference> origin=null
+            TYPE_ARG R: remex.reference.BooleanReference
+            ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.shortCircuit' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+            ARG <this>(index:1): CALL 'public abstract fun And (<this>: remex.reference.BooleanReference, other: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<Return of remex.client.dsl.ExpressionScope>, remex.reference.BooleanReference>): remex.reference.BooleanReference declared in remex.client.dsl.ExpressionScope' type=remex.reference.BooleanReference origin=null
+              ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.shortCircuit' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+              ARG <this>(index:1): GET_VAR 'left: remex.reference.BooleanReference declared in test.shortCircuit' type=remex.reference.BooleanReference origin=null
+              ARG other: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.BooleanReference> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+                  VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.BooleanReference declared in test.shortCircuit'
+                      GET_VAR 'right: remex.reference.BooleanReference declared in test.shortCircuit' type=remex.reference.BooleanReference origin=null
+            ARG thisRef: CONST Null type=kotlin.Nothing? value=null
+            ARG property: RICH_PROPERTY_REFERENCE type=kotlin.reflect.KProperty0<remex.reference.BooleanReference> origin=PROPERTY_REFERENCE_FOR_DELEGATE reflectionTarget='val both: remex.reference.BooleanReference by (...)'
+              getter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:both visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+        FUN DELEGATED_PROPERTY_ACCESSOR name:<get-both> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='local final fun <get-both> (): remex.reference.BooleanReference declared in test.shortCircuit'
+              CALL 'public abstract fun getValue (thisRef: T of kotlin.properties.ReadWriteProperty, property: kotlin.reflect.KProperty<*>): V of kotlin.properties.ReadWriteProperty declared in kotlin.properties.ReadWriteProperty' type=remex.reference.BooleanReference origin=null
+                ARG <this>: GET_VAR 'val both$delegate: kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.BooleanReference> declared in test.shortCircuit' type=kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.BooleanReference> origin=null
+                ARG thisRef: CONST Null type=kotlin.Nothing? value=null
+                ARG property: RICH_PROPERTY_REFERENCE type=kotlin.reflect.KProperty0<remex.reference.BooleanReference> origin=PROPERTY_REFERENCE_FOR_DELEGATE reflectionTarget='val both: remex.reference.BooleanReference by (...)'
+                  getter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:both visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+      LOCAL_DELEGATED_PROPERTY name:either type:remex.reference.BooleanReference flags:val
+        VAR PROPERTY_DELEGATE name:either$delegate type:kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.BooleanReference> [val]
+          CALL 'public abstract fun provideDelegate <R> (<this>: R of remex.client.dsl.BlockScope.provideDelegate, thisRef: kotlin.Any?, property: kotlin.reflect.KProperty<*>): kotlin.properties.ReadWriteProperty<kotlin.Any?, R of remex.client.dsl.BlockScope.provideDelegate> declared in remex.client.dsl.BlockScope' type=kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.BooleanReference> origin=null
+            TYPE_ARG R: remex.reference.BooleanReference
+            ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.shortCircuit' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+            ARG <this>(index:1): CALL 'public abstract fun Or (<this>: remex.reference.BooleanReference, other: @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<Return of remex.client.dsl.ExpressionScope>, remex.reference.BooleanReference>): remex.reference.BooleanReference declared in remex.client.dsl.ExpressionScope' type=remex.reference.BooleanReference origin=null
+              ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.shortCircuit' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+              ARG <this>(index:1): GET_VAR 'left: remex.reference.BooleanReference declared in test.shortCircuit' type=remex.reference.BooleanReference origin=null
+              ARG other: FUN_EXPR type=kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, remex.reference.BooleanReference> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+                  VALUE_PARAMETER kind:Regular name:lazyScope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (lazyScope: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.BooleanReference declared in test.shortCircuit'
+                      GET_VAR 'right: remex.reference.BooleanReference declared in test.shortCircuit' type=remex.reference.BooleanReference origin=null
+            ARG thisRef: CONST Null type=kotlin.Nothing? value=null
+            ARG property: RICH_PROPERTY_REFERENCE type=kotlin.reflect.KProperty0<remex.reference.BooleanReference> origin=PROPERTY_REFERENCE_FOR_DELEGATE reflectionTarget='val either: remex.reference.BooleanReference by (...)'
+              getter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:either visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+        FUN DELEGATED_PROPERTY_ACCESSOR name:<get-either> visibility:local modality:FINAL returnType:remex.reference.BooleanReference
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='local final fun <get-either> (): remex.reference.BooleanReference declared in test.shortCircuit'
+              CALL 'public abstract fun getValue (thisRef: T of kotlin.properties.ReadWriteProperty, property: kotlin.reflect.KProperty<*>): V of kotlin.properties.ReadWriteProperty declared in kotlin.properties.ReadWriteProperty' type=remex.reference.BooleanReference origin=null
+                ARG <this>: GET_VAR 'val either$delegate: kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.BooleanReference> declared in test.shortCircuit' type=kotlin.properties.ReadWriteProperty<kotlin.Any?, remex.reference.BooleanReference> origin=null
+                ARG thisRef: CONST Null type=kotlin.Nothing? value=null
+                ARG property: RICH_PROPERTY_REFERENCE type=kotlin.reflect.KProperty0<remex.reference.BooleanReference> origin=PROPERTY_REFERENCE_FOR_DELEGATE reflectionTarget='val either: remex.reference.BooleanReference by (...)'
+                  getter: FUN LOCAL_FUNCTION_FOR_LAMBDA name:either visibility:local modality:FINAL returnType:remex.reference.BooleanReference

@@ -3,24 +3,24 @@ FILE fqName:test fileName:/faultParentParameter.kt
     annotations:
       Fault
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Named
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Named.Export>]
-      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Named.Export
-      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:code type:remex.reference.IntReference visibility:private [final]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Named.Reference>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Named.Reference
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Code visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:Code type:remex.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'code: remex.reference.IntReference declared in test.Named.Export.<init>' type=remex.reference.IntReference origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:remex.reference.IntReference
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Named.Export
-          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+            GET_VAR 'code: remex.reference.IntReference declared in test.Named.Reference.<init>' type=remex.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-Code> visibility:public modality:FINAL returnType:remex.reference.IntReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Named.Reference
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Code visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-code> (): remex.reference.IntReference declared in test.Named.Export'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
-                receiver: GET_VAR '<this>: test.Named.Export declared in test.Named.Export.<get-code>' type=test.Named.Export origin=null
-      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Named.Export [primary]
+            RETURN type=kotlin.Nothing from='public final fun <get-Code> (): remex.reference.IntReference declared in test.Named.Reference'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:Code type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
+                receiver: GET_VAR '<this>: test.Named.Reference declared in test.Named.Reference.<get-Code>' type=test.Named.Reference origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Named.Reference [primary]
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:remex.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Named.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Named.Reference>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -34,86 +34,152 @@ FILE fqName:test fileName:/faultParentParameter.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Named.Export
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Named.Export
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Named.Reference>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Named.Reference
+        annotations:
+          RemexGeneratedApi
         overridden:
-          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+          public abstract fun descriptor (): remex.adapter.TwinDescriptor<Self of remex.adapter.Twin> declared in remex.adapter.Twin
         BLOCK_BODY
-          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Named.Export.layout' type=remex.adapter.TwinScope origin=null
-            ARG name: CONST String type=kotlin.String value="Named"
-          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Named.Export declared in test.Named.Export'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference) declared in test.Named.Export' type=test.Named.Export origin=null
-              ARG code: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.IntReference origin=null
-                TYPE_ARG T: remex.reference.IntReference
-                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Named.Export.layout' type=remex.adapter.TwinScope origin=null
-                ARG name: CONST String type=kotlin.String value="code"
-                ARG value: CALL 'public final fun <get-code> (): remex.reference.IntReference declared in test.Named.Export' type=remex.reference.IntReference origin=null
-                  ARG <this>: GET_VAR '<this>: test.Named.Export declared in test.Named.Export.layout' type=test.Named.Export origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Named, test.Named.Export>]
+          RETURN type=kotlin.Nothing from='public final fun descriptor (): remex.adapter.TwinDescriptor<test.Named.Reference> declared in test.Named.Reference'
+            GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Named, test.Named.Reference>]' type=test.Named.Companion
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Named, test.Named.Reference>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Named.Companion
       CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Named.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Named, test.Named.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Named, test.Named.Reference>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:absentNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Named>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+        overridden:
+          public open fun absentNullable (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.TransferAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in remex.adapter.TransferAdapter
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:readNullable visibility:public modality:OPEN returnType:test.Named? [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Named>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+        overridden:
+          public open fun readNullable (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter? declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in remex.adapter.TransferAdapter
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Named
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Named.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Named.Export
+          public open fun toString (): kotlin.String declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:writeNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Named>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER kind:Regular name:value index:2 type:test.Named?
         overridden:
-          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.adapter.TransferAdapter): Model of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
-        BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.Named.Export): test.Named declared in test.Named.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int) declared in test.Named' type=test.Named origin=null
-              ARG code: CALL 'public abstract fun <get-intValue> (<this>: remex.reference.IntReference): kotlin.Int declared in remex.adapter.Converter' type=kotlin.Int origin=null
-                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Named.Companion.convert' type=remex.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-code> (): remex.reference.IntReference declared in test.Named.Export' type=remex.reference.IntReference origin=null
-                  ARG <this>: GET_VAR 'export: test.Named.Export declared in test.Named.Companion.convert' type=test.Named.Export origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Named.Export
+          public open fun writeNullable (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter?): kotlin.Unit declared in remex.adapter.ModelAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:absent visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Named.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.Named>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
         overridden:
-          public abstract fun create (<this>: remex.adapter.Importer<Model of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+          public abstract fun absent (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.Named>): test.Named.Export declared in test.Named.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference) declared in test.Named.Export' type=test.Named.Export origin=null
-              ARG code: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.Int>): remex.reference.IntReference declared in remex.adapter.Importer' type=remex.reference.IntReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Named> declared in test.Named.Companion.create' type=remex.adapter.Importer<test.Named> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final code: kotlin.Int declared in test.Named' field=null getter='public final fun <get-code> (): kotlin.Int declared in test.Named' setter=null type=kotlin.reflect.KProperty1<test.Named, kotlin.Int> origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.BooleanArray [val]
+              CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Named.Companion.absent' type=remex.adapter.Leaves origin=null
+                ARG model: CLASS_REFERENCE 'CLASS CLASS name:Named modality:FINAL visibility:public superTypes:[test.Parent]' type=kotlin.reflect.KClass<test.Named>
+                ARG fields: CONST Int type=kotlin.Int value=1
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_0: kotlin.BooleanArray declared in test.Named.Companion.absent' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=0
+                then: CALL 'public abstract fun absent (leaves: kotlin.Int): kotlin.Unit declared in remex.adapter.Leaves' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Named.Companion.absent' type=remex.adapter.Leaves origin=null
+                  ARG leaves: CONST Int type=kotlin.Int value=1
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:fields visibility:public modality:FINAL returnType:test.Named.Reference
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Named.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.Named.Export>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.FieldScope
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:twin index:2 type:test.Named.Reference?
         overridden:
-          public abstract fun describe (<this>: remex.adapter.DescriptorScope<Transfer of remex.adapter.TransferAdapter>): kotlin.Unit declared in remex.adapter.TransferAdapter
+          public abstract fun fields (scope: remex.adapter.FieldScope, twin: Reference of remex.adapter.ModelAdapter?): Reference of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Named.Export> declared in test.Named.Companion.describe' type=remex.adapter.DescriptorScope<test.Named.Export> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final code: remex.reference.IntReference declared in test.Named.Export' field=null getter='public final fun <get-code> (): remex.reference.IntReference declared in test.Named.Export' setter=null type=kotlin.reflect.KProperty1<test.Named.Export, remex.reference.IntReference> origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Named.Export
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.FieldScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Named.Companion.fields' type=remex.adapter.FieldScope origin=null
+            ARG name: CONST String type=kotlin.String value="Named"
+          RETURN type=kotlin.Nothing from='public final fun fields (scope: remex.adapter.FieldScope, twin: test.Named.Reference?): test.Named.Reference declared in test.Named.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference) declared in test.Named.Reference' type=test.Named.Reference origin=null
+              ARG code: CALL 'public abstract fun field <R> (name: kotlin.String, value: R of remex.adapter.FieldScope.field?, adapter: remex.adapter.Adapter<*, R of remex.adapter.FieldScope.field>): R of remex.adapter.FieldScope.field declared in remex.adapter.FieldScope' type=remex.reference.IntReference origin=null
+                TYPE_ARG R: remex.reference.IntReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Named.Companion.fields' type=remex.adapter.FieldScope origin=null
+                ARG name: CONST String type=kotlin.String value="code"
+                ARG value: WHEN type=remex.reference.IntReference? origin=null
+                  BRANCH
+                    if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                      ARG arg0: GET_VAR 'twin: test.Named.Reference? declared in test.Named.Companion.fields' type=test.Named.Reference? origin=null
+                      ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                    then: CONST Null type=kotlin.Nothing? value=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public final fun <get-Code> (): remex.reference.IntReference declared in test.Named.Reference' type=remex.reference.IntReference origin=null
+                      ARG <this>: TYPE_OP type=test.Named.Reference origin=IMPLICIT_CAST typeOperand=test.Named.Reference
+                        GET_VAR 'twin: test.Named.Reference? declared in test.Named.Companion.fields' type=test.Named.Reference? origin=null
+                ARG adapter: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:read visibility:public modality:FINAL returnType:test.Named
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Named.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.Named.Export>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
         overridden:
-          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+          public abstract fun read (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.Named.Export>): test.Named.Export declared in test.Named.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference) declared in test.Named.Export' type=test.Named.Export origin=null
-              ARG code: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.IntReference>): remex.reference.IntReference declared in remex.adapter.Exporter' type=remex.reference.IntReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Named.Export> declared in test.Named.Companion.describe' type=remex.adapter.Exporter<test.Named.Export> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final code: remex.reference.IntReference declared in test.Named.Export' field=null getter='public final fun <get-code> (): remex.reference.IntReference declared in test.Named.Export' setter=null type=kotlin.reflect.KProperty1<test.Named.Export, remex.reference.IntReference> origin=null
+          RETURN type=kotlin.Nothing from='public final fun read (<this>: remex.adapter.LeafReader): test.Named declared in test.Named.Companion'
+            BLOCK type=test.Named origin=null
+              VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.BooleanArray [val]
+                CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Named.Companion.read' type=remex.adapter.LeafReader origin=null
+                  ARG model: CLASS_REFERENCE 'CLASS CLASS name:Named modality:FINAL visibility:public superTypes:[test.Parent]' type=kotlin.reflect.KClass<test.Named>
+                  ARG fields: CONST Int type=kotlin.Int value=1
+              VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:kotlin.Int [val]
+                WHEN type=kotlin.Int origin=null
+                  BRANCH
+                    if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                      ARG <this>: GET_VAR 'val tmp_1: kotlin.BooleanArray declared in test.Named.Companion.read' type=kotlin.BooleanArray origin=null
+                      ARG index: CONST Int type=kotlin.Int value=0
+                    then: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.adapter.LeafReader' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Named.Companion.read' type=remex.adapter.LeafReader origin=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public abstract fun missingField (model: kotlin.reflect.KClass<*>, position: kotlin.Int): kotlin.Nothing declared in remex.adapter.LeafReader' type=kotlin.Nothing origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Named.Companion.read' type=remex.adapter.LeafReader origin=null
+                      ARG model: CLASS_REFERENCE 'CLASS CLASS name:Named modality:FINAL visibility:public superTypes:[test.Parent]' type=kotlin.reflect.KClass<test.Named>
+                      ARG position: CONST Int type=kotlin.Int value=0
+              CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int) declared in test.Named' type=test.Named origin=null
+                ARG code: GET_VAR 'val tmp_2: kotlin.Int declared in test.Named.Companion.read' type=kotlin.Int origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:write visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Named.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:2 type:test.Named
+        overridden:
+          public abstract fun write (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter): kotlin.Unit declared in remex.adapter.ModelAdapter
+        BLOCK_BODY
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:test.Named [val]
+              GET_VAR 'value: test.Named declared in test.Named.Companion.write' type=test.Named origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.BooleanArray [val]
+              CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Named.Companion.write' type=remex.adapter.LeafWriter origin=null
+                ARG model: CLASS_REFERENCE 'CLASS CLASS name:Named modality:FINAL visibility:public superTypes:[test.Parent]' type=kotlin.reflect.KClass<test.Named>
+                ARG fields: CONST Int type=kotlin.Int value=1
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_4: kotlin.BooleanArray declared in test.Named.Companion.write' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=0
+                then: CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Named.Companion.write' type=remex.adapter.LeafWriter origin=null
+                  ARG value: CALL 'public final fun <get-code> (): kotlin.Int declared in test.Named' type=kotlin.Int origin=null
+                    ARG <this>: GET_VAR 'val tmp_3: test.Named declared in test.Named.Companion.write' type=test.Named origin=null
     CONSTRUCTOR visibility:public returnType:test.Named [primary]
       VALUE_PARAMETER kind:Regular name:code index:0 type:kotlin.Int
       BLOCK_BODY
@@ -164,24 +230,24 @@ FILE fqName:test fileName:/faultParentParameter.kt
           RETURN type=kotlin.Nothing from='public final fun <get-code> (): kotlin.Int declared in test.Parent'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Parent declared in test.Parent.<get-code>' type=test.Parent origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Parent.Export>]
-      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Parent.Export
-      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:code type:remex.reference.IntReference visibility:private [final]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Parent.Reference>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Parent.Reference
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Code visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:Code type:remex.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'code: remex.reference.IntReference declared in test.Parent.Export.<init>' type=remex.reference.IntReference origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:remex.reference.IntReference
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Parent.Export
-          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+            GET_VAR 'code: remex.reference.IntReference declared in test.Parent.Reference.<init>' type=remex.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-Code> visibility:public modality:FINAL returnType:remex.reference.IntReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Parent.Reference
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Code visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-code> (): remex.reference.IntReference declared in test.Parent.Export'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
-                receiver: GET_VAR '<this>: test.Parent.Export declared in test.Parent.Export.<get-code>' type=test.Parent.Export origin=null
-      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Parent.Export [primary]
+            RETURN type=kotlin.Nothing from='public final fun <get-Code> (): remex.reference.IntReference declared in test.Parent.Reference'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:Code type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
+                receiver: GET_VAR '<this>: test.Parent.Reference declared in test.Parent.Reference.<get-Code>' type=test.Parent.Reference origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Parent.Reference [primary]
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:remex.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Parent.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Parent.Reference>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -195,86 +261,152 @@ FILE fqName:test fileName:/faultParentParameter.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Parent.Export
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Parent.Export
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Parent.Reference>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Parent.Reference
+        annotations:
+          RemexGeneratedApi
         overridden:
-          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+          public abstract fun descriptor (): remex.adapter.TwinDescriptor<Self of remex.adapter.Twin> declared in remex.adapter.Twin
         BLOCK_BODY
-          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Parent.Export.layout' type=remex.adapter.TwinScope origin=null
-            ARG name: CONST String type=kotlin.String value="Parent"
-          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Parent.Export declared in test.Parent.Export'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference) declared in test.Parent.Export' type=test.Parent.Export origin=null
-              ARG code: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.IntReference origin=null
-                TYPE_ARG T: remex.reference.IntReference
-                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Parent.Export.layout' type=remex.adapter.TwinScope origin=null
-                ARG name: CONST String type=kotlin.String value="code"
-                ARG value: CALL 'public final fun <get-code> (): remex.reference.IntReference declared in test.Parent.Export' type=remex.reference.IntReference origin=null
-                  ARG <this>: GET_VAR '<this>: test.Parent.Export declared in test.Parent.Export.layout' type=test.Parent.Export origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Parent, test.Parent.Export>]
+          RETURN type=kotlin.Nothing from='public final fun descriptor (): remex.adapter.TwinDescriptor<test.Parent.Reference> declared in test.Parent.Reference'
+            GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Parent, test.Parent.Reference>]' type=test.Parent.Companion
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Parent, test.Parent.Reference>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Parent.Companion
       CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Parent.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Parent, test.Parent.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Parent, test.Parent.Reference>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:absentNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Parent>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+        overridden:
+          public open fun absentNullable (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.TransferAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in remex.adapter.TransferAdapter
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:readNullable visibility:public modality:OPEN returnType:test.Parent? [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Parent>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+        overridden:
+          public open fun readNullable (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter? declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in remex.adapter.TransferAdapter
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Parent
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Parent.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Parent.Export
+          public open fun toString (): kotlin.String declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:writeNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Parent>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER kind:Regular name:value index:2 type:test.Parent?
         overridden:
-          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.adapter.TransferAdapter): Model of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
-        BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.Parent.Export): test.Parent declared in test.Parent.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int) declared in test.Parent' type=test.Parent origin=null
-              ARG code: CALL 'public abstract fun <get-intValue> (<this>: remex.reference.IntReference): kotlin.Int declared in remex.adapter.Converter' type=kotlin.Int origin=null
-                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Parent.Companion.convert' type=remex.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-code> (): remex.reference.IntReference declared in test.Parent.Export' type=remex.reference.IntReference origin=null
-                  ARG <this>: GET_VAR 'export: test.Parent.Export declared in test.Parent.Companion.convert' type=test.Parent.Export origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Parent.Export
+          public open fun writeNullable (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter?): kotlin.Unit declared in remex.adapter.ModelAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:absent visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Parent.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.Parent>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
         overridden:
-          public abstract fun create (<this>: remex.adapter.Importer<Model of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+          public abstract fun absent (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.Parent>): test.Parent.Export declared in test.Parent.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference) declared in test.Parent.Export' type=test.Parent.Export origin=null
-              ARG code: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.Int>): remex.reference.IntReference declared in remex.adapter.Importer' type=remex.reference.IntReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Parent> declared in test.Parent.Companion.create' type=remex.adapter.Importer<test.Parent> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final code: kotlin.Int declared in test.Parent' field=null getter='public final fun <get-code> (): kotlin.Int declared in test.Parent' setter=null type=kotlin.reflect.KProperty1<test.Parent, kotlin.Int> origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlin.BooleanArray [val]
+              CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Parent.Companion.absent' type=remex.adapter.Leaves origin=null
+                ARG model: CLASS_REFERENCE 'CLASS CLASS name:Parent modality:OPEN visibility:public superTypes:[remex.stdlib.Exception]' type=kotlin.reflect.KClass<test.Parent>
+                ARG fields: CONST Int type=kotlin.Int value=1
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_5: kotlin.BooleanArray declared in test.Parent.Companion.absent' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=0
+                then: CALL 'public abstract fun absent (leaves: kotlin.Int): kotlin.Unit declared in remex.adapter.Leaves' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Parent.Companion.absent' type=remex.adapter.Leaves origin=null
+                  ARG leaves: CONST Int type=kotlin.Int value=1
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:fields visibility:public modality:FINAL returnType:test.Parent.Reference
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Parent.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.Parent.Export>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.FieldScope
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:twin index:2 type:test.Parent.Reference?
         overridden:
-          public abstract fun describe (<this>: remex.adapter.DescriptorScope<Transfer of remex.adapter.TransferAdapter>): kotlin.Unit declared in remex.adapter.TransferAdapter
+          public abstract fun fields (scope: remex.adapter.FieldScope, twin: Reference of remex.adapter.ModelAdapter?): Reference of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Parent.Export> declared in test.Parent.Companion.describe' type=remex.adapter.DescriptorScope<test.Parent.Export> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final code: remex.reference.IntReference declared in test.Parent.Export' field=null getter='public final fun <get-code> (): remex.reference.IntReference declared in test.Parent.Export' setter=null type=kotlin.reflect.KProperty1<test.Parent.Export, remex.reference.IntReference> origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Parent.Export
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.FieldScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Parent.Companion.fields' type=remex.adapter.FieldScope origin=null
+            ARG name: CONST String type=kotlin.String value="Parent"
+          RETURN type=kotlin.Nothing from='public final fun fields (scope: remex.adapter.FieldScope, twin: test.Parent.Reference?): test.Parent.Reference declared in test.Parent.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference) declared in test.Parent.Reference' type=test.Parent.Reference origin=null
+              ARG code: CALL 'public abstract fun field <R> (name: kotlin.String, value: R of remex.adapter.FieldScope.field?, adapter: remex.adapter.Adapter<*, R of remex.adapter.FieldScope.field>): R of remex.adapter.FieldScope.field declared in remex.adapter.FieldScope' type=remex.reference.IntReference origin=null
+                TYPE_ARG R: remex.reference.IntReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Parent.Companion.fields' type=remex.adapter.FieldScope origin=null
+                ARG name: CONST String type=kotlin.String value="code"
+                ARG value: WHEN type=remex.reference.IntReference? origin=null
+                  BRANCH
+                    if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                      ARG arg0: GET_VAR 'twin: test.Parent.Reference? declared in test.Parent.Companion.fields' type=test.Parent.Reference? origin=null
+                      ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                    then: CONST Null type=kotlin.Nothing? value=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public final fun <get-Code> (): remex.reference.IntReference declared in test.Parent.Reference' type=remex.reference.IntReference origin=null
+                      ARG <this>: TYPE_OP type=test.Parent.Reference origin=IMPLICIT_CAST typeOperand=test.Parent.Reference
+                        GET_VAR 'twin: test.Parent.Reference? declared in test.Parent.Companion.fields' type=test.Parent.Reference? origin=null
+                ARG adapter: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:read visibility:public modality:FINAL returnType:test.Parent
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Parent.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.Parent.Export>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
         overridden:
-          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+          public abstract fun read (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.Parent.Export>): test.Parent.Export declared in test.Parent.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference) declared in test.Parent.Export' type=test.Parent.Export origin=null
-              ARG code: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.IntReference>): remex.reference.IntReference declared in remex.adapter.Exporter' type=remex.reference.IntReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Parent.Export> declared in test.Parent.Companion.describe' type=remex.adapter.Exporter<test.Parent.Export> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final code: remex.reference.IntReference declared in test.Parent.Export' field=null getter='public final fun <get-code> (): remex.reference.IntReference declared in test.Parent.Export' setter=null type=kotlin.reflect.KProperty1<test.Parent.Export, remex.reference.IntReference> origin=null
+          RETURN type=kotlin.Nothing from='public final fun read (<this>: remex.adapter.LeafReader): test.Parent declared in test.Parent.Companion'
+            BLOCK type=test.Parent origin=null
+              VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.BooleanArray [val]
+                CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Parent.Companion.read' type=remex.adapter.LeafReader origin=null
+                  ARG model: CLASS_REFERENCE 'CLASS CLASS name:Parent modality:OPEN visibility:public superTypes:[remex.stdlib.Exception]' type=kotlin.reflect.KClass<test.Parent>
+                  ARG fields: CONST Int type=kotlin.Int value=1
+              VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:kotlin.Int [val]
+                WHEN type=kotlin.Int origin=null
+                  BRANCH
+                    if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                      ARG <this>: GET_VAR 'val tmp_6: kotlin.BooleanArray declared in test.Parent.Companion.read' type=kotlin.BooleanArray origin=null
+                      ARG index: CONST Int type=kotlin.Int value=0
+                    then: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.adapter.LeafReader' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Parent.Companion.read' type=remex.adapter.LeafReader origin=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public abstract fun missingField (model: kotlin.reflect.KClass<*>, position: kotlin.Int): kotlin.Nothing declared in remex.adapter.LeafReader' type=kotlin.Nothing origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Parent.Companion.read' type=remex.adapter.LeafReader origin=null
+                      ARG model: CLASS_REFERENCE 'CLASS CLASS name:Parent modality:OPEN visibility:public superTypes:[remex.stdlib.Exception]' type=kotlin.reflect.KClass<test.Parent>
+                      ARG position: CONST Int type=kotlin.Int value=0
+              CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int) declared in test.Parent' type=test.Parent origin=null
+                ARG code: GET_VAR 'val tmp_7: kotlin.Int declared in test.Parent.Companion.read' type=kotlin.Int origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:write visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Parent.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:2 type:test.Parent
+        overridden:
+          public abstract fun write (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter): kotlin.Unit declared in remex.adapter.ModelAdapter
+        BLOCK_BODY
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:test.Parent [val]
+              GET_VAR 'value: test.Parent declared in test.Parent.Companion.write' type=test.Parent origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_9 type:kotlin.BooleanArray [val]
+              CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Parent.Companion.write' type=remex.adapter.LeafWriter origin=null
+                ARG model: CLASS_REFERENCE 'CLASS CLASS name:Parent modality:OPEN visibility:public superTypes:[remex.stdlib.Exception]' type=kotlin.reflect.KClass<test.Parent>
+                ARG fields: CONST Int type=kotlin.Int value=1
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_9: kotlin.BooleanArray declared in test.Parent.Companion.write' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=0
+                then: CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Parent.Companion.write' type=remex.adapter.LeafWriter origin=null
+                  ARG value: CALL 'public final fun <get-code> (): kotlin.Int declared in test.Parent' type=kotlin.Int origin=null
+                    ARG <this>: GET_VAR 'val tmp_8: test.Parent declared in test.Parent.Companion.write' type=test.Parent origin=null
     CONSTRUCTOR visibility:public returnType:test.Parent [primary]
       VALUE_PARAMETER kind:Regular name:code index:0 type:kotlin.Int
       BLOCK_BODY
@@ -317,36 +449,36 @@ FILE fqName:test fileName:/faultParentParameter.kt
           RETURN type=kotlin.Nothing from='public final fun <get-code> (): kotlin.Int declared in test.Rejected'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Rejected declared in test.Rejected.<get-code>' type=test.Rejected origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rejected.Export>]
-      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Rejected.Export
-      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:code type:remex.reference.IntReference visibility:private [final]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rejected.Reference>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Rejected.Reference
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Code visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:Code type:remex.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'code: remex.reference.IntReference declared in test.Rejected.Export.<init>' type=remex.reference.IntReference origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:remex.reference.IntReference
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Export
-          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+            GET_VAR 'code: remex.reference.IntReference declared in test.Rejected.Reference.<init>' type=remex.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-Code> visibility:public modality:FINAL returnType:remex.reference.IntReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Reference
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Code visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-code> (): remex.reference.IntReference declared in test.Rejected.Export'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
-                receiver: GET_VAR '<this>: test.Rejected.Export declared in test.Rejected.Export.<get-code>' type=test.Rejected.Export origin=null
-      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:message type:remex.reference.StringReference visibility:private [final]
+            RETURN type=kotlin.Nothing from='public final fun <get-Code> (): remex.reference.IntReference declared in test.Rejected.Reference'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:Code type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
+                receiver: GET_VAR '<this>: test.Rejected.Reference declared in test.Rejected.Reference.<get-Code>' type=test.Rejected.Reference origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Message visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:Message type:remex.reference.StringReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'message: remex.reference.StringReference declared in test.Rejected.Export.<init>' type=remex.reference.StringReference origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-message> visibility:public modality:FINAL returnType:remex.reference.StringReference
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Export
-          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
+            GET_VAR 'message: remex.reference.StringReference declared in test.Rejected.Reference.<init>' type=remex.reference.StringReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-Message> visibility:public modality:FINAL returnType:remex.reference.StringReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Reference
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Message visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-message> (): remex.reference.StringReference declared in test.Rejected.Export'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:message type:remex.reference.StringReference visibility:private [final]' type=remex.reference.StringReference origin=null
-                receiver: GET_VAR '<this>: test.Rejected.Export declared in test.Rejected.Export.<get-message>' type=test.Rejected.Export origin=null
-      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Rejected.Export [primary]
+            RETURN type=kotlin.Nothing from='public final fun <get-Message> (): remex.reference.StringReference declared in test.Rejected.Reference'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:Message type:remex.reference.StringReference visibility:private [final]' type=remex.reference.StringReference origin=null
+                receiver: GET_VAR '<this>: test.Rejected.Reference declared in test.Rejected.Reference.<get-Message>' type=test.Rejected.Reference origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Rejected.Reference [primary]
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:remex.reference.IntReference
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:message index:1 type:remex.reference.StringReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rejected.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rejected.Reference>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -360,105 +492,201 @@ FILE fqName:test fileName:/faultParentParameter.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Rejected.Export
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Export
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Rejected.Reference>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Reference
+        annotations:
+          RemexGeneratedApi
         overridden:
-          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+          public abstract fun descriptor (): remex.adapter.TwinDescriptor<Self of remex.adapter.Twin> declared in remex.adapter.Twin
         BLOCK_BODY
-          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Rejected.Export.layout' type=remex.adapter.TwinScope origin=null
-            ARG name: CONST String type=kotlin.String value="Rejected"
-          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Rejected.Export declared in test.Rejected.Export'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference, message: remex.reference.StringReference) declared in test.Rejected.Export' type=test.Rejected.Export origin=null
-              ARG code: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.IntReference origin=null
-                TYPE_ARG T: remex.reference.IntReference
-                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Rejected.Export.layout' type=remex.adapter.TwinScope origin=null
-                ARG name: CONST String type=kotlin.String value="code"
-                ARG value: CALL 'public final fun <get-code> (): remex.reference.IntReference declared in test.Rejected.Export' type=remex.reference.IntReference origin=null
-                  ARG <this>: GET_VAR '<this>: test.Rejected.Export declared in test.Rejected.Export.layout' type=test.Rejected.Export origin=null
-              ARG message: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.StringReference origin=null
-                TYPE_ARG T: remex.reference.StringReference
-                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Rejected.Export.layout' type=remex.adapter.TwinScope origin=null
-                ARG name: CONST String type=kotlin.String value="message"
-                ARG value: CALL 'public final fun <get-message> (): remex.reference.StringReference declared in test.Rejected.Export' type=remex.reference.StringReference origin=null
-                  ARG <this>: GET_VAR '<this>: test.Rejected.Export declared in test.Rejected.Export.layout' type=test.Rejected.Export origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Rejected, test.Rejected.Export>]
+          RETURN type=kotlin.Nothing from='public final fun descriptor (): remex.adapter.TwinDescriptor<test.Rejected.Reference> declared in test.Rejected.Reference'
+            GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Rejected, test.Rejected.Reference>]' type=test.Rejected.Companion
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Rejected, test.Rejected.Reference>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Rejected.Companion
       CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Rejected.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Rejected, test.Rejected.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.Rejected, test.Rejected.Reference>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:absentNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Rejected>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
+        overridden:
+          public open fun absentNullable (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.TransferAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in remex.adapter.TransferAdapter
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:readNullable visibility:public modality:OPEN returnType:test.Rejected? [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Rejected>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
+        overridden:
+          public open fun readNullable (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter? declared in remex.adapter.ModelAdapter
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in remex.adapter.TransferAdapter
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Rejected
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
-        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Rejected.Export
+          public open fun toString (): kotlin.String declared in remex.adapter.ModelAdapter
+      FUN FAKE_OVERRIDE name:writeNullable visibility:public modality:OPEN returnType:kotlin.Unit [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.adapter.LeafCodec<test.Rejected>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER kind:Regular name:value index:2 type:test.Rejected?
         overridden:
-          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.adapter.TransferAdapter): Model of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
-        BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.Rejected.Export): test.Rejected declared in test.Rejected.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int, message: kotlin.String) declared in test.Rejected' type=test.Rejected origin=null
-              ARG code: CALL 'public abstract fun <get-intValue> (<this>: remex.reference.IntReference): kotlin.Int declared in remex.adapter.Converter' type=kotlin.Int origin=null
-                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Rejected.Companion.convert' type=remex.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-code> (): remex.reference.IntReference declared in test.Rejected.Export' type=remex.reference.IntReference origin=null
-                  ARG <this>: GET_VAR 'export: test.Rejected.Export declared in test.Rejected.Companion.convert' type=test.Rejected.Export origin=null
-              ARG message: CALL 'public abstract fun <get-stringValue> (<this>: remex.reference.StringReference): kotlin.String declared in remex.adapter.Converter' type=kotlin.String origin=null
-                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Rejected.Companion.convert' type=remex.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-message> (): remex.reference.StringReference declared in test.Rejected.Export' type=remex.reference.StringReference origin=null
-                  ARG <this>: GET_VAR 'export: test.Rejected.Export declared in test.Rejected.Companion.convert' type=test.Rejected.Export origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Rejected.Export
+          public open fun writeNullable (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter?): kotlin.Unit declared in remex.adapter.ModelAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:absent visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.Rejected>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Leaves
         overridden:
-          public abstract fun create (<this>: remex.adapter.Importer<Model of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+          public abstract fun absent (<this>: remex.adapter.Leaves): kotlin.Unit declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.Rejected>): test.Rejected.Export declared in test.Rejected.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference, message: remex.reference.StringReference) declared in test.Rejected.Export' type=test.Rejected.Export origin=null
-              ARG code: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.Int>): remex.reference.IntReference declared in remex.adapter.Importer' type=remex.reference.IntReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Rejected> declared in test.Rejected.Companion.create' type=remex.adapter.Importer<test.Rejected> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final code: kotlin.Int declared in test.Rejected' field=null getter='public final fun <get-code> (): kotlin.Int declared in test.Rejected' setter=null type=kotlin.reflect.KProperty1<test.Rejected, kotlin.Int> origin=null
-              ARG message: CALL 'public abstract fun importString (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.String>): remex.reference.StringReference declared in remex.adapter.Importer' type=remex.reference.StringReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Rejected> declared in test.Rejected.Companion.create' type=remex.adapter.Importer<test.Rejected> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final message: kotlin.String? declared in test.Rejected' field=null getter='public final fun <get-message> (): kotlin.String? declared in test.Rejected' setter=null type=kotlin.reflect.KProperty1<test.Rejected, kotlin.String> origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_10 type:kotlin.BooleanArray [val]
+              CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Rejected.Companion.absent' type=remex.adapter.Leaves origin=null
+                ARG model: CLASS_REFERENCE 'CLASS CLASS name:Rejected modality:FINAL visibility:public superTypes:[remex.stdlib.RuntimeException]' type=kotlin.reflect.KClass<test.Rejected>
+                ARG fields: CONST Int type=kotlin.Int value=2
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_10: kotlin.BooleanArray declared in test.Rejected.Companion.absent' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=0
+                then: CALL 'public abstract fun absent (leaves: kotlin.Int): kotlin.Unit declared in remex.adapter.Leaves' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Rejected.Companion.absent' type=remex.adapter.Leaves origin=null
+                  ARG leaves: CONST Int type=kotlin.Int value=1
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_10: kotlin.BooleanArray declared in test.Rejected.Companion.absent' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=1
+                then: CALL 'public abstract fun absent (leaves: kotlin.Int): kotlin.Unit declared in remex.adapter.Leaves' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Leaves declared in test.Rejected.Companion.absent' type=remex.adapter.Leaves origin=null
+                  ARG leaves: CONST Int type=kotlin.Int value=1
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:fields visibility:public modality:FINAL returnType:test.Rejected.Reference
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.Rejected.Export>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.FieldScope
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:twin index:2 type:test.Rejected.Reference?
         overridden:
-          public abstract fun describe (<this>: remex.adapter.DescriptorScope<Transfer of remex.adapter.TransferAdapter>): kotlin.Unit declared in remex.adapter.TransferAdapter
+          public abstract fun fields (scope: remex.adapter.FieldScope, twin: Reference of remex.adapter.ModelAdapter?): Reference of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Rejected.Export> declared in test.Rejected.Companion.describe' type=remex.adapter.DescriptorScope<test.Rejected.Export> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final code: remex.reference.IntReference declared in test.Rejected.Export' field=null getter='public final fun <get-code> (): remex.reference.IntReference declared in test.Rejected.Export' setter=null type=kotlin.reflect.KProperty1<test.Rejected.Export, remex.reference.IntReference> origin=null
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Rejected.Export> declared in test.Rejected.Companion.describe' type=remex.adapter.DescriptorScope<test.Rejected.Export> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final message: remex.reference.StringReference declared in test.Rejected.Export' field=null getter='public final fun <get-message> (): remex.reference.StringReference declared in test.Rejected.Export' setter=null type=kotlin.reflect.KProperty1<test.Rejected.Export, remex.reference.StringReference> origin=null
-      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Rejected.Export
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.FieldScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Rejected.Companion.fields' type=remex.adapter.FieldScope origin=null
+            ARG name: CONST String type=kotlin.String value="Rejected"
+          RETURN type=kotlin.Nothing from='public final fun fields (scope: remex.adapter.FieldScope, twin: test.Rejected.Reference?): test.Rejected.Reference declared in test.Rejected.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference, message: remex.reference.StringReference) declared in test.Rejected.Reference' type=test.Rejected.Reference origin=null
+              ARG code: CALL 'public abstract fun field <R> (name: kotlin.String, value: R of remex.adapter.FieldScope.field?, adapter: remex.adapter.Adapter<*, R of remex.adapter.FieldScope.field>): R of remex.adapter.FieldScope.field declared in remex.adapter.FieldScope' type=remex.reference.IntReference origin=null
+                TYPE_ARG R: remex.reference.IntReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Rejected.Companion.fields' type=remex.adapter.FieldScope origin=null
+                ARG name: CONST String type=kotlin.String value="code"
+                ARG value: WHEN type=remex.reference.IntReference? origin=null
+                  BRANCH
+                    if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                      ARG arg0: GET_VAR 'twin: test.Rejected.Reference? declared in test.Rejected.Companion.fields' type=test.Rejected.Reference? origin=null
+                      ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                    then: CONST Null type=kotlin.Nothing? value=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public final fun <get-Code> (): remex.reference.IntReference declared in test.Rejected.Reference' type=remex.reference.IntReference origin=null
+                      ARG <this>: TYPE_OP type=test.Rejected.Reference origin=IMPLICIT_CAST typeOperand=test.Rejected.Reference
+                        GET_VAR 'twin: test.Rejected.Reference? declared in test.Rejected.Companion.fields' type=test.Rejected.Reference? origin=null
+                ARG adapter: CALL 'public final fun <get-Int> (): remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+              ARG message: CALL 'public abstract fun field <R> (name: kotlin.String, value: R of remex.adapter.FieldScope.field?, adapter: remex.adapter.Adapter<*, R of remex.adapter.FieldScope.field>): R of remex.adapter.FieldScope.field declared in remex.adapter.FieldScope' type=remex.reference.StringReference origin=null
+                TYPE_ARG R: remex.reference.StringReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.FieldScope declared in test.Rejected.Companion.fields' type=remex.adapter.FieldScope origin=null
+                ARG name: CONST String type=kotlin.String value="message"
+                ARG value: WHEN type=remex.reference.StringReference? origin=null
+                  BRANCH
+                    if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                      ARG arg0: GET_VAR 'twin: test.Rejected.Reference? declared in test.Rejected.Companion.fields' type=test.Rejected.Reference? origin=null
+                      ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                    then: CONST Null type=kotlin.Nothing? value=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public final fun <get-Message> (): remex.reference.StringReference declared in test.Rejected.Reference' type=remex.reference.StringReference origin=null
+                      ARG <this>: TYPE_OP type=test.Rejected.Reference origin=IMPLICIT_CAST typeOperand=test.Rejected.Reference
+                        GET_VAR 'twin: test.Rejected.Reference? declared in test.Rejected.Companion.fields' type=test.Rejected.Reference? origin=null
+                ARG adapter: CALL 'public final fun <get-String> (): remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> declared in remex.adapter.BuiltinAdapters' type=remex.adapter.BuiltinAdapter<kotlin.String, remex.reference.StringReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.adapter.BuiltinAdapters
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:read visibility:public modality:FINAL returnType:test.Rejected
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.Rejected.Export>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafReader
         overridden:
-          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+          public abstract fun read (<this>: remex.adapter.LeafReader): Value of remex.adapter.ModelAdapter declared in remex.adapter.ModelAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.Rejected.Export>): test.Rejected.Export declared in test.Rejected.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: remex.reference.IntReference, message: remex.reference.StringReference) declared in test.Rejected.Export' type=test.Rejected.Export origin=null
-              ARG code: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.IntReference>): remex.reference.IntReference declared in remex.adapter.Exporter' type=remex.reference.IntReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Rejected.Export> declared in test.Rejected.Companion.describe' type=remex.adapter.Exporter<test.Rejected.Export> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final code: remex.reference.IntReference declared in test.Rejected.Export' field=null getter='public final fun <get-code> (): remex.reference.IntReference declared in test.Rejected.Export' setter=null type=kotlin.reflect.KProperty1<test.Rejected.Export, remex.reference.IntReference> origin=null
-              ARG message: CALL 'public abstract fun exportString (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.StringReference>): remex.reference.StringReference declared in remex.adapter.Exporter' type=remex.reference.StringReference origin=null
-                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Rejected.Export> declared in test.Rejected.Companion.describe' type=remex.adapter.Exporter<test.Rejected.Export> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final message: remex.reference.StringReference declared in test.Rejected.Export' field=null getter='public final fun <get-message> (): remex.reference.StringReference declared in test.Rejected.Export' setter=null type=kotlin.reflect.KProperty1<test.Rejected.Export, remex.reference.StringReference> origin=null
+          RETURN type=kotlin.Nothing from='public final fun read (<this>: remex.adapter.LeafReader): test.Rejected declared in test.Rejected.Companion'
+            BLOCK type=test.Rejected origin=null
+              VAR IR_TEMPORARY_VARIABLE name:tmp_11 type:kotlin.BooleanArray [val]
+                CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Rejected.Companion.read' type=remex.adapter.LeafReader origin=null
+                  ARG model: CLASS_REFERENCE 'CLASS CLASS name:Rejected modality:FINAL visibility:public superTypes:[remex.stdlib.RuntimeException]' type=kotlin.reflect.KClass<test.Rejected>
+                  ARG fields: CONST Int type=kotlin.Int value=2
+              VAR IR_TEMPORARY_VARIABLE name:tmp_12 type:kotlin.Int [val]
+                WHEN type=kotlin.Int origin=null
+                  BRANCH
+                    if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                      ARG <this>: GET_VAR 'val tmp_11: kotlin.BooleanArray declared in test.Rejected.Companion.read' type=kotlin.BooleanArray origin=null
+                      ARG index: CONST Int type=kotlin.Int value=0
+                    then: CALL 'public abstract fun readInt (): kotlin.Int declared in remex.adapter.LeafReader' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Rejected.Companion.read' type=remex.adapter.LeafReader origin=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public abstract fun missingField (model: kotlin.reflect.KClass<*>, position: kotlin.Int): kotlin.Nothing declared in remex.adapter.LeafReader' type=kotlin.Nothing origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Rejected.Companion.read' type=remex.adapter.LeafReader origin=null
+                      ARG model: CLASS_REFERENCE 'CLASS CLASS name:Rejected modality:FINAL visibility:public superTypes:[remex.stdlib.RuntimeException]' type=kotlin.reflect.KClass<test.Rejected>
+                      ARG position: CONST Int type=kotlin.Int value=0
+              VAR IR_TEMPORARY_VARIABLE name:tmp_13 type:kotlin.String [val]
+                WHEN type=kotlin.String origin=null
+                  BRANCH
+                    if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                      ARG <this>: GET_VAR 'val tmp_11: kotlin.BooleanArray declared in test.Rejected.Companion.read' type=kotlin.BooleanArray origin=null
+                      ARG index: CONST Int type=kotlin.Int value=1
+                    then: CALL 'public abstract fun readString (): kotlin.String declared in remex.adapter.LeafReader' type=kotlin.String origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Rejected.Companion.read' type=remex.adapter.LeafReader origin=null
+                  BRANCH
+                    if: CONST Boolean type=kotlin.Boolean value=true
+                    then: CALL 'public abstract fun missingField (model: kotlin.reflect.KClass<*>, position: kotlin.Int): kotlin.Nothing declared in remex.adapter.LeafReader' type=kotlin.Nothing origin=null
+                      ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafReader declared in test.Rejected.Companion.read' type=remex.adapter.LeafReader origin=null
+                      ARG model: CLASS_REFERENCE 'CLASS CLASS name:Rejected modality:FINAL visibility:public superTypes:[remex.stdlib.RuntimeException]' type=kotlin.reflect.KClass<test.Rejected>
+                      ARG position: CONST Int type=kotlin.Int value=1
+              CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int, message: kotlin.String) declared in test.Rejected' type=test.Rejected origin=null
+                ARG code: GET_VAR 'val tmp_12: kotlin.Int declared in test.Rejected.Companion.read' type=kotlin.Int origin=null
+                ARG message: GET_VAR 'val tmp_13: kotlin.String declared in test.Rejected.Companion.read' type=kotlin.String origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:write visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rejected.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.LeafWriter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:2 type:test.Rejected
+        overridden:
+          public abstract fun write (<this>: remex.adapter.LeafWriter, value: Value of remex.adapter.ModelAdapter): kotlin.Unit declared in remex.adapter.ModelAdapter
+        BLOCK_BODY
+          BLOCK type=kotlin.Unit origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_14 type:test.Rejected [val]
+              GET_VAR 'value: test.Rejected declared in test.Rejected.Companion.write' type=test.Rejected origin=null
+            VAR IR_TEMPORARY_VARIABLE name:tmp_15 type:kotlin.BooleanArray [val]
+              CALL 'public abstract fun knownFields (model: kotlin.reflect.KClass<*>, fields: kotlin.Int): kotlin.BooleanArray declared in remex.adapter.Leaves' type=kotlin.BooleanArray origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Rejected.Companion.write' type=remex.adapter.LeafWriter origin=null
+                ARG model: CLASS_REFERENCE 'CLASS CLASS name:Rejected modality:FINAL visibility:public superTypes:[remex.stdlib.RuntimeException]' type=kotlin.reflect.KClass<test.Rejected>
+                ARG fields: CONST Int type=kotlin.Int value=2
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_15: kotlin.BooleanArray declared in test.Rejected.Companion.write' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=0
+                then: CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Rejected.Companion.write' type=remex.adapter.LeafWriter origin=null
+                  ARG value: CALL 'public final fun <get-code> (): kotlin.Int declared in test.Rejected' type=kotlin.Int origin=null
+                    ARG <this>: GET_VAR 'val tmp_14: test.Rejected declared in test.Rejected.Companion.write' type=test.Rejected origin=null
+            WHEN type=kotlin.Unit origin=null
+              BRANCH
+                if: CALL 'public final fun get (index: kotlin.Int): kotlin.Boolean declared in kotlin.BooleanArray' type=kotlin.Boolean origin=null
+                  ARG <this>: GET_VAR 'val tmp_15: kotlin.BooleanArray declared in test.Rejected.Companion.write' type=kotlin.BooleanArray origin=null
+                  ARG index: CONST Int type=kotlin.Int value=1
+                then: CALL 'public abstract fun writeString (value: kotlin.String): kotlin.Unit declared in remex.adapter.LeafWriter' type=kotlin.Unit origin=null
+                  ARG <this>: GET_VAR '<this>(index:1): remex.adapter.LeafWriter declared in test.Rejected.Companion.write' type=remex.adapter.LeafWriter origin=null
+                  ARG value: CALL 'public final fun <get-message> (): kotlin.String? declared in test.Rejected' type=kotlin.String origin=null
+                    ARG <this>: GET_VAR 'val tmp_14: test.Rejected declared in test.Rejected.Companion.write' type=test.Rejected origin=null
     CONSTRUCTOR visibility:public returnType:test.Rejected [primary]
       VALUE_PARAMETER kind:Regular name:code index:0 type:kotlin.Int
       VALUE_PARAMETER kind:Regular name:message index:1 type:kotlin.String

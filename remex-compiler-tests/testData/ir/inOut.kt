@@ -3,25 +3,22 @@ package test
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionTransfer
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramTransfer
+import remex.annotation.Model
 
-@FunctionTransfer
+@Model
 class Row(val id: Int, val name: String?, val nested: Nested)
 
-@FunctionTransfer
+@Model
 class Nested(val value: Long)
 
-@FunctionInput
+@Model
 class Rows(val rows: Flow<Row>, val sink: FlowCollector<Row>, val first: Row)
 
-@ProgramTransfer
+@Model
 class ProgramRow(val id: Int, val name: String?, val nested: ProgramNested, val at: Instant?)
 
-@ProgramTransfer
+@Model
 class ProgramNested(val value: Long)
 
-@ProgramInput
+@Model
 class ProgramRows(val rows: Flow<ProgramRow>, val sink: FlowCollector<ProgramRow>, val first: ProgramRow)

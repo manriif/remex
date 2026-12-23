@@ -1,0 +1,433 @@
+// FILE: test/MediaClientServiceApi.kt
+
+@file:Suppress("DEPRECATION")
+@file:OptIn(RemexGeneratedApi::class)
+
+package test
+
+import kotlin.Any
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.Long
+import kotlin.OptIn
+import kotlin.Suppress
+import kotlin.jvm.JvmName
+import kotlinx.coroutines.flow.Flow
+import remex.`annotation`.RemexGeneratedApi
+import remex.`annotation`.TypeArgumentAdapter
+import remex.adapter.Adapter
+import remex.adapter.ArgumentsAdapter
+import remex.adapter.CollectorAdapter
+import remex.adapter.HandleAdapter
+import remex.adapter.ResourceAdapter
+import remex.client.adapter.adapter
+import remex.client.function.inherited
+import remex.client.service.ServiceContainer
+import remex.client.stream.invocationFlow
+import remex.handle.ResourceHandle
+import remex.reference.Reference
+
+public suspend fun ServiceContainer<out MediaClientService.Provider>.tape(): ResourceHandle<Tape> = services[MediaClientService].`tape$9281a705`(Unit)
+
+public suspend fun ServiceContainer<out MediaClientService.Provider>.disk(): ResourceHandle<Disk> = services[MediaClientService].`disk$20a22d58`(Unit)
+
+public suspend fun ServiceContainer<out MediaClientService.Provider>.rewind(`receiver`: ResourceHandle<Tape>) {
+  services[MediaClientService].`rewind$aea64f2f`(`receiver`)
+}
+
+@JvmName("size$0")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.size(`receiver`: ResourceHandle<Tape>): Int = services[MediaClientService].`size$f74e9c17`(`receiver`)
+
+@JvmName("read$0")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.read(`receiver`: ResourceHandle<Tape>): Int = services[MediaClientService].`read$a78cdfcd`.inherited(ResourceAdapter.of<Readable>())(`receiver`)
+
+@JvmName("skip$0")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.skip(
+  `receiver`: ResourceHandle<Tape>,
+  count: Int,
+  wrap: Boolean = MediaService.Defaults.skipab540adbWrap(count),
+): Int = services[MediaClientService].`skip$ab540adb`.inherited(MediaClientServiceSignatures.skipab540adbInherited)(arrayOf<Any?>(`receiver`, count, wrap))
+
+@JvmName("position$0")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.position(`receiver`: ResourceHandle<Tape>): Long = services[MediaClientService].`position$ce6eb0a7`.inherited(ResourceAdapter.of<Readable>())(`receiver`)
+
+@JvmName("limit$0")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.limit(`receiver`: ResourceHandle<Tape>): Int = services[MediaClientService].`limit$f1537ca4`.inherited(ResourceAdapter.of<Readable>())(`receiver`)
+
+@JvmName("setLimit$0")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.setLimit(`receiver`: ResourceHandle<Tape>, `value`: Int) {
+  services[MediaClientService].`limit$f1092dde`.inherited(MediaClientServiceSignatures.limitf1092ddeInherited)(arrayOf<Any?>(`receiver`, `value`))
+}
+
+@JvmName("values$0")
+public fun ServiceContainer<out MediaClientService.Provider>.values(`receiver`: ResourceHandle<Tape>): Flow<Int> = invocationFlow { collector -> services[MediaClientService].`values$8357ecce`.inherited(MediaClientServiceSignatures.values8357ecceInherited)(arrayOf<Any?>(`receiver`, collector)) }
+
+@JvmName("tag$0")
+public suspend fun <T, TReference : Reference> ServiceContainer<out MediaClientService.Provider>.tag(
+  @TypeArgumentAdapter t: Adapter<T, TReference>,
+  `receiver`: ResourceHandle<Tape>,
+  `value`: T,
+): T = services[MediaClientService].`tag$d10a3e37`.invocable(listOf(t), MediaClientServiceSignatures.tagd10a3e37Input(t), t).inherited(MediaClientServiceSignatures.tagd10a3e37Inherited(t))(arrayOf<Any?>(`receiver`, `value`))
+
+@JvmName("read$1")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.read(`receiver`: ResourceHandle<Disk>): Int = services[MediaClientService].`read$40250ff4`.inherited(ResourceAdapter.of<Seekable>())(`receiver`)
+
+public suspend fun ServiceContainer<out MediaClientService.Provider>.seek(`receiver`: ResourceHandle<Disk>, position: Long) {
+  services[MediaClientService].`seek$a6183977`.inherited(MediaClientServiceSignatures.seeka6183977Inherited)(arrayOf<Any?>(`receiver`, position))
+}
+
+@JvmName("size$1")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.size(`receiver`: ResourceHandle<Disk>): Int = services[MediaClientService].`size$432ae944`.inherited(ResourceAdapter.of<Counted>())(`receiver`)
+
+@JvmName("skip$1")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.skip(
+  `receiver`: ResourceHandle<Disk>,
+  count: Int,
+  wrap: Boolean = MediaService.Defaults.skipab540adbWrap(count),
+): Int = services[MediaClientService].`skip$ab540adb`.inherited(MediaClientServiceSignatures.skipab540adbInherited)(arrayOf<Any?>(`receiver`, count, wrap))
+
+@JvmName("position$1")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.position(`receiver`: ResourceHandle<Disk>): Long = services[MediaClientService].`position$ce6eb0a7`.inherited(ResourceAdapter.of<Readable>())(`receiver`)
+
+@JvmName("limit$1")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.limit(`receiver`: ResourceHandle<Disk>): Int = services[MediaClientService].`limit$f1537ca4`.inherited(ResourceAdapter.of<Readable>())(`receiver`)
+
+@JvmName("setLimit$1")
+public suspend fun ServiceContainer<out MediaClientService.Provider>.setLimit(`receiver`: ResourceHandle<Disk>, `value`: Int) {
+  services[MediaClientService].`limit$f1092dde`.inherited(MediaClientServiceSignatures.limitf1092ddeInherited)(arrayOf<Any?>(`receiver`, `value`))
+}
+
+@JvmName("values$1")
+public fun ServiceContainer<out MediaClientService.Provider>.values(`receiver`: ResourceHandle<Disk>): Flow<Int> = invocationFlow { collector -> services[MediaClientService].`values$8357ecce`.inherited(MediaClientServiceSignatures.values8357ecceInherited)(arrayOf<Any?>(`receiver`, collector)) }
+
+@JvmName("tag$1")
+public suspend fun <T, TReference : Reference> ServiceContainer<out MediaClientService.Provider>.tag(
+  @TypeArgumentAdapter t: Adapter<T, TReference>,
+  `receiver`: ResourceHandle<Disk>,
+  `value`: T,
+): T = services[MediaClientService].`tag$d10a3e37`.invocable(listOf(t), MediaClientServiceSignatures.tagd10a3e37Input(t), t).inherited(MediaClientServiceSignatures.tagd10a3e37Inherited(t))(arrayOf<Any?>(`receiver`, `value`))
+
+internal object MediaClientServiceSignatures {
+  public val skipab540adbInput: ArgumentsAdapter =
+      ArgumentsAdapter(HandleAdapter.of<Readable>(), Int.adapter, Boolean.adapter.nullable)
+
+  public val skipab540adbInherited: ArgumentsAdapter =
+      ArgumentsAdapter(ResourceAdapter.of<Readable>(), Int.adapter, Boolean.adapter.nullable)
+
+  public val limitf1092ddeInput: ArgumentsAdapter =
+      ArgumentsAdapter(HandleAdapter.of<Readable>(), Int.adapter)
+
+  public val limitf1092ddeInherited: ArgumentsAdapter =
+      ArgumentsAdapter(ResourceAdapter.of<Readable>(), Int.adapter)
+
+  public val values8357ecceInput: ArgumentsAdapter =
+      ArgumentsAdapter(HandleAdapter.of<Readable>(), CollectorAdapter(Int.adapter))
+
+  public val values8357ecceInherited: ArgumentsAdapter =
+      ArgumentsAdapter(ResourceAdapter.of<Readable>(), CollectorAdapter(Int.adapter))
+
+  public val compare5203464bInput: ArgumentsAdapter =
+      ArgumentsAdapter(HandleAdapter.of<Readable>(), HandleAdapter.of<Readable>())
+
+  public val seeka6183977Input: ArgumentsAdapter =
+      ArgumentsAdapter(HandleAdapter.of<Seekable>(), Long.adapter)
+
+  public val seeka6183977Inherited: ArgumentsAdapter =
+      ArgumentsAdapter(ResourceAdapter.of<Seekable>(), Long.adapter)
+
+  public fun <T, TReference : Reference> tagd10a3e37Input(@TypeArgumentAdapter t: Adapter<T, TReference>): ArgumentsAdapter = ArgumentsAdapter(HandleAdapter.of<Readable>(), t)
+
+  public fun <T, TReference : Reference> tagd10a3e37Inherited(@TypeArgumentAdapter t: Adapter<T, TReference>): ArgumentsAdapter = ArgumentsAdapter(ResourceAdapter.of<Readable>(), t)
+}
+
+// FILE: test/dsl/MediaClientServiceDsl.kt
+
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
+@file:OptIn(RemexGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.Int
+import kotlin.Nothing
+import kotlin.OptIn
+import kotlin.Suppress
+import kotlin.Unit
+import kotlin.jvm.JvmName
+import remex.`annotation`.RemexGeneratedApi
+import remex.`annotation`.TaskBody
+import remex.`annotation`.TypeArgumentAdapter
+import remex.adapter.Adapter
+import remex.client.adapter.adapter
+import remex.client.dsl.BlockDsl
+import remex.client.dsl.BlockScope
+import remex.client.dsl.ExpressionScope
+import remex.client.dsl.ServiceLambda
+import remex.client.dsl.reference.AsHandle
+import remex.reference.BooleanReference
+import remex.reference.FlowReference
+import remex.reference.HandleReference
+import remex.reference.IntReference
+import remex.reference.LongReference
+import remex.reference.Reference
+import remex.reference.ResourceReference
+import test.Counted
+import test.Disk
+import test.MediaClientService
+import test.MediaClientServiceSignatures
+import test.Readable
+import test.Reel
+import test.Seekable
+import test.Tape
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun Tape(): ResourceReference<Tape> {
+  return with(scope) { provider[MediaClientService].`tape$9281a705`() }
+}
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun Disk(): ResourceReference<Disk> {
+  return with(scope) { provider[MediaClientService].`disk$20a22d58`() }
+}
+
+context(provider: MediaClientService.Provider, scope: BlockScope<*>)
+public fun ResourceReference<Tape>.Rewind() {
+  scope.InBlock { provider[MediaClientService].`rewind$aea64f2f`(this@Rewind) }
+}
+
+@JvmName("Size$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Tape>.Size(): IntReference {
+  return with(scope) { provider[MediaClientService].`size$f74e9c17`(this@Size) }
+}
+
+@JvmName("Read$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun HandleReference<Readable>.Read(): IntReference {
+  return with(scope) { provider[MediaClientService].`read$a78cdfcd`(this@Read) }
+}
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun HandleReference<Readable>.Skip(count: IntReference, wrap: BooleanReference? = null): IntReference {
+  return with(scope) { provider[MediaClientService].`skip$ab540adb`(MediaClientServiceSignatures.skipab540adbInput(this@Skip, count, wrap?.let { Optional(it) } ?: Null)) }
+}
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public val HandleReference<Readable>.Position: LongReference
+  get() {
+    return with(scope) { provider[MediaClientService].`position$ce6eb0a7`(this@Position) }
+  }
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public var HandleReference<Readable>.Limit: IntReference
+  get() {
+    return with(scope) { provider[MediaClientService].`limit$f1537ca4`(this@Limit) }
+  }
+  set(`value`) {
+    scope.InBlock { provider[MediaClientService].`limit$f1092dde`(MediaClientServiceSignatures.limitf1092ddeInput(this@Limit, `value`)) }
+  }
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun HandleReference<Readable>.Values(): FlowReference<IntReference> = scope.InBlock { Produce(Int.adapter) { collector -> provider[MediaClientService].`values$8357ecce`(MediaClientServiceSignatures.values8357ecceInput(this@Values, collector)) } }
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun <T, TReference : Reference> HandleReference<Readable>.Tag(@TypeArgumentAdapter t: Adapter<T, TReference>, `value`: TReference): TReference {
+  return with(scope) { provider[MediaClientService].`tag$d10a3e37`.invocable(listOf(t), MediaClientServiceSignatures.tagd10a3e37Input(t), t)(MediaClientServiceSignatures.tagd10a3e37Input(t)(this@Tag, `value`)) }
+}
+
+@JvmName("Size$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun HandleReference<Readable>.Size(): IntReference {
+  return with(scope) { provider[MediaClientService].`size$9bc8bf54`(this@Size) }
+}
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun HandleReference<Readable>.Peek(): IntReference {
+  return with(scope) { provider[MediaClientService].`peek$e423b6d8`(this@Peek) }
+}
+
+context(provider: MediaClientService.Provider, scope: BlockScope<*>)
+public fun HandleReference<Readable>.Each(@TaskBody(suspending = false) action: @BlockDsl BlockScope<Nothing>.(IntReference) -> Unit) {
+  scope.InBlock { provider[MediaClientService].`each$449c8a7d`(this@Each, listOf(ServiceLambda(false, action) {
+    val value0 = value(Int.adapter)
+    returning(null) { action(value0) }
+  })) }
+}
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun HandleReference<Readable>.Next(): HandleReference<Readable> {
+  return with(scope) { provider[MediaClientService].`next$c08864c3`(this@Next) }
+}
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun HandleReference<Readable>.Compare(other: HandleReference<Readable>): IntReference {
+  return with(scope) { provider[MediaClientService].`compare$5203464b`(MediaClientServiceSignatures.compare5203464bInput(this@Compare, other)) }
+}
+
+@JvmName("Read$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun HandleReference<Seekable>.Read(): IntReference {
+  return with(scope) { provider[MediaClientService].`read$40250ff4`(this@Read) }
+}
+
+context(provider: MediaClientService.Provider, scope: BlockScope<*>)
+public fun HandleReference<Seekable>.Seek(position: LongReference) {
+  scope.InBlock { provider[MediaClientService].`seek$a6183977`(MediaClientServiceSignatures.seeka6183977Input(this@Seek, position)) }
+}
+
+@JvmName("Size$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun HandleReference<Counted>.Size(): IntReference {
+  return with(scope) { provider[MediaClientService].`size$432ae944`(this@Size) }
+}
+
+@JvmName("Read$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Tape>.Read(): IntReference = AsHandle<Readable>().Read()
+
+@JvmName("Skip$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Tape>.Skip(count: IntReference, wrap: BooleanReference? = null): IntReference = AsHandle<Readable>().Skip(count, wrap)
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public val ResourceReference<Tape>.Position: LongReference
+  @JvmName("Position$0")
+  get() = AsHandle<Readable>().Position
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public var ResourceReference<Tape>.Limit: IntReference
+  @JvmName("Limit$0")
+  get() = AsHandle<Readable>().Limit
+  @JvmName("setLimit$0")
+  set(`value`) {
+    scope.InBlock { AsHandle<Readable>().Limit = value }
+  }
+
+@JvmName("Values$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Tape>.Values(): FlowReference<IntReference> = AsHandle<Readable>().Values()
+
+@JvmName("Tag$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun <T, TReference : Reference> ResourceReference<Tape>.Tag(@TypeArgumentAdapter t: Adapter<T, TReference>, `value`: TReference): TReference = AsHandle<Readable>().Tag(t, `value`)
+
+@JvmName("Peek$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Tape>.Peek(): IntReference = AsHandle<Readable>().Peek()
+
+@JvmName("Each$0")
+context(provider: MediaClientService.Provider, scope: BlockScope<*>)
+public fun ResourceReference<Tape>.Each(@TaskBody(suspending = false) action: @BlockDsl BlockScope<Nothing>.(IntReference) -> Unit): Unit = AsHandle<Readable>().Each(action)
+
+@JvmName("Next$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Tape>.Next(): HandleReference<Readable> = AsHandle<Readable>().Next()
+
+@JvmName("Compare$0")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Tape>.Compare(other: HandleReference<Readable>): IntReference = AsHandle<Readable>().Compare(other)
+
+@JvmName("Read$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Disk>.Read(): IntReference = AsHandle<Seekable>().Read()
+
+context(provider: MediaClientService.Provider, scope: BlockScope<*>)
+public fun ResourceReference<Disk>.Seek(position: LongReference): Unit = AsHandle<Seekable>().Seek(position)
+
+@JvmName("Size$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Disk>.Size(): IntReference = AsHandle<Counted>().Size()
+
+@JvmName("Skip$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Disk>.Skip(count: IntReference, wrap: BooleanReference? = null): IntReference = AsHandle<Readable>().Skip(count, wrap)
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public val ResourceReference<Disk>.Position: LongReference
+  @JvmName("Position$1")
+  get() = AsHandle<Readable>().Position
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public var ResourceReference<Disk>.Limit: IntReference
+  @JvmName("Limit$1")
+  get() = AsHandle<Readable>().Limit
+  @JvmName("setLimit$1")
+  set(`value`) {
+    scope.InBlock { AsHandle<Readable>().Limit = value }
+  }
+
+@JvmName("Values$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Disk>.Values(): FlowReference<IntReference> = AsHandle<Readable>().Values()
+
+@JvmName("Tag$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun <T, TReference : Reference> ResourceReference<Disk>.Tag(@TypeArgumentAdapter t: Adapter<T, TReference>, `value`: TReference): TReference = AsHandle<Readable>().Tag(t, `value`)
+
+@JvmName("Peek$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Disk>.Peek(): IntReference = AsHandle<Readable>().Peek()
+
+@JvmName("Each$1")
+context(provider: MediaClientService.Provider, scope: BlockScope<*>)
+public fun ResourceReference<Disk>.Each(@TaskBody(suspending = false) action: @BlockDsl BlockScope<Nothing>.(IntReference) -> Unit): Unit = AsHandle<Readable>().Each(action)
+
+@JvmName("Next$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Disk>.Next(): HandleReference<Readable> = AsHandle<Readable>().Next()
+
+@JvmName("Compare$1")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Disk>.Compare(other: HandleReference<Readable>): IntReference = AsHandle<Readable>().Compare(other)
+
+@JvmName("Read$2")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Reel>.Read(): IntReference = AsHandle<Readable>().Read()
+
+@JvmName("Skip$2")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Reel>.Skip(count: IntReference, wrap: BooleanReference? = null): IntReference = AsHandle<Readable>().Skip(count, wrap)
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public val ResourceReference<Reel>.Position: LongReference
+  @JvmName("Position$2")
+  get() = AsHandle<Readable>().Position
+
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public var ResourceReference<Reel>.Limit: IntReference
+  @JvmName("Limit$2")
+  get() = AsHandle<Readable>().Limit
+  @JvmName("setLimit$2")
+  set(`value`) {
+    scope.InBlock { AsHandle<Readable>().Limit = value }
+  }
+
+@JvmName("Values$2")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Reel>.Values(): FlowReference<IntReference> = AsHandle<Readable>().Values()
+
+@JvmName("Tag$2")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun <T, TReference : Reference> ResourceReference<Reel>.Tag(@TypeArgumentAdapter t: Adapter<T, TReference>, `value`: TReference): TReference = AsHandle<Readable>().Tag(t, `value`)
+
+@JvmName("Size$2")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Reel>.Size(): IntReference = AsHandle<Readable>().Size()
+
+@JvmName("Peek$2")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Reel>.Peek(): IntReference = AsHandle<Readable>().Peek()
+
+@JvmName("Each$2")
+context(provider: MediaClientService.Provider, scope: BlockScope<*>)
+public fun ResourceReference<Reel>.Each(@TaskBody(suspending = false) action: @BlockDsl BlockScope<Nothing>.(IntReference) -> Unit): Unit = AsHandle<Readable>().Each(action)
+
+@JvmName("Next$2")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Reel>.Next(): HandleReference<Readable> = AsHandle<Readable>().Next()
+
+@JvmName("Compare$2")
+context(provider: MediaClientService.Provider, scope: ExpressionScope<*>)
+public fun ResourceReference<Reel>.Compare(other: HandleReference<Readable>): IntReference = AsHandle<Readable>().Compare(other)

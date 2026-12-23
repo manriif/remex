@@ -1,0 +1,1097 @@
+package test
+
+class Code {
+  val value: Int
+    field = value
+    get
+
+  constructor(value: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Column {
+  val name: String
+    field = name
+    get
+
+  val type: String?
+    field = type
+    get
+
+  val origin: Origin?
+    field = origin
+    get
+
+  val code: Code?
+    field = code
+    get
+
+  val tags: List<String>?
+    field = tags
+    get
+
+  class Reference : Twin<Reference> {
+    val Name: StringReference
+      field = name
+      get
+
+    val Type: OptionalReference<StringReference>
+      field = type
+      get
+
+    val Origin: OptionalReference<Reference>
+      field = origin
+      get
+
+    val Code: OptionalReference<CompositeReference<Code, CodeMapper>>
+      field = code
+      get
+
+    val Tags: OptionalReference<ListReference<StringReference>>
+      field = tags
+      get
+
+    constructor(name: StringReference, type: OptionalReference<StringReference>, origin: OptionalReference<Reference>, code: OptionalReference<CompositeReference<Code, CodeMapper>>, tags: OptionalReference<ListReference<StringReference>>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Column, Reference> {
+    private var adapterCache0: OptionalAdapter<Origin, Reference>?
+    private var adapterCache1: OptionalAdapter<Code, CompositeReference<Code, CodeMapper>>?
+    private var adapterCache2: OptionalAdapter<List<String>, ListReference<StringReference>>?
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Column::class, fields = 5)
+        when {
+          tmp_0.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 2) -> Companion.absentNullable(/* <this> = <this> */)
+        }
+        when {
+          tmp_0.get(index = 3) -> { // BLOCK
+            <this>.absent(leaves = 1)
+            <this>.absent(leaves = 1)
+          }
+        }
+        when {
+          tmp_0.get(index = 4) -> { // BLOCK
+            <this>.absent(leaves = 1)
+            <this>.absent(leaves = 1)
+          }
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Column")
+      return Reference(name = scope.field<StringReference>(name = "name", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Name>()
+      }, adapter = BuiltinAdapters.<get-String>()), type = scope.field<OptionalReference<StringReference>>(name = "type", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Type>()
+      }, adapter = BuiltinAdapters.<get-NullableString>()), origin = scope.field<OptionalReference<Reference>>(name = "origin", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Origin>()
+      }, adapter = { // BLOCK
+        val tmp_1: OptionalAdapter<Origin, Reference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_1, arg1 = null) -> { // BLOCK
+            val tmp_2: OptionalAdapter<Origin, Reference> = OptionalAdapter<Origin, Reference>(adapter = Companion)
+            Companion.#adapterCache0 = tmp_2
+            tmp_2
+          }
+          else -> tmp_1 /*as OptionalAdapter<Origin, Reference> */
+        }
+      }), code = scope.field<OptionalReference<CompositeReference<Code, CodeMapper>>>(name = "code", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Code>()
+      }, adapter = { // BLOCK
+        val tmp_3: OptionalAdapter<Code, CompositeReference<Code, CodeMapper>>? = Companion.#adapterCache1
+        when {
+          EQEQ(arg0 = tmp_3, arg1 = null) -> { // BLOCK
+            val tmp_4: OptionalAdapter<Code, CompositeReference<Code, CodeMapper>> = OptionalAdapter<Code, CompositeReference<Code, CodeMapper>>(adapter = CompositeAdapter<Code, CodeMapper, Int, IntReference>(mapper = CodeMapper, transfer = BuiltinAdapters.<get-Int>()))
+            Companion.#adapterCache1 = tmp_4
+            tmp_4
+          }
+          else -> tmp_3 /*as OptionalAdapter<Code, CompositeReference<Code, CodeMapper>> */
+        }
+      }), tags = scope.field<OptionalReference<ListReference<StringReference>>>(name = "tags", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Tags>()
+      }, adapter = { // BLOCK
+        val tmp_5: OptionalAdapter<List<String>, ListReference<StringReference>>? = Companion.#adapterCache2
+        when {
+          EQEQ(arg0 = tmp_5, arg1 = null) -> { // BLOCK
+            val tmp_6: OptionalAdapter<List<String>, ListReference<StringReference>> = OptionalAdapter<List<String>, ListReference<StringReference>>(adapter = ListAdapter<String, StringReference>(element = BuiltinAdapters.<get-String>()))
+            Companion.#adapterCache2 = tmp_6
+            tmp_6
+          }
+          else -> tmp_5 /*as OptionalAdapter<List<String>, ListReference<StringReference>> */
+        }
+      }))
+    }
+
+    operator fun invoke(name: StringReference, type: OptionalReference<StringReference>, origin: OptionalReference<Reference>, code: OptionalReference<CompositeReference<Code, CodeMapper>>, tags: OptionalReference<ListReference<StringReference>>): Reference {
+      return Reference(name = name, type = type, origin = origin, code = code, tags = tags)
+    }
+
+    override fun LeafReader.read(): Column {
+      return { // BLOCK
+        val tmp_7: BooleanArray = <this>.knownFields(model = Column::class, fields = 5)
+        val tmp_8: String = when {
+          tmp_7.get(index = 0) -> <this>.readString()
+          else -> <this>.missingField(model = Column::class, position = 0)
+        }
+        val tmp_9: String? = when {
+          tmp_7.get(index = 1) -> <this>.readNullableString()
+          else -> <this>.missingField(model = Column::class, position = 1)
+        }
+        val tmp_10: Origin? = when {
+          tmp_7.get(index = 2) -> Companion.readNullable(/* <this> = <this> */)
+          else -> <this>.missingField(model = Column::class, position = 2)
+        }
+        val tmp_11: Code? = when {
+          tmp_7.get(index = 3) -> { // BLOCK
+            val tmp_12: Boolean? = <this>.readNullableBoolean()
+            when {
+              EQEQ(arg0 = tmp_12, arg1 = null) -> { // BLOCK
+                <this>.absent(leaves = 1)
+                null
+              }
+              else -> CodeMapper.unmap(transfer = <this>.readInt())
+            }
+          }
+          else -> <this>.missingField(model = Column::class, position = 3)
+        }
+        val tmp_13: List<String>? = when {
+          tmp_7.get(index = 4) -> { // BLOCK
+            val tmp_14: Boolean? = <this>.readNullableBoolean()
+            when {
+              EQEQ(arg0 = tmp_14, arg1 = null) -> { // BLOCK
+                <this>.absent(leaves = 1)
+                null
+              }
+              else -> <this>.readList<String>(element = local fun <anonymous>(elements: LeafReader): String {
+                return elements.readString()
+              }
+)
+            }
+          }
+          else -> <this>.missingField(model = Column::class, position = 4)
+        }
+        Column(name = tmp_8, type = tmp_9, origin = tmp_10, code = tmp_11, tags = tmp_13)
+      }
+    }
+
+    override fun LeafWriter.write(value: Column) {
+      { // BLOCK
+        val tmp_15: Column = value
+        val tmp_16: BooleanArray = <this>.knownFields(model = Column::class, fields = 5)
+        when {
+          tmp_16.get(index = 0) -> <this>.writeString(value = tmp_15.<get-name>())
+        }
+        when {
+          tmp_16.get(index = 1) -> <this>.writeNullableString(value = tmp_15.<get-type>())
+        }
+        when {
+          tmp_16.get(index = 2) -> Companion.writeNullable(/* <this> = <this>, */ value = tmp_15.<get-origin>())
+        }
+        when {
+          tmp_16.get(index = 3) -> { // BLOCK
+            val tmp_17: Code? = tmp_15.<get-code>()
+            <this>.writeNullableBoolean(value = when {
+              EQEQ(arg0 = tmp_17, arg1 = null) -> null
+              else -> true
+            })
+            when {
+              EQEQ(arg0 = tmp_17, arg1 = null) -> <this>.absent(leaves = 1)
+              else -> <this>.writeInt(value = CodeMapper.map(value = tmp_17 /*as Code */))
+            }
+          }
+        }
+        when {
+          tmp_16.get(index = 4) -> { // BLOCK
+            val tmp_18: List<String>? = tmp_15.<get-tags>()
+            <this>.writeNullableBoolean(value = when {
+              EQEQ(arg0 = tmp_18, arg1 = null) -> null
+              else -> true
+            })
+            when {
+              EQEQ(arg0 = tmp_18, arg1 = null) -> <this>.absent(leaves = 1)
+              else -> <this>.writeList<String>(value = tmp_18 /*as List<String> */, element = local fun <anonymous>(value: String, results: LeafWriter) {
+                results.writeString(value = value)
+              }
+)
+            }
+          }
+        }
+      }
+    }
+
+  }
+
+  constructor(name: String, type: String?, origin: Origin?, code: Code?, tags: List<String>?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Options {
+  val limit: Int?
+    field = limit
+    get
+
+  val label: String
+    field = label
+    get
+
+  class Reference : Twin<Reference> {
+    val Limit: OptionalReference<IntReference>
+      field = limit
+      get
+
+    val Label: StringReference
+      field = label
+      get
+
+    constructor(limit: OptionalReference<IntReference>, label: StringReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Options, Reference> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_19: BooleanArray = <this>.knownFields(model = Options::class, fields = 2)
+        when {
+          tmp_19.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_19.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Options")
+      return Reference(limit = scope.field<OptionalReference<IntReference>>(name = "limit", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Limit>()
+      }, adapter = BuiltinAdapters.<get-NullableInt>()), label = scope.field<StringReference>(name = "label", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Label>()
+      }, adapter = BuiltinAdapters.<get-String>()))
+    }
+
+    operator fun invoke(limit: OptionalReference<IntReference>, label: StringReference): Reference {
+      return Reference(limit = limit, label = label)
+    }
+
+    @RemexGeneratedApi
+    fun labelDefault(limit: Int?): String {
+      return "none"
+    }
+
+    @RemexGeneratedApi
+    fun limitDefault(): Int? {
+      return 10
+    }
+
+    override fun LeafReader.read(): Options {
+      return { // BLOCK
+        val tmp_20: BooleanArray = <this>.knownFields(model = Options::class, fields = 2)
+        val tmp_21: Int? = when {
+          tmp_20.get(index = 0) -> <this>.readNullableInt()
+          else -> Companion.limitDefault()
+        }
+        val tmp_22: String = when {
+          tmp_20.get(index = 1) -> <this>.readString()
+          else -> Companion.labelDefault(limit = tmp_21)
+        }
+        Options(limit = tmp_21, label = tmp_22)
+      }
+    }
+
+    override fun LeafWriter.write(value: Options) {
+      { // BLOCK
+        val tmp_23: Options = value
+        val tmp_24: BooleanArray = <this>.knownFields(model = Options::class, fields = 2)
+        when {
+          tmp_24.get(index = 0) -> <this>.writeNullableInt(value = tmp_23.<get-limit>())
+        }
+        when {
+          tmp_24.get(index = 1) -> <this>.writeString(value = tmp_23.<get-label>())
+        }
+      }
+    }
+
+  }
+
+  constructor(limit: Int? = 10, label: String = "none") /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Origin {
+  val table: String
+    field = table
+    get
+
+  val column: String?
+    field = column
+    get
+
+  class Reference : Twin<Reference> {
+    val Table: StringReference
+      field = table
+      get
+
+    val Column: OptionalReference<StringReference>
+      field = column
+      get
+
+    constructor(table: StringReference, column: OptionalReference<StringReference>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Origin, Reference> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_25: BooleanArray = <this>.knownFields(model = Origin::class, fields = 2)
+        when {
+          tmp_25.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_25.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Origin")
+      return Reference(table = scope.field<StringReference>(name = "table", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Table>()
+      }, adapter = BuiltinAdapters.<get-String>()), column = scope.field<OptionalReference<StringReference>>(name = "column", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Column>()
+      }, adapter = BuiltinAdapters.<get-NullableString>()))
+    }
+
+    operator fun invoke(table: StringReference, column: OptionalReference<StringReference>): Reference {
+      return Reference(table = table, column = column)
+    }
+
+    override fun LeafReader.read(): Origin {
+      return { // BLOCK
+        val tmp_26: BooleanArray = <this>.knownFields(model = Origin::class, fields = 2)
+        val tmp_27: String = when {
+          tmp_26.get(index = 0) -> <this>.readString()
+          else -> <this>.missingField(model = Origin::class, position = 0)
+        }
+        val tmp_28: String? = when {
+          tmp_26.get(index = 1) -> <this>.readNullableString()
+          else -> <this>.missingField(model = Origin::class, position = 1)
+        }
+        Origin(table = tmp_27, column = tmp_28)
+      }
+    }
+
+    override fun LeafWriter.write(value: Origin) {
+      { // BLOCK
+        val tmp_29: Origin = value
+        val tmp_30: BooleanArray = <this>.knownFields(model = Origin::class, fields = 2)
+        when {
+          tmp_30.get(index = 0) -> <this>.writeString(value = tmp_29.<get-table>())
+        }
+        when {
+          tmp_30.get(index = 1) -> <this>.writeNullableString(value = tmp_29.<get-column>())
+        }
+      }
+    }
+
+  }
+
+  constructor(table: String, column: String?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Page<T : Any?> {
+  val items: List<T>
+    field = items
+    get
+
+  val next: T?
+    field = next
+    get
+
+  class Adapter<T : Any?, TTwin : Any?> : ModelAdapter<Page<T>, Reference<T, TTwin>> {
+    val t: Adapter<T, TTwin>
+      field = t
+      get
+
+    constructor(t: Adapter<T, TTwin>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_31: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 2)
+        when {
+          tmp_31.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_31.get(index = 1) -> <this>.<get-t>().absentNullable(/* <this> = <this> */)
+        }
+      }
+    }
+
+    override operator fun equals(other: Any?): Boolean {
+      return when {
+        other is Adapter<*, *> -> EQEQ(arg0 = <this>.<get-t>(), arg1 = other /*as Adapter<*, *> */.<get-t>())
+        else -> false
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference<T, TTwin>?): Reference<T, TTwin> {
+      scope.model(name = "Page")
+      return Reference<T, TTwin>(t = <this>.<get-t>(), items = scope.field<ListReference<TTwin>>(name = "items", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference<T, TTwin> */.<get-Items>()
+      }, adapter = ListAdapter<T, TTwin>(element = <this>.<get-t>())), next = scope.field<OptionalReference<TTwin>>(name = "next", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference<T, TTwin> */.<get-Next>()
+      }, adapter = OptionalAdapter<(T & Any), TTwin>(adapter = <this>.<get-t>())))
+    }
+
+    override fun hashCode(): Int {
+      return 1.times(other = 31).plus(other = <this>.<get-t>().hashCode())
+    }
+
+    override fun LeafReader.read(): Page<T> {
+      return { // BLOCK
+        val tmp_32: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 2)
+        val tmp_33: List<T> = when {
+          tmp_32.get(index = 0) -> <this>.readList<T>(element = local fun <anonymous>(elements: LeafReader): T {
+            return <this>.<get-t>().read(/* <this> = elements */)
+          }
+)
+          else -> <this>.missingField(model = Page<*>::class, position = 0)
+        }
+        val tmp_34: T? = when {
+          tmp_32.get(index = 1) -> <this>.<get-t>().readNullable(/* <this> = <this> */)
+          else -> <this>.missingField(model = Page<*>::class, position = 1)
+        }
+        Page<T>(items = tmp_33, next = tmp_34)
+      }
+    }
+
+    override fun LeafWriter.write(value: Page<T>) {
+      { // BLOCK
+        val tmp_35: Page<T> = value
+        val tmp_36: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 2)
+        when {
+          tmp_36.get(index = 0) -> <this>.writeList<T>(value = tmp_35.<get-items>(), element = local fun <anonymous>(value: T, results: LeafWriter) {
+            <this>.<get-t>().write(/* <this> = results, */ value = value)
+          }
+)
+        }
+        when {
+          tmp_36.get(index = 1) -> <this>.<get-t>().writeNullable(/* <this> = <this>, */ value = tmp_35.<get-next>())
+        }
+      }
+    }
+
+  }
+
+  class Reference<T : Any?, TTwin : Any?> : Twin<Reference<T, TTwin>> {
+    val Items: ListReference<TTwin>
+      field = items
+      get
+
+    val Next: OptionalReference<TTwin>
+      field = next
+      get
+
+    private val t: Adapter<T, TTwin>
+      field = t
+      private get
+
+    constructor(t: Adapter<T, TTwin>, items: ListReference<TTwin>, next: OptionalReference<TTwin>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference<T, TTwin>> {
+      return Adapter<T, TTwin>(t = <this>.<get-t>())
+    }
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    operator fun <T : Any?, TTwin : Any?> invoke(t: Adapter<T, TTwin>, items: ListReference<TTwin>, next: OptionalReference<TTwin>): Reference<T, TTwin> {
+      return Reference<T, TTwin>(t = t, items = items, next = next)
+    }
+
+  }
+
+  constructor(items: List<T>, next: T?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Fault
+class Rejected : IllegalStateException {
+  val reason: String?
+    field = reason
+    get
+
+  class Reference : Twin<Reference> {
+    val Reason: OptionalReference<StringReference>
+      field = reason
+      get
+
+    constructor(reason: OptionalReference<StringReference>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Rejected, Reference> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_37: BooleanArray = <this>.knownFields(model = Rejected::class, fields = 1)
+        when {
+          tmp_37.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Rejected")
+      return Reference(reason = scope.field<OptionalReference<StringReference>>(name = "reason", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Reason>()
+      }, adapter = BuiltinAdapters.<get-NullableString>()))
+    }
+
+    override fun LeafReader.read(): Rejected {
+      return { // BLOCK
+        val tmp_38: BooleanArray = <this>.knownFields(model = Rejected::class, fields = 1)
+        val tmp_39: String? = when {
+          tmp_38.get(index = 0) -> <this>.readNullableString()
+          else -> <this>.missingField(model = Rejected::class, position = 0)
+        }
+        Rejected(reason = tmp_39)
+      }
+    }
+
+    override fun LeafWriter.write(value: Rejected) {
+      { // BLOCK
+        val tmp_40: Rejected = value
+        val tmp_41: BooleanArray = <this>.knownFields(model = Rejected::class, fields = 1)
+        when {
+          tmp_41.get(index = 0) -> <this>.writeNullableString(value = tmp_40.<get-reason>())
+        }
+      }
+    }
+
+  }
+
+  constructor(reason: String?) /* primary */ {
+    super/*IllegalStateException*/(message = reason)
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+sealed interface Cell {
+  @Model
+  class Number : Cell {
+    val value: Long
+      field = value
+      get
+
+    class Reference : SealedTwin<Reference, Number> {
+      val Value: LongReference
+        field = value
+        get
+
+      constructor(value: LongReference) /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      @RemexGeneratedApi
+      override fun caseType(): SealedCaseType<Number, Reference> {
+        return Companion
+      }
+
+      @RemexGeneratedApi
+      override fun descriptor(): TwinDescriptor<Reference> {
+        return Companion
+      }
+
+    }
+
+    companion object Companion : ModelAdapter<Number, Reference>, SealedCaseType<Number, Reference> {
+      private var casesCache: List<SealedCase>?
+      private constructor() /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      override fun Leaves.absent() {
+        { // BLOCK
+          val tmp_42: BooleanArray = <this>.knownFields(model = Number::class, fields = 1)
+          when {
+            tmp_42.get(index = 0) -> <this>.absent(leaves = 1)
+          }
+        }
+      }
+
+      override fun fields(scope: FieldScope, twin: Reference?): Reference {
+        scope.model(name = "Number")
+        return Reference(value = scope.field<LongReference>(name = "value", value = when {
+          EQEQ(arg0 = twin, arg1 = null) -> null
+          else -> twin /*as Reference */.<get-Value>()
+        }, adapter = BuiltinAdapters.<get-Long>()))
+      }
+
+      operator fun invoke(value: LongReference): Reference {
+        return Reference(value = value)
+      }
+
+      override fun LeafReader.read(): Number {
+        return { // BLOCK
+          val tmp_43: BooleanArray = <this>.knownFields(model = Number::class, fields = 1)
+          val tmp_44: Long = when {
+            tmp_43.get(index = 0) -> <this>.readLong()
+            else -> <this>.missingField(model = Number::class, position = 0)
+          }
+          Number(value = tmp_44)
+        }
+      }
+
+      override fun LeafWriter.write(value: Number) {
+        { // BLOCK
+          val tmp_45: Number = value
+          val tmp_46: BooleanArray = <this>.knownFields(model = Number::class, fields = 1)
+          when {
+            tmp_46.get(index = 0) -> <this>.writeLong(value = tmp_45.<get-value>())
+          }
+        }
+      }
+
+      @RemexGeneratedApi
+      override val cases: List<SealedCase>
+        override get
+
+    }
+
+    constructor(value: Long) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  @Model
+  class Text : Cell {
+    val text: String?
+      field = text
+      get
+
+    class Reference : SealedTwin<Reference, Text> {
+      val Text: OptionalReference<StringReference>
+        field = text
+        get
+
+      constructor(text: OptionalReference<StringReference>) /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      @RemexGeneratedApi
+      override fun caseType(): SealedCaseType<Text, Reference> {
+        return Companion
+      }
+
+      @RemexGeneratedApi
+      override fun descriptor(): TwinDescriptor<Reference> {
+        return Companion
+      }
+
+    }
+
+    companion object Companion : ModelAdapter<Text, Reference>, SealedCaseType<Text, Reference> {
+      private var casesCache: List<SealedCase>?
+      private constructor() /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      override fun Leaves.absent() {
+        { // BLOCK
+          val tmp_47: BooleanArray = <this>.knownFields(model = Text::class, fields = 1)
+          when {
+            tmp_47.get(index = 0) -> <this>.absent(leaves = 1)
+          }
+        }
+      }
+
+      override fun fields(scope: FieldScope, twin: Reference?): Reference {
+        scope.model(name = "Text")
+        return Reference(text = scope.field<OptionalReference<StringReference>>(name = "text", value = when {
+          EQEQ(arg0 = twin, arg1 = null) -> null
+          else -> twin /*as Reference */.<get-Text>()
+        }, adapter = BuiltinAdapters.<get-NullableString>()))
+      }
+
+      operator fun invoke(text: OptionalReference<StringReference>): Reference {
+        return Reference(text = text)
+      }
+
+      override fun LeafReader.read(): Text {
+        return { // BLOCK
+          val tmp_48: BooleanArray = <this>.knownFields(model = Text::class, fields = 1)
+          val tmp_49: String? = when {
+            tmp_48.get(index = 0) -> <this>.readNullableString()
+            else -> <this>.missingField(model = Text::class, position = 0)
+          }
+          Text(text = tmp_49)
+        }
+      }
+
+      override fun LeafWriter.write(value: Text) {
+        { // BLOCK
+          val tmp_50: Text = value
+          val tmp_51: BooleanArray = <this>.knownFields(model = Text::class, fields = 1)
+          when {
+            tmp_51.get(index = 0) -> <this>.writeNullableString(value = tmp_50.<get-text>())
+          }
+        }
+      }
+
+      @RemexGeneratedApi
+      override val cases: List<SealedCase>
+        override get
+
+    }
+
+    constructor(text: String?) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : SealedAdapter<Cell> {
+    private var casesCache: List<SealedCase>?
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      <this>.absent(leaves = 1)
+    }
+
+    override fun Leaves.absentNullable() {
+      <this>.absent(leaves = 1)
+    }
+
+    override fun LeafReader.read(): Cell {
+      return <this>.readSealed<Cell>(type = Cell::class, first = 0S, cases = 3, read = local fun <anonymous>(index: Int, fields: LeafReader): Cell {
+        return when {
+          EQEQ(arg0 = index, arg1 = 0) -> Empty
+          EQEQ(arg0 = index, arg1 = 1) -> Companion.read(/* <this> = fields */)
+          else -> Companion.read(/* <this> = fields */)
+        }
+      }
+)
+    }
+
+    override fun LeafReader.readNullable(): Cell? {
+      return <this>.readNullableSealed<Cell>(type = Cell::class, first = 0S, cases = 3, read = local fun <anonymous>(index: Int, fields: LeafReader): Cell {
+        return when {
+          EQEQ(arg0 = index, arg1 = 0) -> Empty
+          EQEQ(arg0 = index, arg1 = 1) -> Companion.read(/* <this> = fields */)
+          else -> Companion.read(/* <this> = fields */)
+        }
+      }
+)
+    }
+
+    override fun LeafWriter.write(value: Cell) {
+      { // BLOCK
+        val tmp_52: Cell = value
+        when {
+          tmp_52 is Empty -> <this>.writeSealed<Empty>(type = Cell::class, case = 0S, value = tmp_52 /*as Empty */, fields = local fun <anonymous>(value: Empty, results: LeafWriter) {
+            Empty.write(/* <this> = results, */ value = value)
+          }
+)
+          tmp_52 is Number -> <this>.writeSealed<Number>(type = Cell::class, case = 1S, value = tmp_52 /*as Number */, fields = local fun <anonymous>(value: Number, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+          tmp_52 is Text -> <this>.writeSealed<Text>(type = Cell::class, case = 2S, value = tmp_52 /*as Text */, fields = local fun <anonymous>(value: Text, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+        }
+      }
+    }
+
+    override fun LeafWriter.writeNullable(value: Cell?) {
+      { // BLOCK
+        val tmp_53: Cell? = value
+        when {
+          EQEQ(arg0 = tmp_53, arg1 = null) -> <this>.writeNullSealed()
+          tmp_53 is Empty -> <this>.writeSealed<Empty>(type = Cell::class, case = 0S, value = tmp_53 /*as Empty */, fields = local fun <anonymous>(value: Empty, results: LeafWriter) {
+            Empty.write(/* <this> = results, */ value = value)
+          }
+)
+          tmp_53 is Number -> <this>.writeSealed<Number>(type = Cell::class, case = 1S, value = tmp_53 /*as Number */, fields = local fun <anonymous>(value: Number, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+          tmp_53 is Text -> <this>.writeSealed<Text>(type = Cell::class, case = 2S, value = tmp_53 /*as Text */, fields = local fun <anonymous>(value: Text, results: LeafWriter) {
+            Companion.write(/* <this> = results, */ value = value)
+          }
+)
+        }
+      }
+    }
+
+    @RemexGeneratedApi
+    override val cases: List<SealedCase>
+      override get
+
+  }
+
+  @Model
+  data object Empty : ModelAdapter<Empty, Reference>, SealedCaseType<Empty, Reference>, Cell {
+    private var casesCache: List<SealedCase>?
+    class Reference : SealedTwin<Reference, Empty> {
+      constructor() /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      @RemexGeneratedApi
+      override fun caseType(): SealedCaseType<Empty, Reference> {
+        return Empty
+      }
+
+      @RemexGeneratedApi
+      override fun descriptor(): TwinDescriptor<Reference> {
+        return Empty
+      }
+
+    }
+
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Empty")
+      return Reference()
+    }
+
+    operator fun invoke(): Reference {
+      return Reference()
+    }
+
+    override fun LeafReader.read(): Empty {
+      return Empty
+    }
+
+    override fun LeafWriter.write(value: Empty) {
+      { // BLOCK
+        val tmp_54: Empty = value
+      }
+    }
+
+    override operator fun equals(other: Any?): Boolean {
+      when {
+        EQEQEQ(arg0 = <this>, arg1 = other) -> return true
+      }
+      when {
+        other !is Empty -> return false
+      }
+      val tmp_55: Empty = other /*as Empty */
+      return true
+    }
+
+    override fun hashCode(): Int {
+      return 456556701
+    }
+
+    override fun toString(): String {
+      return "Empty"
+    }
+
+    @RemexGeneratedApi
+    override val cases: List<SealedCase>
+      override get
+
+  }
+
+}
+
+@Service(id = "test.SharedService", faults = [Rejected::class], composites = [Composite(type = Code::class, mapper = CodeMapper::class)])
+interface SharedService {
+  internal interface Documentation {
+  }
+
+  interface Faults {
+    abstract fun rejected(model: Rejected, cause: Throwable?): Throwable
+
+    abstract fun rejected(throwable: Throwable): Rejected?
+
+  }
+
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  abstract fun cells(row: Int): Flow<Cell>
+
+  abstract fun column(name: String, options: Options): Column?
+
+  abstract fun page(size: Int): Page<Column>
+
+}
+
+object CodeMapper : Mapper<Code, Int> {
+  private constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun map(value: Code): Int {
+    return value.<get-value>()
+  }
+
+  override fun unmap(transfer: Int): Code {
+    return Code(value = transfer)
+  }
+
+}

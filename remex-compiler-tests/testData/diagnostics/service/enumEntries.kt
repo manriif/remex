@@ -2,14 +2,14 @@
 
 package test
 
-import remex.annotation.FunctionInput
+import remex.annotation.Model
 import remex.annotation.Service
 
 enum class Color { Red, Green }
 
 enum class Empty
 
-@FunctionInput
+@Model
 class Paint(val color: Color, val empty: Empty)
 
 // An enum without entries never has a value, so no function can take or give one.

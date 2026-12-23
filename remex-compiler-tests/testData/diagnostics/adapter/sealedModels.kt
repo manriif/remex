@@ -2,23 +2,23 @@
 
 package test
 
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 
 // Every class of a sealed model carries its annotations.
-<!MISSING_CASE_ANNOTATION!>@FunctionOutput<!>
+<!MISSING_CASE_ANNOTATION!>@Model<!>
 sealed interface Value {
 
     class Unannotated(val value: Int) : Value
 
-    @FunctionOutput
+    @Model
     class Annotated(val value: Int) : Value
 
-    @FunctionOutput
+    @Model
     data object Empty : Value
 }
 
 // A case travels only as a value of its sealed class. A sealed element may be null.
-@FunctionOutput
+@Model
 class Holder(
     val case: <!SEALED_CASE_FIELD!>Value.Annotated<!>,
     val value: Value,
@@ -27,15 +27,15 @@ class Holder(
 )
 
 // A case belongs to a single sealed model.
-@FunctionOutput
+@Model
 sealed interface Left
 
-@FunctionOutput
+@Model
 sealed interface Right
 
-<!SEALED_CASE_OF_MANY!>@FunctionOutput<!>
+<!SEALED_CASE_OF_MANY!>@Model<!>
 class Both(val value: Int) : Left, Right
 
 // An open hierarchy has no fixed cases.
-<!INVALID_MODEL!>@FunctionOutput<!>
+<!INVALID_MODEL!>@Model<!>
 abstract class Open(val value: Int)

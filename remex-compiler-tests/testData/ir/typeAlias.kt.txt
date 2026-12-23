@@ -1,6 +1,6 @@
 package test
 
-@FunctionInput
+@Model
 class Model {
   val id: Int
     field = id
@@ -18,56 +18,139 @@ class Model {
     field = nested
     get
 
-  class Import : Twin<Import> {
-    val id: IntReference
+  class Reference : Twin<Reference> {
+    val Id: IntReference
       field = id
       get
 
-    val optionalId: OptionalReference<IntReference>
+    val OptionalId: OptionalReference<IntReference>
       field = optionalId
       get
 
-    val ids: FlowReference<IntReference>
+    val Ids: FlowReference<IntReference>
       field = ids
       get
 
-    val nested: Import
+    val Nested: Reference
       field = nested
       get
 
-    constructor(id: IntReference, optionalId: OptionalReference<IntReference>, ids: FlowReference<IntReference>, nested: Import) /* primary */ {
+    constructor(id: IntReference, optionalId: OptionalReference<IntReference>, ids: FlowReference<IntReference>, nested: Reference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "Model")
-      return Import(id = scope.field<IntReference>(name = "id", value = <this>.<get-id>()), optionalId = scope.optionalField<OptionalReference<IntReference>>(name = "optionalId", value = <this>.<get-optionalId>(), adapter = BuiltinAdapters.<get-NullableInt>()), ids = scope.field<FlowReference<IntReference>>(name = "ids", value = <this>.<get-ids>()), nested = scope.field<Import>(name = "nested", value = <this>.<get-nested>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : Descriptor<Import>, ImportAdapter<Model, Import> {
+  companion object Companion : ModelAdapter<Model, Reference> {
+    private var adapterCache0: FlowAdapter<Int, IntReference>?
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Importer<Model>.create(): Import {
-      return Import(id = <this>.importInt(property = Model::id), optionalId = <this>.importOptionalInt(property = Model::optionalId), ids = <this>.importFlow<Int, IntReference>(property = Model::ids, adapter = BuiltinAdapters.<get-Int>()), nested = <this>.importModel<Nested, Import>(property = Model::nested, adapter = Companion))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_0: BooleanArray = <this>.knownFields(model = Model::class, fields = 4)
+        when {
+          tmp_0.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_0.get(index = 2) -> <this>.absentFlow()
+        }
+        when {
+          tmp_0.get(index = 3) -> Companion.absent(/* <this> = <this> */)
+        }
+      }
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::id)
-      <this>.property(property = Import::optionalId)
-      <this>.property(property = Import::ids)
-      <this>.property<Import>(property = Import::nested, descriptor = Companion)
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Model")
+      return Reference(id = scope.field<IntReference>(name = "id", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Id>()
+      }, adapter = BuiltinAdapters.<get-Int>()), optionalId = scope.field<OptionalReference<IntReference>>(name = "optionalId", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-OptionalId>()
+      }, adapter = BuiltinAdapters.<get-NullableInt>()), ids = scope.field<FlowReference<IntReference>>(name = "ids", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Ids>()
+      }, adapter = { // BLOCK
+        val tmp_1: FlowAdapter<Int, IntReference>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_1, arg1 = null) -> { // BLOCK
+            val tmp_2: FlowAdapter<Int, IntReference> = FlowAdapter<Int, IntReference>(element = BuiltinAdapters.<get-Int>())
+            Companion.#adapterCache0 = tmp_2
+            tmp_2
+          }
+          else -> tmp_1 /*as FlowAdapter<Int, IntReference> */
+        }
+      }), nested = scope.field<Reference>(name = "nested", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Nested>()
+      }, adapter = Companion))
     }
 
-    operator fun invoke(id: IntReference, optionalId: OptionalReference<IntReference>, ids: FlowReference<IntReference>, nested: Import): Import {
-      return Import(id = id, optionalId = optionalId, ids = ids, nested = nested)
+    operator fun invoke(id: IntReference, optionalId: OptionalReference<IntReference>, ids: FlowReference<IntReference>, nested: Reference): Reference {
+      return Reference(id = id, optionalId = optionalId, ids = ids, nested = nested)
+    }
+
+    override fun LeafReader.read(): Model {
+      return { // BLOCK
+        val tmp_3: BooleanArray = <this>.knownFields(model = Model::class, fields = 4)
+        val tmp_4: Int = when {
+          tmp_3.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Model::class, position = 0)
+        }
+        val tmp_5: Int? = when {
+          tmp_3.get(index = 1) -> <this>.readNullableInt()
+          else -> <this>.missingField(model = Model::class, position = 1)
+        }
+        val tmp_6: Flow<Int> = when {
+          tmp_3.get(index = 2) -> <this>.readFlow<Int>(element = local fun <anonymous>(elements: LeafReader): Int {
+            return elements.readInt()
+          }
+)
+          else -> <this>.missingField(model = Model::class, position = 2)
+        }
+        val tmp_7: Nested = when {
+          tmp_3.get(index = 3) -> Companion.read(/* <this> = <this> */)
+          else -> <this>.missingField(model = Model::class, position = 3)
+        }
+        Model(id = tmp_4, optionalId = tmp_5, ids = tmp_6, nested = tmp_7)
+      }
+    }
+
+    override fun LeafWriter.write(value: Model) {
+      { // BLOCK
+        val tmp_8: Model = value
+        val tmp_9: BooleanArray = <this>.knownFields(model = Model::class, fields = 4)
+        when {
+          tmp_9.get(index = 0) -> <this>.writeInt(value = tmp_8.<get-id>())
+        }
+        when {
+          tmp_9.get(index = 1) -> <this>.writeNullableInt(value = tmp_8.<get-optionalId>())
+        }
+        when {
+          tmp_9.get(index = 2) -> <this>.writeFlow<Int>(value = tmp_8.<get-ids>(), element = local fun <anonymous>(value: Int, elements: LeafWriter) {
+            elements.writeInt(value = value)
+          }
+)
+        }
+        when {
+          tmp_9.get(index = 3) -> Companion.write(/* <this> = <this>, */ value = tmp_8.<get-nested>())
+        }
+      }
     }
 
   }
@@ -80,14 +163,14 @@ class Model {
 
 }
 
-@FunctionInput
+@Model
 class Nested {
   val value: Int
     field = value
     get
 
-  class Import : Twin<Import> {
-    val value: IntReference
+  class Reference : Twin<Reference> {
+    val Value: IntReference
       field = value
       get
 
@@ -97,30 +180,60 @@ class Nested {
 
     }
 
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "Nested")
-      return Import(value = scope.field<IntReference>(name = "value", value = <this>.<get-value>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : Descriptor<Import>, ImportAdapter<Nested, Import> {
+  companion object Companion : ModelAdapter<Nested, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Importer<Nested>.create(): Import {
-      return Import(value = <this>.importInt(property = Nested::value))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_10: BooleanArray = <this>.knownFields(model = Nested::class, fields = 1)
+        when {
+          tmp_10.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::value)
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Nested")
+      return Reference(value = scope.field<IntReference>(name = "value", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Value>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
     }
 
-    operator fun invoke(value: IntReference): Import {
-      return Import(value = value)
+    operator fun invoke(value: IntReference): Reference {
+      return Reference(value = value)
+    }
+
+    override fun LeafReader.read(): Nested {
+      return { // BLOCK
+        val tmp_11: BooleanArray = <this>.knownFields(model = Nested::class, fields = 1)
+        val tmp_12: Int = when {
+          tmp_11.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Nested::class, position = 0)
+        }
+        Nested(value = tmp_12)
+      }
+    }
+
+    override fun LeafWriter.write(value: Nested) {
+      { // BLOCK
+        val tmp_13: Nested = value
+        val tmp_14: BooleanArray = <this>.knownFields(model = Nested::class, fields = 1)
+        when {
+          tmp_14.get(index = 0) -> <this>.writeInt(value = tmp_13.<get-value>())
+        }
+      }
     }
 
   }
@@ -133,7 +246,7 @@ class Nested {
 
 }
 
-@FunctionOutput
+@Model
 class Result {
   val id: Int
     field = id
@@ -143,41 +256,88 @@ class Result {
     field = nested
     get
 
-  class Export : Twin<Export> {
-    val id: IntReference
+  class Reference : Twin<Reference> {
+    val Id: IntReference
       field = id
       get
 
-    val nested: Export
+    val Nested: Reference
       field = nested
       get
 
-    constructor(id: IntReference, nested: Export) /* primary */ {
+    constructor(id: IntReference, nested: Reference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "Result")
-      return Export(id = scope.field<IntReference>(name = "id", value = <this>.<get-id>()), nested = scope.field<Export>(name = "nested", value = <this>.<get-nested>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportAdapter<Export, Result> {
+  companion object Companion : ModelAdapter<Result, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Result {
-      return Result(id = <this>.<get-intValue>(/* <this> = export.<get-id>() */), nested = <this>.modelValue<Export, ResultNested>(/* <this> = export.<get-nested>(), */ adapter = Companion))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_15: BooleanArray = <this>.knownFields(model = Result::class, fields = 2)
+        when {
+          tmp_15.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_15.get(index = 1) -> Companion.absent(/* <this> = <this> */)
+        }
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(id = <this>.exportInt(property = Export::id), nested = <this>.exportModel<Export>(property = Export::nested, adapter = Companion))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Result")
+      return Reference(id = scope.field<IntReference>(name = "id", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Id>()
+      }, adapter = BuiltinAdapters.<get-Int>()), nested = scope.field<Reference>(name = "nested", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Nested>()
+      }, adapter = Companion))
+    }
+
+    operator fun invoke(id: IntReference, nested: Reference): Reference {
+      return Reference(id = id, nested = nested)
+    }
+
+    override fun LeafReader.read(): Result {
+      return { // BLOCK
+        val tmp_16: BooleanArray = <this>.knownFields(model = Result::class, fields = 2)
+        val tmp_17: Int = when {
+          tmp_16.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Result::class, position = 0)
+        }
+        val tmp_18: ResultNested = when {
+          tmp_16.get(index = 1) -> Companion.read(/* <this> = <this> */)
+          else -> <this>.missingField(model = Result::class, position = 1)
+        }
+        Result(id = tmp_17, nested = tmp_18)
+      }
+    }
+
+    override fun LeafWriter.write(value: Result) {
+      { // BLOCK
+        val tmp_19: Result = value
+        val tmp_20: BooleanArray = <this>.knownFields(model = Result::class, fields = 2)
+        when {
+          tmp_20.get(index = 0) -> <this>.writeInt(value = tmp_19.<get-id>())
+        }
+        when {
+          tmp_20.get(index = 1) -> Companion.write(/* <this> = <this>, */ value = tmp_19.<get-nested>())
+        }
+      }
     }
 
   }
@@ -190,14 +350,14 @@ class Result {
 
 }
 
-@FunctionOutput
+@Model
 class ResultNested {
   val value: Int
     field = value
     get
 
-  class Export : Twin<Export> {
-    val value: IntReference
+  class Reference : Twin<Reference> {
+    val Value: IntReference
       field = value
       get
 
@@ -207,26 +367,60 @@ class ResultNested {
 
     }
 
-    override fun layout(scope: TwinScope): Export {
-      scope.model(name = "ResultNested")
-      return Export(value = scope.field<IntReference>(name = "value", value = <this>.<get-value>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : ExportAdapter<Export, ResultNested> {
+  companion object Companion : ModelAdapter<ResultNested, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): ResultNested {
-      return ResultNested(value = <this>.<get-intValue>(/* <this> = export.<get-value>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_21: BooleanArray = <this>.knownFields(model = ResultNested::class, fields = 1)
+        when {
+          tmp_21.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(value = <this>.exportInt(property = Export::value))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "ResultNested")
+      return Reference(value = scope.field<IntReference>(name = "value", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Value>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
+    }
+
+    operator fun invoke(value: IntReference): Reference {
+      return Reference(value = value)
+    }
+
+    override fun LeafReader.read(): ResultNested {
+      return { // BLOCK
+        val tmp_22: BooleanArray = <this>.knownFields(model = ResultNested::class, fields = 1)
+        val tmp_23: Int = when {
+          tmp_22.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = ResultNested::class, position = 0)
+        }
+        ResultNested(value = tmp_23)
+      }
+    }
+
+    override fun LeafWriter.write(value: ResultNested) {
+      { // BLOCK
+        val tmp_24: ResultNested = value
+        val tmp_25: BooleanArray = <this>.knownFields(model = ResultNested::class, fields = 1)
+        when {
+          tmp_25.get(index = 0) -> <this>.writeInt(value = tmp_24.<get-value>())
+        }
+      }
     }
 
   }

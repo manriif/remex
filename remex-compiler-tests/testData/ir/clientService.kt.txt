@@ -10,10 +10,10 @@ class TestClientService : TestClientServiceInlines, Faults {
       get
 
     internal val twice$72109b6f: Invocable<Int, IntReference, IntReference, Int>
-      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = -8857848578108606258L, suspend = false, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      field = registrars.<get-functions>().register<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = -8857848578108606258L, suspend = false, input = BuiltinAdapters.<get-Int>(), output = BuiltinAdapters.<get-Int>())
       internal get
 
-    internal constructor(service: TestClientService, registrars: ClientServiceRegistrars) /* primary */ {
+    internal constructor(service: TestClientService, registrars: ClientEntryRegistrars) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -21,19 +21,19 @@ class TestClientService : TestClientServiceInlines, Faults {
 
   }
 
-  interface Provider {
+  interface Provider : Provider {
     abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<TestClientService, Stub> {
+  companion object Companion : ClientStubFactory<TestClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(service: TestClientService, registrars: ClientServiceRegistrars): Stub {
+    override fun create(service: TestClientService, registrars: ClientEntryRegistrars): Stub {
       return Stub(service = service, registrars = registrars)
     }
 
@@ -60,6 +60,15 @@ interface TestService {
   interface Faults {
   }
 
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
   @Inline
   abstract fun Int.orZero(fallback: Function0<Int>): Int
 
@@ -71,7 +80,7 @@ suspend fun direct(client: ServiceContainer<out Provider>): Int {
   return client.<get-services>().get(key = Companion).<get-twice$72109b6f>().invoke(input = 5)
 }
 
-fun factory(): ClientServiceFactory<TestClientService, Stub> {
+fun factory(): ClientStubFactory<TestClientService, Stub> {
   return Companion
 }
 
@@ -87,4 +96,3 @@ interface TestClientServiceInlines {
   abstract fun <Return : Any?> BlockScope<Return>.orZero(receiver: IntReference, fallback: @ExtensionFunctionType Function1<BlockScope<Return>, IntReference>): IntReference
 
 }
-

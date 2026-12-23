@@ -8,15 +8,15 @@ class CompositeClientService : CompositeClientServiceInlines, Faults {
       field = service
       get
 
-    internal val waitFor$d9844d34: Invocable<WaitFord9844d34Input, Import, CompositeReference<Status, StatusMapper>, Status>
-      field = registrars.<get-functions>().create<WaitFord9844d34Input, Import, CompositeReference<Status, StatusMapper>, Status>(receiver = null, name = "waitFor", signature = -7873746214707059268L, suspend = false, importAdapter = Companion, descriptor = Companion, exportAdapter = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
+    internal val waitFor$d9844d34: Invocable<Array<Any?>, Arguments, CompositeReference<Status, StatusMapper>, Status>
+      field = registrars.<get-functions>().register<Array<Any?>, Arguments, CompositeReference<Status, StatusMapper>, Status>(receiver = null, name = "waitFor", signature = -7895846992375944270L, suspend = false, input = CompositeClientServiceSignatures.<get-waitFord9844d34Input>(), output = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
       internal get
 
     internal val label$7499f21e: Invocable<Status, CompositeReference<Status, StatusMapper>, StringReference, String>
-      field = registrars.<get-functions>().create<Status, CompositeReference<Status, StatusMapper>, StringReference, String>(receiver = "Status", name = "label", signature = 8731563338231839765L, suspend = false, importAdapter = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), descriptor = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), exportAdapter = BuiltinAdapters.<get-String>())
+      field = registrars.<get-functions>().register<Status, CompositeReference<Status, StatusMapper>, StringReference, String>(receiver = "Status", name = "label", signature = 8731563338231839765L, suspend = false, input = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), output = BuiltinAdapters.<get-String>())
       internal get
 
-    internal constructor(service: CompositeClientService, registrars: ClientServiceRegistrars) /* primary */ {
+    internal constructor(service: CompositeClientService, registrars: ClientEntryRegistrars) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -24,21 +24,22 @@ class CompositeClientService : CompositeClientServiceInlines, Faults {
 
   }
 
-  interface Provider {
+  interface Provider : Provider {
     abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<CompositeClientService, Stub> {
+  companion object Companion : ClientStubFactory<CompositeClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(service: CompositeClientService, registrars: ClientServiceRegistrars): Stub {
-      registrars.<get-composites>().create(key = -5992660261784132971L, mapper = StatusMapper)
-      registrars.<get-composites>().create(key = 3856490244632556824L, mapper = SpanMapper)
+    override fun create(service: CompositeClientService, registrars: ClientEntryRegistrars): Stub {
+      registrars.<get-composites>().register(key = 4907293888330987491L, name = "Status", mapper = StatusMapper)
+      registrars.<get-composites>().register(key = 2476424228903460289L, name = "Span", mapper = SpanMapper)
+      registrars.<get-models>().register(key = -4362915537810084592L, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]))
       return Stub(service = service, registrars = registrars)
     }
 
@@ -54,36 +55,37 @@ class CompositeClientService : CompositeClientServiceInlines, Faults {
 
 @ServerService(service = CompositeService::class)
 class CompositeServerService : CompositeServerServiceFunctions, CompositeServerServiceHandles, Faults {
-  companion object Companion : ServerServiceFactory<CompositeServerService> {
+  companion object Companion : ServerServiceDefinition<CompositeServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun install(registrars: ServerServiceRegistrars<CompositeServerService>) {
-      registrars.<get-functions>().create(receiver = null, name = "waitFor", signature = -7873746214707059268L, call = local fun <anonymous>(service: CompositeServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
-        val tmp_0: Span = SpanMapper.unmap(transfer = SpanParts(start = reader.readLong(), end = reader.readLong()))
+    override fun register(registrars: ServerEntryRegistrars<CompositeServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "waitFor", signature = -7895846992375944270L, call = local fun <anonymous>(service: CompositeServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_0: Span = SpanMapper.unmap(transfer = Companion.read(/* <this> = reader */))
         val tmp_1: Status = StatusMapper.unmap(transfer = reader.readInt())
         writer.writeInt(value = StatusMapper.map(value = service.waitFor(span = tmp_0, status = tmp_1)))
       }
 )
-      registrars.<get-functions>().create(receiver = "Status", name = "label", signature = 8731563338231839765L, call = local fun <anonymous>(service: CompositeServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().register(receiver = "Status", name = "label", signature = 8731563338231839765L, call = local fun <anonymous>(service: CompositeServerService, reader: LeafReader, writer: LeafWriter) {
         val tmp_2: Status = StatusMapper.unmap(transfer = reader.readInt())
         writer.writeString(value = service.label(receiver = tmp_2))
       }
 )
-      registrars.<get-composites>().create(key = -5992660261784132971L, text = local fun <anonymous>(reader: ResourceArgumentReader): String {
+      registrars.<get-composites>().register(key = 4907293888330987491L, text = local fun <anonymous>(reader: LeafReader): String {
         return StatusMapper.unmap(transfer = reader.readInt()).toString()
       }
-, order = CompositeOrder<Status>(read = local fun <anonymous>(reader: ResourceArgumentReader): Status {
+, order = CompositeOrder<Status>(read = local fun <anonymous>(reader: LeafReader): Status {
         return StatusMapper.unmap(transfer = reader.readInt())
       }
 , comparator = naturalOrder<Status>()))
-      registrars.<get-composites>().create(key = 3856490244632556824L, text = local fun <anonymous>(reader: ResourceArgumentReader): String {
-        return SpanMapper.unmap(transfer = SpanParts(start = reader.readLong(), end = reader.readLong())).toString()
+      registrars.<get-composites>().register(key = 2476424228903460289L, text = local fun <anonymous>(reader: LeafReader): String {
+        return SpanMapper.unmap(transfer = Companion.read(/* <this> = reader */)).toString()
       }
 , order = null)
+      registrars.<get-models>().register(key = -4362915537810084592L, type = SpanParts::class, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]), names = listOf<String>(elements = ["start", "end"]))
     }
 
   }
@@ -121,7 +123,7 @@ class Span {
 
 }
 
-@FunctionTransfer
+@Model
 class SpanParts {
   val start: Long
     field = start
@@ -131,12 +133,12 @@ class SpanParts {
     field = end
     get
 
-  class Transfer : Twin<Transfer> {
-    val start: LongReference
+  class Reference : Twin<Reference> {
+    val Start: LongReference
       field = start
       get
 
-    val end: LongReference
+    val End: LongReference
       field = end
       get
 
@@ -146,39 +148,73 @@ class SpanParts {
 
     }
 
-    override fun layout(scope: TwinScope): Transfer {
-      scope.model(name = "SpanParts")
-      return Transfer(start = scope.field<LongReference>(name = "start", value = <this>.<get-start>()), end = scope.field<LongReference>(name = "end", value = <this>.<get-end>()))
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
     }
 
   }
 
-  companion object Companion : TransferAdapter<SpanParts, Transfer> {
+  companion object Companion : ModelAdapter<SpanParts, Reference> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Transfer): SpanParts {
-      return SpanParts(start = <this>.<get-longValue>(/* <this> = export.<get-start>() */), end = <this>.<get-longValue>(/* <this> = export.<get-end>() */))
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_3: BooleanArray = <this>.knownFields(model = SpanParts::class, fields = 2)
+        when {
+          tmp_3.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_3.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
     }
 
-    override fun Importer<SpanParts>.create(): Transfer {
-      return Transfer(start = <this>.importLong(property = SpanParts::start), end = <this>.importLong(property = SpanParts::end))
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "SpanParts")
+      return Reference(start = scope.field<LongReference>(name = "start", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Start>()
+      }, adapter = BuiltinAdapters.<get-Long>()), end = scope.field<LongReference>(name = "end", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-End>()
+      }, adapter = BuiltinAdapters.<get-Long>()))
     }
 
-    override fun DescriptorScope<Transfer>.describe() {
-      <this>.property(property = Transfer::start)
-      <this>.property(property = Transfer::end)
+    operator fun invoke(start: LongReference, end: LongReference): Reference {
+      return Reference(start = start, end = end)
     }
 
-    override fun Exporter<Transfer>.describe(): Transfer {
-      return Transfer(start = <this>.exportLong(property = Transfer::start), end = <this>.exportLong(property = Transfer::end))
+    override fun LeafReader.read(): SpanParts {
+      return { // BLOCK
+        val tmp_4: BooleanArray = <this>.knownFields(model = SpanParts::class, fields = 2)
+        val tmp_5: Long = when {
+          tmp_4.get(index = 0) -> <this>.readLong()
+          else -> <this>.missingField(model = SpanParts::class, position = 0)
+        }
+        val tmp_6: Long = when {
+          tmp_4.get(index = 1) -> <this>.readLong()
+          else -> <this>.missingField(model = SpanParts::class, position = 1)
+        }
+        SpanParts(start = tmp_5, end = tmp_6)
+      }
     }
 
-    operator fun invoke(start: LongReference, end: LongReference): Transfer {
-      return Transfer(start = start, end = end)
+    override fun LeafWriter.write(value: SpanParts) {
+      { // BLOCK
+        val tmp_7: SpanParts = value
+        val tmp_8: BooleanArray = <this>.knownFields(model = SpanParts::class, fields = 2)
+        when {
+          tmp_8.get(index = 0) -> <this>.writeLong(value = tmp_7.<get-start>())
+        }
+        when {
+          tmp_8.get(index = 1) -> <this>.writeLong(value = tmp_7.<get-end>())
+        }
+      }
     }
 
   }
@@ -223,74 +259,26 @@ interface CompositeService {
   interface Faults {
   }
 
-  abstract fun Status.label(): String
-
-  abstract fun waitFor(span: Span, status: Status): Status
-
-}
-
-internal object CompositeClientServiceSignatures {
-  @FunctionInput
-  class WaitFord9844d34Input {
-    val span: Span
-      field = span
-      get
-
-    val status: Status
-      field = status
-      get
-
-    class Import : Twin<Import> {
-      val span: CompositeReference<Span, SpanMapper>
-        field = span
-        get
-
-      val status: CompositeReference<Status, StatusMapper>
-        field = status
-        get
-
-      constructor(span: CompositeReference<Span, SpanMapper>, status: CompositeReference<Status, StatusMapper>) /* primary */ {
-        super/*Any*/()
-        /* <init>() */
-
-      }
-
-      override fun layout(scope: TwinScope): Import {
-        scope.model(name = "WaitFord9844d34Input")
-        return Import(span = scope.field<CompositeReference<Span, SpanMapper>>(name = "span", value = <this>.<get-span>()), status = scope.field<CompositeReference<Status, StatusMapper>>(name = "status", value = <this>.<get-status>()))
-      }
-
-    }
-
-    companion object Companion : Descriptor<Import>, ImportAdapter<WaitFord9844d34Input, Import> {
-      private constructor() /* primary */ {
-        super/*Any*/()
-        /* <init>() */
-
-      }
-
-      override fun Importer<WaitFord9844d34Input>.create(): Import {
-        return Import(span = <this>.importComposite<Span, SpanMapper, SpanParts, Transfer>(property = WaitFord9844d34Input::span, mapper = SpanMapper, transfer = Companion), status = <this>.importComposite<Status, StatusMapper, Int, IntReference>(property = WaitFord9844d34Input::status, mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
-      }
-
-      override fun DescriptorScope<Import>.describe() {
-        <this>.composite<Span, SpanMapper, Transfer>(property = Import::span, transfer = Companion)
-        <this>.composite<Status, StatusMapper, IntReference>(property = Import::status, transfer = BuiltinAdapters.<get-Int>())
-      }
-
-      operator fun invoke(span: CompositeReference<Span, SpanMapper>, status: CompositeReference<Status, StatusMapper>): Import {
-        return Import(span = span, status = status)
-      }
-
-    }
-
-    constructor(span: Span, status: Status) /* primary */ {
+  object Defaults {
+    private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
   }
+
+  abstract fun Status.label(): String
+
+  abstract fun waitFor(span: Span, status: Status): Status
+
+}
+
+@OptIn(markerClass = [RemexGeneratedApi::class])
+internal object CompositeClientServiceSignatures {
+  val waitFord9844d34Input: ArgumentsAdapter
+    field = ArgumentsAdapter(parameters = [CompositeAdapter<Span, SpanMapper, SpanParts, Reference>(mapper = SpanMapper, transfer = Companion), CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>())])
+    get
 
   private constructor() /* primary */ {
     super/*Any*/()
