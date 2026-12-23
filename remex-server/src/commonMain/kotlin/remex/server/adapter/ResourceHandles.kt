@@ -1,11 +1,11 @@
 package remex.server.adapter
 
-import kotlin.reflect.KClass
 import remex.annotation.RemexGeneratedApi
 import remex.handle.ResourceHandle
 import remex.server.SuspendCloseable
 import remex.server.resource.checkResource
 import remex.server.resource.closeResource
+import kotlin.reflect.KClass
 
 /**
  * Returns the handle of a resource in a model on the server, like a field of an output or a

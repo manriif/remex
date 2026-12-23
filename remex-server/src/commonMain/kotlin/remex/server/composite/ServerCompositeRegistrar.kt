@@ -1,7 +1,7 @@
 package remex.server.composite
 
-import remex.annotation.RemexGeneratedApi
 import remex.adapter.LeafReader
+import remex.annotation.RemexGeneratedApi
 
 /**
  * Registers the composites that a service declares, by the key of their type, mapper and

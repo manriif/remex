@@ -11,10 +11,11 @@ import remex.server.function.BlockingCall
 internal expect val DefaultBlockingDispatcher: CoroutineDispatcher
 
 /**
- * Runs the block on the dispatcher, the calling thread waiting until it ends. A platform without
- * threads runs it in place, the program thread being the only one.
+ * Runs the block on the calling thread while that thread holds the dispatcher: the thread of the
+ * dispatcher waits until the block ends, so nothing else runs on it meanwhile. A platform without
+ * threads runs the block in place, its only thread being the one of the dispatcher.
  */
-internal expect fun <T> runBlockingOn(dispatcher: CoroutineDispatcher, block: () -> T): T
+internal expect fun <T> runHolding(dispatcher: CoroutineDispatcher, block: () -> T): T
 
 /**
  * Runs the block on the dispatcher, its thread interrupted when the caller is cancelled, where
@@ -26,8 +27,9 @@ internal expect suspend fun <T> runInterruptibleOn(
 ): T
 
 /**
- * Runs a lambda its program no longer runs, which never suspends, as an event: the calling thread
- * waits for it, or a platform without threads runs it in place.
+ * Runs a lambda its program no longer runs, which never suspends, as an event. It runs on the
+ * calling thread, like a Kotlin lambda, while the thread of the program waits, or in place on a
+ * platform without threads.
  */
 internal expect fun <T> Invocation.runEvent(block: () -> T): T
 
@@ -57,15 +59,40 @@ private fun <T> Task.markedBlocking(block: () -> T): T {
 
 /**
  * The task whose blocking implementation the calling thread runs, when it belongs to the
- * invocation. The lambdas of the invocation it calls then run back on the program thread, kept
- * ones included, called from the call of that task.
+ * invocation. The lambdas of the invocation that it calls then hold the program while they run,
+ * kept ones included, called from the call of that task. A thread that runs the program
+ * meanwhile, in the body of such a lambda, has none.
  */
 internal val Invocation.blockingTask: Task?
-    get() = BlockingTask?.takeIf { it.invocation === this }
+    get() = BlockingTask?.takeIf { it.invocation === this && RunningInvocation !== this }
+
+/**
+ * Runs code of the program of the invocation, the calling thread marked as running it.
+ */
+internal inline fun <T> Invocation.markedRunning(block: () -> T): T {
+    val previous = RunningInvocation
+    RunningInvocation = this
+
+    try {
+        return block()
+    } finally {
+        RunningInvocation = previous
+    }
+}
+
+/**
+ * Runs the body of a lambda that the blocking implementation of the task calls. It runs on the
+ * calling thread, like a Kotlin lambda, so a lock that this thread owns is still held in the body.
+ * The program runs nothing else meanwhile. Until the body ends, the thread runs the program, so
+ * what the body calls runs in place.
+ */
+internal fun <T> Task.holdingProgram(body: () -> T): T =
+    runHolding(invocation.dispatcher) { invocation.markedRunning(body) }
 
 /**
  * A call to a blocking function. Its implementation runs on the blocking dispatcher while the
- * program keeps running. The lambdas it calls meanwhile run back on the program thread.
+ * program keeps running. The lambdas it calls meanwhile run on its thread, which holds the
+ * program until they end.
  * In the body of a lambda that is not suspend, which must not suspend, it runs in place: the
  * caller of the lambda already waits for it, and nothing else of the program runs meanwhile.
  */

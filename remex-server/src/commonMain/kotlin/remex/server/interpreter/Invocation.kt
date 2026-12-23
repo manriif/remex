@@ -1,13 +1,10 @@
 package remex.server.interpreter
 
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -17,15 +14,19 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import remex.LimitExceededException
+import remex.adapter.LeafReader
+import remex.adapter.LeafWriter
 import remex.internal.instruction.ProduceStreamInstruction
 import remex.internal.instruction.Widening
 import remex.internal.session.FlowClosure
 import remex.internal.session.Leaf
 import remex.server.ExpiredLambdaException
 import remex.server.ServerLimits
-import remex.adapter.LeafReader
-import remex.adapter.LeafWriter
 import remex.server.resource.ResourceKey
+import kotlin.concurrent.Volatile
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * One run of an installed program: its tasks, the handles they share and the exports.
@@ -35,10 +36,24 @@ import remex.server.resource.ResourceKey
 internal class Invocation(
     val program: InstalledProgram,
     val host: InvocationHost,
-    val dispatcher: CoroutineDispatcher,
+    dispatcher: CoroutineDispatcher,
     val blockingDispatcher: CoroutineDispatcher,
     val limits: ServerLimits
 ) {
+
+    private val programDispatcher = dispatcher
+
+    // The dispatcher of the events, from the first one. The thread of a blocking function that
+    // an event calls reads it too.
+    @Volatile
+    private var eventDispatcher: CoroutineDispatcher? = null
+
+    /**
+     * The dispatcher of the program, a single thread at a time. Once the program ended and a
+     * lambda it left runs, it is the one of its events.
+     */
+    val dispatcher: CoroutineDispatcher
+        get() = eventDispatcher ?: programDispatcher
 
     // The instructions left before the invocation fails. Each flow element it exchanges with the
     // client gives them back, and so does each event of its lambdas. They are spent from an Int
@@ -369,6 +384,7 @@ internal class Invocation(
             throw ExpiredLambdaException()
         }
 
+        eventDispatcher = eventDispatcher ?: EventDispatcher(this, programDispatcher)
         refill()
         val before = owned.toSet()
 
@@ -393,6 +409,7 @@ internal class Invocation(
             throw ExpiredLambdaException()
         }
 
+        eventDispatcher = eventDispatcher ?: EventDispatcher(this, programDispatcher)
         refill()
         val before = owned.toSet()
         val job = SupervisorJob(host.session)

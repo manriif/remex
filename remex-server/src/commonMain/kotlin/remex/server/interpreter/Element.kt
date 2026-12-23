@@ -77,7 +77,9 @@ internal sealed class Element(val parent: FlowSource.Parent?) {
         return true
     }
 
-    override fun hashCode(): Int = leaves.fold(1) { hash, leaf -> 31 * hash + leaf.leafHash() }
+    override fun hashCode(): Int = leaves.fold(1) { hash, leaf ->
+        31 * hash + leaf.leafHash()
+    }
 }
 
 /**

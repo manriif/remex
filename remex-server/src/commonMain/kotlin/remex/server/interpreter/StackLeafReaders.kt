@@ -11,8 +11,8 @@ import remex.internal.value.leavesOfShape
 import remex.internal.value.takesNull
 import remex.server.adapter.resourceHandle
 import remex.server.adapter.serverHandle
-import kotlin.reflect.KClass
 import remex.server.resource.isResource
+import kotlin.reflect.KClass
 
 /**
  * Pops values in field order: the arguments of a call from the operand stack, or the leaves of an

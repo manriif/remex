@@ -1,7 +1,7 @@
 package remex.server.composite
 
-import remex.annotation.RemexGeneratedApi
 import remex.adapter.LeafReader
+import remex.annotation.RemexGeneratedApi
 
 /**
  * The order of a composite of a comparable type, like Kotlin's `compareTo`. Its values are read
@@ -38,7 +38,7 @@ public class CompositeOrder<T>(
         val ranks = arrayOfNulls<Int>(transfers.size)
         var rank = 0
 
-        sorted.forEachIndexed { position, (val index, val value) ->
+        sorted.forEachIndexed { position, [index, value] ->
             if (position > 0 && comparator.compare(sorted[position - 1].value, value) != 0) {
                 rank++
             }

@@ -12,7 +12,7 @@ internal actual val DefaultBlockingDispatcher: CoroutineDispatcher
  */
 internal actual var BlockingTask: Task? = null
 
-internal actual fun <T> runBlockingOn(dispatcher: CoroutineDispatcher, block: () -> T): T =
+internal actual fun <T> runHolding(dispatcher: CoroutineDispatcher, block: () -> T): T =
     block()
 
 internal actual fun <T> Invocation.runEvent(block: () -> T): T = eventInPlace(block)

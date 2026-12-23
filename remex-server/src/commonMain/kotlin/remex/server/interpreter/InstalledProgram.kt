@@ -44,7 +44,10 @@ internal class InstalledProgram(binary: RemexBinary) {
     val directCall: Int = directCall()
 
     init {
-        layouts.inputs.forEachIndexed { place, input -> inputPlaces[input.local.toInt()] = place }
+        layouts.inputs.forEachIndexed { place, input ->
+            inputPlaces[input.local.toInt()] = place
+        }
+
         layouts.exports.forEach { [local, layout] -> exportLayouts[local.toInt()] = layout }
     }
 

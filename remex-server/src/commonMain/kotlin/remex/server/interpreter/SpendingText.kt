@@ -1,8 +1,10 @@
 package remex.server.interpreter
 
 /**
- * The invocation whose program runs on the current thread, set when its instructions are
- * limited, so a function that it calls spends from its budget.
+ * The invocation whose program runs on the calling thread, set where something reads it. A
+ * function that the program calls spends from its budget when its instructions are limited. A
+ * lambda that the program calls in turn runs in place when the thread runs the program off its
+ * dispatcher, in the body of a lambda, or runs one of its events once it ended.
  */
 internal expect var RunningInvocation: Invocation?
 

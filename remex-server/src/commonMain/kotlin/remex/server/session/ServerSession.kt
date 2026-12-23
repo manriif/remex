@@ -1,10 +1,5 @@
 package remex.server.session
 
-import kotlin.LazyThreadSafetyMode.PUBLICATION
-import kotlin.concurrent.Volatile
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -20,36 +15,39 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withTimeoutOrNull
 import remex.LimitExceededException
 import remex.ProgramAbortedException
+import remex.adapter.LeafReader
 import remex.internal.Protocol
 import remex.internal.RemexBinary
 import remex.internal.bytecode.Bytecode
+import remex.internal.codec.ValueBuffer
 import remex.internal.codec.decode
 import remex.internal.codec.decodeList
 import remex.internal.codec.encode
-import remex.internal.codec.ValueBuffer
 import remex.internal.codec.encodeCollection
 import remex.internal.session.FlowClosure
 import remex.internal.session.FlowClosure.Companion.COLLECTOR
 import remex.internal.session.LayoutTable
 import remex.internal.session.Leaf
 import remex.internal.session.MessageKind
+import remex.internal.session.ProgramLayouts
 import remex.internal.session.Refusal
 import remex.internal.session.StreamStatus
 import remex.internal.session.crossingCapacity
 import remex.internal.session.decodeClosure
 import remex.internal.session.decodeLeaf
 import remex.internal.session.encodeLeaf
-import remex.internal.session.ProgramLayouts
 import remex.server.ServerLimits
-import remex.adapter.LeafReader
 import remex.server.composite.CompositeOrder
 import remex.server.composite.RegisteredComposite
 import remex.server.fault.BoundFaults
 import remex.server.fault.RegisteredFault
-import remex.server.function.ServerFunction
 import remex.server.function.RegisteredFunction
+import remex.server.function.ServerFunction
 import remex.server.interpreter.AbortException
+import remex.server.interpreter.CallbackReply
+import remex.server.interpreter.ClientElements
 import remex.server.interpreter.DirectCallReader
+import remex.server.interpreter.EVERY_SERVICE
 import remex.server.interpreter.Export
 import remex.server.interpreter.FaultMatch
 import remex.server.interpreter.FlowSource
@@ -57,44 +55,46 @@ import remex.server.interpreter.InstalledProgram
 import remex.server.interpreter.InvalidBytecode
 import remex.server.interpreter.Invocation
 import remex.server.interpreter.InvocationHost
+import remex.server.interpreter.KnownFields
+import remex.server.interpreter.LEAF_BYTES
 import remex.server.interpreter.LayoutDecoder
 import remex.server.interpreter.LayoutEncoder
 import remex.server.interpreter.LeavesReader
 import remex.server.interpreter.ProgramException
+import remex.server.interpreter.ReceivedLeafReader
 import remex.server.interpreter.ReceivedResources
 import remex.server.interpreter.RuntimeThrowable
-import remex.server.interpreter.CallbackReply
-import remex.server.interpreter.ClientElements
 import remex.server.interpreter.RuntimeValue
-import remex.server.interpreter.faultLeaf
-import remex.server.interpreter.keepResources
-import remex.server.interpreter.LEAF_BYTES
-import remex.server.interpreter.ReceivedLeafReader
-import remex.server.interpreter.arrayBytes
-import remex.server.interpreter.leavesBytes
-import remex.server.interpreter.textBytes
+import remex.server.interpreter.SessionTables
 import remex.server.interpreter.StreamReply
+import remex.server.interpreter.arrayBytes
 import remex.server.interpreter.checkBuffer
+import remex.server.interpreter.faultLeaf
 import remex.server.interpreter.invalid
+import remex.server.interpreter.keepResources
+import remex.server.interpreter.leavesBytes
 import remex.server.interpreter.match
+import remex.server.interpreter.textBytes
 import remex.server.resource.ResourceCounter
 import remex.server.resource.SessionResources
-import remex.server.stdlib.RegisteredStdlib
-import remex.server.interpreter.KnownFields
-import remex.server.interpreter.SessionTables
-import remex.server.interpreter.EVERY_SERVICE
 import remex.server.service.CaseTable
-import remex.server.service.RegisteredService
 import remex.server.service.EnvironmentService
+import remex.server.service.RegisteredService
 import remex.server.service.UnknownCaseException
+import remex.server.stdlib.RegisteredStdlib
 import remex.transport.Connection
 import remex.transport.Reader
 import remex.transport.ServerConnection
 import remex.transport.Writer
 import remex.utils.concurrent.SingleConsumerQueue
 import remex.utils.concurrent.SpinLock
-import kotlin.time.TimeSource
+import kotlin.LazyThreadSafetyMode.PUBLICATION
+import kotlin.concurrent.Volatile
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.reflect.KClass
+import kotlin.time.TimeSource
 
 /**
  * One connection after its handshake: installs programs and runs their invocations.
@@ -183,8 +183,15 @@ internal class ServerSession private constructor(
             when (val kind = MessageKind.decode(message)) {
                 Install -> install(message)
                 Binary -> binary(message)
-                Invoke -> execution(message) { id, program -> invoke(id, program, message) }
-                Collect -> execution(message) { id, program -> collect(id, program, message) }
+
+                Invoke -> execution(message) { id, program ->
+                    invoke(id, program, message)
+                }
+
+                Collect -> execution(message) { id, program ->
+                    collect(id, program, message)
+                }
+
                 Cancel -> cancel(message)
                 Release -> release(message)
                 StreamElements -> host(message)?.elements(message)

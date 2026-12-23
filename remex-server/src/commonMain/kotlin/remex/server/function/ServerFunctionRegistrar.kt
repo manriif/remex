@@ -1,8 +1,8 @@
 package remex.server.function
 
-import remex.annotation.RemexGeneratedApi
 import remex.adapter.LeafReader
 import remex.adapter.LeafWriter
+import remex.annotation.RemexGeneratedApi
 
 /**
  * Registers the functions of a service. A call gets the instance of the service that its session

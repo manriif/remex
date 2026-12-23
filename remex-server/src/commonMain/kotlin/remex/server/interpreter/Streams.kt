@@ -16,8 +16,8 @@ import remex.internal.session.FlowClosure
 import remex.internal.session.Leaf
 import remex.server.ServerLimits
 import remex.server.resource.SessionResources
-import kotlin.coroutines.cancellation.CancellationException
 import remex.server.resource.isResource
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * What a flow handle points to. The capacity is the one the program buffered it with, if any.

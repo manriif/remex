@@ -1,13 +1,5 @@
 package remex.server.interpreter
 
-import kotlin.coroutines.AbstractCoroutineContextElement
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.nanoseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
@@ -244,6 +236,14 @@ import remex.server.interpreter.RuntimeValue.OfShort
 import remex.server.interpreter.RuntimeValue.OfString
 import remex.server.resource.isResource
 import remex.stdlib.NoWhenBranchMatchedException
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 // A loop checks whether its task was cancelled every so many iterations, since each check reads
 // the job.
@@ -428,14 +428,7 @@ internal class Task(
         // The functions it calls spend from the budget of its invocation. Restoring the previous
         // one serves the steps that a lambda interrupted, and leaves none behind for the next
         // invocation on the thread.
-        val previous = RunningInvocation
-        RunningInvocation = invocation
-
-        try {
-            return runSteps()
-        } finally {
-            RunningInvocation = previous
-        }
+        return invocation.markedRunning { runSteps() }
     }
 
     private fun runSteps(): Instruction? {
@@ -619,11 +612,13 @@ internal class Task(
             is UshrShiftBitwiseOperationInstruction -> shift(RuntimeValue::ushr)
             is NotLogicalOperationInstruction -> push(OfBoolean(!pop().asBoolean()))
 
-            is EqComparisonOperationInstruction ->
-                binary { left, right -> OfBoolean(equal(left, right)) }
+            is EqComparisonOperationInstruction -> binary { left, right ->
+                OfBoolean(equal(left, right))
+            }
 
-            is NeqComparisonOperationInstruction ->
-                binary { left, right -> OfBoolean(!equal(left, right)) }
+            is NeqComparisonOperationInstruction -> binary { left, right ->
+                OfBoolean(!equal(left, right))
+            }
 
             is LtComparisonOperationInstruction -> compare { it < 0 }
             is LteComparisonOperationInstruction -> compare { it <= 0 }
@@ -855,7 +850,10 @@ internal class Task(
                 }
 
                 invocation.spend(list.size)
-                other.forEachIndexed { index, element -> list[index] = element }
+
+                other.forEachIndexed { index, element ->
+                    list[index] = element
+                }
             }
 
             is SortByListInstruction -> sortBy(descending = false)
@@ -1251,6 +1249,7 @@ internal class Task(
             is AwaitTaskInstruction,
             is AwaitValuesTaskInstruction,
             is AwaitTimeoutTaskInstruction -> return false
+
             is CancelTaskInstruction -> invocation.task(pop()).cancel()
             is IsActiveTaskInstruction -> push(OfBoolean(invocation.task(pop()).isActive))
             is IsCompletedTaskInstruction -> push(OfBoolean(invocation.task(pop()).isCompleted))
@@ -1458,7 +1457,9 @@ internal class Task(
     }
 
     private inline fun compare(test: (comparison: Int) -> Boolean) {
-        binary { left, right -> OfBoolean(test(left.compareTo(right))) }
+        binary { left, right ->
+            OfBoolean(test(left.compareTo(right)))
+        }
     }
 
     // Pops the second value, then the first, and compares them like the comparison instructions.
@@ -1890,10 +1891,15 @@ internal class Task(
 
         invocation.spend(elements.size)
 
-        val ascending = Comparator<Int> { left, right -> compareKeys(keys[left], keys[right]) }
+        val ascending = Comparator<Int> { left, right ->
+            compareKeys(keys[left], keys[right])
+        }
 
         // Not Comparator.reversed, a Java member that Android lacks before API 24.
-        val reversed = Comparator<Int> { left, right -> ascending.compare(right, left) }
+        val reversed = Comparator<Int> { left, right ->
+            ascending.compare(right, left)
+        }
+
         val order = elements.indices.sortedWith(if (descending) reversed else ascending)
 
         push(invocation.handle(order.mapTo(ArrayList(elements.size), elements::get)))

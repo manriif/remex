@@ -32,9 +32,8 @@ internal fun Element.value(fields: Int): Element = Element { leaves.drop(fields)
 /**
  * The entries of a map, each made when read.
  */
-internal class EntryElements(
-    private val map: Map<Element, Element>
-) : AbstractCollection<Element>() {
+internal class EntryElements(private val map: Map<Element, Element>) :
+    AbstractCollection<Element>() {
 
     override val size: Int
         get() = map.size

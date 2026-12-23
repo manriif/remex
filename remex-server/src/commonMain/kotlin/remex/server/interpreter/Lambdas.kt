@@ -2,9 +2,9 @@ package remex.server.interpreter
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
+import remex.adapter.LambdaCall
 import remex.adapter.LeafReader
 import remex.adapter.LeafWriter
-import remex.adapter.LambdaCall
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.startCoroutine
 
@@ -25,21 +25,30 @@ internal class Lambda(
 
     val functions = ServiceFunctions()
 
-    // The caller does not suspend, so neither may the body. Called by a blocking implementation,
-    // off the program thread, the body runs back on it, so program code keeps a single thread.
-    // Once the program ended, the caller waits for the event the call runs as.
+    // The caller does not suspend, so neither may the body, which runs on the calling thread like
+    // a Kotlin lambda. Called by a blocking implementation, off the program thread, it runs while
+    // that thread holds the program, so program code still runs one thing at a time.
+    // Once the program ended, the call runs as an event, on the calling thread too.
+    // Called by code of its own program that the calling thread runs, like the body of another
+    // lambda, it is part of that code, even as an event.
     override fun <R> call(
         values: (results: LeafWriter) -> Unit,
         result: (arguments: LeafReader) -> R
     ): R {
-        if (invocation.host.ended) {
-            return invocation.runEvent { run(values, result, caller = null, event = true) }
+        if (RunningInvocation === invocation) {
+            return run(values, result, invocation.callingTask)
         }
 
         val blocking = invocation.blockingTask
 
         if (blocking != null) {
-            return runBlockingOn(invocation.dispatcher) { run(values, result, blocking) }
+            return blocking.holdingProgram { run(values, result, blocking) }
+        }
+
+        if (invocation.host.ended) {
+            return invocation.runEvent {
+                invocation.markedRunning { run(values, result, caller = null, event = true) }
+            }
         }
 
         return run(values, result, invocation.callingTask)
@@ -83,16 +92,19 @@ internal class Lambda(
 
     // The body runs on the invocation dispatcher, like every task of the program, whatever the
     // context the service function calls it from.
-    // Once the program ended, the call runs as an event.
+    // Once the program ended, the call runs as an event, unless an event of the program calls
+    // it, which it is then part of.
     override suspend fun <R> callSuspend(
         values: (results: LeafWriter) -> Unit,
         result: (arguments: LeafReader) -> R
     ): R {
-        if (invocation.host.ended) {
+        val caller = currentCoroutineContext()[Task]
+
+        if (invocation.host.ended && caller?.invocation !== invocation) {
             return invocation.event { suspending(values, result, caller = null, event = true) }
         }
 
-        return suspending(values, result, currentCoroutineContext()[Task]?.running())
+        return suspending(values, result, caller?.running())
     }
 
     private suspend fun <R> suspending(
