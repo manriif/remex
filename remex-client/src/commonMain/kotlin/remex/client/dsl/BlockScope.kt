@@ -2,31 +2,28 @@
 
 package remex.client.dsl
 
+import remex.adapter.Mapper
+import remex.adapter.SealedObjectMapper
+import remex.annotation.RemexGeneratedApi
 import remex.annotation.Suspending
+import remex.client.dsl.flow.Conditional
+import remex.client.dsl.flow.DoWhileCondition
+import remex.client.dsl.flow.DoWhileScope
 import remex.client.dsl.flow.EnumWhenScope
 import remex.client.dsl.flow.ExhaustiveWhen
+import remex.client.dsl.flow.If
+import remex.client.dsl.flow.LoopControl
 import remex.client.dsl.flow.NullableEnumWhenScope
 import remex.client.dsl.flow.NullableSealedObjectWhenScope
 import remex.client.dsl.flow.NullableSealedWhenScope
 import remex.client.dsl.flow.NullableWhenScope
 import remex.client.dsl.flow.RangeWhenScope
 import remex.client.dsl.flow.SealedObjectWhenScope
-import remex.client.dsl.flow.SubjectWhenScope
-import remex.adapter.SealedObjectMapper
-import remex.reference.ComparableReference
-import remex.reference.SealedObjectReference
-import remex.reference.EnumReference
-import remex.reference.SealedReference
 import remex.client.dsl.flow.SealedWhenScope
-import remex.adapter.Mapper
-import remex.annotation.RemexGeneratedApi
-import remex.client.dsl.flow.Conditional
-import remex.client.dsl.flow.DoWhileCondition
-import remex.client.dsl.flow.DoWhileScope
-import remex.client.dsl.flow.If
-import remex.client.dsl.flow.LoopControl
+import remex.client.dsl.flow.SubjectWhenScope
 import remex.client.dsl.flow.Try
 import remex.client.dsl.flow.WhenScope
+import remex.client.dsl.range.Progression
 import remex.client.dsl.reference.Condition
 import remex.client.dsl.reference.MutableEntryReference
 import remex.client.dsl.reference.MutableMapReference
@@ -34,12 +31,15 @@ import remex.client.dsl.reference.ThrowableReference
 import remex.client.invocable.Invocable
 import remex.reference.ArrayReference
 import remex.reference.BooleanReference
+import remex.reference.BuiltinReference
 import remex.reference.ByteArrayReference
 import remex.reference.ByteReference
 import remex.reference.CharReference
 import remex.reference.CollectionReference
+import remex.reference.ComparableReference
 import remex.reference.CompositeReference
 import remex.reference.DoubleReference
+import remex.reference.EnumReference
 import remex.reference.FloatReference
 import remex.reference.FlowReference
 import remex.reference.IntReference
@@ -48,15 +48,15 @@ import remex.reference.MapReference
 import remex.reference.OptionalReference
 import remex.reference.Reference
 import remex.reference.ResourceReference
+import remex.reference.SealedObjectReference
+import remex.reference.SealedReference
 import remex.reference.ShortReference
 import remex.reference.StringReference
-import kotlin.properties.PropertyDelegateProvider
-import kotlin.properties.ReadWriteProperty
-import kotlin.properties.ReadOnlyProperty
-import kotlin.reflect.KProperty
-import remex.client.dsl.range.Progression
-import remex.reference.BuiltinReference
 import remex.reference.TypedReference
+import kotlin.properties.PropertyDelegateProvider
+import kotlin.properties.ReadOnlyProperty
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
 
 /**
  * The scope of a block of a program, which writes its statements: its variables, control flows,

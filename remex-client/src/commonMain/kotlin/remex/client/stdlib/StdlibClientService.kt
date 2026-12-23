@@ -92,6 +92,8 @@ public class StdlibClientService :
         value: IntReference,
         action: @BlockDsl (BlockScope<R>.(input: IntReference) -> Unit)
     ) {
-        For(Literal(0).RangeUntil(value)) { _, index -> action(index) }
+        For(Literal(0).RangeUntil(value)) { _, index ->
+            action(index)
+        }
     }
 }

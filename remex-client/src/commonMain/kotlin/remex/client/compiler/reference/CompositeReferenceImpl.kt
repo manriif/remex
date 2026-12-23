@@ -12,8 +12,8 @@ import remex.internal.instruction.CompositeComparisonOperationInstruction
 import remex.internal.instruction.CompositeStringConversionInstruction
 import remex.internal.instruction.RankCompositeListInstruction
 import remex.internal.instruction.SubArithmeticOperationInstruction
-import remex.reference.CompositeReference
 import remex.reference.BooleanReference
+import remex.reference.CompositeReference
 import remex.reference.IntReference
 import remex.reference.StringReference
 

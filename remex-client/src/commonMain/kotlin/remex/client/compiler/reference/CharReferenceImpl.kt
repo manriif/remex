@@ -2,12 +2,12 @@
 
 package remex.client.compiler.reference
 
-import remex.client.compiler.literal.Literals
 import remex.client.compiler.block.Operand
-import remex.client.compiler.reference.operand.operation
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.range.CharReferenceRangeImpl
 import remex.client.compiler.range.ProgressionImpl
 import remex.client.compiler.range.ProgressionKind
+import remex.client.compiler.reference.operand.operation
 import remex.client.dsl.range.CharReferenceRange
 import remex.client.dsl.range.Progression
 import remex.internal.instruction.AddArithmeticOperationInstruction
@@ -19,8 +19,8 @@ import remex.internal.instruction.IntConversionInstruction
 import remex.internal.instruction.LtComparisonOperationInstruction
 import remex.internal.instruction.LteComparisonOperationInstruction
 import remex.internal.instruction.SubArithmeticOperationInstruction
-import remex.reference.IntReference
 import remex.reference.CharReference
+import remex.reference.IntReference
 
 internal class CharReferenceImpl(operand: Operand) :
     CharReference,

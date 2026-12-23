@@ -50,7 +50,9 @@ internal fun leavesOf(value: Any?): List<Leaf> = buildList {
  * The same value, each leaf read through the operand the transform gives.
  */
 internal fun <T> T.mapLeaves(transform: (Leaf) -> Operand): T =
-    zipLeaves(null) { leaf, _ -> transform(leaf) }
+    zipLeaves(null) { leaf, _ ->
+        transform(leaf)
+    }
 
 /**
  * The same value, each leaf combined with the leaf of the other value at the same place.
@@ -186,7 +188,10 @@ internal fun textOf(value: Any?): StringReference = when (value) {
 
 // Like Kotlin's Pair and Triple: (a, b).
 private fun textOfParts(vararg parts: Any?): StringReference {
-    val joined = parts.map(::textOf).reduce { text, part -> text.impl.Plus(", ").impl.Plus(part) }
+    val joined = parts.map(::textOf).reduce { text, part ->
+        text.impl.Plus(", ").impl.Plus(part)
+    }
+
     return Literals.Literal("(").impl.Plus(joined).impl.Plus(")")
 }
 
@@ -206,8 +211,9 @@ internal fun equalsOf(value: Any?, other: Any?): BooleanReference {
         BuiltinType.Boolean(leaf.operation(right.operand, EqComparisonOperationInstruction))
     }
 
-    return equalities.reduceOrNull { all, next -> all.impl.And(next) }
-        ?: Literals.Literal(true)
+    return equalities.reduceOrNull { all, next ->
+        all.impl.And(next)
+    } ?: Literals.Literal(true)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -388,7 +394,10 @@ internal fun absentOf(shape: Shape): Any? = when (shape) {
         val key = absentOf(shape.key)
         val value = absentOf(shape.value)
         val keys = { element: ElementHandle -> key.readFrom(element) }
-        val values = { element: ElementHandle, first: Int -> value.readFrom(element, first) }
+
+        val values = { element: ElementHandle, first: Int ->
+            value.readFrom(element, first)
+        }
 
         if (shape.mutable) {
             MutableMapReferenceImpl(Null, keys, values)

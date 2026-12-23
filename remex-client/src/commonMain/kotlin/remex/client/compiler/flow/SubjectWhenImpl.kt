@@ -5,8 +5,8 @@ import remex.client.compiler.block.ExpressionScopeImpl
 import remex.client.compiler.reference.BuiltinReferenceInternal.Companion.impl
 import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
-import remex.client.compiler.reference.equalsOf
 import remex.client.compiler.reference.contains
+import remex.client.compiler.reference.equalsOf
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.operand.operation
 import remex.client.compiler.reference.optional

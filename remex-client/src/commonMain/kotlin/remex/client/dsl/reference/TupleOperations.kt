@@ -20,7 +20,7 @@ import remex.reference.TripleReference
  *
  * ```kotlin
  * val range by Literal(1) To Literal(9)
- * val (low, high) = range
+ * val [low, high] = range
  * ```
  */
 public interface TupleOperations {
@@ -54,12 +54,12 @@ public interface TupleOperations {
         get() = impl.second
 
     /**
-     * Returns the first part, as in `val (first, second) = pair`.
+     * Returns the first part, as in `val [first, second] = pair`.
      */
     public operator fun <A, B> PairReference<A, B>.component1(): A = impl.first
 
     /**
-     * Returns the second part, as in `val (first, second) = pair`.
+     * Returns the second part, as in `val [first, second] = pair`.
      */
     public operator fun <A, B> PairReference<A, B>.component2(): B = impl.second
 
@@ -117,17 +117,17 @@ public interface TupleOperations {
         get() = impl.third
 
     /**
-     * Returns the first part, as in `val (first, second, third) = triple`.
+     * Returns the first part, as in `val [first, second, third] = triple`.
      */
     public operator fun <A, B, C> TripleReference<A, B, C>.component1(): A = impl.first
 
     /**
-     * Returns the second part, as in `val (first, second, third) = triple`.
+     * Returns the second part, as in `val [first, second, third] = triple`.
      */
     public operator fun <A, B, C> TripleReference<A, B, C>.component2(): B = impl.second
 
     /**
-     * Returns the third part, as in `val (first, second, third) = triple`.
+     * Returns the third part, as in `val [first, second, third] = triple`.
      */
     public operator fun <A, B, C> TripleReference<A, B, C>.component3(): C = impl.third
 

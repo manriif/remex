@@ -1,11 +1,11 @@
 package remex.client.program
 
 import remex.adapter.Adapter
+import remex.adapter.UnitAdapter
 import remex.client.dsl.BlockScope
 import remex.client.invocable.Invocable
 import remex.client.invocable.InvocableProgram
 import remex.client.invocable.Invoker
-import remex.adapter.UnitAdapter
 import remex.utils.closeable.AtomicCloseableScope
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
@@ -31,7 +31,9 @@ internal class ProgramFactoryImpl<Environment>(
                 build = build
             )
 
-            ReadOnlyProperty { _, _ -> program }
+            ReadOnlyProperty { _, _ ->
+                program
+            }
         }
     }
 

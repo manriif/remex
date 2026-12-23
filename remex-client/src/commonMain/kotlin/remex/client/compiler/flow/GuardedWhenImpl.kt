@@ -206,4 +206,6 @@ internal class Coverage {
  * Holds when any of the conditions does, like the conditions of a Kotlin branch, `a, b ->`.
  */
 internal fun anyOf(conditions: List<Condition>): Condition =
-    conditions.reduce { any, next -> any.impl.Or(next) }
+    conditions.reduce { any, next ->
+        any.impl.Or(next)
+    }

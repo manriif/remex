@@ -1,6 +1,14 @@
 package remex.client.compiler.reference
 
+import remex.adapter.Adapter
 import remex.adapter.SealedTwin
+import remex.client.compiler.block.Block
+import remex.client.compiler.block.Operand
+import remex.client.compiler.literal.Literals
+import remex.client.compiler.reference.operand.ElementHandle
+import remex.client.compiler.reference.operand.StreamPullOperand
+import remex.client.dsl.reference.MutableEntryReference
+import remex.client.dsl.reference.MutableListReference
 import remex.client.toShortChecking
 import remex.internal.instruction.AddAllListInstruction
 import remex.internal.instruction.AddListInstruction
@@ -60,22 +68,14 @@ import remex.internal.instruction.ToMapInstruction
 import remex.internal.instruction.ToSetInstruction
 import remex.internal.instruction.ValuesMapInstruction
 import remex.internal.value.ValueType
-import remex.client.dsl.reference.MutableEntryReference
-import remex.client.dsl.reference.MutableListReference
-import remex.client.compiler.block.Block
-import remex.client.compiler.block.Operand
-import remex.client.compiler.literal.Literals
-import remex.client.compiler.reference.operand.StreamPullOperand
-import remex.reference.PairReference
-import remex.reference.MapReference
-import remex.adapter.Adapter
-import remex.client.compiler.reference.operand.ElementHandle
 import remex.reference.BooleanReference
 import remex.reference.CollectionReference
 import remex.reference.FlowReference
 import remex.reference.IntReference
 import remex.reference.ListReference
+import remex.reference.MapReference
 import remex.reference.OptionalReference
+import remex.reference.PairReference
 import remex.reference.SetReference
 import remex.reference.StringReference
 
@@ -370,7 +370,9 @@ internal fun <KT, K, VT, V> emptyMap(
 ): MapReferenceImpl<K, V> = MapReferenceImpl(
     operand = EmptyMapOperand,
     key = { pulled(key, it) },
-    value = { element, firstField -> pulled(value, element, firstField) }
+    value = { element, firstField ->
+        pulled(value, element, firstField)
+    }
 )
 
 ///////////////////////////////////////////////////////////////////////////
@@ -512,7 +514,9 @@ internal fun <K, V> mapOfEntries(pairs: List<PairReference<K, V>>): MapReference
     return MapReferenceImpl(
         operand = operand,
         key = { firstKey.readFrom(it) },
-        value = { element, firstField -> firstValue.readFrom(element, firstField) }
+        value = { element, firstField ->
+            firstValue.readFrom(element, firstField)
+        }
     )
 }
 
@@ -576,7 +580,9 @@ internal fun <K, V> CollectionReferenceImpl<PairReference<K, V>>.toMap(): MapRef
     return MapReferenceImpl(
         operand = listOperand(ToMapInstruction(keyFields)),
         key = { sample.first.readFrom(it) },
-        value = { element, firstField -> sample.second.readFrom(element, firstField) }
+        value = { element, firstField ->
+            sample.second.readFrom(element, firstField)
+        }
     )
 }
 

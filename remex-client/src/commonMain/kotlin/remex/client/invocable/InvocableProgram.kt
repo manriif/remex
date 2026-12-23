@@ -3,9 +3,9 @@ package remex.client.invocable
 import remex.adapter.Adapter
 import remex.client.compiler.SourceFrame
 import remex.client.compiler.block.Block
+import remex.client.compiler.variable.LocalVariable
 import remex.client.dsl.BlockScope
 import remex.client.dsl.SourceCall
-import remex.client.compiler.variable.LocalVariable
 
 internal class InvocableProgram<Environment, Input, Import, Export : Any, Output>(
     invoker: Invoker,

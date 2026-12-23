@@ -1,8 +1,8 @@
 package remex.client.compiler.block
 
 import remex.internal.instruction.AwaitTaskInstruction
-import remex.internal.instruction.AwaitValuesTaskInstruction
 import remex.internal.instruction.AwaitTimeoutTaskInstruction
+import remex.internal.instruction.AwaitValuesTaskInstruction
 import remex.internal.instruction.CloseResourceInstruction
 import remex.internal.instruction.CloseStreamInstruction
 import remex.internal.instruction.DelayDurationTimeInstruction
@@ -54,6 +54,5 @@ internal val Instruction.suspends: Boolean
         CloseResourceInstruction,
         is NextStreamInstruction,
         is EmitStreamInstruction -> true
-
         else -> false
     }

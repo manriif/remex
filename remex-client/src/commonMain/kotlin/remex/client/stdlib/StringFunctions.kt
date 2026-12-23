@@ -203,7 +203,9 @@ public interface StringFunctions : StdlibClientServiceInlines {
         receiver: StringReference,
         action: BlockScope<Return>.(CharReference) -> Unit
     ) {
-        For(Literal(0) ..< receiver.Length) { _, index -> action(receiver[index]) }
+        For(Literal(0) ..< receiver.Length) { _, index ->
+            action(receiver[index])
+        }
     }
 
     context(provider: StdlibClientService.Provider)
@@ -211,7 +213,9 @@ public interface StringFunctions : StdlibClientServiceInlines {
         receiver: StringReference,
         action: BlockScope<Return>.(index: IntReference, value: CharReference) -> Unit
     ) {
-        For(Literal(0) ..< receiver.Length) { _, index -> action(index, receiver[index]) }
+        For(Literal(0) ..< receiver.Length) { _, index ->
+            action(index, receiver[index])
+        }
     }
 }
 

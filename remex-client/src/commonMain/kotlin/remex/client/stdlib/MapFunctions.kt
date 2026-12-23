@@ -42,7 +42,9 @@ public interface MapFunctions : StdlibClientServiceInlines {
         receiver: MapReference<K, V>,
         action: BlockScope<Return>.(Map.Entry<K, V>) -> Unit
     ) {
-        For(receiver) { _, entry -> action(entry) }
+        For(receiver) { _, entry ->
+            action(entry)
+        }
     }
 
     context(provider: StdlibClientService.Provider)
@@ -203,7 +205,10 @@ public interface MapFunctions : StdlibClientServiceInlines {
         destination: C,
         transform: BlockScope<Return>.(Map.Entry<K, V>) -> R
     ): C where C : MutableCollectionReference<in R> {
-        For(receiver) { _, entry -> destination.Add(transform(entry)) }
+        For(receiver) { _, entry ->
+            destination.Add(transform(entry))
+        }
+
         return destination
     }
 
@@ -230,7 +235,10 @@ public interface MapFunctions : StdlibClientServiceInlines {
         destination: M,
         transform: BlockScope<Return>.(Map.Entry<K, V>) -> R
     ): M where M : MutableMapReference<in R, in V> {
-        For(receiver) { _, entry -> destination[transform(entry)] = entry.value }
+        For(receiver) { _, entry ->
+            destination[transform(entry)] = entry.value
+        }
+
         return destination
     }
 
@@ -240,7 +248,10 @@ public interface MapFunctions : StdlibClientServiceInlines {
         destination: M,
         transform: BlockScope<Return>.(Map.Entry<K, V>) -> R
     ): M where M : MutableMapReference<in K, in R> {
-        For(receiver) { _, entry -> destination[entry.key] = transform(entry) }
+        For(receiver) { _, entry ->
+            destination[entry.key] = transform(entry)
+        }
+
         return destination
     }
 
@@ -267,7 +278,9 @@ public interface MapFunctions : StdlibClientServiceInlines {
         transform: BlockScope<Return>.(Map.Entry<K, V>) -> CollectionReference<R>
     ): C where C : MutableCollectionReference<in R> {
         For(receiver) { _, entry ->
-            For(transform(entry)) { _, element -> destination.Add(element) }
+            For(transform(entry)) { _, element ->
+                destination.Add(element)
+            }
         }
 
         return destination

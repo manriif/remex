@@ -51,7 +51,9 @@ public fun <M : Any, P : Mapper<M, *>> mappedObjectIs(
     literal: (M) -> CompositeReference<M, P>
 ): BooleanReference = objects.positions(value)
     .map { equalsOf(reference.transfer, literal(objects.objects[it]).transfer) }
-    .reduce { any, next -> any.impl.Or(next) }
+    .reduce { any, next ->
+        any.impl.Or(next)
+    }
 
 /**
  * Tells whether [reference] is the object [value] itself, like Kotlin's `==`.

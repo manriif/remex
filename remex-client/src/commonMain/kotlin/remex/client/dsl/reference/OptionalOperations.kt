@@ -4,17 +4,17 @@ package remex.client.dsl.reference
 
 import remex.adapter.Mapper
 import remex.adapter.Twin
+import remex.client.compiler.reference.NON_NULL_MESSAGE
 import remex.client.compiler.reference.optional
 import remex.reference.BooleanReference
 import remex.reference.BuiltinReference
 import remex.reference.CompositeReference
 import remex.reference.FlowCollectorReference
 import remex.reference.FlowReference
-import remex.reference.OptionalReference
 import remex.reference.HandleReference
+import remex.reference.OptionalReference
 import remex.reference.ResourceReference
 import remex.reference.StringReference
-import remex.client.compiler.reference.NON_NULL_MESSAGE
 
 /**
  * The operations of nullable values, like Kotlin's `?.`, `?:` and `!!`.

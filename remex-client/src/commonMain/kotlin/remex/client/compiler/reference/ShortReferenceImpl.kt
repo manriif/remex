@@ -1,15 +1,15 @@
 package remex.client.compiler.reference
 
 import remex.client.compiler.block.Operand
-import remex.client.compiler.reference.operand.UnaryOperationOperand
-import remex.client.compiler.reference.capability.IntRangeableImpl
-import remex.client.compiler.reference.capability.NumericImpl
 import remex.client.compiler.reference.capability.IntRangeable
-import remex.client.compiler.reference.capability.Numeric
-import remex.internal.instruction.IntConversionInstruction
-import remex.reference.ShortReference
+import remex.client.compiler.reference.capability.IntRangeableImpl
 import remex.client.compiler.reference.capability.IntegerNarrowable
 import remex.client.compiler.reference.capability.IntegerNarrowableImpl
+import remex.client.compiler.reference.capability.Numeric
+import remex.client.compiler.reference.capability.NumericImpl
+import remex.client.compiler.reference.operand.UnaryOperationOperand
+import remex.internal.instruction.IntConversionInstruction
+import remex.reference.ShortReference
 
 internal class ShortReferenceImpl(operand: Operand) :
     ShortReference,

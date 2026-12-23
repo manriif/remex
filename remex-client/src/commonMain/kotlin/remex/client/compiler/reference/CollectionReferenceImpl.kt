@@ -1,10 +1,10 @@
 package remex.client.compiler.reference
 
-import remex.client.dsl.reference.MutableEntryReference
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.Operand
 import remex.client.compiler.reference.operand.ElementHandle
 import remex.client.dsl.reference.MutableCollectionReference
+import remex.client.dsl.reference.MutableEntryReference
 import remex.client.dsl.reference.MutableListReference
 import remex.client.dsl.reference.MutableMapReference
 import remex.client.dsl.reference.MutableSetReference

@@ -2,9 +2,9 @@
 
 package remex.client.dsl.reference
 
-import remex.client.compiler.reference.containsAll
 import remex.client.compiler.literal.Literals
 import remex.client.compiler.reference.contains
+import remex.client.compiler.reference.containsAll
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.size
 import remex.reference.BooleanReference

@@ -2,10 +2,10 @@ package remex.client.compiler.variable
 
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.CurrentBlock
+import remex.client.compiler.block.Operand
 import remex.client.compiler.reference.inShapeOf
 import remex.client.compiler.reference.leavesOf
 import remex.client.dsl.literal.NullLiterals
-import remex.client.compiler.block.Operand
 import remex.internal.instruction.ConstantLoadVariableInstruction
 import remex.internal.instruction.LocalDeclareVariableInstruction
 import remex.internal.instruction.LocalLoadVariableInstruction

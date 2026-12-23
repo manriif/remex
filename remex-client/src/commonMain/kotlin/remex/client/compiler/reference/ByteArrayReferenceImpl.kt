@@ -5,15 +5,15 @@ package remex.client.compiler.reference
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.Operand
 import remex.client.compiler.literal.Literals
-import remex.client.compiler.reference.operand.operation
 import remex.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
+import remex.client.compiler.reference.operand.operation
 import remex.internal.instruction.GetOperationInstruction
 import remex.internal.instruction.SetByteArrayInstruction
 import remex.internal.instruction.SizeOperationInstruction
 import remex.reference.BooleanReference
+import remex.reference.ByteArrayReference
 import remex.reference.ByteReference
 import remex.reference.IntReference
-import remex.reference.ByteArrayReference
 
 internal class ByteArrayReferenceImpl(operand: Operand) :
     ByteArrayReference,

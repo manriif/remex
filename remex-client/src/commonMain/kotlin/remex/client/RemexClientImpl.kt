@@ -1,6 +1,5 @@
 package remex.client
 
-import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -10,6 +9,7 @@ import remex.client.service.ClientServiceRegistrarImpl.Companion.create
 import remex.client.session.SessionManager
 import remex.transport.ClientTransport
 import remex.utils.closeable.AtomicCloseableScope
+import kotlin.coroutines.CoroutineContext
 
 internal class RemexClientImpl<Services>(
     environment: ClientEnvironmentFactory<Services>,

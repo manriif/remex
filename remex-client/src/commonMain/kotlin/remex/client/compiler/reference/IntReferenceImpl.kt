@@ -2,19 +2,19 @@
 
 package remex.client.compiler.reference
 
-import remex.client.compiler.reference.capability.BitwiseOperable
 import remex.client.compiler.block.Operand
-import remex.client.compiler.reference.operand.operation
-import remex.client.compiler.reference.capability.IntRangeableImpl
-import remex.client.compiler.reference.capability.NumericImpl
-import remex.client.compiler.reference.capability.IntRangeable
-import remex.client.compiler.reference.capability.Numeric
-import remex.internal.instruction.CharConversionInstruction
-import remex.reference.IntReference
-import remex.reference.CharReference
+import remex.client.compiler.reference.capability.BitwiseOperable
 import remex.client.compiler.reference.capability.BitwiseOperableImpl
+import remex.client.compiler.reference.capability.IntRangeable
+import remex.client.compiler.reference.capability.IntRangeableImpl
 import remex.client.compiler.reference.capability.IntegerNarrowable
 import remex.client.compiler.reference.capability.IntegerNarrowableImpl
+import remex.client.compiler.reference.capability.Numeric
+import remex.client.compiler.reference.capability.NumericImpl
+import remex.client.compiler.reference.operand.operation
+import remex.internal.instruction.CharConversionInstruction
+import remex.reference.CharReference
+import remex.reference.IntReference
 
 internal class IntReferenceImpl(operand: Operand) :
     IntReference,

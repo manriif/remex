@@ -5,9 +5,9 @@ import remex.client.compiler.block.NO_MATCH
 import remex.client.compiler.block.anyLoop
 import remex.client.compiler.block.associateLoop
 import remex.client.compiler.block.bestByLoop
+import remex.client.compiler.block.bestOfLoop
 import remex.client.compiler.block.bestOrNull
 import remex.client.compiler.block.bestWithOrNullLoop
-import remex.client.compiler.block.bestOfLoop
 import remex.client.compiler.block.countLoop
 import remex.client.compiler.block.distinctByLoop
 import remex.client.compiler.block.dropWhileLoop
@@ -102,7 +102,9 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         receiver: CollectionReference<T>,
         action: BlockScope<Return>.(T) -> Unit
     ) {
-        For(receiver) { _, value -> action(value) }
+        For(receiver) { _, value ->
+            action(value)
+        }
     }
 
     context(provider: StdlibClientService.Provider)
@@ -503,7 +505,10 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         destination: C,
         transform: BlockScope<Return>.(T) -> R
     ): C {
-        For(receiver) { _, value -> destination.Add(transform(value)) }
+        For(receiver) { _, value ->
+            destination.Add(transform(value))
+        }
+
         return destination
     }
 
@@ -547,7 +552,9 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         transform: BlockScope<Return>.(T) -> CollectionReference<R>
     ): C {
         For(receiver) { _, value ->
-            For(transform(value)) { _, element -> destination.Add(element) }
+            For(transform(value)) { _, element ->
+                destination.Add(element)
+            }
         }
 
         return destination
@@ -573,7 +580,10 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         destination: M,
         keySelector: BlockScope<Return>.(T) -> K
     ): M where M : MutableMapReference<in K, in T> {
-        For(receiver) { _, value -> destination[keySelector(value)] = value }
+        For(receiver) { _, value ->
+            destination[keySelector(value)] = value
+        }
+
         return destination
     }
 
@@ -583,7 +593,10 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         destination: M,
         valueSelector: BlockScope<Return>.(K) -> V
     ): M where M : MutableMapReference<in K, in V> {
-        For(receiver) { _, value -> destination[value] = valueSelector(value) }
+        For(receiver) { _, value ->
+            destination[value] = valueSelector(value)
+        }
+
         return destination
     }
 
@@ -676,7 +689,10 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         receiver: C,
         action: BlockScope<Return>.(T) -> Unit
     ): C {
-        For(receiver) { _, value -> action(value) }
+        For(receiver) { _, value ->
+            action(value)
+        }
+
         return receiver
     }
 

@@ -50,6 +50,8 @@ import remex.client.dsl.reference.StringBuilderReference
 import remex.internal.value.ValueType.OfString
 import remex.reference.ArrayReference
 import remex.reference.BooleanReference
+import remex.reference.ByteArrayReference
+import remex.reference.ByteReference
 import remex.reference.CharReference
 import remex.reference.CollectionReference
 import remex.reference.IntReference
@@ -59,8 +61,6 @@ import remex.reference.OptionalReference
 import remex.reference.PairReference
 import remex.reference.SetReference
 import remex.reference.StringReference
-import remex.reference.ByteArrayReference
-import remex.reference.ByteReference
 import remex.reference.TypedReference
 
 /**

@@ -2,12 +2,12 @@
 
 package remex.client.compiler.reference.capability
 
+import remex.client.compiler.reference.resolved
 import remex.reference.BooleanReference
 import remex.reference.DoubleReference
 import remex.reference.FloatReference
 import remex.reference.IntReference
 import remex.reference.LongReference
-import remex.client.compiler.reference.resolved
 import remex.reference.NumberReference
 
 internal interface Numeric<N : NumberReference<N>> {

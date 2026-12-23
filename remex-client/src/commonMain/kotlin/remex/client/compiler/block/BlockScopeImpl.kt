@@ -6,23 +6,23 @@ import remex.client.compiler.Label
 import remex.client.compiler.SourceFrame
 import remex.client.compiler.SourcePosition
 import remex.client.compiler.exit
-import remex.client.compiler.flow.GuardedWhenImpl
-import remex.client.compiler.flow.KnownRangeWhenImpl
-import remex.client.compiler.flow.KnownWhenImpl
-import remex.client.compiler.flow.NullableWhenImpl
-import remex.client.compiler.line
 import remex.client.compiler.flow.DoWhileConditionImpl
 import remex.client.compiler.flow.DoWhileScopeImpl
 import remex.client.compiler.flow.EnumWhenImpl
+import remex.client.compiler.flow.GuardedWhenImpl
 import remex.client.compiler.flow.IfImpl
 import remex.client.compiler.flow.IterationFlow
+import remex.client.compiler.flow.KnownRangeWhenImpl
+import remex.client.compiler.flow.KnownWhenImpl
 import remex.client.compiler.flow.MappedObjectWhenImpl
+import remex.client.compiler.flow.NullableWhenImpl
 import remex.client.compiler.flow.RangeWhenImpl
 import remex.client.compiler.flow.SealedObjectWhenImpl
 import remex.client.compiler.flow.SealedWhenImpl
 import remex.client.compiler.flow.SubjectWhenImpl
 import remex.client.compiler.flow.TryImpl
 import remex.client.compiler.flow.WhenScopeImpl
+import remex.client.compiler.line
 import remex.client.compiler.literal.Literals
 import remex.client.compiler.range.impl
 import remex.client.compiler.reference.BuiltinType
@@ -94,11 +94,11 @@ import remex.reference.SealedObjectReference
 import remex.reference.SealedReference
 import remex.reference.ShortReference
 import remex.reference.StringReference
+import remex.reference.TypedReference
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty
-import remex.reference.TypedReference
 
 /**
  * The scope of a block of a program, which writes its statements on top of its expressions.
@@ -214,14 +214,19 @@ internal open class BlockScopeImpl<R : Any>(
 
     // A var of any program value, for the loops written with this scope.
     override fun <T> Variable(value: T): PropertyDelegateProvider<Any?, MutableProperty<T>> =
-        PropertyDelegateProvider { _, property -> value.held(property) }
+        PropertyDelegateProvider { _, property ->
+            value.held(property)
+        }
 
     override fun <B : Function<*>> Lambda(
         body: B
     ): PropertyDelegateProvider<Any?, ReadOnlyProperty<Any?, B>> =
         PropertyDelegateProvider { _, property ->
             notClosed { scopeBlock.define(body, property.name) }
-            ReadOnlyProperty { _, _ -> body }
+
+            ReadOnlyProperty { _, _ ->
+                body
+            }
         }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -355,7 +360,9 @@ internal open class BlockScopeImpl<R : Any>(
     ): MutableProperty<T> = notClosed {
         val [locals, value] = store(
             local = { scopeBlock.variables.createLocal(property.name, it.valueType) },
-            initialize = { variable, block -> variable.initialize(block, property) }
+            initialize = { variable, block ->
+                variable.initialize(block, property)
+            }
         )
 
         LocalVariable.Property(currentBlock, locals, value)

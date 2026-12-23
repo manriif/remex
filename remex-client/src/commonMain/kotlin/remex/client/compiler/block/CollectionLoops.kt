@@ -1,40 +1,40 @@
 package remex.client.compiler.block
 
 import remex.client.compiler.literal.Literals
-import remex.client.compiler.reference.copy
-import remex.internal.instruction.LtComparisonOperationInstruction
-import remex.reference.PairReference
+import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.ComparatorKey
-import remex.client.compiler.reference.PairReferenceImpl
-import remex.client.compiler.reference.toMap
-import remex.client.compiler.reference.required
-import remex.client.compiler.reference.firstOrNull
-import remex.client.compiler.reference.distinctBy
-import remex.client.compiler.reference.bestIndex
-import remex.reference.ArrayReference
-import remex.reference.MapReference
-import remex.client.dsl.reference.MutableMapReference
-import remex.client.compiler.reference.readFrom
-import remex.client.compiler.reference.optionalOf
+import remex.client.compiler.reference.CompositeReferenceImpl
 import remex.client.compiler.reference.OptionalReferenceInternal
-import remex.client.compiler.reference.lookup
-import remex.client.compiler.reference.emptyShapedMap
+import remex.client.compiler.reference.PairReferenceImpl
+import remex.client.compiler.reference.bestIndex
+import remex.client.compiler.reference.copy
+import remex.client.compiler.reference.distinctBy
 import remex.client.compiler.reference.emptied
 import remex.client.compiler.reference.emptyShaped
+import remex.client.compiler.reference.emptyShapedMap
 import remex.client.compiler.reference.first
+import remex.client.compiler.reference.firstOrNull
 import remex.client.compiler.reference.getOrNull
 import remex.client.compiler.reference.impl
-import remex.client.compiler.reference.BuiltinType
-import remex.client.compiler.reference.CompositeReferenceImpl
+import remex.client.compiler.reference.lookup
 import remex.client.compiler.reference.operand.operation
+import remex.client.compiler.reference.optionalOf
+import remex.client.compiler.reference.readFrom
+import remex.client.compiler.reference.required
 import remex.client.compiler.reference.sortedBy
+import remex.client.compiler.reference.toMap
 import remex.client.dsl.BlockScope
 import remex.client.dsl.reference.ComparatorReference
+import remex.client.dsl.reference.MutableMapReference
+import remex.internal.instruction.LtComparisonOperationInstruction
+import remex.reference.ArrayReference
 import remex.reference.BooleanReference
 import remex.reference.CollectionReference
 import remex.reference.IntReference
 import remex.reference.ListReference
+import remex.reference.MapReference
 import remex.reference.OptionalReference
+import remex.reference.PairReference
 import remex.reference.StringReference
 import remex.reference.TypedReference
 
@@ -798,7 +798,9 @@ internal fun <R, T, K> BlockScope<R>.groupByLoop(
 
     val groups = emptyShapedMap<K, ListReference<T>>(
         key = { shapeOf(shape).readFrom(it) },
-        value = { element, firstField -> group.readFrom(element, firstField) }
+        value = { element, firstField ->
+            group.readFrom(element, firstField)
+        }
     ).ToMutableMap()
 
     For(collection) { _, value ->

@@ -9,8 +9,8 @@ import remex.client.compiler.reference.ReferenceBuilder
 import remex.client.compiler.reference.operand.InputSource
 import remex.client.compiler.reference.operand.LocalsSource
 import remex.client.compiler.variable.LocalVariable
-import remex.client.field.LayoutBuilder
 import remex.client.field.ImportField
+import remex.client.field.LayoutBuilder
 import remex.client.field.inputLeaves
 import remex.client.program.CompiledProgram
 import remex.client.stream.Stream

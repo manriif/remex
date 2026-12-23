@@ -3,17 +3,17 @@ package remex.client.compiler.reference
 import remex.client.compiler.block.Operand
 import remex.client.compiler.literal.LiteralOperand
 import remex.internal.value.ValueType
-import remex.reference.BuiltinReference
 import remex.reference.BooleanReference
+import remex.reference.BuiltinReference
+import remex.reference.ByteArrayReference
 import remex.reference.ByteReference
-import remex.reference.ShortReference
+import remex.reference.CharReference
+import remex.reference.DoubleReference
+import remex.reference.FloatReference
 import remex.reference.IntReference
 import remex.reference.LongReference
-import remex.reference.FloatReference
-import remex.reference.DoubleReference
-import remex.reference.CharReference
+import remex.reference.ShortReference
 import remex.reference.StringReference
-import remex.reference.ByteArrayReference
 
 internal class BuiltinType<T: Any, P : BuiltinReference<P>>(
     val valueType: ValueType.Builtin<T>,

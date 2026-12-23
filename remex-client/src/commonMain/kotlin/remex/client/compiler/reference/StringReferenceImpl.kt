@@ -4,8 +4,8 @@ package remex.client.compiler.reference
 
 import remex.client.compiler.block.Operand
 import remex.client.compiler.literal.Literals
-import remex.client.compiler.reference.operand.operation
 import remex.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
+import remex.client.compiler.reference.operand.operation
 import remex.internal.instruction.ConcatStringOperationInstruction
 import remex.internal.instruction.ContainsStringOperationInstruction
 import remex.internal.instruction.EndsWithStringOperationInstruction
@@ -16,10 +16,10 @@ import remex.internal.instruction.LtComparisonOperationInstruction
 import remex.internal.instruction.LteComparisonOperationInstruction
 import remex.internal.instruction.SizeOperationInstruction
 import remex.internal.instruction.StartsWithStringOperationInstruction
-import remex.reference.OptionalReference
 import remex.reference.BooleanReference
-import remex.reference.IntReference
 import remex.reference.CharReference
+import remex.reference.IntReference
+import remex.reference.OptionalReference
 import remex.reference.StringReference
 
 internal class StringReferenceImpl(operand: Operand) :

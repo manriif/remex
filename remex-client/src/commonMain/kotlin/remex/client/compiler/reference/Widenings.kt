@@ -148,7 +148,9 @@ private fun CollectionReferenceImpl<*>.widenedTo(shape: Shape): Any {
         return MapReferenceImpl(
             operand = operand,
             key = { key.readFrom(it) },
-            value = { element, firstField -> value.readFrom(element, firstField) }
+            value = { element, firstField ->
+                value.readFrom(element, firstField)
+            }
         )
     }
 

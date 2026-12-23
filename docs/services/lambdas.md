@@ -147,9 +147,10 @@ The type of the `val` is the type of the lambda in programs: a `BlockScope<Nothi
 the references of its values.
 
 A lambda that the server keeps past the end of its program still runs when the server calls it,
-as an event of that program. Its captured variables live as long as it does. What the program
-owned is gone: its tasks, its flows, the resources that it did not return, and its client, so a
-request to the client fails.
+as an event of that program. It calls the functions of the server as before, and passes them
+lambdas of its own. Its captured variables live as long as it does. What the program owned is
+gone: its tasks, its flows, the resources that it did not return, and its client, so a request to
+the client fails.
 
 ## Things to know
 
@@ -171,9 +172,10 @@ request to the client fails.
   refuses it when the client builds the program.
 - **A lambda that is not suspend runs on the thread that calls it.** A server function that
   switches threads itself, like inside `withContext`, runs the lambda beside the other tasks of
-  its program, which share their state without locks. Nothing detects it. Call such a lambda from
-  the thread that entered the function, or declare it `suspend`: a suspend lambda always runs on
-  the thread of its program.
+  its program, which share their state without locks. Nothing detects it. Inside a kept lambda
+  whose program ended, such a call never returns: it waits for the kept lambda to end. Call such a
+  lambda from the thread that entered the function, or declare it `suspend`: a suspend lambda
+  always runs on the thread of its program.
 - **A `@Blocking` function calls its lambdas on its own thread.** Its program runs nothing else
   until the lambda returns, so the lambda shares no state with another task. A lock that the
   thread owns is still held in the lambda, and in the blocking functions that the lambda calls,

@@ -1,8 +1,8 @@
 package remex.client.compiler.flow
 
+import remex.client.compiler.Label
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.ExitHandler
-import remex.client.compiler.Label
 import remex.client.compiler.reference.FaultReferenceImpl
 import remex.client.dsl.BlockDsl
 import remex.client.dsl.BlockScope

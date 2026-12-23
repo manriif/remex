@@ -83,7 +83,9 @@ internal class ReferenceBuilder(private val source: LeafSource) {
         is MapAdapter<*, *, *, *> -> MapReferenceImpl(
             operand = leaf(adapter, path, nullable),
             key = elements(adapter.key, path),
-            value = { element, firstField -> element(adapter.value, path, element, firstField) }
+            value = { element, firstField ->
+                element(adapter.value, path, element, firstField)
+            }
         )
 
         is FlowAdapter<*, *> -> {

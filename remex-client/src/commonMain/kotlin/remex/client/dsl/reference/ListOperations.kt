@@ -2,16 +2,15 @@
 
 package remex.client.dsl.reference
 
-import remex.annotation.Suspending
-import remex.client.compiler.reference.without
 import remex.adapter.Adapter
 import remex.annotation.ElementAdapter
+import remex.annotation.Suspending
 import remex.client.compiler.literal.Literals
-import remex.client.compiler.reference.emptyList
-import remex.client.compiler.reference.equalTo
-import remex.client.compiler.reference.elementAt
 import remex.client.compiler.reference.append
 import remex.client.compiler.reference.concat
+import remex.client.compiler.reference.elementAt
+import remex.client.compiler.reference.emptyList
+import remex.client.compiler.reference.equalTo
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.indexOf
 import remex.client.compiler.reference.lastIndexOf
@@ -20,6 +19,7 @@ import remex.client.compiler.reference.mutableSubList
 import remex.client.compiler.reference.subList
 import remex.client.compiler.reference.text
 import remex.client.compiler.reference.toList
+import remex.client.compiler.reference.without
 import remex.reference.BooleanReference
 import remex.reference.CollectionReference
 import remex.reference.FlowReference

@@ -252,7 +252,9 @@ internal open class ExpressionScopeImpl<R : Any>(
     // The value of a flow, held in temporary locals, like the result of a lazy argument.
     private fun <T> Expression<T>.held(name: String): T = store(
         local = { scopeBlock.variables.createLocal(name, it.valueType, temporary = true) },
-        initialize = { variable, block -> variable.store(block) }
+        initialize = { variable, block ->
+            variable.store(block)
+        }
     ).second
 
     // Every branch stores its leaves into the locals the first branch creates, in the shape all

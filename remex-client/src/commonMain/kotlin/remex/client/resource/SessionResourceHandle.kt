@@ -1,8 +1,8 @@
 package remex.client.resource
 
 import remex.client.session.ClientSession
-import remex.internal.value.ResourceId
 import remex.handle.ResourceHandle
+import remex.internal.value.ResourceId
 import remex.transport.ConnectionClosedException
 
 /**

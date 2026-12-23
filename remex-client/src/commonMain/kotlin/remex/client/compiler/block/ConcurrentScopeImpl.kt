@@ -10,12 +10,12 @@ import remex.client.compiler.reference.leavesOf
 import remex.client.compiler.reference.mapLeaves
 import remex.client.compiler.reference.presentOf
 import remex.client.compiler.variable.LocalVariable
-import remex.client.toShortChecking
 import remex.client.dsl.BlockScope
 import remex.client.dsl.Expression
 import remex.client.dsl.reference.DeferredReference
 import remex.client.dsl.reference.JobReference
 import remex.client.dsl.reference.MutexReference
+import remex.client.toShortChecking
 import remex.internal.instruction.AwaitTaskInstruction
 import remex.internal.instruction.AwaitTimeoutTaskInstruction
 import remex.internal.instruction.AwaitValuesTaskInstruction

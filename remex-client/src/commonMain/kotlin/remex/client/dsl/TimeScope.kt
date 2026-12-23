@@ -33,7 +33,7 @@ public interface TimeScope<Return> {
      * `measureTimedValue`.
      *
      * ```kotlin
-     * val (notes, elapsed) = MeasureTimedValue {
+     * val [notes, elapsed] = MeasureTimedValue {
      *     Search(query)
      * }
      * ```

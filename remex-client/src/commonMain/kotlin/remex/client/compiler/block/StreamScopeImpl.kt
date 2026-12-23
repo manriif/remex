@@ -1,5 +1,6 @@
 package remex.client.compiler.block
 
+import kotlinx.coroutines.channels.Channel
 import remex.adapter.Adapter
 import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.FlowCollectorReferenceImpl
@@ -13,7 +14,6 @@ import remex.client.compiler.reference.operand.ElementHandle
 import remex.client.compiler.reference.pulled
 import remex.client.compiler.variable.LocalVariable
 import remex.client.dsl.BlockScope
-import kotlinx.coroutines.channels.Channel
 import remex.internal.instruction.BufferStreamInstruction
 import remex.internal.instruction.EndTaskInstruction
 import remex.internal.instruction.ProduceStreamInstruction

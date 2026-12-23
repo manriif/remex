@@ -2,23 +2,23 @@
 
 package remex.client.compiler.reference
 
-import remex.client.compiler.reference.capability.BitwiseOperable
-import remex.client.compiler.literal.Literals
 import remex.client.compiler.block.Operand
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.range.LongReferenceRangeImpl
 import remex.client.compiler.range.ProgressionImpl
 import remex.client.compiler.range.ProgressionKind
+import remex.client.compiler.reference.capability.BitwiseOperable
+import remex.client.compiler.reference.capability.BitwiseOperableImpl
+import remex.client.compiler.reference.capability.IntegerNarrowable
 import remex.client.compiler.reference.capability.IntegerNarrowableImpl
+import remex.client.compiler.reference.capability.Numeric
 import remex.client.compiler.reference.capability.NumericImpl
 import remex.client.dsl.range.LongReferenceRange
 import remex.client.dsl.range.Progression
-import remex.client.compiler.reference.capability.IntegerNarrowable
-import remex.client.compiler.reference.capability.Numeric
 import remex.reference.ByteReference
-import remex.reference.ShortReference
 import remex.reference.IntReference
 import remex.reference.LongReference
-import remex.client.compiler.reference.capability.BitwiseOperableImpl
+import remex.reference.ShortReference
 
 internal class LongReferenceImpl(operand: Operand) :
     LongReference,

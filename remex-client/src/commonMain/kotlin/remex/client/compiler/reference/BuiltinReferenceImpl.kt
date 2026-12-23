@@ -2,9 +2,9 @@ package remex.client.compiler.reference
 
 import remex.client.compiler.block.Operand
 import remex.internal.value.ValueType
-import remex.reference.OptionalReference
-import remex.reference.BuiltinReference
 import remex.reference.BooleanReference
+import remex.reference.BuiltinReference
+import remex.reference.OptionalReference
 import remex.reference.StringReference
 
 /**

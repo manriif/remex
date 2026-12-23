@@ -2,18 +2,18 @@
 
 package remex.client.dsl.reference
 
-import remex.internal.instruction.SubArithmeticOperationInstruction
-import remex.reference.CollectionReference
-import remex.client.compiler.reference.containsAll
 import remex.client.compiler.literal.Literals
+import remex.client.compiler.reference.BuiltinType
+import remex.client.compiler.reference.capability.arithmetic
+import remex.client.compiler.reference.containsAll
 import remex.client.compiler.reference.elementAt
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.size
+import remex.internal.instruction.SubArithmeticOperationInstruction
 import remex.reference.ArrayReference
 import remex.reference.BooleanReference
+import remex.reference.CollectionReference
 import remex.reference.IntReference
-import remex.client.compiler.reference.BuiltinType
-import remex.client.compiler.reference.capability.arithmetic
 
 /**
  * The operations of arrays, like Kotlin's `Array`, which a program creates with `ArrayOf` or

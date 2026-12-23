@@ -402,9 +402,8 @@ internal class Compilation<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     // Records the labels the instructions use, the only places a jump lands on.
-    private class InstructionResolverImpl(
-        private val composites: Map<Mapper<*, *>, Long>
-    ) : InstructionResolver,
+    private class InstructionResolverImpl(private val composites: Map<Mapper<*, *>, Long>) :
+        InstructionResolver,
         UnsafeCloseableScope() {
 
         val used = mutableSetOf<LabelImpl>()
