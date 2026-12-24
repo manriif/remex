@@ -37,7 +37,8 @@ The build needs:
 - **The Android SDK.** Set `sdk.dir` in `local.properties`, or `ANDROID_HOME`.
 - **macOS**, for the Apple targets. On Linux and Windows the build skips them.
 
-Node.js, wasmtime and the Kotlin/Native compiler are downloaded by the build.
+Node.js, wasmtime, the Kotlin/Native compiler and the browsers of the tests are downloaded by the
+build.
 
 | Goal | Command |
 |---|---|

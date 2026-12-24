@@ -84,6 +84,7 @@ Beside the packages:
 | `TransportConformance` | `remex-transport-conformance` | Each transport | The contract of a transport: every value crosses as written, messages stay in order, a message whose writer fails is not sent, and closing from either side, or the transport, fails `send` and `receive` |
 | `MemoryTransportTest` | `remex-transport-memory` | All | The conformance suite on the memory transport |
 | `WorkerTransportTest` | `remex-transport-worker` | JS, Wasm | The conformance suite on the worker transport, the strings, byte arrays and numbers that a message packs, the messages of one turn that leave together, and the closing of a page |
+| `WorkerScriptTest` | `remex-transport-worker` | JS, Wasm, in a browser | A worker that `WorkerClientTransport` starts from a script, classic or module: the values of a message cross to its thread and back. A script that does not load closes the transport |
 | `FrameMessagesTest` | `remex-transport-ktor-internal` | All | The encoding of the values, of a message with its count and of a batch, both ways, and the frames that are refused |
 | `KtorTransportTest` | `remex-transport-ktor-server` | JVM | The conformance suite on the Ktor transport. A dropped socket loses no message, both ways, in order and once, and the connection keeps its metadata. Messages sent at once cross in frames that the other side takes, in the order of their sender. A request that suspends opens no socket meanwhile, and runs again for the socket that resumes |
 
@@ -112,7 +113,10 @@ Beside the packages:
   limits. It measures nothing.
 - **Workers.** `WorkerTest` and `WorkerTransportTest` stand a `MessageChannel` in for the worker, so
   both sides run on the one thread of Node.js or of the page. They prove the protocol of the
-  transport, not the start of a real worker by `WorkerClientTransport`.
+  transport. `WorkerScriptTest` starts a real worker in a browser, from a hand-written script that
+  sends back what it receives. It proves that `WorkerClientTransport` starts a worker and that a
+  connection crosses between two threads. It cannot prove it for a Remex server, since no test
+  builds one as the script of a worker.
 - **The IDE.** No test runs the plugin in IntelliJ IDEA or Android Studio. The plugin is built for
   their versions of Kotlin, and a module opened in them shows whether the generated declarations
   resolve.

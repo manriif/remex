@@ -136,9 +136,10 @@ count for the module that uses the library.
 - **A dependency that is declared must be implemented.** A server service that leaves out the
   server service of a dependency does not compile, and neither does one that lists a class that
   implements no dependency.
-- **A dependency adds its parameter to the server environment.** An environment that lists
-  `SearchServerService` alone takes the function of `NotesServerService` too, after it. A
-  trailing lambda then goes to that last parameter, and does not compile. Name the parameter of
-  the listed service instead, as in `SearchServerEnvironment(searchServerService = { search })`.
+- **A dependency adds its parameter to the server environment, before the listed services.** An
+  environment that lists `SearchServerService` alone takes the function of `NotesServerService`
+  first. So a trailing lambda is always the function of the last listed service, and a function
+  passed in parentheses without a name goes to a dependency. Name the functions in parentheses,
+  as in `SearchServerEnvironment(notesServerService = { notes }) { search }`.
 - **One service has one implementation per environment.** Two server services, or two client
   services, of the same service in one environment are refused.

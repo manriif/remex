@@ -84,8 +84,8 @@ jobs:
         with:
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
           cache-read-only: true
-      - name: Check the API of every target and run the Apple tests
+      - name: Check the API of every target and run the Apple and browser tests
         run: |
           ./gradlew checkKotlinAbi :remex-annotations:checkKotlinAbi \
             :remex-gradle-plugin:checkKotlinAbi macosArm64Test iosSimulatorArm64Test \
-            watchosSimulatorArm64Test tvosSimulatorArm64Test
+            watchosSimulatorArm64Test tvosSimulatorArm64Test jsBrowserTest wasmJsBrowserTest
