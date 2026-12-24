@@ -21,7 +21,6 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(libs.plugins.conventions.kmp)
     alias(libs.plugins.remex)
     alias(konventionsLibs.plugins.common)
     alias(konventionsLibs.plugins.kmp)
@@ -35,7 +34,6 @@ local {
 
 kotlin {
     allTargets()
-    optInGeneratedApi()
 
     sourceSets {
         commonMain.dependencies {

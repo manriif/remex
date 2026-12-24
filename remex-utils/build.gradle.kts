@@ -21,7 +21,6 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(libs.plugins.conventions.kmp)
     alias(konventionsLibs.plugins.internal)
     alias(konventionsLibs.plugins.kmp)
 }

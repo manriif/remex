@@ -110,7 +110,6 @@ class WorkerTransportTest : TransportConformance<WorkerServerTransport>() {
         assertEquals("reply", page.receive().readString())
     }
 
-    @OptIn(ExperimentalWasmJsInterop::class)
     @Suppress("RemoveExplicitTypeArguments")
     private fun worker(
         block: suspend (WorkerClientTransportImpl, WorkerServerTransport) -> Unit

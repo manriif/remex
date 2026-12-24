@@ -80,7 +80,6 @@ set up by [Konventions](https://github.com/manriif/konventions), whose version i
 | `remex-gradle-plugin` | The Gradle plugin |
 | `remex-compiler-tests` | The tests of the compiler plugin |
 | `remex-integration-tests` | The tests of a client and a server against each other |
-| `build-logic` | The conventions that only this build uses |
 | `docs` | The documents that the README lists. Dokka writes the API reference to `docs/api` |
 
 `remex-internal`, `remex-utils` and `remex-transport-ktor-internal` are published for the other

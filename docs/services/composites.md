@@ -153,6 +153,11 @@ object StatusMapper : Mapper<Status, Int> {
 - **A subtype of a composite needs no composite of its own.** The mapper of its supertype maps it
   already, like Kotlin passes a subtype where its supertype is expected. Declaring one for it is
   refused.
+- **A builtin has no composite.** A `String` or an `Int` crosses as it is, so a composite that
+  maps one is refused. Wrap the value in a class of its own, and map that class.
+- **A class is a model or a composite, not both.** A value crosses field by field or through a
+  mapper, so a `@Model` class that a composite maps, itself or through a supertype, is refused.
+  Remove the annotation, or the composite.
 - **A module sees only the composites of the services that it declares, implements or lists in an
   environment**, with their dependencies and the standard library. A compiler plugin cannot search
   a library for annotated classes, so an environment that a library ships does not count. A model

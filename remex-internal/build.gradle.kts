@@ -21,7 +21,6 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(libs.plugins.conventions.kmp)
     alias(konventionsLibs.plugins.internal)
     alias(konventionsLibs.plugins.kmp)
 }
@@ -34,11 +33,16 @@ local {
 
 kotlin {
     allTargets()
-    optInGeneratedApi()
 
-    sourceSets.commonMain.dependencies {
-        implementation(projects.remexUtils)
-        implementation(projects.remexTransport.remexTransportCore)
-        implementation(projects.remexCore)
+    sourceSets {
+        configureEach {
+            languageSettings.optIn("remex.annotation.RemexGeneratedApi")
+        }
+
+        commonMain.dependencies {
+            implementation(projects.remexUtils)
+            implementation(projects.remexTransport.remexTransportCore)
+            implementation(projects.remexCore)
+        }
     }
 }
