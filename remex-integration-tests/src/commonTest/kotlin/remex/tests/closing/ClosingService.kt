@@ -1,11 +1,19 @@
+@file:Suppress("unused")
+
 package remex.tests.closing
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.yield
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
+import remex.annotation.Fault
 import remex.annotation.ResourceBinding
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
+import remex.server.SuspendCloseable
+import remex.stdlib.IllegalStateException
 
 ///////////////////////////////////////////////////////////////////////////
 // Shared
@@ -17,13 +25,42 @@ interface Buffer {
     fun size(): Int
 }
 
-@Service(id = "test.ClosingService", resources = [Buffer::class])
+// A stream that closes by suspending, and fails to close while it holds bytes it cannot store.
+interface Stream {
+
+    fun pending(): Int
+}
+
+// What a stream fails to close with, declared so that who closes it receives it typed.
+@Fault
+class Unstored(val bytes: Int) : IllegalStateException("$bytes bytes were not stored")
+
+class UnstoredException(val bytes: Int) :
+    kotlin.IllegalStateException("$bytes bytes were not stored")
+
+@Service(
+    id = "test.ClosingService",
+    faults = [Unstored::class],
+    resources = [Buffer::class, Stream::class]
+)
 interface ClosingService {
 
     fun buffer(): Buffer
 
-    // The statements no longer use the buffers.
+    fun stream(pending: Int): Stream
+
+    // The statements no longer use the buffers, and the streams hold no byte.
     fun unbind()
+}
+
+// Both directions of the fault, written once for the client and the server.
+interface ClosingFaults : ClosingService.Faults {
+
+    override fun unstored(throwable: Throwable): Unstored? =
+        (throwable as? UnstoredException)?.let { Unstored(it.bytes) }
+
+    override fun unstored(model: Unstored, cause: Throwable?): UnstoredException =
+        UnstoredException(model.bytes)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -41,20 +78,66 @@ class BoundBuffer : AutoCloseable {
     }
 }
 
+// Its close waits for the gate of the service, then suspends once more, so it never ends in
+// place.
+class StoredStream(var pending: Int, private val gate: CompletableDeferred<Unit>) :
+    SuspendCloseable {
+
+    var attempts = 0
+    val closing = CompletableDeferred<Unit>()
+    val closed = CompletableDeferred<Unit>()
+
+    override suspend fun close() {
+        attempts++
+
+        val _ = closing.complete(Unit)
+        gate.await()
+        yield()
+
+        if (pending > 0) {
+            throw UnstoredException(pending)
+        }
+
+        val _ = closed.complete(Unit)
+    }
+}
+
 @ServerService(
     ClosingService::class,
-    resources = [ResourceBinding(Buffer::class, BoundBuffer::class)]
+    resources = [
+        ResourceBinding(Buffer::class, BoundBuffer::class),
+        ResourceBinding(Stream::class, StoredStream::class)
+    ]
 )
-class ClosingServerService {
+class ClosingServerService : ClosingFaults {
 
     val buffers = mutableListOf<BoundBuffer>()
+    val streams = mutableListOf<StoredStream>()
+
+    // Each stream once opened, for a test that waits for one that a program opens.
+    val opened = Channel<StoredStream>(Channel.UNLIMITED)
+
+    // What the close of a stream opened from now on waits for. Open, unless a test holds it.
+    var gate = CompletableDeferred(Unit)
 
     override fun buffer(): BoundBuffer = BoundBuffer().also(buffers::add)
 
     override fun size(receiver: BoundBuffer): Int = 0
 
+    override fun stream(pending: Int): StoredStream {
+        val stream = StoredStream(pending, gate)
+
+        streams += stream
+        val _ = opened.trySend(stream)
+
+        return stream
+    }
+
+    override fun pending(receiver: StoredStream): Int = receiver.pending
+
     override fun unbind() {
         buffers.forEach { it.bound = false }
+        streams.forEach { it.pending = 0 }
     }
 }
 
@@ -66,7 +149,7 @@ interface ClosingServerEnvironment
 ///////////////////////////////////////////////////////////////////////////
 
 @ClientService(ClosingService::class)
-class ClosingClientService
+class ClosingClientService : ClosingFaults
 
 @ClientEnvironment(ClosingClientService::class)
 interface ClosingClientEnvironment

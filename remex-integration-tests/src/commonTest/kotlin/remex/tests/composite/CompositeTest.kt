@@ -1,34 +1,34 @@
 package remex.tests.composite
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.nanoseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.DurationUnit
-import kotlin.time.Instant
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import remex.client.RemexClient
 import remex.client.adapter.adapter
+import remex.client.dsl.Literal
+import remex.client.stdlib.dsl.And
+import remex.client.stdlib.dsl.CompareBy
+import remex.client.stdlib.dsl.CompareValues
+import remex.client.stdlib.dsl.First
 import remex.client.stdlib.dsl.FromEpochSeconds
 import remex.client.stdlib.dsl.Literal
-import remex.client.stdlib.dsl.plus
-import remex.client.stdlib.dsl.minus
-import remex.client.stdlib.dsl.div
-import remex.client.stdlib.dsl.ToUInt
-import remex.client.stdlib.dsl.Shr
-import remex.client.stdlib.dsl.And
+import remex.client.stdlib.dsl.Map
+import remex.client.stdlib.dsl.Max
+import remex.client.stdlib.dsl.MaxBy
+import remex.client.stdlib.dsl.MinOf
 import remex.client.stdlib.dsl.Parse
+import remex.client.stdlib.dsl.Reversed
 import remex.client.stdlib.dsl.Seconds
+import remex.client.stdlib.dsl.Shr
+import remex.client.stdlib.dsl.Sorted
+import remex.client.stdlib.dsl.SortedBy
+import remex.client.stdlib.dsl.SortedWith
 import remex.client.stdlib.dsl.ToDuration
+import remex.client.stdlib.dsl.ToUInt
 import remex.client.stdlib.dsl.When
+import remex.client.stdlib.dsl.div
+import remex.client.stdlib.dsl.minus
+import remex.client.stdlib.dsl.plus
 import remex.server.RemexServer
 import remex.tests.TestTransport
 import remex.tests.composite.dsl.Contains
@@ -49,26 +49,26 @@ import remex.tests.composite.dsl.invoke
 import remex.tests.composite.dsl.plus
 import remex.tests.composite.dsl.rangeTo
 import remex.tests.composite.dsl.rangeUntil
-import remex.client.stdlib.dsl.Count
-import remex.client.stdlib.dsl.First
-import remex.client.stdlib.dsl.Reversed
-import remex.client.stdlib.dsl.Contains
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import remex.client.stdlib.dsl.CompareBy
-import remex.client.stdlib.dsl.CompareValues
-import remex.client.stdlib.dsl.Map
-import remex.client.stdlib.dsl.Max
-import remex.client.stdlib.dsl.MaxBy
-import remex.client.stdlib.dsl.MinOf
-import remex.client.stdlib.dsl.Sorted
-import remex.client.stdlib.dsl.SortedBy
-import remex.client.stdlib.dsl.SortedWith
-import remex.client.dsl.Literal
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 class CompositeTest {
 
     // Composites cross as their transfer, both sides hold them as themselves.
-    // A when on a composite takes its Kotlin values, a Duration of the core service too.
+    // A when on a composite takes its Kotlin values, a Duration of the core service too. An enum
+    // has entries, so the branches that take them all give the value without an else, like
+    // Kotlin's.
     @Test
     fun subjectWhen() = composite { client ->
         val labels by client.programs.creating(Int.adapter, String.adapter) { value ->
@@ -78,8 +78,6 @@ class CompositeTest {
             val statusLabel by When(status) {
                 Equals(Status.Ok) { Literal("ok") }
                 Equals(Status.Error, Status.Busy) { Literal("failing") }
-            }.Else {
-                Literal("other")
             }
 
             val timeoutLabel by When(doubled) {
@@ -95,17 +93,60 @@ class CompositeTest {
         assertEquals("failing ten", labels(5))
     }
 
+    // The entries of an enum that a composite maps count as Kotlin values. A branch with a guard,
+    // a range and a reference take none for sure, like in Kotlin.
+    @Test
+    fun enumWhen() = composite { client ->
+        val labels by client.programs.creating(Int.adapter, String.adapter) { value ->
+            val status by Status(value)
+
+            val label by When(status) {
+                Equals(Status.Busy).If(value GreaterThan Literal(4)) { Literal("busy") }
+                In(Status.Ok..Status.Ok) { Literal("fine") }
+                Equals(Status.Ok, Status.Error, Status.Busy) { Literal("other") }
+            }
+
+            Return(label)
+        }
+
+        // The compiler reports the branches that the source shows, so a Kotlin loop writes one
+        // of these, which only the client then checks.
+        val uncovered by client.programs.creating(Int.adapter, String.adapter) { value ->
+            val status by Status(value)
+
+            val label by When(status) {
+                listOf(Status.Ok).forEach { Equals(it) { Literal("ok") } }
+                Equals(status) { Literal("itself") }
+                In(Status.Error..Status.Busy) { Literal("failing") }
+            }
+
+            Return(label)
+        }
+
+        val missing = assertFailsWith<IllegalStateException> { uncovered(0) }
+
+        assertEquals("fine", labels(0))
+        assertEquals("other", labels(1))
+        assertEquals("busy", labels(5))
+
+        assertEquals(
+            "The When must cover every value of its subject, like Kotlin's when. Add a branch " +
+                    "for Error, Busy, or an Else",
+            missing.message
+        )
+    }
+
     // A composite of a comparable type orders like its compareTo, which the server runs on its
     // values: in comparisons, in the ranges of a when, and as the keys of sorts, maxima, minima and
     // comparators. An enum orders by its entries. A null key comes first.
     @Test
     fun orders() = composite { client ->
         val ordered by client.programs.creating(Playlist, Ordered) { playlist ->
-            val tracks = playlist.tracks
-            val lengths by tracks.Map { it.length }
-            val longest by tracks.MaxBy { it.length }
+            val tracks = playlist.Tracks
+            val lengths by tracks.Map { it.Length }
+            val longest by tracks.MaxBy { it.Length }
 
-            val label by When(longest.length) {
+            val label by When(longest.Length) {
                 In(0.seconds..2.seconds) { Literal("short") }
                 In(2.seconds..10.seconds) { Literal("long") }
             }.Else {
@@ -116,12 +157,12 @@ class CompositeTest {
                 Ordered(
                     sorted = lengths.Sorted(),
                     maximum = lengths.Max(),
-                    longest = longest.name,
-                    shortest = tracks.MinOf { it.length },
-                    byStatus = tracks.SortedBy { it.status }.Map { it.name },
-                    byPriority = tracks.SortedBy { it.priority }.Map { it.name },
-                    byPause = tracks.SortedWith(CompareBy { it.paused }).Map { it.name },
-                    byPrevious = tracks.SortedWith(CompareBy { it.previous }).Map { it.name },
+                    longest = longest.Name,
+                    shortest = tracks.MinOf { it.Length },
+                    byStatus = tracks.SortedBy { it.Status }.Map { it.Name },
+                    byPriority = tracks.SortedBy { it.Priority }.Map { it.Name },
+                    byPause = tracks.SortedWith(CompareBy { it.Paused }).Map { it.Name },
+                    byPrevious = tracks.SortedWith(CompareBy { it.Previous }).Map { it.Name },
                     label = label,
                     compared = Literal(1.seconds).CompareTo(Literal(2.seconds)),
                     valuesOrder = CompareValues(Literal(2.seconds), Literal(1.seconds)),
@@ -209,7 +250,7 @@ class CompositeTest {
     @Test
     fun program() = composite { client ->
         val respond by client.programs.creating(Request, Response) { request ->
-            Return(Response(request.status.Label(), Doubled(request.timeout), Status(Literal(1))))
+            Return(Response(request.Status.Label(), Doubled(request.Timeout), Status(Literal(1))))
         }
 
         val response = respond(Request(4.seconds, Status.Busy))
@@ -233,9 +274,9 @@ class CompositeTest {
         val scheduled by client.programs.creating(Schedule, Scheduled) { schedule ->
             Return(
                 Scheduled(
-                    timeouts = schedule.timeouts.Reversed(),
-                    busy = schedule.statuses Contains Literal(Status.Busy),
-                    first = schedule.timeouts.First()
+                    timeouts = schedule.Timeouts.Reversed(),
+                    busy = schedule.Statuses Contains Literal(Status.Busy),
+                    first = schedule.Timeouts.First()
                 )
             )
         }
@@ -254,7 +295,7 @@ class CompositeTest {
     @Test
     fun toStrings() = composite { client ->
         val described by client.programs.creating(Schedule, String.adapter) { schedule ->
-            val first by schedule.timeouts.First()
+            val first by schedule.Timeouts.First()
             val epoch = Instant.FromEpochSeconds(Literal(0L), Literal(0))
 
             Return(first.ToString() + " " + epoch.ToString() + " " + schedule.ToString())
@@ -272,16 +313,16 @@ class CompositeTest {
         val computed by client.programs.creating(Unsigned, UnsignedResult) { input ->
             Return(
                 UnsignedResult(
-                    sum = input.count + Literal(5u),
+                    sum = input.Count + Literal(5u),
                     wrapped = Literal(0u) - Literal(1u),
-                    less = input.count LessThan Literal(4_000_000_000u),
-                    quotient = input.big / Literal(3uL),
-                    text = input.big.ToString(),
-                    values = input.values,
+                    less = input.Count LessThan Literal(4_000_000_000u),
+                    quotient = input.Big / Literal(3uL),
+                    text = input.Big.ToString(),
+                    values = input.Values,
                     fromInt = Literal(7).ToUInt(),
-                    widened = input.small + input.small,
-                    shifted = input.count.Shr(Literal(1)),
-                    masked = input.small.And(Literal(15.toUByte()))
+                    widened = input.Small + input.Small,
+                    shifted = input.Count.Shr(Literal(1)),
+                    masked = input.Small.And(Literal(15.toUByte()))
                 )
             )
         }
@@ -312,8 +353,8 @@ class CompositeTest {
     fun literals() = composite { client ->
         val compare by client.programs.creating(Request, Response) { request ->
             var label by "other"
-            val busy = request.status Equals Literal(Status.Busy)
-            val long = request.timeout NotEquals Literal(1.seconds)
+            val busy = request.Status Equals Literal(Status.Busy)
+            val long = request.Timeout NotEquals Literal(1.seconds)
 
             If(busy And long) {
                 label = Literal("busy and long")
@@ -356,7 +397,7 @@ class CompositeTest {
     fun typedNull() = composite { client ->
         val described by client.programs.creating(Request, Response) { request ->
             val status = Null(Status::class)
-            Return(Response(status.ToString(), request.timeout, status.OrElse(request.status)))
+            Return(Response(status.ToString(), request.Timeout, status.OrElse(request.Status)))
         }
 
         val response = described(Request(1.seconds, Status.Busy))
@@ -369,12 +410,14 @@ class CompositeTest {
     @Test
     fun declaredFunctions() = composite { client ->
         val respond by client.programs.creating(Request, Response) { request ->
-            val status by Status(Literal(1)) + request.status
+            val status by Status(Literal(1)) + request.Status
             var label by ""
 
-            For(status.Repeated(Literal(2))) { _, part -> label += part }
+            For(status.Repeated(Literal(2))) { _, part ->
+                label += part
+            }
 
-            If(request.status Contains status) {
+            If(request.Status Contains status) {
                 label += Literal("!")
             }
 
@@ -397,13 +440,13 @@ class CompositeTest {
     @Test
     fun moreOperators() = composite { client ->
         val walk by client.programs.creating(Request, Response) { request ->
-            var status = request.status
+            var status = request.Status
             status++
             status++
             status--
 
-            val all by request.status..Literal(Status.Busy)
-            val before by request.status..<Literal(Status.Busy)
+            val all by request.Status..Literal(Status.Busy)
+            val before by request.Status..<Literal(Status.Busy)
             val label by status(Literal(2)) + "/" + all.Size.ToString() + "/" + before.Size
 
             Return(Response(label, Duration.OfMinutes(Literal(1)), status))
@@ -420,8 +463,8 @@ class CompositeTest {
     @Test
     fun defaults() = composite { client ->
         val described by client.programs.creating(Request, Response) { request ->
-            val label by request.status.Describe() + "/" + request.status.Describe(Literal("s"))
-            Return(Response(label, request.timeout, request.status))
+            val label by request.Status.Describe() + "/" + request.Status.Describe(Literal("s"))
+            Return(Response(label, request.Timeout, request.Status))
         }
 
         assertEquals("Busy x4/s x1", described(Request(1.seconds, Status.Busy)).label)

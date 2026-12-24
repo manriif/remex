@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.tests.collection
 
 import kotlinx.coroutines.flow.Flow
@@ -5,25 +7,22 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.fold
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
-import remex.annotation.FunctionTransfer
-import remex.annotation.ProgramInput
+import remex.annotation.Defaulted
+import remex.annotation.Model
 import remex.annotation.ProgramOnly
-import remex.annotation.ProgramOutput
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
 
 // A flow lets the server handle each element as it arrives.
-@FunctionInput
+@Model
 class Numbers(val values: Flow<Int>)
 
-@FunctionTransfer
+@Model
 class Spot(val x: Int, val y: Int)
 
 // A function receives its collections collected, so it needs no suspend.
-@FunctionInput
+@Model
 class Tally(
     val values: List<Int>,
     val names: Set<String>,
@@ -32,17 +31,18 @@ class Tally(
 )
 
 // Below an absent model, the streams and collections are never read.
-@FunctionInput
+@Model
 class MaybeNumbers(val numbers: Numbers?)
 
-@FunctionInput
+@Model
+@Defaulted
 class Counts(val tags: List<String>?, val codes: Array<Int>?, val extra: Set<Int> = setOf(100))
 
-@FunctionInput
+@Model
 class Echo(val count: Int, val sink: FlowCollector<Int>?)
 
 // A function returns its lists whole, which programs read in any order.
-@FunctionOutput
+@Model
 class Rows(
     val values: List<Int>,
     val spots: List<Spot>,
@@ -52,30 +52,30 @@ class Rows(
 )
 
 // Collections nest, in models and in the elements of flows.
-@FunctionInput
+@Model
 class Grid(val rows: List<List<Int>>)
 
-@FunctionTransfer
+@Model
 class Tagged(val name: String, val tags: Set<String>)
 
-@FunctionOutput
+@Model
 class Matrix(val rows: List<List<Int>>, val tagged: List<Tagged>)
 
-@FunctionInput
+@Model
 class Bag(val items: List<Int>)
 
-@FunctionOutput
+@Model
 class Ranking(val ranks: Map<String, List<Int>>, val points: Map<Int, Tagged>)
 
 // A pair or a triple travels as its parts, like a model, in any position.
-@FunctionInput
+@Model
 class Pairs(
     val pair: Pair<String, Int>,
     val triples: List<Triple<Int, String, Spot>>,
     val maybe: Pair<Int, Int>?
 )
 
-@FunctionOutput
+@Model
 class Paired(
     val swapped: Pair<Int, String>,
     val pairs: List<Pair<String, Int>>,
@@ -84,10 +84,10 @@ class Paired(
 )
 
 // Maps may be nullable and sit in collections, elements may be nullable, at any depth.
-@FunctionTransfer
+@Model
 class Labeled(val labels: Map<String, Int>)
 
-@FunctionOutput
+@Model
 class Optioned(
     val labels: Map<String, Int>?,
     val maps: List<Map<String, Int>>,
@@ -98,7 +98,7 @@ class Optioned(
     val nested: Map<String, Map<Int, String>>
 )
 
-@FunctionOutput
+@Model
 class Primitived(
     val ints: IntArray,
     val longs: LongArray,
@@ -134,6 +134,10 @@ interface CollectionService {
     fun table(value: Int): Rows
 
     fun gridSum(rows: List<List<Int>>): Int
+
+    fun cube(size: Int): List<List<List<Int>>>
+
+    fun cubeSum(cube: List<List<List<Int>>>): Int
 
     fun square(value: Int): Matrix
 
@@ -174,13 +178,34 @@ interface CollectionService {
     fun joined(separator: String, vararg parts: String): String
 
     fun summed(vararg values: Int): Int
+
+    // Collections of nullable models, which a program fills with values that are not null: the
+    // result of a lambda and the elements of a flow.
+    fun presentSpots(make: (Int) -> List<Spot?>): Int
+
+    fun pairedSpots(make: (Int) -> Pair<List<Spot?>, Int>): Int
+
+    fun batchedSpots(make: (Int) -> SpotBatch): Int
+
+    suspend fun countSpots(spots: Flow<Spot?>): Int
+
+    // Input models in a collection and in a pair, which a lambda gives.
+    fun batches(make: (Int) -> List<SpotBatch?>): Int
+
+    fun pairedBatch(make: (Int) -> Pair<SpotBatch?, Int>): Int
+
+    // A model holding a list of itself, at any depth.
+    fun sumBranches(branch: Branch): Int
+
+    // A set and a map, in the order that they came.
+    fun listing(names: Set<String>, prices: Map<String, Int>): String
 }
 
 // Plain collections, as an existing app model has them. Programs read them as flows.
-@ProgramInput
+@Model
 class Point(val x: Int, val y: Int)
 
-@ProgramInput
+@Model
 class Batch(
     val values: List<Int>,
     val names: Set<String>,
@@ -188,13 +213,19 @@ class Batch(
     val points: List<Point>
 )
 
-@ProgramOutput
+@Model
 class Total(val sum: Int, val count: Int, val area: Int)
 
-@ProgramInput
+@Model
+class Catalog(val names: Set<String>, val prices: Map<String, Int>)
+
+@Model
+class Inventory(val untouched: String, val sizes: Int, val known: Boolean, val read: String)
+
+@Model
 class Shelf(val batch: Batch?)
 
-@ProgramOutput
+@Model
 class Changed(
     val values: List<Int>,
     val before: List<Int>,
@@ -211,7 +242,7 @@ class Changed(
     val found: Boolean
 )
 
-@ProgramOutput
+@Model
 class Functions(
     val doubled: List<Int>,
     val large: List<Int>,
@@ -234,10 +265,10 @@ class Functions(
     val visited: Int
 )
 
-@ProgramInput
+@Model
 class Lookup(val prices: Map<String, Int>)
 
-@ProgramOutput
+@Model
 class Mapped(
     val prices: Map<String, Int>,
     val price: Int?,
@@ -254,7 +285,7 @@ class Mapped(
     val sum: Int
 )
 
-@ProgramOutput
+@Model
 class MapFunctions(
     val orDefault: Int,
     val orElse: Int,
@@ -279,7 +310,7 @@ class MapFunctions(
     val without: List<Int>
 )
 
-@ProgramInput
+@Model
 class Sparse(
     val labels: Map<String, Int>?,
     val points: List<Point?>,
@@ -287,7 +318,7 @@ class Sparse(
     val rows: List<List<Int>?>
 )
 
-@ProgramOutput
+@Model
 class Gathered(
     val labels: Map<String, Int>?,
     val hasLabels: Boolean,
@@ -298,10 +329,10 @@ class Gathered(
     val absentRow: Boolean
 )
 
-@ProgramInput
+@Model
 class Raw(val ints: IntArray, val shorts: ShortArray?)
 
-@ProgramOutput
+@Model
 class Cooked(
     val sorted: IntArray,
     val doubled: List<Int>,
@@ -311,10 +342,10 @@ class Cooked(
     val sum: Int
 )
 
-@ProgramInput
+@Model
 class Grades(val values: Array<Int>)
 
-@ProgramOutput
+@Model
 class Graded(
     val last: Int,
     val lastIndex: Int,
@@ -336,7 +367,7 @@ class Graded(
     val empty: Int
 )
 
-@ProgramInput
+@Model
 class Words(
     val words: List<String>,
     val numbers: List<Int>,
@@ -345,7 +376,7 @@ class Words(
     val data: ByteArray
 )
 
-@ProgramOutput
+@Model
 class Computed(
     val max: Int?,
     val min: Int?,
@@ -403,10 +434,10 @@ class Computed(
     val missing: String
 )
 
-@ProgramInput
+@Model
 class Readings(val values: Map<String, Int?>)
 
-@ProgramOutput
+@Model
 class Viewed(
     val sizeAfterPut: Int,
     val remaining: Map<String, Int>,
@@ -419,7 +450,7 @@ class Viewed(
     val seen: Int
 )
 
-@ProgramOutput
+@Model
 class Changes(
     val counts: Map<String, Int>,
     val original: Map<String, Int>,
@@ -432,14 +463,14 @@ class Changes(
     val cleared: Boolean
 )
 
-@ProgramInput
+@Model
 class Couples(
     val couple: Pair<String, Int>,
     val couples: List<Pair<String, Int>>,
     val maybe: Triple<Int, Int, Int>?
 )
 
-@ProgramOutput
+@Model
 class Tuples(
     val couple: Pair<String, Int>,
     val text: String,
@@ -454,10 +485,10 @@ class Tuples(
     val paired: Paired
 )
 
-@ProgramInput
+@Model
 class Layers(val rows: List<List<Int>>, val tags: Array<Set<String>>?)
 
-@ProgramOutput
+@Model
 class Nested(
     val rows: List<List<Int>>,
     val text: String,
@@ -466,7 +497,7 @@ class Nested(
     val tag: Boolean
 )
 
-@ProgramOutput
+@Model
 class Shaped(
     val names: Set<String>,
     val codes: Array<Int>,
@@ -478,13 +509,29 @@ class Shaped(
     val removed: Set<String>
 )
 
-@ProgramInput
+@Model
 class Feed(val values: List<Int>?, val events: Flow<Int>?, val sink: FlowCollector<Int>?)
 
-@ProgramOutput
+// A collector of lists of nullable models, which a program fills with lists of models.
+@Model
+class SpotSink(val sink: FlowCollector<List<Spot?>>)
+
+// A flow of nullable models, which a program returns from a flow of models.
+@Model
+class SpotFlow(val spots: Flow<Spot?>)
+
+// An input holding nullable models, which a lambda of a program gives.
+@Model
+class SpotBatch(val spots: List<Spot?>)
+
+// A model holding nullable models of itself, which a program builds from models.
+@Model
+class Branch(val value: Int, val branches: List<Branch?>)
+
+@Model
 class Sums(val values: Int, val events: Int, val produced: Int, val absent: Int)
 
-@ProgramOutput
+@Model
 class Listed(
     val values: List<Int>,
     val size: Int,
@@ -542,13 +589,19 @@ class CollectionServerService {
             values = List(value) { it * 10 },
             spots = List(value) { Spot(it, it + 1) },
             tags = tags(value),
-            names = setOf("a", "b", "a"),
+            names = setOf("a", "b"),
             codes = Array(value) { it + 1 }
         )
 
     private fun tags(value: Int): List<String>? = if (value > 2) listOf("many") else null
 
     override fun gridSum(rows: List<List<Int>>): Int = rows.sumOf { it.sum() }
+
+    override fun cube(size: Int): List<List<List<Int>>> =
+        List(size) { x -> List(size) { y -> List(size) { z -> x + y + z } } }
+
+    override fun cubeSum(cube: List<List<List<Int>>>): Int =
+        cube.sumOf { layer -> layer.sumOf { it.sum() } }
 
     override fun square(value: Int): Matrix = Matrix(
         rows = List(value) { row -> List(value) { row * value + it } },
@@ -563,7 +616,9 @@ class CollectionServerService {
     )
 
     override suspend fun countItems(bags: Flow<Bag>): Int =
-        bags.fold(0) { count, bag -> count + bag.items.size }
+        bags.fold(0) { count, bag ->
+            count + bag.items.size
+        }
 
     // True when a collector is given, which receives 0 until the count.
     override fun pairUp(
@@ -572,7 +627,7 @@ class CollectionServerService {
         maybe: Pair<Int, Int>?
     ): Paired = Paired(
         swapped = pair.second to pair.first,
-        pairs = triples.map { (number, name, spot) -> name to number + spot.x },
+        pairs = triples.map { [number, name, spot] -> name to number + spot.x },
         absent = maybe,
         nested = Spot(1, 2) to listOf(pair.second)
     )
@@ -594,6 +649,30 @@ class CollectionServerService {
         total = grid.sumOf { it.sum() },
         letters = letters
     )
+
+    override fun presentSpots(make: (Int) -> List<Spot?>): Int = make(2).count { it != null }
+
+    override fun pairedSpots(make: (Int) -> Pair<List<Spot?>, Int>): Int =
+        make(3).let { [spots, extra] -> spots.count { it != null } + extra }
+
+    override fun batchedSpots(make: (Int) -> SpotBatch): Int = make(4).spots.sumOf { it?.x ?: 0 }
+
+    override suspend fun countSpots(spots: Flow<Spot?>): Int =
+        spots.fold(0) { count, spot ->
+            if (spot != null) count + spot.y else count
+        }
+
+    override fun batches(make: (Int) -> List<SpotBatch?>): Int =
+        make(5).sumOf { batch -> batch?.spots?.sumOf { it?.x ?: 0 } ?: 0 }
+
+    override fun pairedBatch(make: (Int) -> Pair<SpotBatch?, Int>): Int =
+        make(6).let { [batch, extra] -> (batch?.spots?.sumOf { it?.y ?: 0 } ?: 0) + extra }
+
+    override fun sumBranches(branch: Branch): Int =
+        branch.value + branch.branches.sumOf { it?.let(::sumBranches) ?: 0 }
+
+    override fun listing(names: Set<String>, prices: Map<String, Int>): String =
+        names.joinToString(",") + "|" + prices.entries.joinToString(",") { "${it.key}=${it.value}" }
 
     override fun echoOptionals(
         labels: Map<String, Int>?,

@@ -1,23 +1,22 @@
+@file:Suppress("unused")
+
 package remex.tests.composite
 
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import remex.adapter.Mapper
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
 import remex.annotation.Composite
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 // A composite crossing as a builtin.
 enum class Status(val code: Int) { Ok(0), Error(1), Busy(5) }
@@ -29,10 +28,10 @@ object StatusMapper : Mapper<Status, Int> {
     override fun unmap(transfer: Int): Status = Status.entries.first { it.code == transfer }
 }
 
-@FunctionInput
+@Model
 class Wait(val timeout: Duration, val status: Status)
 
-@FunctionOutput
+@Model
 class Timeline(val sorted: List<Duration>, val statuses: Set<Status>)
 
 @Service(
@@ -80,14 +79,14 @@ interface CompositeService {
     fun Status.describe(prefix: String = name, times: Int = prefix.length): String
 }
 
-@ProgramInput
+@Model
 class Request(val timeout: Duration, val status: Status)
 
 // Unsigned numbers are core composites, their operators run on the server.
-@ProgramInput
+@Model
 class Unsigned(val small: UByte, val count: UInt, val big: ULong, val values: List<UInt>)
 
-@ProgramOutput
+@Model
 class UnsignedResult(
     val sum: UInt,
     val wrapped: UInt,
@@ -101,23 +100,23 @@ class UnsignedResult(
     val masked: UByte
 )
 
-@ProgramInput
+@Model
 class Schedule(val timeouts: List<Duration>, val statuses: Set<Status>)
 
-@ProgramOutput
+@Model
 class Scheduled(val timeouts: List<Duration>, val busy: Boolean, val first: Duration)
 
-@ProgramOutput
+@Model
 class Response(val label: String, val timeout: Duration, val status: Status)
 
 // The core composites, created in programs like in Kotlin.
-@ProgramOutput
+@Model
 class Created(val duration: Duration, val scaled: Duration, val instant: Instant, val uuid: Uuid)
 
 enum class Priority { Low, Normal, High }
 
 // A track ordered by a core composite, a mapped enum, an enum, or a nullable one of them.
-@ProgramInput
+@Model
 class Track(
     val name: String,
     val length: Duration,
@@ -127,10 +126,10 @@ class Track(
     val previous: Priority?
 )
 
-@ProgramInput
+@Model
 class Playlist(val tracks: List<Track>)
 
-@ProgramOutput
+@Model
 class Ordered(
     val sorted: List<Duration>,
     val maximum: Duration,

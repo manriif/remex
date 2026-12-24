@@ -1,14 +1,18 @@
 package remex.tests.database
 
-import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import remex.client.adapter.adapter
 import remex.client.RemexClient
-import remex.client.invocable.await
+import remex.client.adapter.adapter
+import remex.client.adapter.flow
+import remex.client.stdlib.dsl.First
+import remex.client.stdlib.dsl.GetValue
 import remex.client.stdlib.dsl.IllegalStateException
-import remex.resource.ResourceHandle
+import remex.client.stdlib.dsl.JoinToString
+import remex.client.stdlib.dsl.Reversed
+import remex.client.stdlib.dsl.SumOf
+import remex.handle.ResourceHandle
 import remex.server.RemexServer
 import remex.tests.TestTransport
 import remex.tests.database.dsl.ConnectAll
@@ -22,10 +26,12 @@ import remex.tests.database.dsl.Lookup
 import remex.tests.database.dsl.Name
 import remex.tests.database.dsl.Names
 import remex.tests.database.dsl.Open
-import remex.tests.database.dsl.Query
+import remex.tests.database.dsl.Paired
 import remex.tests.database.dsl.Registry
+import remex.tests.database.dsl.Select
 import remex.tests.database.dsl.Size
 import remex.tests.database.dsl.Sizes
+import remex.tests.database.dsl.Tagged
 import remex.tests.database.dsl.Volumes
 import remex.tests.database.dsl.get
 import remex.tests.database.dsl.set
@@ -34,14 +40,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import remex.client.stdlib.dsl.Count
-import remex.client.stdlib.dsl.Find
-import remex.client.stdlib.dsl.First
-import remex.client.stdlib.dsl.GetValue
-import remex.client.stdlib.dsl.JoinToString
-import remex.client.stdlib.dsl.SumOf
-import remex.client.stdlib.dsl.Reversed
-import remex.client.stdlib.dsl.ToList
 
 class ResourceTest {
 
@@ -97,18 +95,18 @@ class ResourceTest {
     fun collectedHandles() = database { client, server ->
         val collect by client.programs.creating(Collect, Named) { input ->
             val sessions by Produce(Session) { collector ->
-                ConnectAll(input.count, collector)
+                ConnectAll(input.Count, collector)
             }
 
             For(sessions) { _, session ->
-                input.opened.Emit(Opened(session.connection))
+                input.Opened.Emit(Opened(session.Connection))
             }
 
             Named(Literal("collected"))
         }
 
         val handles = mutableListOf<ResourceHandle<Connection>>()
-        val _ = collect(Collect(2, FlowCollector { handles += it.connection }))
+        val _ = collect(Collect(2) { handles += it.connection })
 
         assertEquals(listOf("db0", "db1"), handles.map { client.name(it) })
         assertTrue(server.opened.none { it.closed.isCompleted })
@@ -123,8 +121,8 @@ class ResourceTest {
         val named by client.programs.creating(Uses, Named) { input ->
             var names by ""
 
-            For(input.uses) { _, use ->
-                names += use.connection.Name()
+            For(input.Uses) { _, use ->
+                names += use.Connection.Name()
             }
 
             Named(names)
@@ -165,8 +163,8 @@ class ResourceTest {
         val handled by client.programs.creating(Handles, Handled) { handles ->
             Return(
                 Handled(
-                    first = handles.connections.First().Name(),
-                    connections = handles.connections.Reversed()
+                    first = handles.Connections.First().Name(),
+                    connections = handles.Connections.Reversed()
                 )
             )
         }
@@ -183,13 +181,13 @@ class ResourceTest {
     fun serverHandles() = database { client, server ->
         val sized by client.programs.creating(Name, Named) { input ->
             val registry by Catalog.Registry
-            val volume = registry.Find(input.value)
+            val volume = registry.Find(input.Value)
             val volumes by registry.Volumes()
-            val total by volumes.all.SumOf { it.Size() }
+            val total by volumes.All.SumOf { it.Size() }
 
             Named(
                 volume.Size().ToString() + "/" + total + "/" +
-                        volumes.largest.OrThrow().Size() + "/" + volume.ToString()
+                        volumes.Largest.OrThrow().Size() + "/" + volume.ToString()
             )
         }
 
@@ -238,13 +236,13 @@ class ResourceTest {
     fun declaredFunctions() = database { client, _ ->
         val found by client.programs.creating(Name, Named) { input ->
             val registry by Catalog.Registry
-            val volume = registry.Lookup(input.value)
+            val volume = registry.Lookup(input.Value)
 
             If(volume.IsNull()) {
                 Return(Named(Literal("none")))
             }
 
-            val sizes by Sizes(registry, MutableListOf(Literal("a"), input.value))
+            val sizes by Sizes(registry, MutableListOf(Literal("a"), input.Value))
             val found by volume.OrThrow()
 
             Named(
@@ -263,7 +261,7 @@ class ResourceTest {
         val connection = client.exported("main")
 
         val named by client.programs.creating(MaybeUse, Named) { input ->
-            val maybe = input.connection
+            val maybe = input.Connection
 
             If(maybe.IsNull()) {
                 Return(Named(Literal("none")))
@@ -273,11 +271,11 @@ class ResourceTest {
         }
 
         val opened by client.programs.creating(Name, MaybeOpened) { input ->
-            If(input.value Equals Literal("")) {
+            If(input.Value Equals Literal("")) {
                 Return(MaybeOpened(Null))
             }
 
-            MaybeOpened(Open(input.value))
+            MaybeOpened(Open(input.Value))
         }
 
         assertEquals("main", named(MaybeUse(connection)).name)
@@ -290,7 +288,7 @@ class ResourceTest {
     @Test
     fun unexportedIsClosed() = database { client, server ->
         val name by client.programs.creating(Name, Named) { input ->
-            Return(Named(Open(input.value).Name()))
+            Return(Named(Open(input.Value).Name()))
         }
 
         assertEquals("local", name(Name("local")).name)
@@ -302,7 +300,7 @@ class ResourceTest {
     @Test
     fun unexportedCloseOrder() = database { client, server ->
         val names by client.programs.creating(Name, Named) { input ->
-            val first by Open(input.value)
+            val first by Open(input.Value)
             val second by Open(Literal("second"))
 
             Named(first.Name() + second.Name())
@@ -317,7 +315,7 @@ class ResourceTest {
     @Test
     fun use() = database { client, server ->
         val names by client.programs.creating(Name, Named) { input ->
-            val first by Open(input.value).Use { connection -> connection.Name() }
+            val first by Open(input.Value).Use { it.Name() }
             val second by Open(Literal("second"))
 
             Named(first + second.Name())
@@ -335,10 +333,10 @@ class ResourceTest {
             var label by "none"
 
             Try<Unit> {
-                Open(input.value).Use { Throw(IllegalStateException(Literal("boom"))) }
+                Open(input.Value).Use { Throw(IllegalStateException(Literal("boom"))) }
             }.Catch(IllegalStateException) { throwable ->
                 val error by throwable
-                label = error.data.message.OrThrow()
+                label = error.Data.Message.OrThrow()
             }
 
             Named(label + Open(Literal("second")).Name())
@@ -355,7 +353,7 @@ class ResourceTest {
         val connection = client.exported("kept")
 
         val query by client.programs.creating(Use, Named) { input ->
-            Return(Named(input.connection.Name()))
+            Return(Named(input.Connection.Name()))
         }
 
         assertEquals("kept", query(Use(connection)).name)
@@ -369,7 +367,7 @@ class ResourceTest {
 
         val names by client.programs.creating(Use, String.adapter.flow) { input ->
             Produce(String.adapter) { collector ->
-                collector.Emit(input.connection.Name())
+                collector.Emit(input.Connection.Name())
             }
         }
 
@@ -383,7 +381,7 @@ class ResourceTest {
     @Test
     fun flowReadsUnheld() = database { client, _ ->
         val names by client.programs.creating(Name, String.adapter.flow) { input ->
-            val connection by Open(input.value)
+            val connection by Open(input.Value)
 
             Produce(String.adapter) { collector ->
                 collector.Emit(connection.Name())
@@ -395,13 +393,16 @@ class ResourceTest {
         }
     }
 
-    // The client closes a resource through its handle.
+    // The client closes a resource through its handle, and waits until the server closed it.
     @Test
     fun clientClose() = database { client, server ->
         val connection = client.exported("released")
         connection.close()
 
-        server.opened.single().closed.await()
+        assertTrue(server.opened.single().closed.isCompleted)
+
+        // Closing it again does nothing, like a Kotlin resource.
+        connection.close()
     }
 
     // A program closes a resource, which no later invocation can use.
@@ -410,12 +411,12 @@ class ResourceTest {
         val connection = client.exported("closed")
 
         val close by client.programs.creating(Use, Named) { input ->
-            input.connection.Close()
+            input.Connection.Close()
             Return(Named(Literal("done")))
         }
 
         val name by client.programs.creating(Use, Named) { input ->
-            Return(Named(input.connection.Name()))
+            Return(Named(input.Connection.Name()))
         }
 
         val _ = close(Use(connection))
@@ -437,6 +438,49 @@ class ResourceTest {
         assertEquals(3, client.query(connection, "abc"))
     }
 
+    // The function of a direct call reads its arguments from the message. One that cannot be
+    // read, like a resource closed since, fails that call alone.
+    @Test
+    fun closedArgument() = database { client, _ ->
+        val closed = client.exported("closed")
+        val kept = client.open("kept")
+
+        val close by client.programs.creating(Use, Named) { input ->
+            input.Connection.Close()
+            Return(Named(Literal("done")))
+        }
+
+        val _ = close(Use(closed))
+
+        val failure = assertFailsWith<IllegalStateException> {
+            client.name(closed)
+        }
+
+        assertTrue("closed" in failure.message.orEmpty(), failure.message)
+        assertEquals("kept", client.name(kept))
+    }
+
+    // A generic function of a resource or of a handle, like a query that maps each row.
+    @Test
+    fun genericFunctions() = database { client, _ ->
+        val connection = client.open("db")
+
+        assertEquals("db" to 4, client.tagged(Int.adapter, connection, 4))
+
+        val described by client.programs.creating(Name, Named) { input ->
+            val opened by Open(input.Value)
+            val rows by opened.Select(String.adapter, Literal(2)) { it.ToString() }
+            val tagged by opened.Tagged(Int.adapter, Literal(5))
+            val registry by Catalog.Registry
+            val paired by registry.Find(Literal("b")).Paired(String.adapter, Literal("x"))
+
+            val text = rows.JoinToString() + "/" + tagged.First + tagged.Second.ToString()
+            Named(text + "/" + paired.First.ToString() + paired.Second)
+        }
+
+        assertEquals("2, 3/db5/3x", described(Name("db")).name)
+    }
+
     // The resources a client holds are closed when its connection ends.
     @Test
     fun connectionEnd() = database { client, server ->
@@ -454,7 +498,7 @@ class ResourceTest {
 
         try {
             val name by other.programs.creating(Use, Named) { input ->
-                Return(Named(input.connection.Name()))
+                Return(Named(input.Connection.Name()))
             }
 
             val failure = assertFailsWith<IllegalStateException> {
@@ -479,7 +523,7 @@ class ResourceTest {
         name: String
     ): ResourceHandle<Connection> {
         val open by programs.creating(Name, Opened) { input ->
-            Return(Opened(Open(input.value)))
+            Return(Opened(Open(input.Value)))
         }
 
         return open(Name(name)).connection

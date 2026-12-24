@@ -1,16 +1,17 @@
+@file:Suppress("unused")
+
 package remex.tests.enumeration
 
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
 import remex.annotation.Fault
-import remex.annotation.FunctionOutput
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
 import remex.stdlib.IllegalStateException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 ///////////////////////////////////////////////////////////////////////////
 // Shared
@@ -19,10 +20,10 @@ import remex.stdlib.IllegalStateException
 // No composite maps it, so it crosses as the position of its entry.
 enum class Level { Low, Medium, High }
 
-@FunctionOutput
+@Model
 class Report(val level: Level, val all: List<Level>, val missing: Level?)
 
-@ProgramOutput
+@Model
 class Graded(val level: Level, val label: String)
 
 // A fault holding an enum, like SQLiteException holding its result code, and a composite.
@@ -44,7 +45,6 @@ interface EnumService {
 
     // Refuses the highest level.
     fun accept(level: Level): Level
-
 
     fun next(level: Level): Level
 

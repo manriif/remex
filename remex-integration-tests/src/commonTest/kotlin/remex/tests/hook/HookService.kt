@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.tests.hook
 
 import kotlinx.coroutines.channels.BufferOverflow
@@ -10,13 +12,12 @@ import kotlinx.coroutines.flow.flowOf
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
 import remex.annotation.HandleBinding
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 import remex.annotation.ResourceBinding
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
-import remex.resource.ResourceHandle
+import remex.handle.ResourceHandle
 
 ///////////////////////////////////////////////////////////////////////////
 // Shared
@@ -40,10 +41,10 @@ interface Log {
 }
 
 // A flow a program returns, from a channel it takes.
-@ProgramOutput
+@Model
 class Entries(val values: Flow<Int>)
 
-@ProgramInput
+@Model
 class Opened(val channel: ResourceHandle<Channel>)
 
 // A namespace with its own flow, like SQLite.logs() in Ksqlite.
@@ -93,7 +94,7 @@ class HookServerService {
     // The hook is installed while the client collects. The sender never waits, the buffer drops
     // the oldest changes when the client is slow. It first sends 0 once installed.
     override fun updates(receiver: ServerChannel): Flow<Int> = callbackFlow {
-        val listener: (Int) -> Unit = { value -> trySend(value) }
+        val listener: (Int) -> Unit = { trySend(it) }
 
         receiver.listeners += listener
         trySend(0)

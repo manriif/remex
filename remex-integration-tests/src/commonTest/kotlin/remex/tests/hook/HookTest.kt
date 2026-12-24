@@ -50,7 +50,7 @@ class HookTest {
             var total by 0
 
             For(Hub.Counts(limit)) { _, value ->
-                total = total + value
+                total += value
             }
 
             Return(total)
@@ -64,7 +64,7 @@ class HookTest {
     @Test
     fun returnedFlowOfHandle() = hooks { client ->
         val direct by client.programs.creating(Opened, Entries) { input ->
-            Entries(input.channel.Log.Entries())
+            Entries(input.Channel.Log.Entries())
         }
 
         val failure = assertFailsWith<Throwable> {
@@ -76,7 +76,9 @@ class HookTest {
         val produced by client.programs.creating(Opened, Entries) { input ->
             Entries(
                 Produce(Int.adapter) { collector ->
-                    For(input.channel.Log.Entries()) { _, entry -> collector.Emit(entry) }
+                    For(input.Channel.Log.Entries()) { _, entry ->
+                        collector.Emit(entry)
+                    }
                 }
             )
         }

@@ -1,15 +1,17 @@
 package remex.tests.handshake
 
+import remex.adapter.Mapper
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
+import remex.annotation.Composite
 import remex.annotation.Fault
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
 import remex.stdlib.IllegalStateException
 
-// A service as the client knows it, then servers that changed it in ways the handshake refuses.
-// Its faults are abstract groups, so neither side writes matchers.
+// A service as the client knows it, then servers that changed it, most in ways that the handshake
+// refuses. Its faults are abstract groups, so neither side writes matchers.
 
 ///////////////////////////////////////////////////////////////////////////
 // Client
@@ -94,7 +96,7 @@ interface ReorderedServerEnvironment
 // Changed fault fields
 ///////////////////////////////////////////////////////////////////////////
 
-// The same fault name, now with a code.
+// The same fault name, of another model with a code.
 object Changed {
 
     @Fault
@@ -115,3 +117,33 @@ class ChangedServerService {
 
 @ServerEnvironment(ChangedServerService::class)
 interface ChangedServerEnvironment
+
+///////////////////////////////////////////////////////////////////////////
+// Composite
+///////////////////////////////////////////////////////////////////////////
+
+// A client that declares a composite that no server of the service declares.
+class Code(val value: Int)
+
+object CodeMapper : Mapper<Code, Int> {
+
+    override fun map(value: Code): Int = value.value
+
+    override fun unmap(transfer: Int): Code = Code(transfer)
+}
+
+@Service(
+    id = "test.HandshakeService",
+    faults = [Group::class, Other::class],
+    composites = [Composite(Code::class, CodeMapper::class)]
+)
+interface CompositeService {
+
+    fun echo(value: Int): Int
+}
+
+@ClientService(CompositeService::class)
+class CompositeClientService
+
+@ClientEnvironment(CompositeClientService::class)
+interface CompositeClientEnvironment

@@ -1,67 +1,34 @@
 package remex.tests.collection
 
-import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
-import remex.client.adapter.adapter
 import remex.client.RemexClient
-import remex.client.stdlib.dsl.CompareBy
-import remex.client.stdlib.dsl.MinWith
-import remex.client.stdlib.dsl.MaxWithOrNull
-import remex.client.stdlib.dsl.MaxWith
-import remex.client.stdlib.dsl.CompareValues
-import remex.client.stdlib.dsl.Comparator
-import remex.client.stdlib.dsl.CompareByDescending
-import remex.client.stdlib.dsl.NaturalOrder
-import remex.client.stdlib.dsl.Reversed
-import remex.client.stdlib.dsl.ReverseOrder
-import remex.client.stdlib.dsl.Then
-import remex.client.stdlib.dsl.ToIntOrNull
-import remex.client.stdlib.dsl.ThenByDescending
-import remex.client.stdlib.dsl.ReduceIndexedOrNull
-import remex.client.stdlib.dsl.ReduceRightOrNull
-import remex.client.stdlib.dsl.ReduceRight
-import remex.client.stdlib.dsl.GroupByTo
-import remex.client.stdlib.dsl.NoSuchElementException
-import remex.client.stdlib.dsl.FindLast
-import remex.client.stdlib.dsl.FoldIndexed
-import remex.client.stdlib.dsl.MaxOfOrNull
-import remex.client.stdlib.dsl.MinOfOrNull
-import remex.client.stdlib.dsl.OnEach
-import remex.client.stdlib.dsl.ReduceIndexed
-import remex.client.stdlib.dsl.RunningFold
-import remex.client.stdlib.dsl.Windowed
-import remex.client.stdlib.dsl.UnsupportedOperationException
-import remex.server.RemexServer
-import remex.tests.TestTransport
-import remex.tests.collection.dsl.Doubled
-import remex.tests.collection.dsl.Fill
-import remex.tests.collection.dsl.GridSum
-import remex.tests.collection.dsl.Joined
-import remex.tests.collection.dsl.Measure
-import remex.tests.collection.dsl.PairUp
-import remex.tests.collection.dsl.Rank
-import remex.tests.collection.dsl.ScoreSum
-import remex.tests.collection.dsl.Square
-import remex.tests.collection.dsl.Sum
-import remex.tests.collection.dsl.SumIfAny
-import remex.tests.collection.dsl.SumOrNull
-import remex.tests.collection.dsl.Summed
-import remex.tests.collection.dsl.Table
-import kotlin.test.Test
-import kotlin.test.assertContentEquals
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import remex.client.adapter.adapter
+import remex.client.dsl.BlockScope
+import remex.client.dsl.reference.MutableListReference
 import remex.client.stdlib.dsl.All
 import remex.client.stdlib.dsl.Any
+import remex.client.stdlib.dsl.AsFlow
+import remex.client.stdlib.dsl.AsList
 import remex.client.stdlib.dsl.AssociateBy
 import remex.client.stdlib.dsl.AssociateByTo
 import remex.client.stdlib.dsl.AssociateTo
 import remex.client.stdlib.dsl.AssociateWith
 import remex.client.stdlib.dsl.AssociateWithTo
 import remex.client.stdlib.dsl.Average
+import remex.client.stdlib.dsl.Chunked
+import remex.client.stdlib.dsl.Comparator
+import remex.client.stdlib.dsl.CompareBy
+import remex.client.stdlib.dsl.CompareByDescending
+import remex.client.stdlib.dsl.CompareValues
+import remex.client.stdlib.dsl.ContentToString
 import remex.client.stdlib.dsl.Count
+import remex.client.stdlib.dsl.Distinct
 import remex.client.stdlib.dsl.DistinctBy
+import remex.client.stdlib.dsl.Drop
+import remex.client.stdlib.dsl.DropLast
 import remex.client.stdlib.dsl.DropWhile
 import remex.client.stdlib.dsl.Filter
 import remex.client.stdlib.dsl.FilterIndexed
@@ -71,21 +38,27 @@ import remex.client.stdlib.dsl.FilterNot
 import remex.client.stdlib.dsl.FilterNotTo
 import remex.client.stdlib.dsl.FilterTo
 import remex.client.stdlib.dsl.Find
+import remex.client.stdlib.dsl.FindLast
 import remex.client.stdlib.dsl.First
 import remex.client.stdlib.dsl.FirstOrNull
 import remex.client.stdlib.dsl.FlatMap
 import remex.client.stdlib.dsl.FlatMapTo
 import remex.client.stdlib.dsl.Fold
+import remex.client.stdlib.dsl.FoldIndexed
 import remex.client.stdlib.dsl.ForEach
 import remex.client.stdlib.dsl.ForEachIndexed
 import remex.client.stdlib.dsl.GetOrElse
+import remex.client.stdlib.dsl.GetOrNull
 import remex.client.stdlib.dsl.GetOrPut
 import remex.client.stdlib.dsl.GetValue
 import remex.client.stdlib.dsl.GroupBy
+import remex.client.stdlib.dsl.GroupByTo
 import remex.client.stdlib.dsl.IndexOfFirst
 import remex.client.stdlib.dsl.IndexOfLast
+import remex.client.stdlib.dsl.Intersect
 import remex.client.stdlib.dsl.JoinToString
 import remex.client.stdlib.dsl.Last
+import remex.client.stdlib.dsl.Lines
 import remex.client.stdlib.dsl.Map
 import remex.client.stdlib.dsl.MapIndexed
 import remex.client.stdlib.dsl.MapIndexedTo
@@ -96,52 +69,92 @@ import remex.client.stdlib.dsl.MapNotNullTo
 import remex.client.stdlib.dsl.MapTo
 import remex.client.stdlib.dsl.MapValues
 import remex.client.stdlib.dsl.MapValuesTo
+import remex.client.stdlib.dsl.Max
 import remex.client.stdlib.dsl.MaxBy
 import remex.client.stdlib.dsl.MaxOf
+import remex.client.stdlib.dsl.MaxOfOrNull
+import remex.client.stdlib.dsl.MaxOrNull
+import remex.client.stdlib.dsl.MaxWith
+import remex.client.stdlib.dsl.MaxWithOrNull
+import remex.client.stdlib.dsl.Min
 import remex.client.stdlib.dsl.MinByOrNull
+import remex.client.stdlib.dsl.MinOfOrNull
+import remex.client.stdlib.dsl.MinOrNull
+import remex.client.stdlib.dsl.MinWith
+import remex.client.stdlib.dsl.NaturalOrder
+import remex.client.stdlib.dsl.NoSuchElementException
 import remex.client.stdlib.dsl.None
+import remex.client.stdlib.dsl.OnEach
 import remex.client.stdlib.dsl.Partition
+import remex.client.stdlib.dsl.Random
 import remex.client.stdlib.dsl.Reduce
+import remex.client.stdlib.dsl.ReduceIndexed
+import remex.client.stdlib.dsl.ReduceIndexedOrNull
 import remex.client.stdlib.dsl.ReduceOrNull
+import remex.client.stdlib.dsl.ReduceRight
+import remex.client.stdlib.dsl.ReduceRightOrNull
 import remex.client.stdlib.dsl.RemoveAll
 import remex.client.stdlib.dsl.RetainAll
-import remex.client.stdlib.dsl.SortedByDescending
-import remex.client.stdlib.dsl.SortedWith
-import remex.client.stdlib.dsl.Sum
-import remex.client.stdlib.dsl.SumOf
-import remex.client.stdlib.dsl.TakeWhile
-import remex.client.stdlib.dsl.ToCollection
-import remex.client.stdlib.dsl.Zip
-import remex.client.stdlib.dsl.AsFlow
-import remex.client.stdlib.dsl.AsList
-import remex.client.stdlib.dsl.Chunked
-import remex.client.stdlib.dsl.ContentToString
-import remex.client.stdlib.dsl.Distinct
-import remex.client.stdlib.dsl.Drop
-import remex.client.stdlib.dsl.DropLast
-import remex.client.stdlib.dsl.GetOrNull
-import remex.client.stdlib.dsl.IndexOf
-import remex.client.stdlib.dsl.IsEmpty
-import remex.client.stdlib.dsl.Lines
-import remex.client.stdlib.dsl.Max
-import remex.client.stdlib.dsl.MaxOrNull
-import remex.client.stdlib.dsl.Min
-import remex.client.stdlib.dsl.MinOrNull
-import remex.client.stdlib.dsl.Random
+import remex.client.stdlib.dsl.ReverseOrder
 import remex.client.stdlib.dsl.Reversed
+import remex.client.stdlib.dsl.RunningFold
 import remex.client.stdlib.dsl.Shuffled
 import remex.client.stdlib.dsl.Sorted
+import remex.client.stdlib.dsl.SortedByDescending
 import remex.client.stdlib.dsl.SortedDescending
+import remex.client.stdlib.dsl.SortedWith
 import remex.client.stdlib.dsl.Split
 import remex.client.stdlib.dsl.StartsWith
+import remex.client.stdlib.dsl.Subtract
+import remex.client.stdlib.dsl.Sum
+import remex.client.stdlib.dsl.SumOf
 import remex.client.stdlib.dsl.Take
 import remex.client.stdlib.dsl.TakeLast
+import remex.client.stdlib.dsl.TakeWhile
+import remex.client.stdlib.dsl.Then
+import remex.client.stdlib.dsl.ThenByDescending
+import remex.client.stdlib.dsl.ToCollection
+import remex.client.stdlib.dsl.ToIntOrNull
 import remex.client.stdlib.dsl.ToList
 import remex.client.stdlib.dsl.ToMap
-import remex.client.stdlib.dsl.Intersect
 import remex.client.stdlib.dsl.Union
-import remex.client.stdlib.dsl.Subtract
-import remex.client.stdlib.dsl.Contains
+import remex.client.stdlib.dsl.UnsupportedOperationException
+import remex.client.stdlib.dsl.Windowed
+import remex.client.stdlib.dsl.Zip
+import remex.reference.ArrayReference
+import remex.reference.IntReference
+import remex.reference.ListReference
+import remex.reference.OptionalReference
+import remex.server.RemexServer
+import remex.tests.TestTransport
+import remex.tests.collection.dsl.BatchedSpots
+import remex.tests.collection.dsl.Batches
+import remex.tests.collection.dsl.CountSpots
+import remex.tests.collection.dsl.Doubled
+import remex.tests.collection.dsl.EchoOptionals
+import remex.tests.collection.dsl.Fill
+import remex.tests.collection.dsl.GridSum
+import remex.tests.collection.dsl.Joined
+import remex.tests.collection.dsl.Listing
+import remex.tests.collection.dsl.Measure
+import remex.tests.collection.dsl.PairUp
+import remex.tests.collection.dsl.PairedBatch
+import remex.tests.collection.dsl.PairedSpots
+import remex.tests.collection.dsl.PresentSpots
+import remex.tests.collection.dsl.Rank
+import remex.tests.collection.dsl.ScoreSum
+import remex.tests.collection.dsl.Square
+import remex.tests.collection.dsl.Sum
+import remex.tests.collection.dsl.SumBranches
+import remex.tests.collection.dsl.SumIfAny
+import remex.tests.collection.dsl.SumOrNull
+import remex.tests.collection.dsl.Summed
+import remex.tests.collection.dsl.Table
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class CollectionTest {
 
@@ -163,7 +176,7 @@ class CollectionTest {
     }
 
     // A vararg parameter takes several values, none, or an array spread with *, like Kotlin's, in
-    // direct calls and in programs.
+    // direct calls and in programs, where it takes an array the program holds too.
     @Test
     fun varargs() = collection { client ->
         assertEquals("a,b,c", client.joined(",", "a", "b", "c"))
@@ -176,11 +189,13 @@ class CollectionTest {
             val parts by Joined(separator, Literal("a"), Literal("b"))
             val none by Joined(separator)
             val sums = Summed(Literal(1), Literal(2)).ToString() + Summed().ToString()
+            val spread by Joined(separator, ArrayOf(Literal("x"), Literal("y")))
+            val spreadSum by Summed(ArrayOf(Literal(4), Literal(5)))
 
-            Return(parts + "|" + none + "|" + sums)
+            Return(parts + "|" + none + "|" + sums + "|" + spread + spreadSum.ToString())
         }
 
-        assertEquals("a;b||30", joined(";"))
+        assertEquals("a;b||30|x;y9", joined(";"))
     }
 
     // A comparator with its own comparison, like Kotlin's Comparator { a, b -> }, sorts in the
@@ -188,21 +203,28 @@ class CollectionTest {
     @Test
     fun customComparators() = collection { client ->
         val ordered by client.programs.creating(Batch, String.adapter) { batch ->
-            val points = batch.points
-            val byYDescending = Comparator<Point.Import> { a, b -> CompareValues(b.y, a.y) }
-            val sorted = points.SortedWith(byYDescending)
-            val mixed = points.SortedWith(CompareBy<Point.Import> { it.x } Then byYDescending)
-            val max by points.MaxWith(byYDescending)
-            val min by points.MinWith(byYDescending)
-            val bigger = batch.values.Filter { it GreaterThan Literal(9) }
-            val none = bigger.MaxWithOrNull(Comparator { a, b -> CompareValues(a, b) })
+            val points = batch.Points
 
-            val texts = listOf(sorted, mixed).map { list ->
-                list.JoinToString(Literal(",")) { it.x.ToString() + it.y.ToString() }
+            val byYDescending = Comparator<Point.Reference> { a, b ->
+                CompareValues(b.Y, a.Y)
             }
 
-            texts[0] + "/" + texts[1] + "/" + max.x.ToString() + max.y.ToString() + "/" +
-                    min.x.ToString() + min.y.ToString() + "/" + none.ToString()
+            val sorted = points.SortedWith(byYDescending)
+            val mixed = points.SortedWith(CompareBy<Point.Reference> { it.X } Then byYDescending)
+            val max by points.MaxWith(byYDescending)
+            val min by points.MinWith(byYDescending)
+            val bigger = batch.Values.Filter { it GreaterThan Literal(9) }
+
+            val none = bigger.MaxWithOrNull(Comparator { a, b ->
+                CompareValues(a, b)
+            })
+
+            val texts = listOf(sorted, mixed).map { list ->
+                list.JoinToString(Literal(",")) { it.X.ToString() + it.Y.ToString() }
+            }
+
+            texts[0] + "/" + texts[1] + "/" + max.X.ToString() + max.Y.ToString() + "/" +
+                    min.X.ToString() + min.Y.ToString() + "/" + none.ToString()
         }
 
         val points = listOf(Point(2, 1), Point(1, 5), Point(2, 3), Point(1, 2))
@@ -215,7 +237,7 @@ class CollectionTest {
     @Test
     fun kotlinValues() = collection { client ->
         val joined by client.programs.creating(Batch, String.adapter) { batch ->
-            val taken = batch.values.Take(2)
+            val taken = batch.Values.Take(2)
             val parts = Literal("a;b,c").Split(";", ",")
 
             taken.JoinToString(", ") + " " + parts.JoinToString("|", prefix = "[", postfix = "]")
@@ -253,19 +275,19 @@ class CollectionTest {
             var count by 0
             var area by 0
 
-            For(batch.names) { _, _ ->
+            For(batch.Names) { _, _ ->
                 count += Literal(1)
             }
 
-            For(batch.words) { _, _ ->
+            For(batch.Words) { _, _ ->
                 count += Literal(1)
             }
 
-            For(batch.points) { _, point ->
-                area += point.x * point.y
+            For(batch.Points) { _, point ->
+                area += point.X * point.Y
             }
 
-            Return(Total(Sum(batch.values.AsFlow()), count, area))
+            Return(Total(Sum(batch.Values.AsFlow()), count, area))
         }
 
         val batch = Batch(
@@ -286,7 +308,7 @@ class CollectionTest {
     @Test
     fun empty() = collection { client ->
         val total by client.programs.creating(Batch, Total) { batch ->
-            Return(Total(Sum(batch.values.AsFlow()), Literal(0), Literal(0)))
+            Return(Total(Sum(batch.Values.AsFlow()), Literal(0), Literal(0)))
         }
 
         val batch = Batch(emptyList(), emptySet(), emptyArray(), emptyList())
@@ -299,7 +321,7 @@ class CollectionTest {
     fun functionCollections() = collection { client ->
         val measured = client.measure(
             values = listOf(1, 2),
-            names = setOf("a", "b", "a"),
+            names = setOf("a", "b"),
             codes = arrayOf(3),
             spots = listOf(Spot(2, 3))
         )
@@ -317,7 +339,7 @@ class CollectionTest {
             }
 
             val codes = ArrayOf(Literal(4), Literal(5), Literal(6))
-            val measure = Measure(batch.values, batch.names, codes, spots.ToList())
+            val measure = Measure(batch.Values, batch.Names, codes, spots.ToList())
             Return(Total(measure, Literal(0), Literal(0)))
         }
 
@@ -345,8 +367,8 @@ class CollectionTest {
         val shelved by client.programs.creating(Shelf, Total) { shelf ->
             var sum by -1
 
-            If(shelf.batch.IsNotNull()) {
-                sum = Sum(shelf.batch.OrThrow().values.AsFlow())
+            If(shelf.Batch.IsNotNull()) {
+                sum = Sum(shelf.Batch.OrThrow().Values.AsFlow())
             }
 
             val given = SumIfAny(Numbers(Produce(Int.adapter) { it.Emit(Literal(7)) }))
@@ -376,7 +398,7 @@ class CollectionTest {
 
         val received = mutableListOf<Int>()
 
-        assertEquals(true, client.echoed(2, FlowCollector { received += it }))
+        assertEquals(true, client.echoed(2) { received += it })
         assertEquals(false, client.echoed(2, null))
         assertEquals(listOf(0, 1), received)
     }
@@ -388,26 +410,26 @@ class CollectionTest {
         val summed by client.programs.creating(Feed, Sums) { feed ->
             var values by -1
 
-            If(feed.values.IsNotNull()) {
+            If(feed.Values.IsNotNull()) {
                 values = Literal(0)
 
-                For(feed.values.OrThrow()) { _, value ->
+                For(feed.Values.OrThrow()) { _, value ->
                     values += value
                 }
             }
 
-            If(feed.sink.IsNotNull()) {
-                feed.sink.OrThrow().Emit(Literal(1))
+            If(feed.Sink.IsNotNull()) {
+                feed.Sink.OrThrow().Emit(Literal(1))
             }
 
-            val events = SumOrNull(feed.events)
+            val events = SumOrNull(feed.Events)
             val produced = SumOrNull(Produce(Int.adapter) { it.Emit(Literal(5)) })
 
             Return(Sums(values, events, produced, SumOrNull(Null)))
         }
 
         val received = mutableListOf<Int>()
-        val given = Feed(listOf(1, 2), flowOf(4), FlowCollector { received += it })
+        val given = Feed(listOf(1, 2), flowOf(4)) { received += it }
         val present = summed(given)
 
         assertEquals(3, present.values)
@@ -441,21 +463,21 @@ class CollectionTest {
     fun setsAndArrays() = collection { client ->
         val shaped by client.programs.creating(Batch, Shaped) { batch ->
             val rows = Table(Literal(3))
-            val codes by rows.codes
+            val codes by rows.Codes
             val copy by codes.ToList()
 
             codes[0] = Literal(9)
 
             Return(
                 Shaped(
-                    names = rows.names + batch.names,
+                    names = rows.Names + batch.Names,
                     codes = codes,
-                    union = (rows.names + Literal("c") + Literal("a")).ToString(),
-                    contains = rows.names Contains Literal("b"),
-                    equal = rows.names Equals SetOf(Literal("b"), Literal("a")),
+                    union = (rows.Names + Literal("c") + Literal("a")).ToString(),
+                    contains = rows.Names Contains Literal("b"),
+                    equal = rows.Names Equals SetOf(Literal("b"), Literal("a")),
                     content = codes.ContentToString(),
                     copy = copy,
-                    removed = rows.names - Literal("a")
+                    removed = rows.Names - Literal("a")
                 )
             )
         }
@@ -478,7 +500,7 @@ class CollectionTest {
     fun listOperations() = collection { client ->
         val listed by client.programs.creating(Batch, Listed) { batch ->
             val rows = Table(Literal(4))
-            val values = rows.values
+            val values = rows.Values
             var total by 0
 
             For(values) { _, value ->
@@ -487,7 +509,7 @@ class CollectionTest {
 
             Return(
                 Listed(
-                    values = values.SubList(Literal(1), Literal(3)) + Literal(99) + batch.values,
+                    values = values.SubList(Literal(1), Literal(3)) + Literal(99) + batch.Values,
                     size = values.Size,
                     third = values[2],
                     first = values.First(),
@@ -497,9 +519,9 @@ class CollectionTest {
                     contains = values Contains Literal(30),
                     text = values.Reversed().ToString(),
                     equal = values Equals ListOf(Literal(0), Literal(10), Literal(20), Literal(30)),
-                    spots = rows.spots.ToString(),
-                    total = total + rows.spots[1].y,
-                    tags = rows.tags,
+                    spots = rows.Spots.ToString(),
+                    total = total + rows.Spots[1].Y,
+                    tags = rows.Tags,
                     none = Null
                 )
             )
@@ -536,7 +558,7 @@ class CollectionTest {
 
         val nested by client.programs.creating(Batch, Nested) { batch ->
             val matrix = Square(Literal(3))
-            val rows = matrix.rows + ListOf(batch.values)
+            val rows = matrix.Rows + ListOf(batch.Values)
 
             Return(
                 Nested(
@@ -544,7 +566,7 @@ class CollectionTest {
                     text = rows.ToString(),
                     sum = GridSum(rows),
                     cell = rows[1][2],
-                    tag = matrix.tagged[0].tags Contains Literal("y")
+                    tag = matrix.Tagged[0].Tags Contains Literal("y")
                 )
             )
         }
@@ -561,11 +583,11 @@ class CollectionTest {
         val layered by client.programs.creating(Layers, Nested) { layers ->
             Return(
                 Nested(
-                    rows = layers.rows,
-                    text = layers.rows.ToString(),
-                    sum = GridSum(layers.rows),
-                    cell = layers.rows[1][0],
-                    tag = layers.tags.IsNull()
+                    rows = layers.Rows,
+                    text = layers.Rows.ToString(),
+                    sum = GridSum(layers.Rows),
+                    cell = layers.Rows[1][0],
+                    tag = layers.Tags.IsNull()
                 )
             )
         }
@@ -586,7 +608,7 @@ class CollectionTest {
     @Test
     fun mutableCollections() = collection { client ->
         val changed by client.programs.creating(Batch, Changed) { batch ->
-            val values = batch.values.ToMutableList()
+            val values = batch.Values.ToMutableList()
             val before by values.ToList()
 
             values += Literal(4)
@@ -605,7 +627,7 @@ class CollectionTest {
             val added = names.Add(Literal("a"))
             val again = names.Add(Literal("a"))
 
-            names += batch.names
+            names += batch.Names
             names -= Literal("b")
 
             val cleared = MutableListOf(Literal(1), Literal(2))
@@ -615,8 +637,8 @@ class CollectionTest {
             array[0] = Literal(3)
 
             val points = MutableListOf(Point)
-            points += batch.points.Last()
-            points.Add(batch.points.Last())
+            points += batch.Points.Last()
+            points.Add(batch.Points.Last())
 
             Return(
                 Changed(
@@ -632,7 +654,7 @@ class CollectionTest {
                     empty = EmptyList(Int.adapter).ToString(),
                     array = array.ContentToString(),
                     points = points.Size,
-                    found = points Contains batch.points.Last()
+                    found = points Contains batch.Points.Last()
                 )
             )
         }
@@ -659,7 +681,7 @@ class CollectionTest {
     @Test
     fun collectionFunctions() = collection { client ->
         val functions by client.programs.creating(Batch, Functions) { batch ->
-            val values = batch.values
+            val values = batch.Values
             var visited by 0
 
             values.ForEach { visited += it }
@@ -677,9 +699,11 @@ class CollectionTest {
                     count = values.Count { it GreaterThan Literal(1) },
                     found = values.Find { it LessThan Literal(3) },
                     missing = values.Find { it GreaterThan Literal(9) },
-                    folded = values.Fold(Literal(10)) { total, value -> total + value },
+                    folded = values.Fold(Literal(10)) { total, value ->
+                        total + value
+                    },
                     joined = values.JoinToString(),
-                    labels = batch.names.JoinToString(Literal("|"), Literal("<"), Literal(">")) {
+                    labels = batch.Names.JoinToString(Literal("|"), Literal("<"), Literal(">")) {
                         it + "!"
                     },
                     sum = values.Sum(),
@@ -687,7 +711,7 @@ class CollectionTest {
                     min = values.Min(),
                     sorted = values.Sorted(),
                     descending = values.SortedDescending(),
-                    byY = batch.points.SortedByDescending { it.y }.Map { it.x },
+                    byY = batch.Points.SortedByDescending { it.Y }.Map { it.X },
                     mixed = mixed,
                     visited = visited
                 )
@@ -724,25 +748,27 @@ class CollectionTest {
     @Test
     fun comparators() = collection { client ->
         val sorted by client.programs.creating(Batch, String.adapter) { batch ->
-            val points = batch.points
-            val byXThenY = points.SortedWith(CompareBy({ it.x }, { it.y }))
-            val byX = CompareBy<Point.Import> { it.x }
-            val reversed = points.SortedWith(byX.ThenByDescending { it.y }.Reversed())
-            val byYThenX = points.SortedWith(CompareByDescending<Point.Import> { it.y } Then byX)
+            val points = batch.Points
+            val byXThenY = points.SortedWith(CompareBy({ it.X }, { it.Y }))
+            val byX = CompareBy<Point.Reference> { it.X }
+            val reversed = points.SortedWith(byX.ThenByDescending { it.Y }.Reversed())
+            val byYThenX = points.SortedWith(CompareByDescending<Point.Reference> { it.Y } Then byX)
 
-            val values = batch.values.ToMutableList()
+            val values = batch.Values.ToMutableList()
             values.SortWith(ReverseOrder())
 
             val texts = listOf(byXThenY, reversed, byYThenX).map { sorted ->
-                sorted.JoinToString(Literal(",")) { it.x.ToString() + it.y.ToString() }
+                sorted.JoinToString(Literal(",")) { it.X.ToString() + it.Y.ToString() }
             }
 
             val numbers = ListOf(Literal("3"), Literal("x"), Literal("1"))
             val byNumber = numbers.SortedWith(CompareBy { it.ToIntOrNull() })
 
-            texts.reduce { left, right -> left + "/" + right } + "/" +
+            texts.reduce { left, right ->
+                left + "/" + right
+            } + "/" +
                 values.JoinToString(Literal(",")) + "/" +
-                batch.words.SortedWith(NaturalOrder()).JoinToString(Literal(",")) + "/" +
+                batch.Words.SortedWith(NaturalOrder()).JoinToString(Literal(",")) + "/" +
                 byNumber.JoinToString(Literal(","))
         }
 
@@ -763,7 +789,7 @@ class CollectionTest {
         assertEquals(setOf("x"), ranking.points.getValue(1).tags)
 
         val mapped by client.programs.creating(Lookup, Mapped) { lookup ->
-            val prices = lookup.prices
+            val prices = lookup.Prices
             val built = MapOf(
                 Literal("a") To Literal(1),
                 Literal("b") To Literal(2),
@@ -774,7 +800,9 @@ class CollectionTest {
             val ranked = Rank(Literal(2))
             var sum by 0
 
-            For(prices) { _, entry -> sum += entry.value }
+            For(prices) { _, entry ->
+                sum += entry.value
+            }
 
             Return(
                 Mapped(
@@ -788,8 +816,8 @@ class CollectionTest {
                     equal = built Equals reordered,
                     built = built,
                     total = ScoreSum(prices),
-                    ranks = ranked.ranks,
-                    tagged = ranked.points[Literal(1)].OrThrow().tags Contains Literal("x"),
+                    ranks = ranked.Ranks,
+                    tagged = ranked.Points[Literal(1)].OrThrow().Tags Contains Literal("x"),
                     sum = sum
                 )
             )
@@ -829,32 +857,32 @@ class CollectionTest {
         assertEquals(listOf(1), direct.nested.second)
 
         val tupled by client.programs.creating(Couples, Tuples) { couples ->
-            val (name, count) = couples.couple
+            val [name, count] = couples.Couple
             val built = Literal(1) To Literal("one")
             var sum by 0
 
-            For(couples.couples) { _, couple ->
+            For(couples.Couples) { _, couple ->
                 sum += couple.Second
             }
 
             val paired = PairUp(
-                couples.couple,
+                couples.Couple,
                 ListOf(Triple(count, name, Spot(Literal(5), Literal(6)))),
                 Pair(count, sum)
             )
 
             Return(
                 Tuples(
-                    couple = couples.couple,
-                    text = couples.couple.ToString(),
+                    couple = couples.Couple,
+                    text = couples.Couple.ToString(),
                     first = name,
-                    equal = couples.couple Equals (Literal("x") To Literal(2)),
+                    equal = couples.Couple Equals (Literal("x") To Literal(2)),
                     built = built,
                     triple = Triple(count, name, Literal(true)),
                     sum = sum,
                     listed = Pair(count, count + Literal(1)).ToList(),
-                    maybe = couples.maybe,
-                    found = couples.couples Contains couples.couple,
+                    maybe = couples.Maybe,
+                    found = couples.Couples Contains couples.Couple,
                     paired = paired
                 )
             )
@@ -887,7 +915,7 @@ class CollectionTest {
     @Test
     fun mapFunctions() = collection { client ->
         val functions by client.programs.creating(Lookup, MapFunctions) { lookup ->
-            val prices = lookup.prices
+            val prices = lookup.Prices
             val cache = MutableMapOf(String.adapter, Int.adapter)
             val got = cache.GetOrPut(Literal("k")) { Literal(4) }
             val again = cache.GetOrPut(Literal("k")) { Literal(8) }
@@ -981,7 +1009,7 @@ class CollectionTest {
         val gathered by client.programs.creating(Sparse, Gathered) { sparse ->
             var present by 0
 
-            For(sparse.points) { _, point ->
+            For(sparse.Points) { _, point ->
                 If(point.IsNotNull()) {
                     present++
                 }
@@ -989,13 +1017,13 @@ class CollectionTest {
 
             Return(
                 Gathered(
-                    labels = sparse.labels,
-                    hasLabels = sparse.labels.IsNotNull(),
+                    labels = sparse.Labels,
+                    hasLabels = sparse.Labels.IsNotNull(),
                     present = present,
-                    groups = sparse.groups,
-                    first = sparse.groups[0][Literal("a")],
-                    rows = sparse.rows,
-                    absentRow = sparse.rows[1].IsNull()
+                    groups = sparse.Groups,
+                    first = sparse.Groups[0][Literal("a")],
+                    rows = sparse.Rows,
+                    absentRow = sparse.Rows[1].IsNull()
                 )
             )
         }
@@ -1018,6 +1046,157 @@ class CollectionTest {
         assertEquals(true, result.absentRow)
     }
 
+    // Collections of values that are not null fill places of nullable ones, like Kotlin's
+    // List<Spot> given as a List<Spot?>: in a call, a branch, a variable and a result.
+    @Test
+    fun widenedPlacements() = collection { client ->
+        val described by client.programs.creating(Int.adapter, String.adapter) { count ->
+            val echoed by EchoOptionals(
+                labels = Null,
+                maps = ListOf(MapOf(Literal("a") To count)),
+                spots = ListOf(Spot(count, Literal(3))),
+                rows = ListOf(ListOf(count)),
+                pairs = ListOf(count To Literal("p")),
+                labeled = Null
+            )
+
+            val spot by echoed.Spots.First().Let { it.Y }.OrElse(Literal(-1))
+            val row by echoed.Rows.First().Let { it.First() }.OrElse(Literal(-1))
+            val pair by echoed.Pairs.First().Let { it.Second }.OrElse(Literal("-"))
+
+            spot.ToString() + "," + row.ToString() + "," + pair
+        }
+
+        assertEquals("3,2,p", described(2))
+
+        val merged by client.programs.creating(Boolean.adapter, Int.adapter) { bare ->
+            val spots by If<ListReference<OptionalReference<Spot.Reference>>>(bare) {
+                ListOf(Spot(Literal(1), Literal(2)))
+            }.Else {
+                ListOf(Null, Spot(Literal(3), Literal(4)))
+            }
+
+            var held by ListOf(Null, Spot(Literal(5), Literal(6)))
+            held = ListOf(Spot(Literal(7), Literal(8)))
+
+            val last by spots.Last().Let { it.X }.OrElse(Literal(-1))
+            last * Literal(10) + held.First().Let { it.X }.OrElse(Literal(-1))
+        }
+
+        assertEquals(17, merged(true))
+        assertEquals(37, merged(false))
+
+        val gathered by client.programs.creating(Int.adapter, Gathered) { count ->
+            Return(
+                Gathered(
+                    labels = Null,
+                    hasLabels = Literal(false),
+                    present = count,
+                    groups = ListOf(MapOf(Literal("a") To count)),
+                    first = Null,
+                    rows = ListOf(ListOf(count)),
+                    absentRow = Literal(false)
+                )
+            )
+        }
+
+        assertEquals(listOf(listOf(2)), gathered(2).rows)
+
+        val streamed by client.programs.creating(SpotSink, Int.adapter) { input ->
+            val present by PresentSpots { ListOf(Spot(it, it), Spot(it, it)) }
+            val paired by PairedSpots { ListOf(Spot(it, it)) To it }
+            val batched by BatchedSpots { SpotBatch(ListOf(Spot(it, it))) }
+            val spots by Produce(Spot) { it.Emit(Spot(Literal(1), Literal(4))) }
+            val counted by CountSpots(spots)
+
+            input.Sink.Emit(ListOf(Spot(present, counted)))
+            batched * Literal(1000) + paired * Literal(100) + present * Literal(10) + counted
+        }
+
+        val lists = mutableListOf<List<Spot?>>()
+
+        assertEquals(4000 + 400 + 24, streamed(SpotSink { lists += it }))
+        assertEquals(listOf(2 to 4), lists.single().map { it?.x to it?.y })
+
+        val returned by client.programs.creating(Int.adapter, SpotFlow) { count ->
+            val spots by Produce(Spot) { it.Emit(Spot(count, Literal(5))) }
+            Return(SpotFlow(spots))
+        }
+
+        assertEquals(listOf(2 to 5), returned(2).spots.toList().map { it?.x to it?.y })
+    }
+
+    // A collection that Kotlin types with nullable elements is laid out so from its creation, even
+    // when built from models: it takes Null later, and a model holding a list of itself is laid out
+    // so at every depth. A lambda kept with a narrower result type gives its result laid out like
+    // the result of the function, and so does an array spread into a vararg.
+    @Test
+    fun nullableElements() = collection { client ->
+        val filled by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            val list: MutableListReference<OptionalReference<Spot.Reference>> =
+                MutableListOf(Spot(count, count))
+
+            val array: ArrayReference<OptionalReference<Spot.Reference>> =
+                ArrayOf(Spot(count, count), Spot(count, count))
+
+            val narrow = ListOf(Spot(count, count))
+            val wide: ListReference<OptionalReference<Spot.Reference>> = narrow
+
+            list.Add(Null)
+            array[0] = Null
+
+            val listed by PresentSpots { list }
+            val arrayed by PresentSpots { array.ToMutableList() }
+            val added by PresentSpots { wide.Plus(Null) }
+
+            listed * Literal(100) + arrayed * Literal(10) + added
+        }
+
+        assertEquals(111, filled(2))
+
+        val branched by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            val leaf = Branch(Literal(4), ListOf(Null(Branch)))
+            val third = Branch(Literal(3), ListOf(leaf))
+            val second = Branch(Literal(2), ListOf(third))
+
+            SumBranches(Branch(count, ListOf(second)))
+        }
+
+        assertEquals(10, branched(1))
+
+        val batched by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            val listed by Batches { ListOf(SpotBatch(ListOf(Spot(it, count)))) }
+            val paired by PairedBatch { SpotBatch(ListOf(Spot(count, it))) To count }
+
+            listed * Literal(100) + paired
+        }
+
+        assertEquals(500 + 6 + 1, batched(1))
+
+        val kept by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            val make: BlockScope<Nothing>.(IntReference) -> ListReference<Spot.Reference>
+                by Lambda { ListOf(Spot(it, count)) }
+
+            PresentSpots(make)
+        }
+
+        assertEquals(1, kept(3))
+
+        val spread by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            val others: Array<ListReference<Spot.Reference>> = arrayOf(ListOf(Spot(count, count)))
+
+            val nested = ListOf<ListReference<OptionalReference<Spot.Reference>>>(
+                ListOf(Spot(Literal(0), Literal(0))),
+                *others
+            )
+
+
+            nested.Get(Literal(1)).Get(Literal(0)).Let { it.X }.OrElse(Literal(-1))
+        }
+
+        assertEquals(2, spread(2))
+    }
+
     // Primitive arrays travel and change like arrays of their builtins.
     @Test
     fun primitiveArrays() = collection { client ->
@@ -1035,18 +1214,18 @@ class CollectionTest {
         assertContentEquals(charArrayOf('a', 'b'), primitived.letters)
 
         val cooked by client.programs.creating(Raw, Cooked) { raw ->
-            val sorted = raw.ints.CopyOf()
+            val sorted = raw.Ints.CopyOf()
 
             sorted.Sort()
 
             Return(
                 Cooked(
                     sorted = sorted,
-                    doubled = raw.ints.Map { it * Literal(2) },
+                    doubled = raw.Ints.Map { it * Literal(2) },
                     chars = Literal("hey").ToCharArray(),
                     typed = ListOf(Literal(1), Literal(2)).ToTypedArray(),
-                    shorts = raw.shorts,
-                    sum = raw.ints.Sum()
+                    shorts = raw.Shorts,
+                    sum = raw.Ints.Sum()
                 )
             )
         }
@@ -1065,7 +1244,7 @@ class CollectionTest {
     @Test
     fun arrayFunctions() = collection { client ->
         val graded by client.programs.creating(Grades, Graded) { grades ->
-            val values = grades.values
+            val values = grades.Values
             val sorted = values.CopyOf()
             val reversed = values.CopyOf()
             val filled = values.CopyOf()
@@ -1128,8 +1307,8 @@ class CollectionTest {
     @Test
     fun moreFunctions() = collection { client ->
         val computed by client.programs.creating(Words, Computed) { input ->
-            val words = input.words
-            val numbers = input.numbers
+            val words = input.Words
+            val numbers = input.Numbers
             val known = MapOf(Literal("bob") To Literal(3))
             val lengths by words.AssociateWith { it.Length }
             var indexSum by 0
@@ -1151,7 +1330,7 @@ class CollectionTest {
             shuffled.Shuffle()
             shuffled.Sort()
 
-            Try<Unit> {
+            Try {
                 val _ = known.GetValue(Literal("zed"))
             }.Catch(NoSuchElementException) { _ ->
                 missing = Literal("caught")
@@ -1166,8 +1345,10 @@ class CollectionTest {
                     maxLength = words.MaxOf { it.Length },
                     lengthSum = words.SumOf { it.Length },
                     average = numbers.Average(),
-                    reduced = numbers.Reduce { total, value -> total + value },
-                    byteSum = input.bytes.Sum(),
+                    reduced = numbers.Reduce { total, value ->
+                        total + value
+                    },
+                    byteSum = input.Bytes.Sum(),
                     firstA = words.First { it.StartsWith(Literal("a")) },
                     lastA = words.Last { it.StartsWith(Literal("a")) },
                     noZ = words.FirstOrNull { it.StartsWith(Literal("z")) },
@@ -1180,8 +1361,12 @@ class CollectionTest {
                     distinctBy = words.DistinctBy { it.Length },
                     flat = words.Take(Literal(2)).FlatMap { it.ToList() },
                     known = words.MapNotNull { known[it] },
-                    indexed = numbers.MapIndexed { index, value -> index * value },
-                    early = numbers.FilterIndexed { index, _ -> index LessThan Literal(2) },
+                    indexed = numbers.MapIndexed { index, value ->
+                        index * value
+                    },
+                    early = numbers.FilterIndexed { index, _ ->
+                        index LessThan Literal(2)
+                    },
                     indexSum = indexSum,
                     taken = numbers.TakeWhile { it LessThan Literal(4) },
                     dropped = numbers.DropWhile { it LessThan Literal(4) },
@@ -1205,14 +1390,14 @@ class CollectionTest {
                     randomFound = numbers Contains numbers.Random(),
                     changed = changed,
                     shuffled = shuffled,
-                    parts = input.text.Split(Literal(",")),
-                    lines = input.text.Lines(),
-                    bytesList = input.data.ToList(),
+                    parts = input.Text.Split(Literal(",")),
+                    lines = input.Text.Lines(),
+                    bytesList = input.Data.ToList(),
                     built = BuildList(Int.adapter) { list ->
                         list += Literal(1)
                         list += Literal(2)
                     },
-                    builtSet = BuildSet(Int.adapter) { set -> set += Literal(4) },
+                    builtSet = BuildSet(Int.adapter) { it += Literal(4) },
                     builtMap = BuildMap(String.adapter, Int.adapter) { map ->
                         map[Literal("k")] = Literal(1)
                     },
@@ -1317,14 +1502,14 @@ class CollectionTest {
             counts.Keys.Remove(Literal("a"))
             counts.Values.Remove(Literal(2))
 
-            val cache = readings.values.ToMutableMap()
+            val cache = readings.Values.ToMutableMap()
             val got = cache.GetOrPut(Literal("n")) { Literal(5) }
 
             val scaled = MutableMapOf(Literal("a") To Literal(1), Literal("b") To Literal(2))
             var previous by 0
             var seen by 0
 
-            For(scaled.Entries) { _, entry ->
+            For(scaled) { _, entry ->
                 previous += entry.SetValue(entry.value * Literal(10))
                 seen += entry.value
             }
@@ -1336,7 +1521,7 @@ class CollectionTest {
                     sizeAfterPut = sizeAfterPut,
                     remaining = counts,
                     values = counts.Values.ToList(),
-                    orElse = readings.values.GetOrElse(Literal("n")) { Literal(7) },
+                    orElse = readings.Values.GetOrElse(Literal("n")) { Literal(7) },
                     cache = cache,
                     got = got,
                     scaled = scaled,
@@ -1363,7 +1548,7 @@ class CollectionTest {
     @Test
     fun mutableMaps() = collection { client ->
         val changed by client.programs.creating(Lookup, Changes) { lookup ->
-            val counts = lookup.prices.ToMutableMap()
+            val counts = lookup.Prices.ToMutableMap()
             val replaced = counts.Put(Literal("x"), Literal(6))
             val added = counts.Put(Literal("z"), Literal(1))
 
@@ -1386,7 +1571,7 @@ class CollectionTest {
             Return(
                 Changes(
                     counts = counts,
-                    original = lookup.prices,
+                    original = lookup.Prices,
                     replaced = replaced,
                     added = added,
                     removed = removed,
@@ -1417,8 +1602,8 @@ class CollectionTest {
     @Test
     fun parity() = collection { client ->
         val parity by client.programs.creating(Batch, String.adapter) { batch ->
-            val values = batch.values
-            val words = batch.words
+            val values = batch.Values
+            val words = batch.Words
             val prices = MapOf(Literal("a") To Literal(1), Literal("b") To Literal(5))
             val names = MapOf(Literal(1) To Literal("one"), Literal(2) To Literal("two"))
             val unique = MutableListOf(Int.adapter)
@@ -1432,7 +1617,9 @@ class CollectionTest {
                     index LessThan Literal(2)
                 },
                 values.MapTo(MutableSetOf(Int.adapter)) { it * Literal(2) },
-                values.MapIndexedTo(MutableListOf(Int.adapter)) { index, value -> index + value },
+                values.MapIndexedTo(MutableListOf(Int.adapter)) { index, value ->
+                    index + value
+                },
                 values.FilterNot { it GreaterThan Literal(2) }
             ).map { it.JoinToString(Literal(",")) }
 
@@ -1463,10 +1650,12 @@ class CollectionTest {
 
             var reduced by "none"
 
-            Try<Unit> {
-                val _ = MutableListOf(Int.adapter).Reduce { total, value -> total + value }
+            Try {
+                val _ = MutableListOf(Int.adapter).Reduce { total, value ->
+                    total + value
+                }
             }.Catch(UnsupportedOperationException) { throwable ->
-                reduced = throwable.data.message.OrElse(Literal("?"))
+                reduced = throwable.Data.Message.OrElse(Literal("?"))
             }
 
             val changed = values.ToMutableList()
@@ -1475,10 +1664,16 @@ class CollectionTest {
             view[0] = Literal(9)
             view.Add(Literal(7))
 
-            (lists + texts + maps).reduce { left, right -> left + "/" + right } + "/" +
+            (lists + texts + maps).reduce { left, right ->
+                left + "/" + right
+            } + "/" +
                 reduced + "/" +
-                values.ReduceOrNull { total, value -> total + value }.ToString() + "/" +
-                MutableListOf(Int.adapter).ReduceOrNull { total, value -> total + value }
+                values.ReduceOrNull { total, value ->
+                    total + value
+                }.ToString() + "/" +
+                MutableListOf(Int.adapter).ReduceOrNull { total, value ->
+                    total + value
+                }
                     .ToString() + "/" +
                 changed.JoinToString(Literal(","))
         }
@@ -1497,35 +1692,43 @@ class CollectionTest {
     @Test
     fun stdlibFunctions() = collection { client ->
         val folded by client.programs.creating(Batch, String.adapter) { batch ->
-            val values = batch.values
+            val values = batch.Values
             var visited by 0
             var reduced by "none"
 
             val each by values.OnEach { visited += it }
 
-            Try<Unit> {
+            Try {
                 val _ = MutableListOf(Int.adapter).ReduceIndexed { _, total, value ->
                     total + value
                 }
             }.Catch(UnsupportedOperationException) { throwable ->
-                reduced = throwable.data.message.OrElse(Literal("?"))
+                reduced = throwable.Data.Message.OrElse(Literal("?"))
             }
 
             listOf(
                 values.FindLast { it GreaterThan Literal(2) }.ToString(),
                 values.MaxOfOrNull { it * Literal(2) }.ToString(),
                 values.MinOfOrNull { it * Literal(2) }.ToString(),
-                values.FoldIndexed(Literal(0)) { index, total, value -> total + index * value }
+                values.FoldIndexed(Literal(0)) { index, total, value ->
+                    total + index * value
+                }
                     .ToString(),
-                values.ReduceIndexed { index, total, value -> total + index + value }.ToString(),
-                values.RunningFold(Literal(0)) { total, value -> total + value }
+                values.ReduceIndexed { index, total, value ->
+                    total + index + value
+                }.ToString(),
+                values.RunningFold(Literal(0)) { total, value ->
+                    total + value
+                }
                     .JoinToString(Literal(",")),
                 each.Size.ToString() + ":" + visited,
                 values.Windowed(Literal(2)) { it.Sum() }.JoinToString(Literal(",")),
                 values.Windowed(Literal(2), Literal(2), Literal(true)) { it.Size }
                     .JoinToString(Literal(",")),
                 reduced
-            ).reduce { left, right -> left + "/" + right }
+            ).reduce { left, right ->
+                left + "/" + right
+            }
         }
 
         val batch = Batch(listOf(3, 1, 2, 3, 1), emptySet(), emptyArray(), emptyList())
@@ -1553,7 +1756,7 @@ class CollectionTest {
     @Test
     fun reductions() = collection { client ->
         val reduced by client.programs.creating(Batch, String.adapter) { batch ->
-            val values = batch.values
+            val values = batch.Values
             val prices = MapOf(Literal("a") To Literal(1), Literal("b") To Literal(2))
             val groups = MutableMapOf(Literal(9) To MutableListOf(Literal(9)))
             var emptyArray by "none"
@@ -1561,24 +1764,34 @@ class CollectionTest {
 
             values.GroupByTo(groups) { it % Literal(2) }
 
-            Try<Unit> {
+            Try {
                 val _ = ArrayOf(Literal(1)).Take(Literal(0)).ToTypedArray()
-                    .Reduce { total, value -> total + value }
+                    .Reduce { total, value ->
+                        total + value
+                    }
             }.Catch(UnsupportedOperationException) { throwable ->
                 emptyArray = throwable.Message.OrElse(Literal("?"))
             }
 
-            Try<Unit> {
-                val _ = MutableListOf(Int.adapter).ReduceRight { value, total -> value + total }
+            Try {
+                val _ = MutableListOf(Int.adapter).ReduceRight { value, total ->
+                    value + total
+                }
             }.Catch(UnsupportedOperationException) { throwable ->
                 emptyList = throwable.Message.OrElse(Literal("?"))
             }
 
             listOf(
-                values.ReduceRight { value, total -> total * Literal(10) + value }.ToString(),
-                MutableListOf(Int.adapter).ReduceRightOrNull { value, total -> value + total }
+                values.ReduceRight { value, total ->
+                    total * Literal(10) + value
+                }.ToString(),
+                MutableListOf(Int.adapter).ReduceRightOrNull { value, total ->
+                    value + total
+                }
                     .ToString(),
-                values.ReduceIndexedOrNull { index, total, value -> total + index * value }
+                values.ReduceIndexedOrNull { index, total, value ->
+                    total + index * value
+                }
                     .ToString(),
                 groups.Map { it.key.ToString() + "=" + it.value.JoinToString(Literal(",")) }
                     .JoinToString(Literal(";")),
@@ -1587,7 +1800,9 @@ class CollectionTest {
                     .JoinToString(Literal(",")),
                 emptyArray,
                 emptyList
-            ).reduce { left, right -> left + "/" + right }
+            ).reduce { left, right ->
+                left + "/" + right
+            }
         }
 
         val batch = Batch(listOf(3, 1, 2), emptySet(), emptyArray(), emptyList())
@@ -1597,6 +1812,88 @@ class CollectionTest {
                 "Empty array can't be reduced./Empty list can't be reduced.",
             reduced(batch)
         )
+    }
+
+    // An input is the same value at each read, like a Kotlin parameter. So a change to an array
+    // of the input stays.
+    @Test
+    fun inputReadTwice() = collection { client ->
+        val changed by client.programs.creating(Batch, String.adapter) { batch ->
+            batch.Words[0] = Literal("changed")
+            Return(batch.Words.ContentToString())
+        }
+
+        val batch = Batch(listOf(1, 2, 3), emptySet(), arrayOf("a", "b"), emptyList())
+        assertEquals("[changed, b]", changed(batch))
+    }
+
+    // A list of the input goes to a function as it came, before the program reads it and after.
+    @Test
+    fun inputListToFunction() = collection { client ->
+        val summed by client.programs.creating(Grid, Total) { grid ->
+            val untouched by GridSum(grid.Rows)
+            val size by grid.Rows.Size
+            val corner by grid.Rows[1][0]
+            val read by GridSum(grid.Rows)
+
+            Return(Total(sum = untouched + read, count = size, area = corner))
+        }
+
+        val total = summed(Grid(listOf(listOf(1, 2), listOf(3), emptyList())))
+
+        assertEquals(12, total.sum)
+        assertEquals(3, total.count)
+        assertEquals(3, total.area)
+        assertEquals(6, client.gridSum(listOf(listOf(1, 2), listOf(3))))
+        assertEquals(0, client.gridSum(emptyList()))
+    }
+
+    // A set and a map of the input go to a function as they came, before the program reads them
+    // and after. A direct call gives them to its function straight from the message.
+    @Test
+    fun inputSetAndMapToFunction() = collection { client ->
+        val inventory by client.programs.creating(Catalog, Inventory) { catalog ->
+            val untouched by Listing(catalog.Names, catalog.Prices)
+            val sizes by catalog.Names.Size + catalog.Prices.Size
+            val known by catalog.Prices ContainsKey Literal("y")
+            val read by Listing(catalog.Names, catalog.Prices)
+
+            Return(Inventory(untouched, sizes, known, read))
+        }
+
+        val catalog = Catalog(linkedSetOf("b", "a"), linkedMapOf("y" to 2, "x" to 1))
+        val result = inventory(catalog)
+
+        assertEquals("b,a|y=2,x=1", result.untouched)
+        assertEquals(4, result.sizes)
+        assertTrue(result.known)
+        assertEquals("b,a|y=2,x=1", result.read)
+        assertEquals("b,a|y=2,x=1", client.listing(catalog.names, catalog.prices))
+        assertEquals("|", client.listing(emptySet(), emptyMap()))
+    }
+
+    // A function reads a flow of the client as its elements came, several at a time, whatever
+    // they hold and however many they are.
+    @Test
+    fun longFlowOfModels() = collection { client ->
+        val bags = List(1_000) { index -> Bag(List(index % 4) { it }) }
+        val spots = List(1_000) { if (it % 3 == 0) null else Spot(it, 1) }
+
+        assertEquals(bags.sumOf { it.items.size }, client.countItems(bags.asFlow()))
+        assertEquals(spots.count { it != null }, client.countSpots(spots.asFlow()))
+    }
+
+    // Lists hold lists of lists, each level laid out like any other.
+    @Test
+    fun nestedLists() = collection { client ->
+        val cube = client.cube(2)
+
+        assertEquals(
+            listOf(listOf(listOf(0, 1), listOf(1, 2)), listOf(listOf(1, 2), listOf(2, 3))),
+            cube
+        )
+
+        assertEquals(12, client.cubeSum(cube))
     }
 
     private fun collection(block: suspend (RemexClient<CollectionClientEnvironment>) -> Unit) =

@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.tests.database
 
 import kotlinx.coroutines.CompletableDeferred
@@ -7,18 +9,14 @@ import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.fold
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
-import remex.annotation.FunctionTransfer
 import remex.annotation.HandleBinding
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 import remex.annotation.ResourceBinding
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
+import remex.handle.ResourceHandle
 import remex.handle.ServerHandle
-import remex.resource.ResourceHandle
 
 // The resource as shared code names it. Only the server knows its concrete type.
 interface Connection
@@ -37,20 +35,20 @@ class DatabaseConnection(
     }
 }
 
-@FunctionInput
+@Model
 class Query(val connection: ResourceHandle<Connection>, val sql: String)
 
 // A handle below the top of an input, and one in an output model.
-@FunctionInput
+@Model
 class Statement(val query: Query, val times: Int)
 
-@FunctionTransfer
+@Model
 class Session(val connection: ResourceHandle<Connection>, val name: String)
 
-@FunctionOutput
+@Model
 class Found(val connection: ResourceHandle<Connection>?)
 
-@FunctionOutput
+@Model
 class Pooled(val names: List<String>, val connections: List<ResourceHandle<Connection>>)
 
 // A namespace, which crosses nothing, and handles, objects the server owns that never leave it.
@@ -79,10 +77,10 @@ class Disk(val name: String, val size: Int) : AutoCloseable {
     }
 }
 
-@FunctionInput
+@Model
 class Lookup(val registry: ServerHandle<Registry>, val name: String)
 
-@FunctionOutput
+@Model
 class Volumes(val all: List<ServerHandle<Volume>>, val largest: ServerHandle<Volume>?)
 
 @Service(
@@ -141,37 +139,44 @@ interface DatabaseService {
     operator fun Registry.get(index: Int): Volume
 
     operator fun Registry.set(index: Int, volume: Volume)
+
+    // Generic functions of a resource and of a handle, like a query that maps its rows.
+    fun <T> Connection.select(count: Int, row: (Int) -> T): List<T>
+
+    fun <T> Connection.tagged(value: T): Pair<String, T>
+
+    fun <T> Volume.paired(value: T): Pair<Int, T>
 }
 
-@ProgramInput
+@Model
 class Name(val value: String)
 
-@ProgramInput
+@Model
 class Use(val connection: ResourceHandle<Connection>)
 
-@ProgramOutput
+@Model
 class Named(val name: String)
 
-@ProgramOutput
+@Model
 class Opened(val connection: ResourceHandle<Connection>)
 
 // Handles in the elements of a client collector and of a client flow.
-@ProgramInput
+@Model
 class Collect(val count: Int, val opened: FlowCollector<Opened>)
 
-@ProgramInput
+@Model
 class Uses(val uses: Flow<Use>)
 
-@ProgramInput
+@Model
 class Handles(val connections: List<ResourceHandle<Connection>>)
 
-@ProgramOutput
+@Model
 class Handled(val first: String, val connections: List<ResourceHandle<Connection>>)
 
-@ProgramInput
+@Model
 class MaybeUse(val connection: ResourceHandle<Connection>?)
 
-@ProgramOutput
+@Model
 class MaybeOpened(val connection: ResourceHandle<Connection>?)
 
 ///////////////////////////////////////////////////////////////////////////
@@ -219,6 +224,14 @@ class DatabaseServerService {
     override fun listed(receiver: DiskRegistry): Flow<Disk> = receiver.disks.asFlow()
 
     override fun get(receiver: DiskRegistry, index: Int): Disk = receiver.disks[index]
+
+    override fun <T> select(receiver: DatabaseConnection, count: Int, row: (Int) -> T): List<T> =
+        List(count) { row(it + receiver.name.length) }
+
+    override fun <T> tagged(receiver: DatabaseConnection, value: T): Pair<String, T> =
+        receiver.name to value
+
+    override fun <T> paired(receiver: Disk, value: T): Pair<Int, T> = receiver.size to value
 
     override fun set(receiver: DiskRegistry, index: Int, volume: Disk) {
         receiver.disks[index] = volume
