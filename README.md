@@ -141,7 +141,7 @@ The client, the server and the memory transport run on every target. The transpo
 
 ## Requirements
 
-- Kotlin 2.5.0 or later. The Gradle plugin stops the build of an older one.
+- Kotlin 2.5.0 or later.
 - Java 17 or later, on the JVM.
 - API 21 or later, on Android.
 - IntelliJ IDEA 2026.3 or later, or Android Studio and IntelliJ IDEA 2026.2 with the registry flag
