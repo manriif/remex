@@ -1,40 +1,45 @@
+@file:Suppress("unused")
+
 package remex.tests.nullable
 
-import kotlin.time.Duration
-import kotlin.time.Instant
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
+import remex.annotation.Defaulted
 import remex.annotation.Inline
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
-import remex.annotation.ProgramTransfer
+import remex.annotation.Model
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
 import remex.client.dsl.BlockScope
-import remex.reference.OptionalReference
+import remex.client.stdlib.dsl.Abs
+import remex.client.stdlib.dsl.Literal
+import remex.reference.CompositeReference
 import remex.reference.IntReference
+import remex.reference.OptionalReference
+import remex.stdlib.DurationMapper
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 // A nullable model holding a nullable leaf, a nested nullable model and a composite.
-@FunctionInput
+@Model
 class Limit(val value: Int)
 
-@FunctionInput
+@Model
 class Range(val start: Int, val end: Int?, val limit: Limit?, val timeout: Duration)
 
-@FunctionInput
+@Model
 class Query(val name: String, val range: Range?, val deadline: Instant?)
 
-@FunctionOutput
+@Model
 class Window(val start: Int, val end: Int?)
 
-@FunctionOutput
+@Model
 class Found(val name: String, val window: Window?, val deadline: Instant?)
 
 // Defaulted nullable fields. A program may give them as null or leave them out.
-@FunctionInput
+@Model
+@Defaulted
 class Page(
     val text: String,
     val number: Int? = text.length,
@@ -63,44 +68,54 @@ interface NullableService {
 
     @Inline
     fun <T> T?.orFail(): T
+
+    // Inline functions of models and composites, nullable or not.
+    @Inline
+    fun Bounds.width(): Int
+
+    @Inline
+    fun Bounds?.orUnit(): Bounds
+
+    @Inline
+    fun Duration?.orSecond(): Duration
 }
 
-@ProgramInput
+@Model
 class Bounds(val low: Int, val high: Int?)
 
-@ProgramInput
+@Model
 class Request(val name: String, val bounds: Bounds?, val timeout: Duration?)
 
-@ProgramOutput
+@Model
 class Span(val low: Int, val high: Int?)
 
-@ProgramOutput
+@Model
 class Answer(val missing: Boolean, val span: Span?, val timeout: Duration?)
 
-@ProgramOutput
+@Model
 class Pages(val left: String, val given: String, val number: String, val earlier: String)
 
-@ProgramOutput
+@Model
 class Compared(val text: String, val given: Boolean, val left: Boolean)
 
 // A nullable model holding a nullable model and a composite.
-@ProgramOutput
+@Model
 class Depth(val value: Int)
 
-@ProgramOutput
+@Model
 class Level(val depth: Depth?, val timeout: Duration)
 
-@ProgramOutput
+@Model
 class Levels(val level: Level?)
 
 // A program transfer holding a nullable composite, flowing inside a program.
-@ProgramTransfer
+@Model
 class Timed(val name: String, val timeout: Duration?)
 
-@ProgramOutput
+@Model
 class Timings(val total: Duration, val missing: Int)
 
-@ProgramOutput
+@Model
 class Checks(
     val bare: Boolean,
     val absent: Boolean,
@@ -147,9 +162,10 @@ interface NullableServerEnvironment
 // The zero inline functions fall back to, set when the client is created.
 class NullableClientService(private val zero: Int = 0) {
 
+    // A stdlib function resolves in an inline function, like the standard library in Kotlin.
     context(provider: Provider)
     override fun <R> BlockScope<R>.orZero(value: OptionalReference<IntReference>): IntReference =
-        value.OrElse(Literal(zero))
+        value.OrElse(Abs(Literal(zero)))
 
     // The fallback runs only for a null receiver.
     context(provider: Provider)
@@ -166,6 +182,21 @@ class NullableClientService(private val zero: Int = 0) {
     context(provider: Provider)
     override fun <R, T> BlockScope<R>.orFail(receiver: OptionalReference<T>): T =
         receiver.OrThrow()
+
+    // A model is read as its twin.
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.width(receiver: Bounds.Reference): IntReference =
+        receiver.High.OrElse(receiver.Low) - receiver.Low
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.orUnit(
+        receiver: OptionalReference<Bounds.Reference>
+    ): Bounds.Reference = receiver.OrElse(Bounds(Literal(0), Optional(Literal(1))))
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.orSecond(
+        receiver: OptionalReference<CompositeReference<Duration, DurationMapper>>
+    ): CompositeReference<Duration, DurationMapper> = receiver.OrElse(Literal(1.seconds))
 }
 
 @ClientEnvironment(NullableClientService::class)

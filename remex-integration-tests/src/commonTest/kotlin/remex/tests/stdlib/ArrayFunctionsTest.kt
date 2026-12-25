@@ -186,7 +186,7 @@ class ArrayFunctionsTest {
             Results(
                 ListOf(
                     a.AsList().ToString(), a.ToList().ToString(), a.ToSet().ToString(),
-                    a.Associate { Pair(it, it * Literal(2)) }.ToString(),
+                    a.Associate { Pair(it + Literal(1), it * Literal(2)) }.ToString(),
                     a.AssociateBy { it * Literal(10) }.ToString(),
                     a.AssociateWith { it * Literal(10) }.ToString(),
                     a.Chunked(Literal(2)).ToString(), a.Windowed(Literal(2)).ToString(),
@@ -197,11 +197,15 @@ class ArrayFunctionsTest {
                     a.TakeWhile { it GreaterThan Literal(2) }.ToString(),
                     a.Filter { it GreaterThan Literal(2) }.ToString(),
                     a.FilterNot { it GreaterThan Literal(2) }.ToString(),
-                    a.FilterIndexed { index, _ -> index GreaterThan Literal(1) }.ToString(),
+                    a.FilterIndexed { index, _ ->
+                        index GreaterThan Literal(1)
+                    }.ToString(),
                     a.FlatMap { ListOf(it, it) }.ToString(),
                     a.GroupBy { it % Literal(2) }.ToString(),
                     a.Map { it * Literal(2) }.ToString(),
-                    a.MapIndexed { index, value -> index + value }.ToString(),
+                    a.MapIndexed { index, value ->
+                        index + value
+                    }.ToString(),
                     a.MapNotNull { others.GetOrNull(it) }.ToString(),
                     a.Partition { it GreaterThan Literal(2) }.ToString(),
                     a.Reversed().ToString(), a.Sorted().ToString(),
@@ -220,7 +224,7 @@ class ArrayFunctionsTest {
 
         val expected = listOf(
             a.asList(), a.toList(), a.toSet(),
-            a.associate { it to it * 2 },
+            a.associate { it + 1 to it * 2 },
             a.associateBy { it * 10 },
             a.associateWith { it * 10 },
             a.toList().chunked(2), a.toList().windowed(2),
@@ -231,11 +235,15 @@ class ArrayFunctionsTest {
             a.takeWhile { it > 2 },
             a.filter { it > 2 },
             a.filterNot { it > 2 },
-            a.filterIndexed { index, _ -> index > 1 },
+            a.filterIndexed { index, _ ->
+                index > 1
+            },
             a.flatMap { listOf(it, it) },
             a.groupBy { it % 2 },
             a.map { it * 2 },
-            a.mapIndexed { index, value -> index + value },
+            a.mapIndexed { index, value ->
+                index + value
+            },
             a.mapNotNull { others.getOrNull(it) },
             a.partition { it > 2 },
             a.reversed(), a.sorted(),
@@ -258,13 +266,22 @@ class ArrayFunctionsTest {
             var indexed by Literal(0)
 
             a.ForEach { each += it }
-            a.ForEachIndexed { index, value -> indexed += index * value }
+
+            a.ForEachIndexed { index, value ->
+                indexed += index * value
+            }
 
             Results(
                 ListOf(
-                    a.Fold(Literal(1)) { total, value -> total * value }.ToString(),
-                    a.Reduce { total, value -> total + value }.ToString(),
-                    a.ReduceOrNull { total, value -> total + value }.ToString(),
+                    a.Fold(Literal(1)) { total, value ->
+                        total * value
+                    }.ToString(),
+                    a.Reduce { total, value ->
+                        total + value
+                    }.ToString(),
+                    a.ReduceOrNull { total, value ->
+                        total + value
+                    }.ToString(),
                     a.Sum().ToString(), a.SumOf { it * Literal(2) }.ToString(),
                     a.Average().ToString(), a.JoinToString("-"),
                     a.AsFlow().Count().ToString(), each.ToString(), indexed.ToString()
@@ -274,12 +291,21 @@ class ArrayFunctionsTest {
 
         val a = array
         var indexed = 0
-        a.forEachIndexed { index, value -> indexed += index * value }
+
+        a.forEachIndexed { index, value ->
+            indexed += index * value
+        }
 
         val expected = listOf(
-            a.fold(1) { total, value -> total * value },
-            a.reduce { total, value -> total + value },
-            a.reduceOrNull { total, value -> total + value },
+            a.fold(1) { total, value ->
+                total * value
+            },
+            a.reduce { total, value ->
+                total + value
+            },
+            a.reduceOrNull { total, value ->
+                total + value
+            },
             a.sum(), a.sumOf { it * 2 },
             a.average(), a.joinToString("-"),
             a.size, a.sum(), indexed
@@ -312,7 +338,7 @@ class ArrayFunctionsTest {
                     a.FlatMapTo(MutableListOf(Int.adapter)) { ListOf(it, it) }.ToString(),
                     a.ToCollection(MutableListOf(Int.adapter)).ToString(),
                     a.AssociateTo(MutableMapOf(Int.adapter, Int.adapter)) {
-                        Pair(it, it * Literal(2))
+                        Pair(it + Literal(1), it * Literal(2))
                     }.ToString(),
                     a.AssociateByTo(MutableMapOf(Int.adapter, Int.adapter)) { it * Literal(10) }
                         .ToString(),
@@ -329,13 +355,17 @@ class ArrayFunctionsTest {
         val expected = listOf(
             a.filterTo(mutableListOf()) { it > 2 },
             a.filterNotTo(mutableListOf()) { it > 2 },
-            a.filterIndexedTo(mutableListOf()) { index, _ -> index > 1 },
+            a.filterIndexedTo(mutableListOf()) { index, _ ->
+                index > 1
+            },
             a.mapTo(mutableListOf()) { it * 2 },
-            a.mapIndexedTo(mutableListOf()) { index, value -> index + value },
+            a.mapIndexedTo(mutableListOf()) { index, value ->
+                index + value
+            },
             a.mapNotNullTo(mutableListOf()) { others.getOrNull(it) },
             a.flatMapTo(mutableListOf()) { listOf(it, it) },
             a.toCollection(mutableListOf()),
-            a.associateTo(mutableMapOf()) { it to it * 2 },
+            a.associateTo(mutableMapOf()) { it + 1 to it * 2 },
             a.associateByTo(mutableMapOf()) { it * 10 },
             a.associateWithTo(mutableMapOf()) { it * 10 }
         )
@@ -357,7 +387,9 @@ class ArrayFunctionsTest {
                     a.MinByOrNull { it }.ToString(),
                     a.MaxWithOrNull(ReverseOrder()).ToString(),
                     a.MinWithOrNull(ReverseOrder()).ToString(),
-                    a.ReduceOrNull { total, value -> total + value }.ToString(),
+                    a.ReduceOrNull { total, value ->
+                        total + value
+                    }.ToString(),
                     a.Average().ToString(), a.Sum().ToString()
                 )
             )
@@ -372,7 +404,9 @@ class ArrayFunctionsTest {
             a.minByOrNull { it },
             a.maxWithOrNull(reverseOrder()),
             a.minWithOrNull(reverseOrder()),
-            a.reduceOrNull { total, value -> total + value },
+            a.reduceOrNull { total, value ->
+                total + value
+            },
             a.average(), a.sum()
         )
 

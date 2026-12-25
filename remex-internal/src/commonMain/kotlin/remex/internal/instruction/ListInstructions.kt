@@ -487,34 +487,34 @@ public data object SortByDescendingListInstruction : ListInstruction() {
 }
 
 /**
- * Pops a list of composites and pushes the list of their ranks at the same index: the order of
- * each among them as an Int, equal ones sharing one, so the ranks sort like the composites. An
- * optional composite has its presence first, and a null one gets a null rank. The key is the one
- * their service declared the composite under.
+ * Pops a list of values that the server orders, composites or models, and pushes the list of
+ * their ranks at the same index: the order of each among them as an Int, equal ones sharing one,
+ * so the ranks sort like the values. An optional value has its presence first, and a null one
+ * gets a null rank. The key is the one their service declared the composite or the model under.
  *
- * @property key the key that their service declared the composite under
- * @property optional whether the composites are nullable, each behind its presence
+ * @property key the key that their service declared the composite or the model under
+ * @property optional whether the values are nullable, each behind its presence
  */
-public class RankCompositeListInstruction(
+public class RankOrderedListInstruction(
     public val key: Long,
     public val optional: Boolean
 ) : ListInstruction() {
 
     override val instructionId: InstructionId
-        get() = ListRankComposite
+        get() = ListRankOrdered
 
     override fun toString(symbols: Symbols?): String =
-        format("Rank the composites $key", key, "optional=$optional")
+        format("Rank by the order $key", key, "optional=$optional")
 
-    internal companion object Codec : InstructionCodec<RankCompositeListInstruction> {
+    internal companion object Codec : InstructionCodec<RankOrderedListInstruction> {
 
-        override fun BufferWriter.write(value: RankCompositeListInstruction) {
+        override fun BufferWriter.write(value: RankOrderedListInstruction) {
             writeLong(value.key)
             writeByte(if (value.optional) 1 else 0)
         }
 
-        override fun BufferReader.read(): RankCompositeListInstruction =
-            RankCompositeListInstruction(key = readLong(), optional = readByte() != 0.toByte())
+        override fun BufferReader.read(): RankOrderedListInstruction =
+            RankOrderedListInstruction(key = readLong(), optional = readByte() != 0.toByte())
     }
 }
 

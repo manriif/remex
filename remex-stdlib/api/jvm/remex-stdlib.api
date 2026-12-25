@@ -159,7 +159,7 @@ public final class remex/stdlib/DurationParts$Companion : remex/adapter/ModelAda
 	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/DurationParts;)V
 }
 
-public final class remex/stdlib/DurationParts$Reference : remex/adapter/Twin {
+public final class remex/stdlib/DurationParts$Reference : remex/adapter/Twin, remex/reference/TypedReference {
 	public fun <init> (Lremex/reference/LongReference;Lremex/reference/IntReference;)V
 	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getNanoseconds ()Lremex/reference/IntReference;
@@ -335,7 +335,7 @@ public final class remex/stdlib/InstantParts$Companion : remex/adapter/ModelAdap
 	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/InstantParts;)V
 }
 
-public final class remex/stdlib/InstantParts$Reference : remex/adapter/Twin {
+public final class remex/stdlib/InstantParts$Reference : remex/adapter/Twin, remex/reference/TypedReference {
 	public fun <init> (Lremex/reference/LongReference;Lremex/reference/IntReference;)V
 	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getEpochSeconds ()Lremex/reference/LongReference;
@@ -511,7 +511,7 @@ public final class remex/stdlib/RegexParts$Companion : remex/adapter/ModelAdapte
 	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/RegexParts;)V
 }
 
-public final class remex/stdlib/RegexParts$Reference : remex/adapter/Twin {
+public final class remex/stdlib/RegexParts$Reference : remex/adapter/Twin, remex/reference/TypedReference {
 	public fun <init> (Lremex/reference/StringReference;Lremex/reference/IntReference;)V
 	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getOptions ()Lremex/reference/IntReference;
@@ -1541,7 +1541,7 @@ public final class remex/stdlib/UuidParts$Companion : remex/adapter/ModelAdapter
 	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/stdlib/UuidParts;)V
 }
 
-public final class remex/stdlib/UuidParts$Reference : remex/adapter/Twin {
+public final class remex/stdlib/UuidParts$Reference : remex/adapter/Twin, remex/reference/TypedReference {
 	public fun <init> (Lremex/reference/LongReference;Lremex/reference/LongReference;)V
 	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getLeastSignificantBits ()Lremex/reference/LongReference;

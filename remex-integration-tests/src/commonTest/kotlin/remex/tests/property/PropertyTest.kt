@@ -10,17 +10,17 @@ import remex.tests.property.dsl.Count
 import remex.tests.property.dsl.Counter
 import remex.tests.property.dsl.Label
 import remex.tests.property.dsl.Limit
+import remex.tests.property.dsl.Pick
 import remex.tests.property.dsl.Read
 import remex.tests.property.dsl.Readable
 import remex.tests.property.dsl.Reading
 import remex.tests.property.dsl.Rewind
-import remex.tests.property.dsl.SetLimit
 import remex.tests.property.dsl.Tape
+import remex.tests.property.dsl.Total
 import remex.tests.property.dsl.Twice
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import remex.client.stdlib.dsl.Count
 
 class PropertyTest {
 
@@ -34,23 +34,23 @@ class PropertyTest {
     // A namespace object only names its functions, the client is the context.
     @Test
     fun namespace() = properties { client ->
-        with(client) {
+        context(client) {
             Settings.setLabel("direct")
             assertEquals("direct", Settings.label())
         }
     }
 
-    // Programs assign a var with a receiver, and set one without through its function.
+    // Programs read and assign a var like a Kotlin property, with a receiver or without.
     @Test
     fun programs() = properties { client ->
         val updated by client.programs.creating(String.adapter, String.adapter) { text ->
             Settings.Label = text
-            SetLimit(Literal(9L))
+            Limit = Literal(9L)
 
             val counter by Counter()
-            counter.Count = counter.Count + Literal(2)
+            counter.Count += Literal(2)
 
-            Return(Settings.Label + Limit().ToString() + counter.Count.ToString() + counter.Read())
+            Return(Settings.Label + Limit.ToString() + counter.Count.ToString() + counter.Read())
         }
 
         assertEquals("set92100", updated("set"))
@@ -68,6 +68,23 @@ class PropertyTest {
         }
 
         assertEquals(7 + 14, read(7))
+    }
+
+    // A lambda gives resources, a new one or one the program holds, which stay the program's.
+    @Test
+    fun resourceResults() = properties { client ->
+        val summed by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            val held by Tape(Literal(10))
+
+            val total by Total(count) { value ->
+                val tape by If(value GreaterThan Literal(0)) { Optional(Tape(value)) }.Else { Null }
+                tape
+            }
+
+            Return(total + Pick { held })
+        }
+
+        assertEquals(1 + 2 + 10, summed(3))
     }
 
     // A resource returned again is the one the client holds: closing either closes it.

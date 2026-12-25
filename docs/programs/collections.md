@@ -117,7 +117,8 @@ val found by client.programs.creating(String.adapter, Found) { query ->
   `MaxWith` and `MinWith` run their lambda in the program for each pair. A comparator made of
   keys, with `CompareBy`, `ThenBy` and their variants, lets the server sort. Prefer keys.
 - **A sort key is comparable.** A key is a builtin value except a `ByteArray`, an enum, which
-  orders by its entries, or a composite of a comparable type. Any other key does not compile.
+  orders by its entries, a composite of a comparable type, or [a model that implements
+  `Comparable`](../services/models.md#a-model-with-an-order). Any other key does not compile.
 - **A set or a map that a function returns converts all its elements at its first read**, since a
   lookup hashes them. A list converts each element when it is read. So reading one element of a
   large returned list is cheap, and reading one of a large returned map is not.

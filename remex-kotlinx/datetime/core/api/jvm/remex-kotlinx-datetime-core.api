@@ -60,7 +60,7 @@ public final class remex/kotlinx/datetime/DateTimePeriodParts$Companion : remex/
 	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/DateTimePeriodParts;)V
 }
 
-public final class remex/kotlinx/datetime/DateTimePeriodParts$Reference : remex/adapter/Twin {
+public final class remex/kotlinx/datetime/DateTimePeriodParts$Reference : remex/adapter/Twin, remex/reference/TypedReference {
 	public fun <init> (Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/IntReference;)V
 	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getDays ()Lremex/reference/IntReference;
@@ -104,7 +104,7 @@ public final class remex/kotlinx/datetime/DateTimeUnitParts$Companion : remex/ad
 	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/DateTimeUnitParts;)V
 }
 
-public final class remex/kotlinx/datetime/DateTimeUnitParts$Reference : remex/adapter/Twin {
+public final class remex/kotlinx/datetime/DateTimeUnitParts$Reference : remex/adapter/Twin, remex/reference/TypedReference {
 	public fun <init> (Lremex/reference/IntReference;Lremex/reference/IntReference;Lremex/reference/LongReference;)V
 	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getDays ()Lremex/reference/IntReference;
@@ -491,7 +491,7 @@ public final class remex/kotlinx/datetime/LocalDateTimeParts$Companion : remex/a
 	public fun writeNullable (Lremex/adapter/LeafWriter;Lremex/kotlinx/datetime/LocalDateTimeParts;)V
 }
 
-public final class remex/kotlinx/datetime/LocalDateTimeParts$Reference : remex/adapter/Twin {
+public final class remex/kotlinx/datetime/LocalDateTimeParts$Reference : remex/adapter/Twin, remex/reference/TypedReference {
 	public fun <init> (Lremex/reference/LongReference;Lremex/reference/LongReference;)V
 	public final fun descriptor ()Lremex/adapter/TwinDescriptor;
 	public final fun getEpochDays ()Lremex/reference/LongReference;

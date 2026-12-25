@@ -838,7 +838,7 @@ final class remex.stdlib/DurationParts { // remex.stdlib/DurationParts|null[0]
     final val seconds // remex.stdlib/DurationParts.seconds|{}seconds[0]
         final fun <get-seconds>(): kotlin/Long // remex.stdlib/DurationParts.seconds.<get-seconds>|<get-seconds>(){}[0]
 
-    final class Reference : remex.adapter/Twin<remex.stdlib/DurationParts.Reference> { // remex.stdlib/DurationParts.Reference|null[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/DurationParts.Reference>, remex.reference/TypedReference<remex.stdlib/DurationParts> { // remex.stdlib/DurationParts.Reference|null[0]
         constructor <init>(remex.reference/LongReference, remex.reference/IntReference) // remex.stdlib/DurationParts.Reference.<init>|<init>(remex.reference.LongReference;remex.reference.IntReference){}[0]
 
         final val Nanoseconds // remex.stdlib/DurationParts.Reference.Nanoseconds|{}Nanoseconds[0]
@@ -866,7 +866,7 @@ final class remex.stdlib/InstantParts { // remex.stdlib/InstantParts|null[0]
     final val nanosecondsOfSecond // remex.stdlib/InstantParts.nanosecondsOfSecond|{}nanosecondsOfSecond[0]
         final fun <get-nanosecondsOfSecond>(): kotlin/Int // remex.stdlib/InstantParts.nanosecondsOfSecond.<get-nanosecondsOfSecond>|<get-nanosecondsOfSecond>(){}[0]
 
-    final class Reference : remex.adapter/Twin<remex.stdlib/InstantParts.Reference> { // remex.stdlib/InstantParts.Reference|null[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/InstantParts.Reference>, remex.reference/TypedReference<remex.stdlib/InstantParts> { // remex.stdlib/InstantParts.Reference|null[0]
         constructor <init>(remex.reference/LongReference, remex.reference/IntReference) // remex.stdlib/InstantParts.Reference.<init>|<init>(remex.reference.LongReference;remex.reference.IntReference){}[0]
 
         final val EpochSeconds // remex.stdlib/InstantParts.Reference.EpochSeconds|{}EpochSeconds[0]
@@ -894,7 +894,7 @@ final class remex.stdlib/RegexParts { // remex.stdlib/RegexParts|null[0]
     final val pattern // remex.stdlib/RegexParts.pattern|{}pattern[0]
         final fun <get-pattern>(): kotlin/String // remex.stdlib/RegexParts.pattern.<get-pattern>|<get-pattern>(){}[0]
 
-    final class Reference : remex.adapter/Twin<remex.stdlib/RegexParts.Reference> { // remex.stdlib/RegexParts.Reference|null[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/RegexParts.Reference>, remex.reference/TypedReference<remex.stdlib/RegexParts> { // remex.stdlib/RegexParts.Reference|null[0]
         constructor <init>(remex.reference/StringReference, remex.reference/IntReference) // remex.stdlib/RegexParts.Reference.<init>|<init>(remex.reference.StringReference;remex.reference.IntReference){}[0]
 
         final val Options // remex.stdlib/RegexParts.Reference.Options|{}Options[0]
@@ -922,7 +922,7 @@ final class remex.stdlib/UuidParts { // remex.stdlib/UuidParts|null[0]
     final val mostSignificantBits // remex.stdlib/UuidParts.mostSignificantBits|{}mostSignificantBits[0]
         final fun <get-mostSignificantBits>(): kotlin/Long // remex.stdlib/UuidParts.mostSignificantBits.<get-mostSignificantBits>|<get-mostSignificantBits>(){}[0]
 
-    final class Reference : remex.adapter/Twin<remex.stdlib/UuidParts.Reference> { // remex.stdlib/UuidParts.Reference|null[0]
+    final class Reference : remex.adapter/Twin<remex.stdlib/UuidParts.Reference>, remex.reference/TypedReference<remex.stdlib/UuidParts> { // remex.stdlib/UuidParts.Reference|null[0]
         constructor <init>(remex.reference/LongReference, remex.reference/LongReference) // remex.stdlib/UuidParts.Reference.<init>|<init>(remex.reference.LongReference;remex.reference.LongReference){}[0]
 
         final val LeastSignificantBits // remex.stdlib/UuidParts.Reference.LeastSignificantBits|{}LeastSignificantBits[0]

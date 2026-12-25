@@ -2,6 +2,7 @@ package remex.tests.stdlib
 
 import remex.client.adapter.adapter
 import remex.client.stdlib.dsl.Associate
+import remex.client.stdlib.dsl.Average
 import remex.client.stdlib.dsl.Check
 import remex.client.stdlib.dsl.CheckNotNull
 import remex.client.stdlib.dsl.CompareBy
@@ -11,7 +12,9 @@ import remex.client.stdlib.dsl.ForEach
 import remex.client.stdlib.dsl.GetOrNull
 import remex.client.stdlib.dsl.GetValue
 import remex.client.stdlib.dsl.IsNotEmpty
+import remex.client.stdlib.dsl.JoinToString
 import remex.client.stdlib.dsl.LastOrNull
+import remex.client.stdlib.dsl.Map
 import remex.client.stdlib.dsl.MapNotNull
 import remex.client.stdlib.dsl.MapNotNullTo
 import remex.client.stdlib.dsl.MaxByOrNull
@@ -28,11 +31,14 @@ import remex.client.stdlib.dsl.RequireNotNull
 import remex.client.stdlib.dsl.ReverseOrder
 import remex.client.stdlib.dsl.SortedWith
 import remex.client.stdlib.dsl.Sum
+import remex.client.stdlib.dsl.SumOf
 import remex.client.stdlib.dsl.ThenBy
 import remex.client.stdlib.dsl.ThenDescending
+import remex.client.stdlib.dsl.ToCollection
 import remex.client.stdlib.dsl.ToSet
 import remex.reference.IntReference
 import remex.tests.roundTrip
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -47,16 +53,20 @@ class CollectionFunctionsTest {
 
             Results(
                 ListOf(
-                    l.Associate { Pair(it, it * Literal(2)) }.ToString(),
+                    l.Associate { Pair(it + Literal(1), it * Literal(2)) }.ToString(),
                     l.IsNotEmpty().ToString(), l.LastOrNull().ToString(),
                     l.MaxByOrNull { Literal(0) - it }.ToString(),
                     l.MinBy { Literal(0) - it }.ToString(),
                     l.MinWithOrNull(ReverseOrder()).ToString(), l.ToSet().ToString(),
                     ListOf(Literal(0.5), Literal(0.25)).Sum().ToString(),
-                    ListOf(Literal(0.5f), Literal(0.25f)).Sum().ToString(),
+                    ListOf(Literal(1e8f), Literal(1f), Literal(-1e8f)).Sum().ToString(),
                     ListOf(Literal(Long.MAX_VALUE), Literal(1L)).Sum().ToString(),
                     ListOf(Literal(30_000.toShort()), Literal(30_000.toShort())).Sum().ToString(),
-                    ListOf(Literal(100.toByte()), Literal(100.toByte())).Sum().ToString()
+                    ListOf(Literal(100.toByte()), Literal(100.toByte())).Sum().ToString(),
+                    MutableListOf(Long.adapter).Sum().ToString(),
+                    l.SumOf { it * Literal(2) }.ToString(), l.Average().ToString(),
+                    MutableListOf(Int.adapter).Average().ToString(),
+                    l.ToCollection(MutableSetOf(Int.adapter)).ToString()
                 )
             )
         }
@@ -64,16 +74,78 @@ class CollectionFunctionsTest {
         val l = listOf(3, 1, 4, 1, 5)
 
         val expected = listOf(
-            l.associate { it to it * 2 },
+            l.associate { it + 1 to it * 2 },
             l.isNotEmpty(), l.lastOrNull(),
             l.maxByOrNull { -it },
             l.minBy { -it },
             l.minWithOrNull(reverseOrder()), l.toSet(),
             listOf(0.5, 0.25).sum(),
-            listOf(0.5f, 0.25f).sum(),
+            listOf(1e8f, 1f, -1e8f).sum(),
             listOf(Long.MAX_VALUE, 1L).sum(),
             listOf<Short>(30_000, 30_000).sum(),
-            listOf<Byte>(100, 100).sum()
+            listOf<Byte>(100, 100).sum(),
+            emptyList<Long>().sum(),
+            l.sumOf { it * 2 }, l.average(),
+            emptyList<Int>().average(),
+            l.toCollection(mutableSetOf())
+        )
+
+        assertEquals(expected.map { it.toString() }, computed(0).values)
+    }
+
+    // The server writes builtins, the program any other element, both like Kotlin.
+    @Test
+    fun texts() = roundTrip { client ->
+        val computed by client.programs.creating(Int.adapter, Results) { _ ->
+            val l = ListOf(Literal(3), Literal(1), Literal(4))
+            val words = SetOf(Literal("a"), Literal("b"))
+            val pairs = ListOf(Pair(Literal(1), Literal("x")), Pair(Literal(2), Literal("y")))
+            val nullable = ListOf(Literal(0), Literal(5)).Map { l.GetOrNull(it) }
+            val m = MapOf(Pair(Literal("a"), Literal(1)), Pair(Literal("b"), Literal(2)))
+            val nested = MapOf(Pair(Literal('k'), ListOf(Literal(1.5), Literal(2.0))))
+            val empty = MutableListOf(Int.adapter)
+            var calls by 0
+
+            val limited by l.JoinToString(limit = Literal(2), truncated = Literal("~")) {
+                calls++
+                (it * Literal(10)).ToString()
+            }
+
+            Results(
+                ListOf(
+                    l.JoinToString(), l.JoinToString("|", "<", ">"),
+                    l.JoinToString(limit = Literal(0)), l.JoinToString(limit = Literal(3)),
+                    l.JoinToString(limit = Literal(-1)), limited, calls.ToString(),
+                    pairs.JoinToString(limit = Literal(1)), pairs.ToString(),
+                    words.ToString(), words.JoinToString("+"),
+                    nullable.ToString(), nullable.JoinToString(),
+                    m.ToString(), nested.ToString(),
+                    empty.ToString(), empty.JoinToString(limit = Literal(0))
+                )
+            )
+        }
+
+        val l = listOf(3, 1, 4)
+        val words = setOf("a", "b")
+        val pairs = listOf(1 to "x", 2 to "y")
+        val nullable = listOf(0, 5).map { l.getOrNull(it) }
+        val nested = mapOf('k' to listOf(1.5, 2.0))
+        var calls = 0
+
+        val limited = l.joinToString(limit = 2, truncated = "~") {
+            calls++
+            (it * 10).toString()
+        }
+
+        val expected = listOf(
+            l.joinToString(), l.joinToString("|", "<", ">"),
+            l.joinToString(limit = 0), l.joinToString(limit = 3),
+            l.joinToString(limit = -1), limited, calls,
+            pairs.joinToString(limit = 1), pairs,
+            words, words.joinToString("+"),
+            nullable, nullable.joinToString(),
+            mapOf("a" to 1, "b" to 2), nested,
+            emptyList<Int>(), emptyList<Int>().joinToString(limit = 0)
         )
 
         assertEquals(expected.map { it.toString() }, computed(0).values)
@@ -155,19 +227,27 @@ class CollectionFunctionsTest {
     @Test
     fun failures() = roundTrip { client ->
         val reduce by client.programs.creating(Int.adapter, Int.adapter) { _ ->
-            MutableListOf(Int.adapter).Reduce { total, value -> total + value }
+            MutableListOf(Int.adapter).Reduce { total, value ->
+                total + value
+            }
         }
 
         val reduceIndexed by client.programs.creating(Int.adapter, Int.adapter) { _ ->
-            MutableListOf(Int.adapter).ReduceIndexed { _, total, value -> total + value }
+            MutableListOf(Int.adapter).ReduceIndexed { _, total, value ->
+                total + value
+            }
         }
 
         val reduceRight by client.programs.creating(Int.adapter, Int.adapter) { _ ->
-            MutableListOf(Int.adapter).ReduceRight { value, total -> total + value }
+            MutableListOf(Int.adapter).ReduceRight { value, total ->
+                total + value
+            }
         }
 
         val reduceArray by client.programs.creating(Int.adapter, Int.adapter) { _ ->
-            ArrayOf(Int.adapter).Reduce { total, value -> total + value }
+            ArrayOf(Int.adapter).Reduce { total, value ->
+                total + value
+            }
         }
 
         val value by client.programs.creating(Int.adapter, Int.adapter) { _ ->
@@ -211,14 +291,22 @@ class CollectionFunctionsTest {
             RequireNotNull(Null(Int))
         }
 
-        same({ reduce(0) }) { emptyList<Int>().reduce { total, value -> total + value } }
+        same({ reduce(0) }) { emptyList<Int>().reduce { total, value ->
+            total + value
+        } }
 
         same({ reduceIndexed(0) }) {
-            emptyList<Int>().reduceIndexed { _, total, value -> total + value }
+            emptyList<Int>().reduceIndexed { _, total, value ->
+                total + value
+            }
         }
 
-        same({ reduceRight(0) }) { emptyList<Int>().reduceRight { value, total -> total + value } }
-        same({ reduceArray(0) }) { emptyArray<Int>().reduce { total, value -> total + value } }
+        same({ reduceRight(0) }) { emptyList<Int>().reduceRight { value, total ->
+            total + value
+        } }
+        same({ reduceArray(0) }) { emptyArray<Int>().reduce { total, value ->
+            total + value
+        } }
         same({ value(0) }) { mapOf("a" to 1).getValue("x") }
         same({ check(0) }) { check(false) { "broken" } }
         same({ require(0) }) { require(false) { "wrong" } }
@@ -242,6 +330,8 @@ class CollectionFunctionsTest {
     private suspend fun failure(block: suspend () -> Any?): Throwable? = try {
         val _ = block()
         null
+    } catch (cause: CancellationException) {
+        throw cause
     } catch (cause: Exception) {
         cause
     }

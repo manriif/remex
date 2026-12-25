@@ -10,7 +10,9 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import remex.client.RemexClient
 import remex.client.adapter.adapter
+import remex.client.adapter.flow
 import remex.client.stdlib.dsl.IllegalStateException
+import remex.client.stream.buffered
 import remex.server.RemexServer
 import remex.tests.TestTransport
 import remex.tests.stream.dsl.Batches
@@ -24,12 +26,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import remex.client.stdlib.dsl.Count
-import remex.client.stdlib.dsl.Map
-import remex.client.stdlib.dsl.Sum
 
 class StreamTest {
+
+    private val service = StreamServerService()
 
     // The function collects the client flow.
     @Test
@@ -53,11 +55,11 @@ class StreamTest {
     @Test
     fun bufferedFlow() = stream { client ->
         val rendezvous by client.programs.creating(Batch, Int.adapter) { batch ->
-            SumFirstTwo(batch.values.Buffer(Channel.RENDEZVOUS))
+            SumFirstTwo(batch.Values.Buffer(Channel.RENDEZVOUS))
         }
 
         val small by client.programs.creating(Batch, Int.adapter) { batch ->
-            SumFirstTwo(batch.values.Buffer(8))
+            SumFirstTwo(batch.Values.Buffer(8))
         }
 
         val first = Endless()
@@ -77,7 +79,7 @@ class StreamTest {
         val indices = (0 until count).toList()
 
         val returned by client.programs.creating(Int.adapter, Int.adapter.flow) { size ->
-            Ticks(size).Map(Int.adapter) { it.index }
+            Ticks(size).Map(Int.adapter) { it.Index }
         }
 
         assertEquals(indices.sum(), client.sum(indices.asFlow()))
@@ -89,11 +91,11 @@ class StreamTest {
     @Test
     fun bufferedReturnedFlow() = stream { client ->
         val rendezvous by client.programs.creating(Int.adapter, Int.adapter.flow) { size ->
-            Ticks(size).Map(Int.adapter) { it.index }.Buffer(Channel.RENDEZVOUS)
+            Ticks(size).Map(Int.adapter) { it.Index }.Buffer(Channel.RENDEZVOUS)
         }
 
         val unlimited by client.programs.creating(Int.adapter, Int.adapter.flow) { size ->
-            Ticks(size).Map(Int.adapter) { it.index }.Buffer(Channel.UNLIMITED)
+            Ticks(size).Map(Int.adapter) { it.Index }.Buffer(Channel.UNLIMITED)
         }
 
         assertEquals((0 until 100).toList(), rendezvous(100).toList())
@@ -195,11 +197,13 @@ class StreamTest {
             var count by 0
             var last by 0
 
-            Try<Unit> {
-                For(batch.values) { _, _ -> count += Literal(1) }
+            Try {
+                For(batch.Values) { _, _ ->
+                    count += Literal(1)
+                }
             }.Catch(ElementRejected) { throwable ->
                 val rejected by throwable
-                last = rejected.data.element
+                last = rejected.Data.Element
             }
 
             Rejections(count, last)
@@ -245,12 +249,12 @@ class StreamTest {
             var last by 0
 
             listOf(1, 2, 3).forEach { value ->
-                Try<Unit> {
-                    input.sink.Emit(Literal(value))
+                Try {
+                    input.Sink.Emit(Literal(value))
                 }.Catch(ElementRejected) { throwable ->
                     val rejected by throwable
                     count += Literal(1)
-                    last = rejected.data.element
+                    last = rejected.Data.Element
                 }
             }
 
@@ -262,6 +266,74 @@ class StreamTest {
         assertEquals(listOf(1, 3), received)
         assertEquals(1, result.count)
         assertEquals(2, result.last)
+    }
+
+    // The server runs ahead of a buffered collector: the function emitted everything before the
+    // collector took its first element, which waits for that. The collector still takes every
+    // element in order before the call returns. A collector that is not buffered would wait
+    // forever here, since the function waits for it.
+    @Test
+    fun bufferedCollector() = stream { client ->
+        val received = mutableListOf<Int>()
+
+        val sink = FlowCollector<Int> { value ->
+            service.counted.await()
+            received += value
+        }
+
+        client.countTo(3, sink.buffered())
+
+        assertEquals(listOf(0, 1, 2), received)
+    }
+
+    // A program emits into a buffered collector of its input like into any other.
+    @Test
+    fun bufferedProgramCollector() = stream { client ->
+        val received = mutableListOf<Int>()
+
+        val emitted by client.programs.creating(Sink, Int.adapter) { input ->
+            listOf(1, 2, 3).forEach { input.Sink.Emit(Literal(it)) }
+            Literal(3)
+        }
+
+        assertEquals(3, emitted(Sink(FlowCollector<Int> { received += it }.buffered(2))))
+        assertEquals(listOf(1, 2, 3), received)
+    }
+
+    // A buffered collector that fails ends the call with its own exception: the emit of its
+    // element returned already, so the function cannot get it.
+    @Test
+    fun failingBufferedCollector() = stream { client ->
+        val rejected = ElementRejectedException(1)
+
+        val sink = FlowCollector<Int> { value ->
+            if (value == 1) {
+                throw rejected
+            }
+        }
+
+        val failure = assertFailsWith<ElementRejectedException> {
+            client.countTo(3, sink.buffered())
+        }
+
+        assertSame(rejected, failure)
+    }
+
+    // A buffer without capacity is no buffer: each emit waits for its element, and fails with it.
+    @Test
+    fun rendezvousCollector() = stream { client ->
+        val sink = FlowCollector<Int> { value ->
+            if (value == 1) {
+                throw ElementRejectedException(value)
+            }
+        }
+
+        val failure = assertFailsWith<ElementRejectedException> {
+            client.countTo(3, sink.buffered(Channel.RENDEZVOUS))
+        }
+
+        assertEquals(1, failure.element)
+        assertFailsWith<IllegalArgumentException> { sink.buffered(Channel.CONFLATED) }
     }
 
     // A program passes its input flow, a produced flow and a produced collector to functions.
@@ -277,7 +349,7 @@ class StreamTest {
                 CountTo(Literal(4), collector)
             }
 
-            Return(Totals(Sum(batch.values), Sum(produced), Sum(counted)))
+            Return(Totals(Sum(batch.Values), Sum(produced), Sum(counted)))
         }
 
         val result = totals(Batch(flowOf(1, 2, 3)))
@@ -298,7 +370,7 @@ class StreamTest {
 
             var total by 0
 
-            Try<Unit> {
+            Try {
                 For(produced) { _, element ->
                     total += element
                 }
@@ -320,7 +392,7 @@ class StreamTest {
             var cleaned by 0
 
             val produced by Produce(Int.adapter) { collector ->
-                Try<Unit> {
+                Try {
                     collector.Emit(value)
                     collector.Emit(value)
                 }.Finally {
@@ -395,7 +467,7 @@ class StreamTest {
     @Test
     fun elementFlowPrograms() = stream { client ->
         val scaled by client.programs.creating(Int.adapter, Int.adapter.flow) { count ->
-            Ticks(count).Map(Int.adapter) { it.index * Literal(10) }
+            Ticks(count).Map(Int.adapter) { it.Index * Literal(10) }
         }
 
         val counted by client.programs.creating(Int.adapter, Int.adapter) { count ->
@@ -428,7 +500,7 @@ class StreamTest {
         block: suspend TestTransport.(RemexClient<StreamClientEnvironment>) -> Unit
     ) = runTest {
         val transport = TestTransport()
-        val server = RemexServer.local(StreamServerEnvironment { StreamServerService() }, transport)
+        val server = RemexServer.local(StreamServerEnvironment { service }, transport)
         val client = RemexClient(StreamClientEnvironment(), transport)
 
         try {

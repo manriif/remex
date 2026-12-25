@@ -1,11 +1,12 @@
+@file:Suppress("unused")
+
 package remex.tests.payment
 
 import kotlinx.coroutines.yield
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
 import remex.annotation.Fault
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
@@ -50,10 +51,10 @@ interface PaymentService {
     suspend fun refund(value: Int): Int
 }
 
-@ProgramInput
+@Model
 class Payment(val amount: Int)
 
-@ProgramOutput
+@Model
 class Outcome(val label: String, val code: Int)
 
 open class PaymentRefusedException(val code: Int) : kotlin.IllegalStateException("Refused $code")
@@ -82,6 +83,7 @@ interface PaymentFaults : PaymentService.Faults {
     override fun cardExpired(model: CardExpired, cause: Throwable?): CardExpiredException =
         CardExpiredException(model.code, model.month)
 
+    @Suppress("RemoveRedundantQualifierName")
     override fun declined(model: Declined, cause: Throwable?): Throwable =
         kotlin.IllegalStateException(model.message, cause)
 

@@ -374,28 +374,28 @@ public data object ContainsUntilComparisonOperationInstruction : ComparisonOpera
 }
 
 /**
- * Pops the transfer leaves of two composites, the right one first, each with its first leaf on
- * top, and pushes the Int order of the left one to the right one, like Kotlin's compareTo. The
- * key is the one their service declared the composite under, from its type, its mapper and the
- * layout of its transfer.
+ * Pops the leaves of two values that the server orders, two composites or two models, the right
+ * one first, each with its first leaf on top, and pushes the Int order of the left one to the
+ * right one, like Kotlin's compareTo. The key is the one their service declared the composite or
+ * the model under.
  *
- * @property key the key that their service declared the composite under
+ * @property key the key that their service declared the composite or the model under
  */
-public class CompositeComparisonOperationInstruction(public val key: Long) :
+public class OrderedComparisonOperationInstruction(public val key: Long) :
     ComparisonOperationInstruction() {
 
     override val instructionId: InstructionId
-        get() = CompositeCompare
+        get() = OrderedCompare
 
-    override fun toString(symbols: Symbols?): String = format("Compare composites $key", key)
+    override fun toString(symbols: Symbols?): String = format("Compare by the order $key", key)
 
-    internal companion object Codec : InstructionCodec<CompositeComparisonOperationInstruction> {
+    internal companion object Codec : InstructionCodec<OrderedComparisonOperationInstruction> {
 
-        override fun BufferWriter.write(value: CompositeComparisonOperationInstruction) {
+        override fun BufferWriter.write(value: OrderedComparisonOperationInstruction) {
             writeLong(value.key)
         }
 
-        override fun BufferReader.read() = CompositeComparisonOperationInstruction(readLong())
+        override fun BufferReader.read() = OrderedComparisonOperationInstruction(readLong())
     }
 }
 

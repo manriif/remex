@@ -1,26 +1,35 @@
+@file:OptIn(RemexTransportApi::class)
+
 package remex.tests.session
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import remex.client.RemexClient
 import remex.client.adapter.adapter
-import remex.server.ServerObserver
+import remex.client.adapter.flow
 import remex.server.RemexServer
+import remex.server.ServerObserver
 import remex.tests.TestTransport
 import remex.tests.session.dsl.Count
 import remex.tests.session.dsl.Hold
 import remex.tests.session.dsl.Lease
 import remex.transport.ClientConnection
 import remex.transport.ClientTransport
-import remex.transport.Connection
 import remex.transport.ConnectionClosedException
+import remex.transport.RemexTransportApi
+import remex.transport.Source
+import kotlin.concurrent.Volatile
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 class SessionTest {
 
@@ -56,15 +65,90 @@ class SessionTest {
         service.leases.single().closed.await()
     }
 
+    // A caller that leaves while the reply travels never takes the resource that the reply
+    // returns, so the server closes it. A resource that the client holds already stays open.
+    @Test
+    fun abandonedReply() = session { client, service, connections ->
+        // Installs both functions, so that only their replies travel below.
+        client.lease().close()
+        val shared = client.shared()
+
+        suspend fun abandon(call: suspend () -> Any) {
+            val held = connections.hold()
+            val leaving = async { runCatching { call() } }
+
+            held.arrived()
+            leaving.cancelAndJoin()
+            held.release()
+
+            // The server reads the messages of a session in order, so it handled the cancellation
+            // before it answers this call.
+            assertEquals(1, client.echo(1))
+        }
+
+        abandon { client.lease() }
+        assertTrue(service.leases.last().closed.isCompleted)
+
+        abandon { client.shared() }
+        assertFalse(service.common.closed.isCompleted)
+
+        shared.close()
+        assertTrue(service.common.closed.isCompleted)
+    }
+
+    // A handle of a connection that ended fails like a call on that connection.
+    @Test
+    fun deadHandle() = session { client, service, connections ->
+        val lease = client.lease()
+        val waiting = async { runCatching { client.hold(lease) } }
+
+        service.held.await()
+        connections.drop()
+        assertIs<ConnectionClosedException>(waiting.await().exceptionOrNull())
+
+        // The next call connects again, and the handle belongs to the connection that ended.
+        val dead = assertFailsWith<ConnectionClosedException> { client.hold(lease) }
+        assertTrue("resource" in dead.message.orEmpty())
+
+        // Closing it fails the same way, since nothing tells how the server closed the lease.
+        val closed = assertFailsWith<ConnectionClosedException> { lease.close() }
+        assertTrue("resource" in closed.message.orEmpty())
+    }
+
+    // The handle of a client that closed is dead too.
+    @Test
+    fun closedClient() = session { client, _, _ ->
+        val lease = client.lease()
+        client.close()
+
+        val dead = assertFailsWith<ConnectionClosedException> { lease.close() }
+        assertTrue("resource" in dead.message.orEmpty())
+    }
+
+    // A close whose answer is lost with the connection fails like a call in progress. The server
+    // closed the lease, but the client never learned it.
+    @Test
+    fun lostClose() = session { client, service, connections ->
+        val lease = client.lease()
+        val held = connections.hold()
+        val closing = async { runCatching { lease.close() } }
+
+        held.arrived()
+        connections.drop()
+
+        assertIs<ConnectionClosedException>(closing.await().exceptionOrNull())
+        assertTrue(service.leases.single().closed.isCompleted)
+    }
+
     // A client breaking the protocol ends its session, and the server owner learns why.
     @Test
     fun brokenProtocol() = runTest {
         val failure = CompletableDeferred<Throwable>()
         val transport = TestTransport()
 
-        val observer = object : ServerObserver<Connection> {
+        val observer = object : ServerObserver<Unit> {
 
-            override fun closed(connection: Connection, cause: Throwable?) {
+            override fun closed(metadata: Unit, session: Long?, cause: Throwable?) {
                 if (cause != null) {
                     val _ = failure.complete(cause)
                 }
@@ -72,7 +156,7 @@ class SessionTest {
         }
 
         val server = RemexServer.local(
-            factory = SessionServerEnvironment { SessionServerService() },
+            environment = SessionServerEnvironment { SessionServerService() },
             transport = transport,
             observer = observer
         )
@@ -98,12 +182,12 @@ class SessionTest {
         block: suspend TestScope.(
             client: RemexClient<SessionClientEnvironment>,
             service: SessionServerService,
-            connections: DroppingTransport
+            connections: ControlledTransport
         ) -> Unit
     ) = runTest {
         val service = SessionServerService()
         val transport = TestTransport()
-        val connections = DroppingTransport(transport)
+        val connections = ControlledTransport(transport)
         val server = RemexServer.local(SessionServerEnvironment { service }, transport)
         val client = RemexClient(SessionClientEnvironment(), connections)
 
@@ -116,14 +200,61 @@ class SessionTest {
         }
     }
 
-    // Connects through another transport, and drops the connections it made on demand.
-    private class DroppingTransport(private val transport: ClientTransport) : ClientTransport {
+    // Connects through another transport. On demand, it drops the connections that it made, or
+    // holds what the server sends them.
+    private class ControlledTransport(private val transport: ClientTransport) : ClientTransport {
 
         private val connections = mutableListOf<ClientConnection>()
 
-        override suspend fun connect(): ClientConnection =
-            transport.connect().also(connections::add)
+        @Volatile
+        private var held: Held? = null
 
-        fun drop() = connections.forEach(ClientConnection::close)
+        override suspend fun connect(): ClientConnection {
+            val connection = transport.connect()
+            connections += connection
+
+            return object : ClientConnection by connection {
+
+                override suspend fun receive(): Source {
+                    val message = connection.receive()
+
+                    held?.wait()
+                    return message
+                }
+            }
+        }
+
+        // A message that is held is lost with its connection, like one still on its way.
+        fun drop() {
+            connections.forEach(ClientConnection::close)
+            held?.lose()
+        }
+
+        // Holds every message of the server from now on, until it is released.
+        fun hold(): Held = Held().also { held = it }
+
+        inner class Held {
+
+            private val waiting = CompletableDeferred<Unit>()
+            private val released = CompletableDeferred<Unit>()
+
+            suspend fun wait() {
+                val _ = waiting.complete(Unit)
+                released.await()
+            }
+
+            // Suspends until a message of the server waits.
+            suspend fun arrived() = waiting.await()
+
+            fun release() {
+                held = null
+                val _ = released.complete(Unit)
+            }
+
+            fun lose() {
+                held = null
+                val _ = released.completeExceptionally(ConnectionClosedException())
+            }
+        }
     }
 }

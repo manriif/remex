@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.tests.property
 
 import remex.annotation.ClientEnvironment
@@ -55,6 +57,12 @@ interface PropertyService {
     fun reading(value: Int): Readable
 
     fun readable(tape: Tape): Readable
+
+    // The sum of the values of the tapes the lambda gives, a missing one counting zero.
+    fun total(count: Int, tape: (Int) -> Tape?): Int
+
+    // The value of the tape the lambda gives.
+    fun pick(tape: () -> Tape): Int
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -122,6 +130,11 @@ class PropertyServerService {
     override fun reading(value: Int): ServerReadable = ValueReadable(value)
 
     override fun readable(tape: ServerTape): ServerReadable = tape
+
+    override fun total(count: Int, tape: (Int) -> ServerTape?): Int =
+        List(count) { tape(it)?.value ?: 0 }.sum()
+
+    override fun pick(tape: () -> ServerTape): Int = tape().value
 }
 
 @ServerEnvironment(PropertyServerService::class)

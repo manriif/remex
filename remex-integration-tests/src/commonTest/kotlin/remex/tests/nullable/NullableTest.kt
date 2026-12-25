@@ -1,5 +1,27 @@
 package remex.tests.nullable
 
+import kotlinx.coroutines.test.runTest
+import remex.client.RemexClient
+import remex.client.adapter.adapter
+import remex.client.dsl.BlockScope
+import remex.client.stdlib.dsl.Literal
+import remex.client.stdlib.dsl.Null
+import remex.client.stdlib.dsl.plus
+import remex.reference.IntReference
+import remex.reference.ListReference
+import remex.reference.MapReference
+import remex.reference.OptionalReference
+import remex.reference.PairReference
+import remex.reference.StringReference
+import remex.server.RemexServer
+import remex.tests.TestTransport
+import remex.tests.nullable.dsl.OrCompute
+import remex.tests.nullable.dsl.OrFail
+import remex.tests.nullable.dsl.OrSecond
+import remex.tests.nullable.dsl.OrUnit
+import remex.tests.nullable.dsl.OrZero
+import remex.tests.nullable.dsl.Paged
+import remex.tests.nullable.dsl.Width
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -7,17 +29,6 @@ import kotlin.test.assertNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import kotlinx.coroutines.test.runTest
-import remex.client.RemexClient
-import remex.client.stdlib.dsl.Literal
-import remex.client.stdlib.dsl.Null
-import remex.client.stdlib.dsl.plus
-import remex.server.RemexServer
-import remex.tests.TestTransport
-import remex.tests.nullable.dsl.OrCompute
-import remex.tests.nullable.dsl.OrFail
-import remex.tests.nullable.dsl.OrZero
-import remex.tests.nullable.dsl.Paged
 
 class NullableTest {
 
@@ -48,15 +59,15 @@ class NullableTest {
     @Test
     fun program() = nullable { client ->
         val span by client.programs.creating(Request, Answer) { request ->
-            val bounds = request.bounds
+            val bounds = request.Bounds
 
             If(bounds.IsNotNull()) {
                 val present = bounds.OrThrow()
-                val span = Optional(Span(present.low, present.high))
-                Return(Answer(bounds.IsNull(), span, request.timeout))
+                val span = Optional(Span(present.Low, present.High))
+                Return(Answer(bounds.IsNull(), span, request.Timeout))
             }
 
-            Answer(bounds.IsNull(), Null, request.timeout)
+            Answer(bounds.IsNull(), Null, request.Timeout)
         }
 
         val absent = span(Request("a", null, null))
@@ -76,8 +87,8 @@ class NullableTest {
     @Test
     fun orThrow() = nullable { client ->
         val low by client.programs.creating(Request, Answer) { request ->
-            val bounds = request.bounds.OrThrow()
-            val span = Span(bounds.low, bounds.high)
+            val bounds = request.Bounds.OrThrow()
+            val span = Span(bounds.Low, bounds.High)
 
             // A model and a composite fill a nullable field as they are, like a builtin.
             var answer by Answer(Literal(true), span, Literal(1.seconds))
@@ -108,7 +119,7 @@ class NullableTest {
     @Test
     fun defaults() = nullable { client ->
         val paged by client.programs.creating(Request, Pages) { request ->
-            val name = request.name
+            val name = request.Name
             val deadline = Literal(Instant.fromEpochSeconds(9))
 
             // A model is built like a program model. It fills a nullable field as it is, like a
@@ -137,7 +148,7 @@ class NullableTest {
     @Test
     fun handBuilt() = nullable { client ->
         val compared by client.programs.creating(Request, Compared) { request ->
-            val name = request.name
+            val name = request.Name
             var page by Page(name, Literal(2), Limit(Literal(1)), Null)
             page = Page(name, Optional(Null), Null, Null)
 
@@ -179,7 +190,7 @@ class NullableTest {
     @Test
     fun transferComposite() = nullable { client ->
         val timings by client.programs.creating(Request, Timings) { request ->
-            val name = request.name
+            val name = request.Name
 
             // A nullable field of a program transfer takes a bare value or Null, like any other.
             val produced by Produce(Timed) { collector ->
@@ -192,11 +203,11 @@ class NullableTest {
             var missing by 0
 
             For(produced) { _, timed ->
-                If(timed.timeout.IsNull()) {
+                If(timed.Timeout.IsNull()) {
                     missing += Literal(1)
                 }
 
-                total += timed.timeout.OrElse(Literal(0.seconds))
+                total += timed.Timeout.OrElse(Literal(0.seconds))
             }
 
             Timings(total, missing)
@@ -212,7 +223,7 @@ class NullableTest {
     @Test
     fun transferOutput() = nullable { client ->
         val echo by client.programs.creating(Timed, Timed) { timed ->
-            Timed(timed.name, timed.timeout)
+            Timed(timed.Name, timed.Timeout)
         }
 
         val present = echo(Timed("a", 2.seconds))
@@ -226,10 +237,10 @@ class NullableTest {
     @Test
     fun programModel() = nullable { client ->
         val built by client.programs.creating(Request, Answer) { request ->
-            val copy = Request(request.name, Bounds(Literal(1), Null), Null)
-            val bounds = copy.bounds.OrThrow()
+            val copy = Request(request.Name, Bounds(Literal(1), Null), Null)
+            val bounds = copy.Bounds.OrThrow()
 
-            Answer(copy.timeout.IsNull(), Span(bounds.low, bounds.high), Null)
+            Answer(copy.Timeout.IsNull(), Span(bounds.Low, bounds.High), Null)
         }
 
         val result = built(Request("a", null, null))
@@ -244,7 +255,7 @@ class NullableTest {
     @Test
     fun optionalArguments() = nullable { client ->
         val checked by client.programs.creating(Request, Checks) { request ->
-            val timeout = request.timeout
+            val timeout = request.Timeout
 
             Checks(
                 bare = timeout Equals Literal(2.seconds),
@@ -281,6 +292,184 @@ class NullableTest {
         assertEquals(1.seconds, missing.fallback)
     }
 
+    // A variable takes Null and values that are not null, like a Kotlin variable of a nullable
+    // type. A variable holding a Null that nothing shapes takes Null again.
+    @Test
+    fun nullVariables() = nullable { client ->
+        val set by client.programs.creating(String.adapter, String.adapter) { text ->
+            var number by Null(Int)
+            var pair by Optional(Literal(1) To Literal(2))
+            var returned by Null(String).Let { Return(it) }
+
+            number = Literal(1)
+            number = Null
+            pair = text.Length To Literal(4)
+            returned = Null
+
+            Return(number.ToString() + "," + pair.ToString() + "," + returned.ToString())
+        }
+
+        assertEquals("null,(3, 4),null", set("abc"))
+    }
+
+    // Null takes the shape of the other branches, like in Kotlin's if (c) x else null, where a
+    // value that is not null takes a presence. The Returns of a task share a shape the same way.
+    @Test
+    fun nullBranches() = nullable { client ->
+        val branches by client.programs.creating(String.adapter, String.adapter) { text ->
+            val empty by text.Length Equals Literal(0)
+            val optional by If(empty) { Optional(text) }.Else { Null }
+
+            val pair by If<OptionalReference<PairReference<IntReference, IntReference>>>(empty) {
+                text.Length To Literal(2)
+            }.Else {
+                Null
+            }
+
+            val first by Async {
+                If(empty) {
+                    Return(Null)
+                }
+
+                text.Length
+            }
+
+            val last by Async {
+                If(empty) {
+                    Return(text.Length)
+                }
+
+                Null
+            }
+
+            Return(
+                optional.ToString() + "," + pair.ToString() + "," + first.Await().ToString() +
+                    "," + last.Await().ToString()
+            )
+        }
+
+        assertEquals("null,null,3,null", branches("abc"))
+        assertEquals(",(0, 2),null,0", branches(""))
+    }
+
+    // A collection takes Null in the shape of its elements, like Kotlin's listOf(null, 1), and a
+    // value that is not null where they may be null.
+    @Test
+    fun nullElements() = nullable { client ->
+        val elements by client.programs.creating(String.adapter, String.adapter) { _ ->
+            val numbers by MutableListOf(Null(Int), Null, Literal(1))
+            val pairs by MutableListOf(Optional(Literal(1) To Literal(2)))
+            val map by MutableMapOf(Literal("a") To Null(Int))
+
+            numbers.Add(Null)
+            pairs.Add(Literal(3) To Literal(4))
+            pairs.Add(Null)
+            map[Literal("b")] = Null
+            map[Literal("c")] = Literal(1)
+
+            Return(
+                numbers.ToString() + "," + pairs.ToString() + "," + map.ToString() + "," +
+                    numbers.Contains(Null).ToString()
+            )
+        }
+
+        val expected = "[null, null, 1, null],[(1, 2), (3, 4), null],{a=null, b=null, c=1},true"
+        assertEquals(expected, elements("x"))
+    }
+
+    // OrThrow on Null fails the program like Kotlin's null!!, and nothing runs after it.
+    @Test
+    fun nullOrThrow() = nullable { client ->
+        val thrown by client.programs.creating(String.adapter, String.adapter) { text ->
+            val nonEmpty by If(text.Length Equals Literal(0)) {
+                Null(String)
+            }.Else {
+                Optional(text)
+            }
+
+            val returned: OptionalReference<StringReference> by nonEmpty.Let { Return(it) }
+            val value = returned.OrThrow()
+
+            Return(value)
+        }
+
+        assertEquals("abc", thrown("abc"))
+
+        assertFailsWith<NullPointerException> {
+            thrown("")
+        }
+    }
+
+    // Null takes the type of its place, like Kotlin's null: a var of a nullable builtin, model,
+    // list, map or pair starts from it, and so do the elements of a literal typed by its type
+    // argument, the result of a lambda, a default and the branch of a Kotlin if.
+    @Test
+    fun typedNulls() = nullable { client ->
+        val greets = false
+
+        val typed by client.programs.creating(String.adapter, String.adapter) { text ->
+            var number: OptionalReference<IntReference> by Null
+            var span: OptionalReference<Span.Reference> by Null
+            var lengths: OptionalReference<ListReference<IntReference>> by Null
+            var counts: OptionalReference<MapReference<StringReference, IntReference>> by Null
+            var pair: OptionalReference<PairReference<IntReference, StringReference>> by Null
+
+            val before by number.ToString() + "," + span.ToString() + "," + lengths.ToString() +
+                "," + counts.ToString() + "," + pair.ToString()
+
+            number = text.Length
+            span = Span(text.Length, Null)
+            lengths = ListOf(text.Length)
+            counts = MapOf(text To text.Length)
+            pair = text.Length To text
+
+            val nulls by ListOf<OptionalReference<IntReference>>(Null, Null)
+            val computed by Async<OptionalReference<IntReference>> { Null }
+            val chosen: OptionalReference<StringReference> = if (greets) text else Null
+
+            Return(
+                before + "|" + number.ToString() + "," + span.ToString() + "," +
+                    lengths.ToString() + "," + counts.ToString() + "," + pair.ToString() + "|" +
+                    nulls.ToString() + "," + computed.Await().ToString() + "," + Greeting() +
+                    "," + chosen.ToString()
+            )
+        }
+
+        val expected = "null,null,null,null,null|" +
+            "3,Span(low=3, high=null),[3],{abc=3},(3, abc)|" +
+            "[null, null],null,none,null"
+
+        assertEquals(expected, typed("abc"))
+    }
+
+    // A var of a nullable type starts from a value that is not null too, like Kotlin's
+    // `var span: Span? = Span(1, null)`, and takes Null later.
+    @Test
+    fun typedValues() = nullable { client ->
+        val typed by client.programs.creating(Boolean.adapter, String.adapter) { cleared ->
+            var number: OptionalReference<IntReference> by Literal(1)
+            var span: OptionalReference<Span.Reference> by Span(Literal(1), Null)
+            var lengths: OptionalReference<ListReference<IntReference>> by ListOf(Literal(2))
+
+            var pair: OptionalReference<PairReference<IntReference, StringReference>>
+                by (Literal(3) To Literal("c"))
+
+            If(cleared) {
+                number = Null
+                span = Null
+                lengths = Null
+                pair = Null
+            }
+
+            val first by number.ToString() + "," + span.ToString()
+
+            first + "," + lengths.ToString() + "," + pair.ToString()
+        }
+
+        assertEquals("1,Span(low=1, high=null),[2],(3, c)", typed(false))
+        assertEquals("null,null,null,null", typed(true))
+    }
+
     // A client service built with an argument, which its inline functions read.
     @Test
     fun clientServiceArgument() = nullable(NullableClientService(zero = 7)) { client ->
@@ -289,7 +478,7 @@ class NullableTest {
                 bare = Literal(true),
                 absent = Literal(false),
                 typed = Literal(false),
-                fallback = request.timeout.OrElse(Literal(1.seconds)),
+                fallback = request.Timeout.OrElse(Literal(1.seconds)),
                 zero = OrZero(Null),
                 three = OrZero(Literal(3)),
                 typedZero = OrZero(Null(Int)),
@@ -300,6 +489,32 @@ class NullableTest {
         }
 
         assertEquals(7, checked(Request("a", null, null)).zero)
+    }
+
+    // An inline function takes and returns models and composites, nullable or not.
+    @Test
+    fun inlineModels() = nullable { client ->
+        val measured by client.programs.creating(Request, Answer) { request ->
+            val bounds by request.Bounds.OrUnit()
+
+            Answer(
+                missing = request.Bounds.IsNull(),
+                span = Span(bounds.Width(), bounds.High),
+                timeout = request.Timeout.OrSecond()
+            )
+        }
+
+        val given = measured(Request("a", Bounds(2, 7), 3.seconds))
+
+        assertEquals(false, given.missing)
+        assertEquals(5 to 7, given.span?.let { it.low to it.high })
+        assertEquals(3.seconds, given.timeout)
+
+        val missing = measured(Request("b", null, null))
+
+        assertEquals(true, missing.missing)
+        assertEquals(1 to 1, missing.span?.let { it.low to it.high })
+        assertEquals(1.seconds, missing.timeout)
     }
 
     private fun nullable(
@@ -319,3 +534,12 @@ class NullableTest {
         }
     }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Helpers
+///////////////////////////////////////////////////////////////////////////
+
+// The name, or "none" when left out, whose default Null takes the type of the parameter.
+@Suppress("TestFunctionName")
+private fun BlockScope<*>.Greeting(name: OptionalReference<StringReference> = Null) =
+    name.OrElse(Literal("none"))

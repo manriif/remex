@@ -56,6 +56,7 @@ direct calls that use them.
 | `collection`, `stdlib` | Lists, sets, maps and arrays in services and programs, and the functions of the stdlib |
 | `composite`, `enumeration`, `objects` | Composites, enums and sealed hierarchies of objects, with their operators and their order |
 | `sealed`, `generic`, `nullable`, `property` | Sealed models, generic models and functions, nullable values and defaults, properties |
+| `ordering` | Models that implement `Comparable`: their comparisons in programs, and their place as keys of sorts, maxima, minima and comparators |
 | `database`, `closing` | Resources and handles, in models, collections and flows, their lifetime, the resources that close by suspending, and those that refuse to close |
 | `stream`, `hook` | Flows both ways, returned flows, buffers, failures of flows, and the flows that resources and handles produce |
 | `lambda` | Server lambdas, lambdas kept as events, and client callbacks |

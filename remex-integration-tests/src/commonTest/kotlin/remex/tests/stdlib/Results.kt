@@ -1,9 +1,9 @@
 package remex.tests.stdlib
 
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 
 // What a program gives for the stdlib functions it calls, as strings, which a test compares with
 // what Kotlin gives for the same calls on the same platform.
-@ProgramOutput
+@Model
 class Results(val values: List<String>)
 

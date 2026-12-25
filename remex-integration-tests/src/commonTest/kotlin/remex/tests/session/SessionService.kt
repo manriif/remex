@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.tests.session
 
 import kotlinx.coroutines.CompletableDeferred
@@ -21,6 +23,9 @@ interface Lease
 interface SessionService {
 
     fun lease(): Lease
+
+    // The same lease at each call.
+    fun shared(): Lease
 
     // Waits until its program is cancelled.
     suspend fun hold(lease: Lease): Int
@@ -51,9 +56,12 @@ class ServerLease : AutoCloseable {
 class SessionServerService {
 
     val leases = mutableListOf<ServerLease>()
+    val common = ServerLease()
     val held = CompletableDeferred<Unit>()
 
     override fun lease(): ServerLease = ServerLease().also(leases::add)
+
+    override fun shared(): ServerLease = common
 
     override suspend fun hold(lease: ServerLease): Int {
         val _ = held.complete(Unit)

@@ -5,13 +5,13 @@ import kotlinx.coroutines.test.runTest
 import remex.client.RemexClient
 import remex.client.adapter.adapter
 import remex.client.invocable.await
-import remex.server.ServerObserver
 import remex.server.RemexServer
+import remex.server.ServerObserver
 import remex.tests.TestTransport
-import remex.transport.Connection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.time.Duration
 
 class PlanTest {
@@ -51,18 +51,18 @@ class PlanTest {
         val events = Channel<String>(Channel.UNLIMITED)
         val transport = TestTransport()
 
-        val observer = object : ServerObserver<Connection> {
+        val observer = object : ServerObserver<Unit> {
 
-            override fun opened(connection: Connection, session: Long) {
+            override fun opened(metadata: Unit, session: Long) {
                 val _ = events.trySend("opened $session")
             }
 
-            override fun invoked(connection: Connection, session: Long, invocation: Long) {
+            override fun invoked(metadata: Unit, session: Long, invocation: Long) {
                 val _ = events.trySend("invoked $session $invocation")
             }
 
             override fun completed(
-                connection: Connection,
+                metadata: Unit,
                 session: Long,
                 invocation: Long,
                 duration: Duration,
@@ -84,8 +84,7 @@ class PlanTest {
 
             assertEquals(6, call.await())
 
-            val session = call.session
-            val invocation = call.invocation
+            val [session, invocation] = assertNotNull(call.id)
 
             assertEquals("opened $session", events.receive())
             assertEquals("invoked $session $invocation", events.receive())

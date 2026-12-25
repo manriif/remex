@@ -1,6 +1,6 @@
 package remex.tests.stdlib
 
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 import remex.client.adapter.adapter
 import remex.client.stdlib.dsl.Abs
 import remex.client.stdlib.dsl.Contains
@@ -56,7 +56,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-@ProgramOutput
+@Model
 class Numbers(
     val root: Double,
     val rounded: Double,
@@ -69,7 +69,7 @@ class Numbers(
     val chance: Double
 )
 
-@ProgramOutput
+@Model
 class Encoded(
     val base64: String,
     val decoded: String,
@@ -80,7 +80,7 @@ class Encoded(
     val missing: Boolean
 )
 
-@ProgramOutput
+@Model
 class Times(
     val seconds: Long,
     val iso: String,
@@ -92,7 +92,7 @@ class Times(
     val uuid: String
 )
 
-@ProgramOutput
+@Model
 class Texts(
     val before: String,
     val after: String,
@@ -126,7 +126,7 @@ class StdlibTest {
                     root = Sqrt(Literal(16.0)),
                     rounded = Round(Literal(2.6)),
                     logarithm = Log(Literal(8.0), Literal(2.0)),
-                    absolute = Abs(text.number),
+                    absolute = Abs(text.Number),
                     smaller = Min(Literal(3L), Literal(5L)),
                     larger = Max(Literal(1.5f), Literal(2.5f)),
                     random = Random.NextInt(Literal(10)),
@@ -146,7 +146,7 @@ class StdlibTest {
         assertEquals(2.5f, result.larger)
         assertTrue(result.random in 0..<10, "random ${result.random}")
         assertEquals(5L, result.bounded)
-        assertTrue(result.chance >= 0.0 && result.chance < 1.0, "chance ${result.chance}")
+        assertTrue(result.chance in 0.0..<1.0, "chance ${result.chance}")
     }
 
     // A byte array literal, and unsigned literals with their arithmetic.
@@ -163,7 +163,7 @@ class StdlibTest {
     @Test
     fun encodings() = roundTrip { client ->
         val encoded by client.programs.creating(Text, Encoded) { text ->
-            val bytes = text.value.EncodeToByteArray()
+            val bytes = text.Value.EncodeToByteArray()
 
             Return(
                 Encoded(
@@ -192,7 +192,7 @@ class StdlibTest {
     @Test
     fun times() = roundTrip { client ->
         val parsed by client.programs.creating(Text, Times) { text ->
-            val duration = Duration.Parse(text.value)
+            val duration = Duration.Parse(text.Value)
             val instant = Instant.Parse(Literal("1970-01-01T00:00:10Z"))
             val uuid = Uuid.ParseHex(Literal("00112233445566778899aabbccddeeff"))
 
@@ -225,7 +225,7 @@ class StdlibTest {
     @Test
     fun texts() = roundTrip { client ->
         val read by client.programs.creating(Text, Texts) { text ->
-            val path = text.value
+            val path = text.Value
 
             Return(
                 Texts(

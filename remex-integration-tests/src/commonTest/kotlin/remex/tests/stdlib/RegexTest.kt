@@ -1,6 +1,6 @@
 package remex.tests.stdlib
 
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 import remex.client.adapter.adapter
 import remex.client.stdlib.dsl.Contains
 import remex.client.stdlib.dsl.ContainsMatchIn
@@ -25,7 +25,7 @@ import remex.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@ProgramOutput
+@Model
 class Matched(
     val first: String,
     val group: String,
@@ -37,7 +37,7 @@ class Matched(
     val replacedFirst: String
 )
 
-@ProgramOutput
+@Model
 class Searched(
     val ignoringCase: Boolean,
     val contained: Boolean,
@@ -66,7 +66,7 @@ class RegexTest {
                 all = regex.FindAll(text).ToList().JoinToString(Literal(",")) { it.Value },
                 entire = regex.MatchEntire(text).IsNull(),
                 replaced = regex.Replace(text, Literal("#")),
-                transformed = regex.Replace(text) { match -> match.GroupValues[2] },
+                transformed = regex.Replace(text) { it.GroupValues[2] },
                 replacedFirst = text.ReplaceFirst(regex, Literal("#"))
             )
         }
@@ -92,10 +92,10 @@ class RegexTest {
             val dotted by Regex.FromLiteral(Literal("a.b"))
 
             Searched(
-                ignoringCase = Literal("ABC").Matches(letters),
+                ignoringCase = Literal("ABC") Matches letters,
                 contained = text Contains digits,
                 found = digits.ContainsMatchIn(text),
-                literal = dotted.Matches(Literal("a.b")),
+                literal = dotted Matches Literal("a.b"),
                 notLiteral = dotted.Matches(Literal("axb")),
                 parts = text.Split(digits).JoinToString(Literal(",")),
                 sequence = digits.SplitToSequence(text).ToList().JoinToString(Literal(",")),

@@ -44,7 +44,7 @@ class HookTest {
     // A flow on a namespace object, collected directly and by a program.
     @Test
     fun namespaceFlow() = hooks { client ->
-        assertEquals(listOf(0, 2, 4), with(client) { Hub.counts(5, step = 2) }.toList())
+        assertEquals(listOf(0, 2, 4), context(client) { Hub.counts(5, step = 2) }.toList())
 
         val summed by client.programs.creating(Int.adapter, Int.adapter) { limit ->
             var total by 0

@@ -2,14 +2,21 @@ package remex.tests.payment.v1
 
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
+import remex.annotation.Fault
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
-import remex.tests.payment.PaymentFault
-import remex.tests.payment.PaymentRefused
+import remex.stdlib.IllegalStateException
 import remex.tests.payment.PaymentRefusedException
 
-// An older version of the payment service, before CardExpired and refund were added.
+// An older version of the payment service, before CardExpired and refund were added. Its faults
+// are declared beside it, as in the package of the service in an older release.
+@Fault
+sealed class PaymentFault(message: String?) : IllegalStateException(message)
+
+@Fault
+open class PaymentRefused(val code: Int) : PaymentFault("Payment refused with $code")
+
 @Service(
     id = "test.PaymentService",
     faults = [PaymentFault::class, PaymentRefused::class]

@@ -7,17 +7,8 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import remex.client.RemexClient
 import remex.client.adapter.adapter
+import remex.client.adapter.flow
 import remex.client.stdlib.dsl.AsFlow
-import remex.client.stdlib.dsl.Drop
-import remex.client.stdlib.dsl.DropWhile
-import remex.client.stdlib.dsl.Filter
-import remex.client.stdlib.dsl.FilterNot
-import remex.client.stdlib.dsl.First
-import remex.client.stdlib.dsl.FirstOrNull
-import remex.client.stdlib.dsl.Map
-import remex.client.stdlib.dsl.Sum
-import remex.client.stdlib.dsl.Take
-import remex.client.stdlib.dsl.TakeWhile
 import remex.server.RemexServer
 import remex.tests.TestTransport
 import remex.tests.stream.dsl.CountTo
@@ -37,7 +28,7 @@ class ReturnedFlowTest {
                 collector.Emit(Literal(20))
             }
 
-            Return(Totals(Sum(batch.values), Sum(produced), Sum(produced)))
+            Return(Totals(Sum(batch.Values), Sum(produced), Sum(produced)))
         }
 
         val result = totals(Batch(flowOf(1)))
@@ -196,11 +187,11 @@ class ReturnedFlowTest {
     @Test
     fun operatorCounts() = stream { client ->
         val dropped by client.programs.creating(Int.adapter, Int.adapter.flow) { count ->
-            Produce(Int.adapter) { collector -> CountTo(Literal(3), collector) }.Drop(count)
+            Produce(Int.adapter) { CountTo(Literal(3), it) }.Drop(count)
         }
 
         val taken by client.programs.creating(Int.adapter, Int.adapter.flow) { count ->
-            Produce(Int.adapter) { collector -> CountTo(Literal(3), collector) }.Take(count)
+            Produce(Int.adapter) { CountTo(Literal(3), it) }.Take(count)
         }
 
         val drop = assertFailsWith<IllegalArgumentException> { dropped(-1) }
@@ -225,7 +216,7 @@ class ReturnedFlowTest {
     @Test
     fun inputFlow() = stream { client ->
         val mapped by client.programs.creating(Batch, Int.adapter.flow) { batch ->
-            batch.values.Map(Int.adapter) { it + Literal(1) }
+            batch.Values.Map(Int.adapter) { it + Literal(1) }
         }
 
         val flow = mapped(Batch(flowOf(1, 2)))
@@ -241,7 +232,7 @@ class ReturnedFlowTest {
 
         val echoed by client.programs.creating(Sink, Int.adapter.flow) { input ->
             Produce(Int.adapter) { collector ->
-                input.sink.Emit(Literal(1))
+                input.Sink.Emit(Literal(1))
                 collector.Emit(Literal(2))
             }
         }
@@ -253,7 +244,12 @@ class ReturnedFlowTest {
     private fun stream(block: suspend (RemexClient<StreamClientEnvironment>) -> Unit) =
         runTest {
             val transport = TestTransport()
-            val server = RemexServer.local(StreamServerEnvironment { StreamServerService() }, transport)
+
+            val server = RemexServer.local(
+                StreamServerEnvironment { StreamServerService() },
+                transport
+            )
+
             val client = RemexClient(StreamClientEnvironment(), transport)
 
             try {

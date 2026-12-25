@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.tests.sealed
 
 import kotlinx.coroutines.flow.Flow
@@ -6,54 +8,54 @@ import kotlinx.coroutines.flow.fold
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
 import remex.annotation.Fault
-import remex.annotation.FunctionOutput
-import remex.annotation.FunctionTransfer
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
-import remex.annotation.ProgramTransfer
+import remex.annotation.Inline
+import remex.annotation.Model
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
+import remex.client.dsl.BlockScope
+import remex.reference.IntReference
+import remex.reference.SealedReference
 import remex.stdlib.IllegalArgumentException
 
 // A value of a SQLite column: a sealed level, cases with fields and an object case.
-@FunctionTransfer
+@Model
 sealed interface SqlValue {
 
-    @FunctionTransfer
+    @Model
     sealed interface Number : SqlValue
 
     // No case extends it, so no value is one, like a Kotlin class nothing extends.
-    @FunctionTransfer
+    @Model
     sealed interface Blob : SqlValue
 
-    @FunctionTransfer
+    @Model
     class Integer(val value: Long) : Number
 
-    @FunctionTransfer
+    @Model
     class Real(val value: Double) : Number
 
-    @FunctionTransfer
+    @Model
     class Text(val value: String) : SqlValue
 
-    @FunctionTransfer
+    @Model
     data object Null : SqlValue
 }
 
-@FunctionOutput
+@Model
 class Row(val values: List<SqlValue>, val first: SqlValue?)
 
 // A recursive hierarchy, whose cases hold values of it.
-@FunctionTransfer
+@Model
 sealed interface Expr {
 
-    @FunctionTransfer
+    @Model
     class Num(val value: Int) : Expr
 
-    @FunctionTransfer
+    @Model
     class Add(val left: Expr, val right: Expr) : Expr
 
-    @FunctionTransfer
+    @Model
     class Neg(val inner: Expr) : Expr
 }
 
@@ -102,30 +104,34 @@ interface SealedService {
 
     // 1 + (2 + (... + count)), built on the server.
     fun series(count: Int): Expr
+
+    // An inline function of a sealed model, which the client service writes with a When.
+    @Inline
+    fun Shape.perimeter(): Int
 }
 
 // Shapes built and read by programs.
-@ProgramTransfer
+@Model
 sealed interface Shape {
 
-    @ProgramTransfer
+    @Model
     class Circle(val radius: Int) : Shape
 
-    @ProgramTransfer
+    @Model
     class Square(val side: Int) : Shape
 
-    @ProgramTransfer
+    @Model
     data object Empty : Shape
 }
 
-@ProgramInput
+@Model
 class Shapes(val shapes: List<Shape>, val main: Shape, val other: Shape?)
 
 // Absent shapes among the others, like nullable elements of a Kotlin list.
-@ProgramInput
+@Model
 class SparseShapes(val shapes: List<Shape?>)
 
-@ProgramOutput
+@Model
 class Measured(val total: Int, val largest: Shape, val text: String, val kinds: List<Shape>)
 
 ///////////////////////////////////////////////////////////////////////////
@@ -157,7 +163,9 @@ class SealedServerService : SealedFaults {
     override fun values(count: Int): Flow<SqlValue> = rowOf(count).values.asFlow()
 
     override fun sparse(count: Int): List<SqlValue?> =
-        rowOf(count).values.mapIndexed { index, value -> value.takeIf { index % 2 == 0 } }
+        rowOf(count).values.mapIndexed { index, value ->
+            value.takeIf { index % 2 == 0 }
+        }
 
     override fun present(values: List<SqlValue?>): Int = values.count { it != null }
 
@@ -194,7 +202,22 @@ interface SealedServerEnvironment
 ///////////////////////////////////////////////////////////////////////////
 
 @ClientService(SealedService::class)
-class SealedClientService : SealedFaults
+class SealedClientService : SealedFaults {
+
+    // A sealed model is read as its sealed reference.
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.perimeter(receiver: SealedReference<Shape>): IntReference {
+        var total by 0
+
+        When(receiver) {
+            Is(Shape.Circle) { total = it.Radius * Literal(6) }
+            Is(Shape.Square) { total = it.Side * Literal(4) }
+            Is(Shape.Empty) { total = Literal(0) }
+        }
+
+        return total
+    }
+}
 
 @ClientEnvironment(SealedClientService::class)
 interface SealedClientEnvironment

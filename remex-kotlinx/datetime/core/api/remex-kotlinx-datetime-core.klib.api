@@ -337,7 +337,7 @@ final class remex.kotlinx.datetime/DateTimePeriodParts { // remex.kotlinx.dateti
     final val years // remex.kotlinx.datetime/DateTimePeriodParts.years|{}years[0]
         final fun <get-years>(): kotlin/Int // remex.kotlinx.datetime/DateTimePeriodParts.years.<get-years>|<get-years>(){}[0]
 
-    final class Reference : remex.adapter/Twin<remex.kotlinx.datetime/DateTimePeriodParts.Reference> { // remex.kotlinx.datetime/DateTimePeriodParts.Reference|null[0]
+    final class Reference : remex.adapter/Twin<remex.kotlinx.datetime/DateTimePeriodParts.Reference>, remex.reference/TypedReference<remex.kotlinx.datetime/DateTimePeriodParts> { // remex.kotlinx.datetime/DateTimePeriodParts.Reference|null[0]
         constructor <init>(remex.reference/IntReference, remex.reference/IntReference, remex.reference/IntReference, remex.reference/IntReference, remex.reference/IntReference, remex.reference/IntReference, remex.reference/IntReference) // remex.kotlinx.datetime/DateTimePeriodParts.Reference.<init>|<init>(remex.reference.IntReference;remex.reference.IntReference;remex.reference.IntReference;remex.reference.IntReference;remex.reference.IntReference;remex.reference.IntReference;remex.reference.IntReference){}[0]
 
         final val Days // remex.kotlinx.datetime/DateTimePeriodParts.Reference.Days|{}Days[0]
@@ -377,7 +377,7 @@ final class remex.kotlinx.datetime/DateTimeUnitParts { // remex.kotlinx.datetime
     final val nanoseconds // remex.kotlinx.datetime/DateTimeUnitParts.nanoseconds|{}nanoseconds[0]
         final fun <get-nanoseconds>(): kotlin/Long // remex.kotlinx.datetime/DateTimeUnitParts.nanoseconds.<get-nanoseconds>|<get-nanoseconds>(){}[0]
 
-    final class Reference : remex.adapter/Twin<remex.kotlinx.datetime/DateTimeUnitParts.Reference> { // remex.kotlinx.datetime/DateTimeUnitParts.Reference|null[0]
+    final class Reference : remex.adapter/Twin<remex.kotlinx.datetime/DateTimeUnitParts.Reference>, remex.reference/TypedReference<remex.kotlinx.datetime/DateTimeUnitParts> { // remex.kotlinx.datetime/DateTimeUnitParts.Reference|null[0]
         constructor <init>(remex.reference/IntReference, remex.reference/IntReference, remex.reference/LongReference) // remex.kotlinx.datetime/DateTimeUnitParts.Reference.<init>|<init>(remex.reference.IntReference;remex.reference.IntReference;remex.reference.LongReference){}[0]
 
         final val Days // remex.kotlinx.datetime/DateTimeUnitParts.Reference.Days|{}Days[0]
@@ -427,7 +427,7 @@ final class remex.kotlinx.datetime/LocalDateTimeParts { // remex.kotlinx.datetim
     final val nanosecondOfDay // remex.kotlinx.datetime/LocalDateTimeParts.nanosecondOfDay|{}nanosecondOfDay[0]
         final fun <get-nanosecondOfDay>(): kotlin/Long // remex.kotlinx.datetime/LocalDateTimeParts.nanosecondOfDay.<get-nanosecondOfDay>|<get-nanosecondOfDay>(){}[0]
 
-    final class Reference : remex.adapter/Twin<remex.kotlinx.datetime/LocalDateTimeParts.Reference> { // remex.kotlinx.datetime/LocalDateTimeParts.Reference|null[0]
+    final class Reference : remex.adapter/Twin<remex.kotlinx.datetime/LocalDateTimeParts.Reference>, remex.reference/TypedReference<remex.kotlinx.datetime/LocalDateTimeParts> { // remex.kotlinx.datetime/LocalDateTimeParts.Reference|null[0]
         constructor <init>(remex.reference/LongReference, remex.reference/LongReference) // remex.kotlinx.datetime/LocalDateTimeParts.Reference.<init>|<init>(remex.reference.LongReference;remex.reference.LongReference){}[0]
 
         final val EpochDays // remex.kotlinx.datetime/LocalDateTimeParts.Reference.EpochDays|{}EpochDays[0]

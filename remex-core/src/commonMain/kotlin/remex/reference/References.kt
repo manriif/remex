@@ -14,8 +14,9 @@ public interface Reference
 /**
  * A reference to a value of the Kotlin type [T], like an [IntReference] holds an `Int`.
  *
- * A key of an order is a `TypedReference<Comparable<*>>`, so a comparable builtin and a composite
- * of a comparable type order alike, and a value that Kotlin does not order is no key.
+ * A key of an order is a `TypedReference<Comparable<*>>`, so a comparable builtin, a composite
+ * of a comparable type and the twin of a comparable model order alike, and a value that Kotlin
+ * does not order is no key.
  *
  * @param T the Kotlin type of the value
  */

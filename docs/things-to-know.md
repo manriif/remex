@@ -49,6 +49,9 @@ to do instead. [Concepts](concepts.md) explains how Remex works, which most of t
   flow does not compile. [The values that cross](services/values.md#things-to-know) lists them.
 - **A model has no subclass and does not hold itself.** Several shapes need a sealed model.
   [Models](services/models.md#things-to-know) tells the ways around.
+- **A comparable model orders through a service that crosses it**, and a generic model or a case
+  of a sealed model has no order. [Models](services/models.md#things-to-know) tells what to do
+  instead.
 - **A case of a sealed model is not a type of its own**, and an older client fails on a case that
   it does not know. [Sealed models and enums](services/sealed-models-and-enums.md#things-to-know)
   tells both.
@@ -73,6 +76,8 @@ to do instead. [Concepts](concepts.md) explains how Remex works, which most of t
   [The server side](services/server-side.md#things-to-know) tells what each platform does.
 - **The client API appears after a build, not after an IDE sync.**
   [The client side](services/client-side.md#things-to-know) tells what to run.
+- **The functions of a service show as never used in the IDE**, outside a library in explicit API
+  mode. [Services](services.md#things-to-know) tells why, and what to suppress.
 - **A library ships no environment.** The application lists the services that it uses.
   [Environments](services/environments.md#things-to-know) tells why.
 

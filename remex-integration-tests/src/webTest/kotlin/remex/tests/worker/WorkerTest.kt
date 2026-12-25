@@ -117,7 +117,6 @@ class WorkerTest {
 
 // The Worker of the page and the global scope of the worker are the two ports of a message
 // channel. A port delivers what it receives once started, like a worker does.
-@OptIn(ExperimentalWasmJsInterop::class)
 private fun installWorker(): Unit = js(
     """(() => {
         const channel = new MessageChannel();

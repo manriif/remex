@@ -1,20 +1,20 @@
 package remex.tests.nullable
 
+import kotlinx.coroutines.test.runTest
+import remex.annotation.Model
+import remex.client.RemexClient
+import remex.client.stdlib.dsl.Literal
+import remex.client.stdlib.dsl.RequireNotNull
+import remex.server.RemexServer
+import remex.tests.TestTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.test.runTest
-import remex.annotation.ProgramOutput
-import remex.client.RemexClient
-import remex.client.stdlib.dsl.Literal
-import remex.client.stdlib.dsl.RequireNotNull
-import remex.server.RemexServer
-import remex.tests.TestTransport
 
-@ProgramOutput
+@Model
 class Described(
     val text: String,
     val model: String,
@@ -24,7 +24,7 @@ class Described(
     val fallback: Int
 )
 
-@ProgramOutput
+@Model
 class Held(
     val awaited: Span,
     val timed: Span?,
@@ -33,7 +33,7 @@ class Held(
     val span: Duration
 )
 
-@ProgramOutput
+@Model
 class Nulls(
     val span: Span?,
     val later: Span?,
@@ -48,17 +48,17 @@ class ValueTest {
     @Test
     fun optionals() = values { client ->
         val described by client.programs.creating(Request, Described) { request ->
-            val bounds = request.bounds
+            val bounds = request.Bounds
             val fallback = Bounds(Literal(9), Literal(null as Int?))
 
             Return(
                 Described(
                     text = bounds.ToString(),
                     model = bounds.OrElse(fallback).ToString(),
-                    timeout = request.timeout.ToString(),
-                    low = bounds.Let { it.low },
+                    timeout = request.Timeout.ToString(),
+                    low = bounds.Let { it.Low },
                     same = bounds Equals bounds,
-                    fallback = bounds.OrElse(fallback).low
+                    fallback = bounds.OrElse(fallback).Low
                 )
             )
         }
@@ -86,19 +86,19 @@ class ValueTest {
     @Test
     fun held() = values { client ->
         val held by client.programs.creating(Request, Held) { request ->
-            val bounds = RequireNotNull(request.bounds)
+            val bounds = RequireNotNull(request.Bounds)
 
-            val awaited = Async { Span(bounds.low, bounds.high) }.Await()
-            val timed = WithTimeoutOrNull(Literal(5.seconds)) { Span(bounds.low, Literal(2)) }
+            val awaited = Async { Span(bounds.Low, bounds.High) }.Await()
+            val timed = WithTimeoutOrNull(Literal(5.seconds)) { Span(bounds.Low, Literal(2)) }
 
-            val (measured, _) = MeasureTimedValue {
-                Span(bounds.high.OrElse(Literal(3)), bounds.high)
+            val [measured, _] = MeasureTimedValue {
+                Span(bounds.High.OrElse(Literal(3)), bounds.High)
             }
 
-            var span by Span(bounds.low, bounds.high)
+            var span by Span(bounds.Low, bounds.High)
             span = Span(Literal(7), Literal(null as Int?))
 
-            var timeout by request.timeout.OrThrow()
+            var timeout by request.Timeout.OrThrow()
             timeout = Literal(1.seconds)
 
             Return(Held(awaited, timed, measured, span, timeout))
@@ -126,9 +126,9 @@ class ValueTest {
         val nulls by client.programs.creating(Request, Nulls) { request ->
             var later by Null(Span)
 
-            If(request.bounds.IsNotNull()) {
-                val bounds = request.bounds.OrThrow()
-                later = Optional(Span(bounds.low, bounds.high))
+            If(request.Bounds.IsNotNull()) {
+                val bounds = request.Bounds.OrThrow()
+                later = Optional(Span(bounds.Low, bounds.High))
             }
 
             Return(
@@ -161,12 +161,12 @@ class ValueTest {
     @Test
     fun shaped() = values { client ->
         val shaped by client.programs.creating(Request, Answer) { request ->
-            val high = Span(Literal(1), Null).high
+            val high = Span(Literal(1), Null).High
             var answer by Answer(high.IsNull(), Null, Null)
 
-            If(request.bounds.IsNotNull()) {
-                val bounds = request.bounds.OrThrow()
-                answer = Answer(Literal(false), Optional(Span(bounds.low, bounds.high)), Null)
+            If(request.Bounds.IsNotNull()) {
+                val bounds = request.Bounds.OrThrow()
+                answer = Answer(Literal(false), Optional(Span(bounds.Low, bounds.High)), Null)
             }
 
             Return(Async { answer }.Await())

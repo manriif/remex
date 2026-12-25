@@ -1,7 +1,6 @@
 package remex.tests.stdlib
 
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
+import remex.annotation.Model
 import remex.client.stdlib.dsl.All
 import remex.client.stdlib.dsl.Any
 import remex.client.stdlib.dsl.Check
@@ -37,10 +36,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-@ProgramInput
+@Model
 class Text(val value: String, val number: Int)
 
-@ProgramOutput
+@Model
 class Durations(
     val sum: Duration,
     val scaled: Duration,
@@ -53,10 +52,10 @@ class Durations(
     val earlier: Boolean
 )
 
-@ProgramOutput
+@Model
 class Pieces(val parts: String, val lines: Int, val chunks: String)
 
-@ProgramOutput
+@Model
 class Scan(
     val any: Boolean,
     val all: Boolean,
@@ -72,7 +71,7 @@ class Scan(
     val indexes: Int
 )
 
-@ProgramOutput
+@Model
 class Checked(val value: Int)
 
 // The stdlib operators, sequences, inline functions and preconditions, run on the server.
@@ -88,7 +87,7 @@ class OperatorTest {
 
             Durations(
                 sum = second + half,
-                scaled = second * text.number,
+                scaled = second * text.Number,
                 ratio = second / half,
                 negated = -half,
                 longer = second GreaterThan half,
@@ -119,11 +118,13 @@ class OperatorTest {
             var lines by 0
             var chunks by ""
 
-            For(text.value.SplitToSequence(Literal(","))) { _, part ->
+            For(text.Value.SplitToSequence(Literal(","))) { _, part ->
                 parts += part + Literal("|")
             }
 
-            For(Literal("a\nb\nc").LineSequence()) { _, _ -> lines += Literal(1) }
+            For(Literal("a\nb\nc").LineSequence()) { _, _ ->
+                lines += Literal(1)
+            }
 
             For(Literal("abcde").ChunkedSequence(Literal(2))) { _, chunk ->
                 chunks += chunk + Literal("|")
@@ -142,12 +143,15 @@ class OperatorTest {
     @Test
     fun lambdas() = roundTrip { client ->
         val scanned by client.programs.creating(Text, Scan) { text ->
-            val value = text.value
+            val value = text.Value
             var visited by ""
             var indexes by 0
 
             value.ForEach { visited += it }
-            value.ForEachIndexed { index, _ -> indexes += index }
+
+            value.ForEachIndexed { index, _ ->
+                indexes += index
+            }
 
             Return(
                 Scan(
@@ -186,13 +190,13 @@ class OperatorTest {
     @Test
     fun check() = roundTrip { client ->
         val checked by client.programs.creating(Text, Checked) { text ->
-            Check(text.number GreaterThan Literal(0)) { Literal("Not positive: ") + text.value }
-            Return(Checked(text.number))
+            Check(text.Number GreaterThan Literal(0)) { Literal("Not positive: ") + text.Value }
+            Return(Checked(text.Number))
         }
 
         assertEquals(1, checked(Text("one", 1)).value)
 
-        val failure = assertFailsWith<kotlin.IllegalStateException> {
+        val failure = assertFailsWith<IllegalStateException> {
             checked(Text("zero", 0))
         }
 

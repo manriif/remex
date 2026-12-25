@@ -4,6 +4,7 @@ import remex.client.adapter.adapter
 import remex.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class SubjectWhenTest {
 
@@ -25,6 +26,34 @@ class SubjectWhenTest {
         assertEquals("small", labels(2))
         assertEquals("digit", labels(7))
         assertEquals("itself", labels(42))
+    }
+
+    // A nullable subject takes a branch of Null, like Kotlin's null ->, and no range holds null.
+    @Test
+    fun nullables() = roundTrip { client ->
+        val labels by client.programs.creating(Int.adapter.nullable, String.adapter) { value ->
+            val label by When(value) {
+                Equals(Null) { Literal("none") }
+                Equals(0) { Literal("zero") }
+                In(1..9) { Literal("digit") }
+            }.Else {
+                Literal("many")
+            }
+
+            val flag by When(value.Let { it GreaterThan Literal(5) }) {
+                Equals(true) { Literal("big") }
+                Equals(Null) { Literal("unknown") }
+            }.Else {
+                Literal("small")
+            }
+
+            Return(label + "," + flag)
+        }
+
+        assertEquals("none,unknown", labels(null))
+        assertEquals("zero,small", labels(0))
+        assertEquals("digit,big", labels(7))
+        assertEquals("many,big", labels(42))
     }
 
     // A long takes Kotlin longs and ranges, and a subject computed from the input.
@@ -100,7 +129,127 @@ class SubjectWhenTest {
         assertEquals("invalid, known", grades(11.0))
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Utilities
-    ///////////////////////////////////////////////////////////////////////////
+    // A Boolean has two values, so a when that takes both gives its value without an else, like
+    // Kotlin's. Only the Kotlin values count, since a reference may hold either.
+    @Test
+    fun booleans() = roundTrip { client ->
+        val labels by client.programs.creating(Int.adapter, String.adapter) { value ->
+            val large by value GreaterThan Literal(5)
+
+            val label by When(large) {
+                Equals(true) { Literal("large") }
+                Equals(false) { Literal("small") }
+            }
+
+            When(value Equals Literal(0)) {
+                Equals(true, false) { Echo("covered") }
+            }
+
+            Return(label)
+        }
+
+        // The compiler reports the branches that the source shows, so a Kotlin loop writes one
+        // of these, which only the client then checks.
+        val uncovered by client.programs.creating(Int.adapter, String.adapter) { value ->
+            val large by value GreaterThan Literal(5)
+
+            val label by When(large) {
+                listOf(true).forEach { Equals(it) { Literal("large") } }
+                Equals(Literal(false)) { Literal("small") }
+            }
+
+            Return(label)
+        }
+
+        val missing = assertFailsWith<IllegalStateException> { uncovered(0) }
+
+        assertEquals("large", labels(7))
+        assertEquals("small", labels(2))
+
+        assertEquals(
+            "The When must cover every value of its subject, like Kotlin's when. Add a branch " +
+                    "for false, or an Else",
+            missing.message
+        )
+    }
+
+    // A branch with a guard is tested in its place, on a value, a reference, a range, a
+    // collection or null, and an ElseIf tests a condition alone.
+    @Test
+    fun guards() = roundTrip { client ->
+        val labels by client.programs.creating(Int.adapter.nullable, String.adapter) { value ->
+            val strict by value.Let { it GreaterThan Literal(100) } OrElse Literal(true)
+            val known by ListOf(Literal(7), Literal(8))
+
+            val label by When(value) {
+                Equals(Null).If(strict) { Literal("none at all") }
+                Equals(0).If(strict) { Literal("never") }
+                Equals(0) { Literal("zero") }
+                In(known).If(!strict) { Literal("known") }
+                In(1..9).If(!strict) { Literal("digit") }
+                Equals(Literal(500)).If(strict) { Literal("five hundred") }
+                ElseIf(strict) { Literal("strict") }
+            }.Else {
+                Literal("other")
+            }
+
+            Return(label)
+        }
+
+        val words by client.programs.creating(String.adapter, String.adapter) { word ->
+            val long by word.Length GreaterThan Literal(3)
+
+            val label by When(word) {
+                Equals("stop").If(long) { Literal("stop!") }
+                In("a".."m").If(long) { Literal("long early") }
+                In("a".."m") { Literal("early") }
+            }.Else {
+                Literal("late")
+            }
+
+            Return(label)
+        }
+
+        assertEquals("none at all", labels(null))
+        assertEquals("zero", labels(0))
+        assertEquals("known", labels(7))
+        assertEquals("digit", labels(3))
+        assertEquals("five hundred", labels(500))
+        assertEquals("strict", labels(200))
+        assertEquals("other", labels(42))
+        assertEquals("stop!", words("stop"))
+        assertEquals("long early", words("alpha"))
+        assertEquals("early", words("ab"))
+        assertEquals("late", words("zeta"))
+    }
+
+    // A guard follows several values, references, ranges or collections, which Kotlin's when
+    // cannot write. The branch is taken when any of them matches and the guard holds.
+    @Test
+    fun guardedSeveral() = roundTrip { client ->
+        val labels by client.programs.creating(Int.adapter, String.adapter) { value ->
+            val large by value GreaterThan Literal(50)
+            val fours by ListOf(Literal(4))
+            val sixes by ListOf(Literal(6))
+
+            val label by When(value) {
+                Equals(1, 2, 60).If(large) { Literal("picked") }
+                Equals(Literal(1), Literal(70)).If(!large) { Literal("reference") }
+                In(3..5, 80..90).If(large) { Literal("range") }
+                In(fours, sixes).If(!large) { Literal("listed") }
+            }.Else {
+                Literal("other")
+            }
+
+            Return(label)
+        }
+
+        assertEquals("picked", labels(60))
+        assertEquals("reference", labels(1))
+        assertEquals("range", labels(85))
+        assertEquals("listed", labels(4))
+        assertEquals("listed", labels(6))
+        assertEquals("other", labels(2))
+        assertEquals("other", labels(70))
+    }
 }

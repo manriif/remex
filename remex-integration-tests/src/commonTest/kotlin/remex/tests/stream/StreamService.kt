@@ -1,5 +1,8 @@
+@file:Suppress("unused")
+
 package remex.tests.stream
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -12,27 +15,20 @@ import kotlinx.coroutines.withContext
 import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
 import remex.annotation.Fault
-import remex.annotation.FunctionInput
-import remex.annotation.FunctionOutput
-import remex.annotation.ProgramInput
-import remex.annotation.ProgramOutput
-import remex.annotation.ProgramTransfer
+import remex.annotation.Model
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
 import remex.stdlib.IllegalArgumentException
 
-@FunctionInput
-class Numbers(val values: Flow<Int>)
-
-@FunctionOutput
+@Model
 class Tick(val index: Int, val label: String?)
 
-@FunctionInput
+@Model
 class Chunk(val label: String, val values: Flow<Int>, val extra: Flow<Int>?)
 
 // An element holding a flow of its own model, like a tree read lazily.
-@FunctionInput
+@Model
 class Branch(val value: Int, val branches: Flow<Branch>)
 
 @Fault
@@ -69,19 +65,19 @@ interface StreamService {
     suspend fun sumOnDefault(values: Flow<Int>): Int
 }
 
-@ProgramInput
+@Model
 class Batch(val values: Flow<Int>)
 
-@ProgramOutput
+@Model
 class Totals(val input: Int, val produced: Int, val counted: Int)
 
-@ProgramInput
+@Model
 class Sink(val sink: FlowCollector<Int>)
 
-@ProgramOutput
+@Model
 class Rejections(val count: Int, val last: Int)
 
-@ProgramOutput
+@Model
 class Counts(
     val count: Int,
     val counted: Flow<Int>,
@@ -89,10 +85,10 @@ class Counts(
     val steps: Flow<Step>
 )
 
-@ProgramTransfer
+@Model
 class Step(val index: Int, val label: String)
 
-@ProgramOutput
+@Model
 class Rounds(val rounds: List<Counts>)
 
 // The exception both sides know, matched and rebuilt once for the client and the server.
@@ -114,15 +110,23 @@ interface StreamFaults : StreamService.Faults {
 @ServerService(StreamService::class)
 class StreamServerService : StreamFaults {
 
+    // Completed once countTo emitted everything, which a test waits for inside its collector.
+    val counted = CompletableDeferred<Unit>()
+
     override suspend fun sum(values: Flow<Int>): Int =
-        values.fold(0) { total, value -> total + value }
+        values.fold(0) { total, value ->
+            total + value
+        }
 
     // Stops after two elements, which closes the collection.
     override suspend fun sumFirstTwo(values: Flow<Int>): Int =
-        values.take(2).fold(0) { total, value -> total + value }
+        values.take(2).fold(0) { total, value ->
+            total + value
+        }
 
     override suspend fun countTo(count: Int, sink: FlowCollector<Int>) {
         repeat(count) { sink.emit(it) }
+        val _ = counted.complete(Unit)
     }
 
     override fun ticks(count: Int): Flow<Tick> = flow {

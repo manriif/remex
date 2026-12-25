@@ -112,7 +112,7 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     Gte(46u, GteComparisonOperationInstruction),
     Contains(47u, ContainsComparisonOperationInstruction),
     ContainsUntil(48u, ContainsUntilComparisonOperationInstruction),
-    CompositeCompare(49u, CompositeComparisonOperationInstruction.Codec),
+    OrderedCompare(49u, OrderedComparisonOperationInstruction.Codec),
     IsNull(50u, IsNullComparisonOperationInstruction),
     IsNotNull(51u, IsNotNullComparisonOperationInstruction),
 
@@ -283,7 +283,7 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     ListReplaceAll(147u, ReplaceAllListInstruction),
     ListSortBy(148u, SortByListInstruction),
     ListSortByDescending(149u, SortByDescendingListInstruction),
-    ListRankComposite(150u, RankCompositeListInstruction.Codec),
+    ListRankOrdered(150u, RankOrderedListInstruction.Codec),
     ListRequireElement(151u, RequireElementListInstruction),
     ListMaxIndex(152u, MaxIndexListInstruction),
     ListMinIndex(153u, MinIndexListInstruction),

@@ -32,17 +32,16 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: '17'
           distribution: 'temurin'
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
         with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-          cache-read-only: true
+          cache-disabled: true
       - name: Run Windows native tests
         shell: bash
         run: ./gradlew mingwX64Test
@@ -52,38 +51,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: '17'
           distribution: 'temurin'
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
         with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-          cache-read-only: true
-      - name: Run the JVM, Android, JS, Wasm and Linux native tests
+          cache-disabled: true
+      - name: Run the JVM, Android, Node.js, WASI and Linux native tests
         run: |
           ./gradlew jvmTest :remex-integration-tests:jvmKtorTest :remex-compiler-tests:test \
-            testAndroidHostTest jsTest wasmJsTest wasmWasiTest linuxX64Test
+            testAndroidHostTest jsNodeTest wasmJsNodeTest wasmWasiTest linuxX64Test
 
   test-macos:
     if: github.event_name != 'workflow_dispatch' || inputs.test_macos
     runs-on: macos-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: '17'
           distribution: 'temurin'
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6.5.0
         with:
-          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
-          cache-read-only: true
+          cache-disabled: true
       - name: Check the API of every target and run the Apple and browser tests
         run: |
           ./gradlew checkKotlinAbi :remex-annotations:checkKotlinAbi \

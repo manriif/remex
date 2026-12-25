@@ -1,3 +1,5 @@
+@file:Suppress("unused")
+
 package remex.tests.payment.legacy
 
 import remex.annotation.ClientEnvironment
@@ -38,6 +40,7 @@ interface LegacyPaymentService {
 class LegacyRefusedException(val code: Int) : kotlin.IllegalStateException("Legacy refused $code")
 
 // Both directions of the faults, written once for the client and the server.
+@Suppress("RemoveRedundantQualifierName")
 interface LegacyPaymentFaults : LegacyPaymentService.Faults {
 
     override fun paymentRefused(throwable: Throwable): PaymentRefused? =

@@ -63,12 +63,12 @@ other statements.
 | `var title: String` | `client.title()`, `client.setTitle("Ideas")` | `Title`, `Title = text` |
 | `fun Notebook.add(title: String): Note` | `client.add(notebook, "Ideas")` | `notebook.Add(title)` |
 | `val Notebook.size: Int` | `client.size(notebook)` | `notebook.Size` |
-| `fun Duration.Companion.ofDays(days: Int): Duration` | `with(client) { Duration.ofDays(2) }` | `Duration.OfDays(days)` |
+| `fun Duration.Companion.ofDays(days: Int): Duration` | `context(client) { Duration.ofDays(2) }` | `Duration.OfDays(days)` |
 | `operator fun Status.plus(other: Status): Status` | `client.plus(status, other)` | `status + other` |
 
 A member with a receiver is called on that receiver in a program, like an extension. Its direct
 call takes the receiver first, as a parameter named `receiver`. A function of an object, like a
-companion, takes the client as its context, hence the `with(client)`.
+companion, takes the client as its context, hence the `context(client)`.
 
 `@ProgramOnly` leaves out the direct call of a function or a property. On a service or a marker, it
 leaves out those of all their members. It fits a member that is only useful between two other
@@ -149,6 +149,11 @@ side](services/client-side.md) tells where it comes from.
   `operator fun UByte.plus` gets the warning `EXTENSION_SHADOWED_BY_MEMBER`, since `UByte` has a
   `plus` already. Suppress it in the file of the service. The server is not affected, since it
   takes the receiver as a parameter.
+- **The IDE marks the functions of a service as never used.** Only the code that the compiler
+  plugin generates calls them, and the IDE looks for a call in the sources. A property of a model
+  that only programs read is marked the same way. Put `@Suppress("unused")` on the service or the
+  model, or `@file:Suppress("unused")` in their file. A library in explicit API mode is spared,
+  since the IDE leaves its public declarations out.
 - **Only `@Deprecated` and the opt-in markers follow a member to the client API.** The generated
   functions copy the deprecation and every `@RequiresOptIn` marker of their member, of its marker,
   of the service and of the types that they pass. `@JvmName`, `@Throws`, `@JsName` and `@ObjCName`

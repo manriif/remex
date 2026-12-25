@@ -26,6 +26,7 @@ Match the surrounding code: its naming, its comment density and its layout.
 - [Documents](#documents)
 - [Public API](#public-api)
 - [Lock file of the JS tests](#lock-file-of-the-js-tests)
+- [Lock file of the workflows](#lock-file-of-the-workflows)
 - [Releasing](#releasing)
 
 ## Building
@@ -140,6 +141,13 @@ and Wasm tests run with. They are committed, and the build fails when they no lo
 upgrade of Kotlin, update them with `./gradlew kotlinUpgradeYarnLock kotlinWasmUpgradeYarnLock` and
 commit them.
 
+## Lock file of the workflows
+
+`.github/workflows/actions.lock` pins the commit of every action that the workflows use. GitHub
+only runs these commits, and a workflow fails on an action that the file misses. After a change to
+a `uses:` line, write the file again with `gh actions-lock`, the `github/gh-actions-lock` extension
+of `gh`, and commit it. It is never edited by hand.
+
 ## Releasing
 
 The version is `remex` in `gradle/libs.versions.toml`. It is the version of every module and of both
@@ -159,9 +167,9 @@ workflows:
 
 Both stop at once when the tag is not the version of the catalog.
 
-The workflows read these secrets, the first six from an environment named `publishing`:
+The workflows read these secrets from an environment named `publishing`:
 `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_KEY_PASSWORD`,
-`GRADLE_PUBLISH_KEY`, `GRADLE_PUBLISH_SECRET` and `GRADLE_ENCRYPTION_KEY`.
+`GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`.
 
 Before a release, run `./gradlew build` and the local publication above, and check that a project
 resolves Remex from the local repository and runs a program.

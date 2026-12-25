@@ -99,6 +99,8 @@ The rest shows when the client builds the program, at its first call, as an
 - **A branch added to an `If`, a `When` or a `Try` that was kept in a Kotlin variable**, after
   another statement, or a second `Else`.
 - **A scope, or an element of a flow, kept in a Kotlin variable** and used once its block ended.
+- **A suspend function called in a lambda that is not suspend, through a helper function.** The
+  compiler does not look inside a helper.
 - **A literal of a composite that maps to a collection or to a sealed value.**
 - **A program that is too large**: more than 32,767 instructions.
 

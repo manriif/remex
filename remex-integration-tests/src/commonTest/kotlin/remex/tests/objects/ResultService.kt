@@ -1,10 +1,12 @@
+@file:Suppress("unused")
+
 package remex.tests.objects
 
-import remex.annotation.ClientEnvironment
 import remex.adapter.Mapper
+import remex.annotation.ClientEnvironment
 import remex.annotation.ClientService
 import remex.annotation.Composite
-import remex.annotation.FunctionOutput
+import remex.annotation.Model
 import remex.annotation.ServerEnvironment
 import remex.annotation.ServerService
 import remex.annotation.Service
@@ -78,6 +80,24 @@ object SignalMapper : Mapper<Signal, Int> {
     override fun unmap(transfer: Int): Signal = signals.single { it.code == transfer }
 }
 
+// A hierarchy whose mapper may give a value that stands for none of its objects, like the mapper
+// of a newer server that knows one more.
+sealed class Tone(val code: Int) {
+
+    data object Low : Tone(1)
+
+    data object High : Tone(2)
+}
+
+object ToneMapper : Mapper<Tone, Int> {
+
+    var shift = 0
+
+    override fun map(value: Tone): Int = value.code + shift
+
+    override fun unmap(transfer: Int): Tone = if (transfer == Tone.Low.code) Tone.Low else Tone.High
+}
+
 // A hierarchy of objects no composite maps, whose groups share objects, like Ksqlite's text
 // encodings. Each group crosses as the objects of the root.
 sealed interface Encoding {
@@ -105,12 +125,15 @@ sealed class Prefix(val value: String) {
     data object Max : Prefix("max:")
 }
 
-@FunctionOutput
+@Model
 class Outcome(val code: ResultCode, val message: String)
 
 @Service(
     id = "test.ResultService",
-    composites = [Composite(Signal::class, SignalMapper::class)]
+    composites = [
+        Composite(Signal::class, SignalMapper::class),
+        Composite(Tone::class, ToneMapper::class)
+    ]
 )
 interface ResultService {
 
@@ -131,7 +154,12 @@ interface ResultService {
 
     fun stopped(signal: Signal.Stop): String
 
+    // An object of a composite crosses through its mapper too, before the next input.
+    fun killed(signal: Signal.Stop.Kill, code: Int): String
+
     fun named(signal: Signal): String
+
+    fun tone(code: Int): Tone
 
     // Subtypes of hierarchies of objects cross as the objects of their root.
     fun describePrefix(prefix: Prefix): String
@@ -175,7 +203,11 @@ class ResultServerService {
 
     override fun stopped(signal: Signal.Stop): String = signal.toString()
 
+    override fun killed(signal: Signal.Stop.Kill, code: Int): String = "$signal $code"
+
     override fun named(signal: Signal): String = signal.toString()
+
+    override fun tone(code: Int): Tone = ToneMapper.unmap(code)
 
     override fun describePrefix(prefix: Prefix): String = prefix.toString()
 

@@ -26,7 +26,7 @@ know](things-to-know.md) lists what goes wrong, and each guide develops its topi
 
   ```kotlin
   // A direct call takes the client as its context
-  val names = with(client) { Vault.names() }
+  val names = context(client) { Vault.names() }
 
   // A program starts each call with the object
   val total by client.programs.creating(output = Int.adapter) {
@@ -35,7 +35,7 @@ know](things-to-know.md) lists what goes wrong, and each guide develops its topi
   ```
 
   The server service takes the object as the `receiver` of each function, and has no use for it.
-  The cost is the `with(client)` around a direct call. [Services](services.md#calling-it) tells
+  The cost is the `context(client)` around a direct call. [Services](services.md#calling-it) tells
   how each kind of member is called.
 - **Start the id of a service with the name of the library**, like `vault.VaultService`. The id
   is all that tells two services apart, whatever the packages of their interfaces. So the ids of

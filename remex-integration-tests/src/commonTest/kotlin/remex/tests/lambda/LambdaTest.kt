@@ -8,8 +8,11 @@ import kotlinx.coroutines.withTimeout
 import remex.client.RemexClient
 import remex.client.adapter.adapter
 import remex.client.dsl.BlockScope
+import remex.client.dsl.ExpressionScope
+import remex.client.dsl.Literal
 import remex.client.stdlib.dsl.IllegalStateException
 import remex.reference.IntReference
+import remex.reference.SealedReference
 import remex.server.ExpiredLambdaException
 import remex.server.RemexServer
 import remex.tests.TestTransport
@@ -19,27 +22,43 @@ import remex.tests.lambda.dsl.Attempt
 import remex.tests.lambda.dsl.Authorize
 import remex.tests.lambda.dsl.Bind
 import remex.tests.lambda.dsl.Confirm
+import remex.tests.lambda.dsl.CountDown
 import remex.tests.lambda.dsl.Each
+import remex.tests.lambda.dsl.EachBlocking
+import remex.tests.lambda.dsl.EachLater
+import remex.tests.lambda.dsl.Entries
+import remex.tests.lambda.dsl.Expand
 import remex.tests.lambda.dsl.ForEachSuspending
 import remex.tests.lambda.dsl.Guarded
 import remex.tests.lambda.dsl.Index
+import remex.tests.lambda.dsl.Keep
+import remex.tests.lambda.dsl.Labels
+import remex.tests.lambda.dsl.Pairs
 import remex.tests.lambda.dsl.Pause
 import remex.tests.lambda.dsl.Ping
 import remex.tests.lambda.dsl.Publish
 import remex.tests.lambda.dsl.RemoveListener
 import remex.tests.lambda.dsl.Retain
+import remex.tests.lambda.dsl.Retry
 import remex.tests.lambda.dsl.Rows
 import remex.tests.lambda.dsl.RunStored
+import remex.tests.lambda.dsl.Skips
+import remex.tests.lambda.dsl.Steps
 import remex.tests.lambda.dsl.Store
 import remex.tests.lambda.dsl.StoreSuspending
+import remex.tests.lambda.dsl.Tokens
+import remex.tests.lambda.dsl.Triples
 import remex.tests.lambda.dsl.Twice
 import remex.tests.lambda.dsl.Unwatch
 import remex.tests.lambda.dsl.Visit
 import remex.tests.lambda.dsl.Watch
+import remex.tests.lambda.dsl.Weight
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 class LambdaTest {
@@ -51,7 +70,7 @@ class LambdaTest {
             var total by 0
 
             Each(count) { number ->
-                total = total + number
+                total += number
             }
 
             Return(total)
@@ -60,15 +79,16 @@ class LambdaTest {
         assertEquals(0 + 1 + 2 + 3, summed(4))
     }
 
-    // A lambda with a receiver gets it as a context: its members are called like in Kotlin, the
-    // block scope staying the receiver.
+    // A lambda with a receiver gets it as a context: its members are called like in Kotlin, a
+    // var included, the block scope staying the receiver.
     @Test
     fun receiverLambda() = lambdas { client, _ ->
         val visited by client.programs.creating(Int.adapter, Int.adapter) { count ->
             var total by 0
 
             Visit(count) { value ->
-                total = total + Index() + value
+                Weight = value
+                total = total + Index() + Weight
             }
 
             Return(total)
@@ -82,7 +102,7 @@ class LambdaTest {
     fun predicate() = lambdas { client, _ ->
         val evens by client.programs.creating(Int.adapter, Int.adapter) { limit ->
             val numbers by ListOf(Literal(1), Literal(2), Literal(3), Literal(4))
-            val kept by numbers.Retain { number -> number.Rem(Literal(2)).Equals(Literal(0)) }
+            val kept by numbers.Retain { it.Rem(Literal(2)).Equals(Literal(0)) }
 
             Return(kept.Size + limit)
         }
@@ -114,7 +134,7 @@ class LambdaTest {
             var total by 0
 
             Rows(count) { row ->
-                total = total + row.Index()
+                total += row.Index()
             }
 
             Return(total)
@@ -129,10 +149,117 @@ class LambdaTest {
         val folded by client.programs.creating(Int.adapter, Int.adapter) { start ->
             val numbers by ListOf(Literal(1), Literal(2), Literal(3))
 
-            Return(Accumulate(numbers) { total, number -> Step(total + number + start) })
+            Return(Accumulate(numbers) { total, number ->
+                Step(total + number + start)
+            })
         }
 
         assertEquals(((0 + 1 + 1) + 2 + 1) + 3 + 1, folded(1))
+    }
+
+    // A lambda gives a nullable value, a collection or a nullable model, like a Kotlin lambda.
+    @Test
+    fun results() = lambdas { client, _ ->
+        val given by client.programs.creating(Int.adapter, String.adapter) { count ->
+            val labels by Labels(count) { value ->
+                val label by If(value Equals Literal(1)) {
+                    Optional(value.ToString())
+                }.Else {
+                    Null
+                }
+
+                label
+            }
+
+            val expanded by Expand(count) { ListOf(it, it * Literal(10)) }
+
+            val steps by Steps(count) { value ->
+                val step by If(value GreaterThan Literal(0)) { Optional(Step(value)) }.Else { Null }
+
+                step
+            }
+
+            Return(labels.ToString() + "," + expanded.ToString() + "," + steps.ToString())
+        }
+
+        assertEquals("[none, 1, none],[0, 0, 1, 10, 2, 20],3", given(3))
+    }
+
+    // A lambda gives pairs, triples and nullable values of every kind, like a Kotlin lambda.
+    @Test
+    fun shapedResults() = lambdas { client, _ ->
+        val given by client.programs.creating(Int.adapter, String.adapter) { count ->
+            val pairs by Pairs(count) { value ->
+                val first by If(value Equals Literal(1)) { Optional(value) }.Else { Null }
+
+                val pair by If(value GreaterThan Literal(0)) {
+                    Optional(first To Step(value * Literal(2)))
+                }.Else {
+                    Null
+                }
+
+                pair
+            }
+
+            val triples by Triples(count) { value ->
+                val numbers by If(value GreaterThan Literal(0)) {
+                    Optional(ListOf(value))
+                }.Else {
+                    Null
+                }
+
+                val priority by If(value Equals Literal(1)) {
+                    Optional(Literal(Priority.High))
+                }.Else {
+                    Null
+                }
+
+                Triple(value.ToString(), numbers, priority)
+            }
+
+            val entries by Entries(count) { value ->
+                val entries by If(value GreaterThan Literal(0)) {
+                    Optional(MapOf(value.ToString() To value))
+                }.Else {
+                    Null
+                }
+
+                entries
+            }
+
+            val kept by Keep(count) { row ->
+                val kept by If(row.Index() GreaterThan Literal(0)) { Optional(row) }.Else { Null }
+                kept
+            }
+
+            val tokens by Tokens(count) { value ->
+                val token by If<SealedReference<Token?>>(value Equals Literal(0)) {
+                    Null
+                }.ElseIf(value Equals Literal(1)) {
+                    Token.Word(value.ToString())
+                }.Else {
+                    Token.End()
+                }
+
+                token
+            }
+
+            val skips by Skips(count) { value ->
+                val skip by If(value GreaterThan Literal(0)) { Optional(Skip()) }.Else { Null }
+                skip
+            }
+
+            val text = pairs.ToString() + ";" + triples.ToString() + ";" + entries.ToString()
+            val more = kept.ToString() + ";" + tokens.ToString() + ";" + skips.ToString()
+
+            Return(text + ";" + more)
+        }
+
+        assertEquals(
+            "[none, 1:2, null:4];[0/null/null, 1/[1]/High, 2/[2]/null];[none, 1=1, 2=2];" +
+                "[1, 2];[none, word 1, end];[false, true, true]",
+            given(3)
+        )
     }
 
     // The server function catches what the program throws, as the Kotlin throwable it stands for.
@@ -151,11 +278,11 @@ class LambdaTest {
         val guarded by client.programs.creating(Int.adapter, String.adapter) { code ->
             var label by "none"
 
-            Try<Unit> {
+            Try {
                 Guarded { Throw(IllegalStateException(code.ToString())) }
             }.Catch(IllegalStateException) { throwable ->
                 val error by throwable
-                label = Literal("caught ") + error.data.message
+                label = Literal("caught ") + error.Data.Message
             }
 
             Return(label)
@@ -178,6 +305,20 @@ class LambdaTest {
         assertEquals(8, service.stored!!())
     }
 
+    // A function that blocks its thread calls its lambda on every platform: on its own thread
+    // where threads exist, in place elsewhere. The lambda writes a variable of its program.
+    @Test
+    fun blockingLambda() = lambdas { client, _ ->
+        val summed by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            var total by 0
+            EachBlocking(count) { total += it }
+
+            Return(total)
+        }
+
+        assertEquals(0 + 1 + 2 + 3, summed(4))
+    }
+
     // The variables a kept lambda captured live as long as it, like Kotlin's, so each event sees
     // what the previous one wrote. An event may call service functions.
     @Test
@@ -186,7 +327,7 @@ class LambdaTest {
             var count by start
 
             Store {
-                count = count + Literal(1)
+                count += Literal(1)
                 Twice(count)
             }
 
@@ -206,7 +347,7 @@ class LambdaTest {
             var count by start
 
             val action: BlockScope<Nothing>.() -> IntReference = {
-                count = count + Literal(1)
+                count += Literal(1)
                 count
             }
 
@@ -228,7 +369,7 @@ class LambdaTest {
             var total by 0
 
             val listener: BlockScope<Nothing>.(IntReference) -> Unit by Lambda { added ->
-                total = total + added
+                total += added
             }
 
             If(value GreaterThan Literal(0)) {
@@ -255,7 +396,7 @@ class LambdaTest {
             var total by 0
 
             val listener: BlockScope<Nothing>.(IntReference) -> Unit by Lambda { added ->
-                total = total + added
+                total += added
             }
 
             val job by Launch { AddListener(listener) }
@@ -279,14 +420,14 @@ class LambdaTest {
 
             For(Literal(3) DownTo Literal(1)) { _, factor ->
                 val listener: BlockScope<Nothing>.(IntReference) -> Unit by Lambda { added ->
-                    total = total + added * factor
+                    total += added * factor
                 }
 
                 AddListener(listener)
             }
 
             val plain: BlockScope<Nothing>.(IntReference) -> Unit = { added ->
-                total = total + added
+                total += added
             }
 
             AddListener(plain)
@@ -336,10 +477,10 @@ class LambdaTest {
     @Test
     fun callbackIdentity() = lambdas { client, _ ->
         val pinged by client.programs.creating(Watcher, String.adapter) { input ->
-            Watch(input.watcher)
-            Watch(input.watcher)
+            Watch(input.Watcher)
+            Watch(input.Watcher)
             val watched by Ping(Literal(1))
-            Unwatch(input.watcher)
+            Unwatch(input.Watcher)
 
             Return(watched.ToString() + " " + Ping(Literal(2)).ToString())
         }
@@ -359,7 +500,10 @@ class LambdaTest {
 
         val reports = mutableListOf<String>()
 
-        assertEquals(3, client.progress(3) { done, total -> reports += "$done/$total" })
+        assertEquals(3, client.progress(3) { done, total ->
+            reports += "$done/$total"
+        })
+
         assertEquals(listOf("1/3", "2/3", "3/3"), reports)
 
         val failure = assertFailsWith<IllegalStateException> {
@@ -369,7 +513,7 @@ class LambdaTest {
         assertEquals("refused", failure.message)
 
         val asked by client.programs.creating(Ask, String.adapter) { ask ->
-            Confirm(ask.name, ask.ask) + " " + Confirm(Literal("z"), ask.ask)
+            Confirm(ask.Name, ask.Ask) + " " + Confirm(Literal("z"), ask.Ask)
         }
 
         assertEquals("kept y dropped z", asked(Ask("y") { it == "y" }))
@@ -379,7 +523,50 @@ class LambdaTest {
         }
 
         assertEquals("b 2", best)
-        assertEquals("none", client.choose(Pick("a", 1), null) { _, _ -> null })
+
+        assertEquals("none", client.choose(Pick("a", 1), null) { _, _ ->
+            null
+        })
+    }
+
+    // A callback the client may leave out, from a direct call or from the input of a program,
+    // which may leave it out too.
+    @Test
+    fun optionalCallbacks() = lambdas { client, _ ->
+        val reported = mutableListOf<Int>()
+
+        assertEquals(2, client.countDown(2) { reported += it })
+        assertEquals(listOf(2, 1), reported)
+        assertEquals(-3, client.countDown(3))
+
+        val counted by client.programs.creating(Countdown, Int.adapter) { countdown ->
+            CountDown(countdown.Count, countdown.Report) * Literal(10) + CountDown(Literal(4))
+        }
+
+        assertEquals(-10 - 4, counted(Countdown(1)))
+        assertEquals(10 - 4, counted(Countdown(1) { reported += it }))
+        assertEquals(listOf(2, 1, 1), reported)
+    }
+
+    // A callback takes and gives enums and composites of the stdlib, nullable too, from a direct
+    // call or from the input of a program.
+    @Test
+    fun mappedCallbacks() = lambdas { client, _ ->
+        val decide: suspend (Priority, Duration?) -> Priority? = { priority, delay ->
+            when {
+                delay == null -> null
+                delay > 1.seconds -> priority
+                else -> Priority.High
+            }
+        }
+
+        assertEquals("none, High, Low", client.retry(3, decide))
+
+        val decided by client.programs.creating(Policy, String.adapter) { policy ->
+            Retry(policy.Attempts, policy.Decide)
+        }
+
+        assertEquals("none, High", decided(Policy(2, decide)))
     }
 
     // A lambda one program keeps runs as an event while another program calls it, like a busy
@@ -413,6 +600,51 @@ class LambdaTest {
         assertEquals(5 + 1, service.storedSuspending!!())
     }
 
+    // Once its program ended, the body of a kept lambda still passes lambdas of its own to
+    // functions, like a handler that runs a query with a row callback: to a function that returns
+    // fast, and to one that blocks its thread.
+    @Test
+    fun storedLambdaPassesLambdas() = lambdas { client, service ->
+        val stored by client.programs.creating(Int.adapter, Int.adapter) { value ->
+            Store {
+                var total by value
+                Each(Literal(3)) { total += it }
+                EachBlocking(Literal(3)) { total += it }
+
+                total
+            }
+
+            Return(value)
+        }
+
+        assertEquals(10, stored(10))
+        assertEquals(10 + 3 + 3, service.stored!!())
+    }
+
+    // A kept suspend lambda does the same. It also passes a lambda to a suspend function that
+    // calls it once it resumed, and a suspend lambda to a suspend function.
+    @Test
+    fun storedSuspendLambdaPassesLambdas() = lambdas { client, service ->
+        val stored by client.programs.creating(Int.adapter, Int.adapter) { value ->
+            StoreSuspending {
+                var total by value
+                val numbers by ListOf(Literal(1), Literal(2))
+
+                Each(Literal(3)) { total += it }
+                EachBlocking(Literal(3)) { total += it }
+                EachLater(Literal(3)) { total += it }
+                numbers.ForEachSuspending { total += it }
+
+                total
+            }
+
+            Return(value)
+        }
+
+        assertEquals(10, stored(10))
+        assertEquals(10 + 3 + 3 + 3 + 3, service.storedSuspending!!())
+    }
+
     // Once the session of its program ended, a kept lambda expired.
     @Test
     fun expiredLambda() = runTest {
@@ -435,7 +667,7 @@ class LambdaTest {
                 while (true) {
                     try {
                         val _ = service.stored!!()
-                        delay(10)
+                        delay(10.milliseconds)
                     } catch (_: ExpiredLambdaException) {
                         break
                     }
@@ -454,7 +686,7 @@ class LambdaTest {
             var total by 0
 
             Each(count) { _ ->
-                total = total + Pause()
+                total += pauseBehindFunction()
             }
 
             Return(total)
@@ -471,7 +703,7 @@ class LambdaTest {
             var cleaned by 0
 
             val _ = Bind(value)
-            val _ = Bind(value) { bound -> cleaned = cleaned + bound }
+            val _ = Bind(value) { cleaned += it }
 
             Return(cleaned)
         }
@@ -516,3 +748,12 @@ class LambdaTest {
         }
     }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Utilities
+///////////////////////////////////////////////////////////////////////////
+
+// The compiler refuses a suspending call that it sees in a lambda that is not suspend. Behind a
+// function it does not see the call, so the client is the one that refuses it.
+context(provider: LambdaClientService.Provider, scope: ExpressionScope<*>)
+private fun pauseBehindFunction(): IntReference = Pause()

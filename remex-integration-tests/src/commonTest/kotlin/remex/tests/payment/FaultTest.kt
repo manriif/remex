@@ -4,8 +4,8 @@ import kotlinx.coroutines.test.runTest
 import remex.client.ClientEnvironmentFactory
 import remex.client.RemexClient
 import remex.client.stdlib.dsl.IllegalStateException
-import remex.server.ServerEnvironmentFactory
 import remex.server.RemexServer
+import remex.server.ServerEnvironmentDefinition
 import remex.tests.TestTransport
 import remex.tests.payment.dsl.CardExpired
 import remex.tests.payment.dsl.Charge
@@ -22,7 +22,6 @@ import remex.tests.payment.v1.PaymentClientEnvironmentV1
 import remex.tests.payment.v1.PaymentServerEnvironmentV1
 import remex.tests.payment.v1.PaymentServerServiceV1
 import remex.tests.payment.v1.charge
-import remex.transport.Connection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -42,11 +41,11 @@ class FaultTest {
             var label by "none"
             var total by 0
 
-            Try<Unit> {
-                total = Charge(payment.amount)
+            Try {
+                total = Charge(payment.Amount)
             }.Catch(IllegalStateException) { throwable ->
                 val error by throwable
-                label = Literal("caught ") + error.data.message
+                label = Literal("caught ") + error.Data.Message
             }
 
             Return(Outcome(label, total))
@@ -62,8 +61,8 @@ class FaultTest {
             var label by "none"
             var total by 0
 
-            Try<Unit> {
-                total = Charge(payment.amount)
+            Try {
+                total = Charge(payment.Amount)
             }.Catch(PaymentFault) {
                 label = Literal("payment fault")
             }
@@ -80,11 +79,11 @@ class FaultTest {
         val charged by client.programs.creating(Payment, Outcome) { payment ->
             var code by 0
 
-            Try<Unit> {
-                code = Charge(payment.amount)
+            Try {
+                code = Charge(payment.Amount)
             }.Catch(PaymentRefused) { throwable ->
                 val error by throwable
-                code = error.data.code
+                code = error.Data.Code
             }
 
             Return(Outcome(Literal("done"), code))
@@ -100,12 +99,12 @@ class FaultTest {
             var label by "none"
             var code by 0
 
-            Try<Unit> {
-                code = Charge(payment.amount)
+            Try {
+                code = Charge(payment.Amount)
             }.Catch(Rejected) { throwable ->
                 val error by throwable
-                label = error.data.message
-                code = error.data.code
+                label = error.Data.Message
+                code = error.Data.Code
             }
 
             Return(Outcome(label, code))
@@ -124,13 +123,13 @@ class FaultTest {
             var label by "none"
 
             Try<Unit> {
-                Throw(CardExpired(payment.amount, Literal(3)))
+                Throw(CardExpired(payment.Amount, Literal(3)))
             }.Catch(PaymentRefused) { throwable ->
                 val error by throwable
-                label = Literal("refused ") + error.data.code.ToString()
+                label = Literal("refused ") + error.Data.Code.ToString()
             }
 
-            Return(Outcome(label, payment.amount))
+            Return(Outcome(label, payment.Amount))
         }
 
         assertEquals("refused 5", charged(Payment(5)).label)
@@ -146,10 +145,10 @@ class FaultTest {
                 Throw(Declined)
             }.Catch(PaymentFault) { throwable ->
                 val error by throwable
-                label = Literal("caught ") + error.data.message
+                label = Literal("caught ") + error.Data.Message
             }
 
-            Return(Outcome(label, payment.amount))
+            Return(Outcome(label, payment.Amount))
         }
 
         assertEquals("caught Declined", charged(Payment(1)).label)
@@ -241,7 +240,8 @@ class FaultTest {
 
     private fun <Services> payment(
         factory: ClientEnvironmentFactory<Services>,
-        environment: ServerEnvironmentFactory<Connection> = PaymentServerEnvironment { PaymentServerService() },
+        environment: ServerEnvironmentDefinition<Unit> =
+            PaymentServerEnvironment { PaymentServerService() },
         block: suspend (RemexClient<Services>) -> Unit
     ) = runTest {
         val transport = TestTransport()

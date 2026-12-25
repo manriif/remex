@@ -650,7 +650,7 @@ class GenericTest {
         assertEquals(2, client.secondOrNull(Int.adapter, listOf(1, 2)))
         assertEquals(null, client.secondOrNull(Int.adapter, listOf(1)))
         assertEquals(listOf("b", "b", "b"), client.filled(String.adapter, 3, "b"))
-        assertEquals(4, with(client) { Shelf.store(Int.adapter, 4) }.value)
+        assertEquals(4, context(client) { Shelf.store(Int.adapter, 4) }.value)
 
         val described by client.programs.creating(Int.adapter, String.adapter) { count ->
             val twice by Literal("x").Twice(String.adapter)

@@ -12,6 +12,7 @@ with the models that have cases or type parameters.
 - [Where a model may go](#where-a-model-may-go)
 - [Defaults](#defaults)
 - [Models inside models](#models-inside-models)
+- [A model with an order](#a-model-with-an-order)
 - [Things to know](#things-to-know)
 
 ## Declaring a model
@@ -152,6 +153,40 @@ collection:
 class Folder(val name: String, val notes: List<Note>, val folders: List<Folder>)
 ```
 
+## A model with an order
+
+A model that implements `Comparable` keeps its order in programs. A program compares two of its
+values with `LessThan` and the other comparisons, and takes it as a key wherever it takes a
+number, as in `Sorted`, `MaxBy` or `CompareBy`:
+
+```kotlin
+@Model
+class Version(val major: Int, val minor: Int) : Comparable<Version> {
+
+    override fun compareTo(other: Version): Int =
+        compareValuesBy(this, other, Version::major, Version::minor)
+}
+
+@Model
+class Release(val name: String, val version: Version)
+
+@Service(id = "app.Releases")
+interface ReleasesService {
+
+    fun releases(): List<Release>
+}
+
+val outdated by client.programs.creating(Version, Boolean.adapter) { installed ->
+    val newest by Releases().MaxBy { it.Version }
+
+    // Whether a release is newer than the installed version
+    newest.Version GreaterThan installed
+}
+```
+
+The order is the one of `compareTo`, whatever the fields are. The server runs it: it builds both
+values back from their fields, as it does for a [composite](composites.md).
+
 ## Things to know
 
 - **Only sealed hierarchies have subclasses.** An abstract or open model, or a field typed by a
@@ -167,3 +202,13 @@ class Folder(val name: String, val notes: List<Note>, val folders: List<Folder>)
   refuses a function whose call fits both. Rename the function.
 - **A field that a server adds to a model needs care.** An older client does not send it.
   [Evolution](evolution.md#models) tells which fields a server may add.
+- **The server orders a model through a service that crosses it.** A program that compares a
+  model which no function of the services of the client takes or returns fails when it is built,
+  since no server could build its values back. Make a function cross the model: in a parameter,
+  in a result, or in a field of another model.
+- **A generic model and a case of a sealed model have no order in programs**, even when their
+  class implements `Comparable`. Comparing them does not compile. Sort them by a field, or with a
+  `Comparator`.
+- **A model that holds a flow, a collector or a callback is not compared.** Those three live as
+  long as a call, so the server cannot build the value back to compare it. The program fails
+  where it compares one.
