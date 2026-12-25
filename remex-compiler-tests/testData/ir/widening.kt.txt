@@ -121,7 +121,7 @@ class Found {
     field = spot
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Found> {
     val Name: StringReference
       field = name
       get
@@ -347,7 +347,7 @@ class Spot {
     field = y
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Spot> {
     val X: IntReference
       field = x
       get

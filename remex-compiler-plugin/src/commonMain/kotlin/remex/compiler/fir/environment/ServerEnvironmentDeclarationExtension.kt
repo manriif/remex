@@ -35,8 +35,8 @@ import remex.compiler.fir.outerClass
 
 /**
  * Declares operator fun invoke(serverService, ...): ServerEnvironmentDefinition on the companion
- * of an environment, with one parameter per server service, the listed ones then those they
- * depend on: how a session gets its instance from the metadata of its connection.
+ * of an environment, with one parameter per server service, those the listed ones depend on then
+ * the listed ones: how a session gets its instance from the metadata of its connection.
  */
 internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {

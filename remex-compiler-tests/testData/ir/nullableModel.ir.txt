@@ -25,7 +25,7 @@ FILE fqName:test fileName:/nullableModel.kt
           RETURN type=kotlin.Nothing from='public final fun <get-window> (): test.Window? declared in test.Found'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:window type:test.Window? visibility:private [final]' type=test.Window? origin=null
               receiver: GET_VAR '<this>: test.Found declared in test.Found.<get-window>' type=test.Found origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Found.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Found.Reference>; remex.reference.TypedReference<test.Found>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Found.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Name visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Name type:remex.reference.StringReference visibility:private [final]
@@ -54,20 +54,23 @@ FILE fqName:test fileName:/nullableModel.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:window index:1 type:remex.reference.OptionalReference<test.Window.Reference>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Found.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Found.Reference>; remex.reference.TypedReference<test.Found>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Found.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Found.Reference
         annotations:
@@ -330,7 +333,7 @@ FILE fqName:test fileName:/nullableModel.kt
           RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Int declared in test.Limit'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Limit declared in test.Limit.<get-value>' type=test.Limit origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Limit.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Limit.Reference>; remex.reference.TypedReference<test.Limit>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Limit.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Value visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Value type:remex.reference.IntReference visibility:private [final]
@@ -347,20 +350,23 @@ FILE fqName:test fileName:/nullableModel.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:remex.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Limit.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Limit.Reference>; remex.reference.TypedReference<test.Limit>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Limit.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Limit.Reference
         annotations:
@@ -647,7 +653,7 @@ FILE fqName:test fileName:/nullableModel.kt
             ARG key: CONST Long type=kotlin.Long value=2476424228903460289
             ARG name: CONST String type=kotlin.String value="Span"
             ARG mapper: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
-          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, descriptor: remex.adapter.TwinDescriptor<*>?): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.NullableClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
             ARG key: CONST Long type=kotlin.Long value=-8228888574178173657
@@ -659,7 +665,8 @@ FILE fqName:test fileName:/nullableModel.kt
                 CONST Long type=kotlin.Long value=-7183924073896174628
                 CONST Long type=kotlin.Long value=9051751749016326014
                 CONST Long type=kotlin.Long value=6460412212574738582
-          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+            ARG descriptor: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, descriptor: remex.adapter.TwinDescriptor<*>?): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.NullableClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
             ARG key: CONST Long type=kotlin.Long value=-8419827294817988853
@@ -668,7 +675,8 @@ FILE fqName:test fileName:/nullableModel.kt
               TYPE_ARG T: kotlin.Long
               ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
                 CONST Long type=kotlin.Long value=3154209260158645253
-          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+            ARG descriptor: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, descriptor: remex.adapter.TwinDescriptor<*>?): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.NullableClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
             ARG key: CONST Long type=kotlin.Long value=-4066458154395787236
@@ -678,7 +686,8 @@ FILE fqName:test fileName:/nullableModel.kt
               ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
                 CONST Long type=kotlin.Long value=-6767717608970651810
                 CONST Long type=kotlin.Long value=6675584282368282627
-          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+            ARG descriptor: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, descriptor: remex.adapter.TwinDescriptor<*>?): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.NullableClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
             ARG key: CONST Long type=kotlin.Long value=7108367046754350190
@@ -688,7 +697,8 @@ FILE fqName:test fileName:/nullableModel.kt
               ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
                 CONST Long type=kotlin.Long value=-5421828525975113411
                 CONST Long type=kotlin.Long value=-5946470321599707597
-          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+            ARG descriptor: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, descriptor: remex.adapter.TwinDescriptor<*>?): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.NullableClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
             ARG key: CONST Long type=kotlin.Long value=2289684174479729719
@@ -698,6 +708,7 @@ FILE fqName:test fileName:/nullableModel.kt
               ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
                 CONST Long type=kotlin.Long value=7531249702205655006
                 CONST Long type=kotlin.Long value=-7183924073896174628
+            ARG descriptor: CONST Null type=kotlin.Nothing? value=null
           RETURN type=kotlin.Nothing from='public final fun create (service: test.NullableClientService, registrars: remex.client.service.ClientEntryRegistrars): test.NullableClientService.Stub declared in test.NullableClientService.Companion'
             CONSTRUCTOR_CALL 'internal constructor <init> (service: test.NullableClientService, registrars: remex.client.service.ClientEntryRegistrars) declared in test.NullableClientService.Stub' type=test.NullableClientService.Stub origin=null
               ARG service: GET_VAR 'service: test.NullableClientService declared in test.NullableClientService.Companion.create' type=test.NullableClientService origin=null
@@ -780,7 +791,7 @@ FILE fqName:test fileName:/nullableModel.kt
                       ARG <this>: GET_VAR 'service: test.NullableServerService declared in test.NullableServerService.Companion.register.<anonymous>' type=test.NullableServerService origin=null
                       ARG name: GET_VAR 'val tmp_13: kotlin.String declared in test.NullableServerService.Companion.register.<anonymous>' type=kotlin.String origin=null
                       ARG range: GET_VAR 'val tmp_14: test.Range? declared in test.NullableServerService.Companion.register.<anonymous>' type=test.Range? origin=null
-          CALL 'public abstract fun register (key: kotlin.Long, text: kotlin.Function1<@[ParameterName(name = "transfer")] remex.adapter.LeafReader, kotlin.String>, order: remex.server.composite.CompositeOrder<*>?): kotlin.Unit declared in remex.server.composite.ServerCompositeRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun register (key: kotlin.Long, text: kotlin.Function1<@[ParameterName(name = "transfer")] remex.adapter.LeafReader, kotlin.String>, order: remex.server.service.ValueOrder<*>?): kotlin.Unit declared in remex.server.composite.ServerCompositeRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-composites> (): remex.server.composite.ServerCompositeRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.composite.ServerCompositeRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.NullableServerService> declared in test.NullableServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.NullableServerService> origin=null
             ARG key: CONST Long type=kotlin.Long value=2476424228903460289
@@ -796,7 +807,7 @@ FILE fqName:test fileName:/nullableModel.kt
                           ARG <this>(index:0): GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ModelAdapter<test.SpanParts, test.SpanParts.Reference>]' type=test.SpanParts.Companion
                           ARG <this>(index:1): GET_VAR 'reader: remex.adapter.LeafReader declared in test.NullableServerService.Companion.register.<anonymous>' type=remex.adapter.LeafReader origin=null
             ARG order: CONST Null type=kotlin.Nothing? value=null
-          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>, order: remex.server.service.ValueOrder<*>?): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.NullableServerService> declared in test.NullableServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.NullableServerService> origin=null
             ARG key: CONST Long type=kotlin.Long value=-8228888574178173657
@@ -816,7 +827,8 @@ FILE fqName:test fileName:/nullableModel.kt
                 CONST String type=kotlin.String value="end"
                 CONST String type=kotlin.String value="limit"
                 CONST String type=kotlin.String value="span"
-          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+            ARG order: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>, order: remex.server.service.ValueOrder<*>?): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.NullableServerService> declared in test.NullableServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.NullableServerService> origin=null
             ARG key: CONST Long type=kotlin.Long value=-8419827294817988853
@@ -830,7 +842,8 @@ FILE fqName:test fileName:/nullableModel.kt
               TYPE_ARG T: kotlin.String
               ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
                 CONST String type=kotlin.String value="value"
-          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+            ARG order: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>, order: remex.server.service.ValueOrder<*>?): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.NullableServerService> declared in test.NullableServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.NullableServerService> origin=null
             ARG key: CONST Long type=kotlin.Long value=-4066458154395787236
@@ -846,7 +859,8 @@ FILE fqName:test fileName:/nullableModel.kt
               ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
                 CONST String type=kotlin.String value="start"
                 CONST String type=kotlin.String value="end"
-          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+            ARG order: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>, order: remex.server.service.ValueOrder<*>?): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.NullableServerService> declared in test.NullableServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.NullableServerService> origin=null
             ARG key: CONST Long type=kotlin.Long value=7108367046754350190
@@ -862,7 +876,8 @@ FILE fqName:test fileName:/nullableModel.kt
               ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
                 CONST String type=kotlin.String value="name"
                 CONST String type=kotlin.String value="window"
-          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+            ARG order: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>, order: remex.server.service.ValueOrder<*>?): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.NullableServerService> declared in test.NullableServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.NullableServerService> origin=null
             ARG key: CONST Long type=kotlin.Long value=2289684174479729719
@@ -878,6 +893,7 @@ FILE fqName:test fileName:/nullableModel.kt
               ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
                 CONST String type=kotlin.String value="start"
                 CONST String type=kotlin.String value="end"
+            ARG order: CONST Null type=kotlin.Nothing? value=null
     CONSTRUCTOR visibility:public returnType:test.NullableServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -963,7 +979,7 @@ FILE fqName:test fileName:/nullableModel.kt
           RETURN type=kotlin.Nothing from='public final fun <get-span> (): test.Span declared in test.Range'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:span type:test.Span visibility:private [final]' type=test.Span origin=null
               receiver: GET_VAR '<this>: test.Range declared in test.Range.<get-span>' type=test.Range origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Range.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Range.Reference>; remex.reference.TypedReference<test.Range>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Range.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Start visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Start type:remex.reference.IntReference visibility:private [final]
@@ -1016,20 +1032,23 @@ FILE fqName:test fileName:/nullableModel.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:span index:3 type:remex.reference.CompositeReference<test.Span, test.SpanMapper>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Range.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Range.Reference>; remex.reference.TypedReference<test.Range>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Range.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Reference
         annotations:
@@ -1481,7 +1500,7 @@ FILE fqName:test fileName:/nullableModel.kt
           RETURN type=kotlin.Nothing from='public final fun <get-end> (): kotlin.Long declared in test.SpanParts'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:kotlin.Long visibility:private [final]' type=kotlin.Long origin=null
               receiver: GET_VAR '<this>: test.SpanParts declared in test.SpanParts.<get-end>' type=test.SpanParts origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.SpanParts.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.SpanParts.Reference>; remex.reference.TypedReference<test.SpanParts>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SpanParts.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Start visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Start type:remex.reference.LongReference visibility:private [final]
@@ -1510,20 +1529,23 @@ FILE fqName:test fileName:/nullableModel.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:1 type:remex.reference.LongReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.SpanParts.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.SpanParts.Reference>; remex.reference.TypedReference<test.SpanParts>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.SpanParts.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Reference
         annotations:
@@ -1773,7 +1795,7 @@ FILE fqName:test fileName:/nullableModel.kt
           RETURN type=kotlin.Nothing from='public final fun <get-end> (): kotlin.Int? declared in test.Window'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:kotlin.Int? visibility:private [final]' type=kotlin.Int? origin=null
               receiver: GET_VAR '<this>: test.Window declared in test.Window.<get-end>' type=test.Window origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Window.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Window.Reference>; remex.reference.TypedReference<test.Window>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Window.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Start visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Start type:remex.reference.IntReference visibility:private [final]
@@ -1802,20 +1824,23 @@ FILE fqName:test fileName:/nullableModel.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:1 type:remex.reference.OptionalReference<remex.reference.IntReference>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Window.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Window.Reference>; remex.reference.TypedReference<test.Window>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Window.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Window.Reference
         annotations:

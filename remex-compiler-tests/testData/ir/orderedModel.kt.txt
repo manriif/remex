@@ -1,0 +1,367 @@
+// FILE: orderedModel.kt
+package test
+
+@ClientService(service = OrderedService::class)
+class OrderedClientService : OrderedClientServiceInlines, Faults {
+  class Stub {
+    val service: OrderedClientService
+      field = service
+      get
+
+    internal val next$5b424bc4: Invocable<Version, Reference, Reference, Version>
+      field = registrars.<get-functions>().register<Version, Reference, Reference, Version>(receiver = null, name = "next", signature = 7792627135860461290L, suspend = false, input = Companion, output = Companion)
+      internal get
+
+    internal val describe$6791c800: Invocable<Release, Reference, StringReference, String>
+      field = registrars.<get-functions>().register<Release, Reference, StringReference, String>(receiver = null, name = "describe", signature = -281314521000440640L, suspend = false, input = Companion, output = BuiltinAdapters.<get-String>())
+      internal get
+
+    internal constructor(service: OrderedClientService, registrars: ClientEntryRegistrars) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  interface Provider : Provider {
+    abstract operator fun get(key: Companion): Stub
+
+  }
+
+  companion object Companion : ClientStubFactory<OrderedClientService, Stub> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(service: OrderedClientService, registrars: ClientEntryRegistrars): Stub {
+      registrars.<get-models>().register(key = 3594717828352683187L, name = "Version", fields = listOf<Long>(elements = [5573108322091191579L, 385977516557366599L]), descriptor = Companion)
+      registrars.<get-models>().register(key = -7532464031052235304L, name = "Release", fields = listOf<Long>(elements = [7399997460953491723L, -5421828525975113411L]), descriptor = null)
+      return Stub(service = service, registrars = registrars)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ServerService(service = OrderedService::class)
+class OrderedServerService : OrderedServerServiceFunctions, OrderedServerServiceHandles, Faults {
+  companion object Companion : ServerServiceDefinition<OrderedServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun register(registrars: ServerEntryRegistrars<OrderedServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "next", signature = 7792627135860461290L, call = local fun <anonymous>(service: OrderedServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_0: Version = Companion.read(/* <this> = reader */)
+        Companion.write(/* <this> = writer, */ value = service.next(version = tmp_0))
+      }
+)
+      registrars.<get-functions>().register(receiver = null, name = "describe", signature = -281314521000440640L, call = local fun <anonymous>(service: OrderedServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_1: Release = Companion.read(/* <this> = reader */)
+        writer.writeString(value = service.describe(release = tmp_1))
+      }
+)
+      registrars.<get-models>().register(key = 3594717828352683187L, type = Version::class, name = "Version", fields = listOf<Long>(elements = [5573108322091191579L, 385977516557366599L]), names = listOf<String>(elements = ["major", "minor"]), order = ValueOrder<Version>(read = local fun <anonymous>(reader: LeafReader): Version {
+        return Companion.read(/* <this> = reader */)
+      }
+, comparator = naturalOrder<Version>()))
+      registrars.<get-models>().register(key = -7532464031052235304L, type = Release::class, name = "Release", fields = listOf<Long>(elements = [7399997460953491723L, -5421828525975113411L]), names = listOf<String>(elements = ["version", "name"]), order = null)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun describe(release: Release): String {
+    return release.<get-name>()
+  }
+
+  override fun next(version: Version): Version {
+    return Version(major = version.<get-major>(), minor = version.<get-minor>().plus(other = 1))
+  }
+
+}
+
+@Model
+class Release {
+  val version: Version
+    field = version
+    get
+
+  val name: String
+    field = name
+    get
+
+  class Reference : Twin<Reference>, TypedReference<Release> {
+    val Version: Reference
+      field = version
+      get
+
+    val Name: StringReference
+      field = name
+      get
+
+    constructor(version: Reference, name: StringReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Release, Reference> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_2: BooleanArray = <this>.knownFields(model = Release::class, fields = 2)
+        when {
+          tmp_2.get(index = 0) -> Companion.absent(/* <this> = <this> */)
+        }
+        when {
+          tmp_2.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Release")
+      return Reference(version = scope.field<Reference>(name = "version", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Version>()
+      }, adapter = Companion), name = scope.field<StringReference>(name = "name", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Name>()
+      }, adapter = BuiltinAdapters.<get-String>()))
+    }
+
+    operator fun invoke(version: Reference, name: StringReference): Reference {
+      return Reference(version = version, name = name)
+    }
+
+    override fun LeafReader.read(): Release {
+      return { // BLOCK
+        val tmp_3: BooleanArray = <this>.knownFields(model = Release::class, fields = 2)
+        val tmp_4: Version = when {
+          tmp_3.get(index = 0) -> Companion.read(/* <this> = <this> */)
+          else -> <this>.missingField(model = Release::class, position = 0)
+        }
+        val tmp_5: String = when {
+          tmp_3.get(index = 1) -> <this>.readString()
+          else -> <this>.missingField(model = Release::class, position = 1)
+        }
+        Release(version = tmp_4, name = tmp_5)
+      }
+    }
+
+    override fun LeafWriter.write(value: Release) {
+      { // BLOCK
+        val tmp_6: Release = value
+        val tmp_7: BooleanArray = <this>.knownFields(model = Release::class, fields = 2)
+        when {
+          tmp_7.get(index = 0) -> Companion.write(/* <this> = <this>, */ value = tmp_6.<get-version>())
+        }
+        when {
+          tmp_7.get(index = 1) -> <this>.writeString(value = tmp_6.<get-name>())
+        }
+      }
+    }
+
+  }
+
+  constructor(version: Version, name: String) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Version : Comparable<Version> {
+  val major: Int
+    field = major
+    get
+
+  val minor: Int
+    field = minor
+    get
+
+  class Reference : Twin<Reference>, TypedReference<Version> {
+    val Major: IntReference
+      field = major
+      get
+
+    val Minor: IntReference
+      field = minor
+      get
+
+    constructor(major: IntReference, minor: IntReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference> {
+      return Companion
+    }
+
+  }
+
+  companion object Companion : ModelAdapter<Version, Reference> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_8: BooleanArray = <this>.knownFields(model = Version::class, fields = 2)
+        when {
+          tmp_8.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+        when {
+          tmp_8.get(index = 1) -> <this>.absent(leaves = 1)
+        }
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference?): Reference {
+      scope.model(name = "Version")
+      return Reference(major = scope.field<IntReference>(name = "major", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Major>()
+      }, adapter = BuiltinAdapters.<get-Int>()), minor = scope.field<IntReference>(name = "minor", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference */.<get-Minor>()
+      }, adapter = BuiltinAdapters.<get-Int>()))
+    }
+
+    operator fun invoke(major: IntReference, minor: IntReference): Reference {
+      return Reference(major = major, minor = minor)
+    }
+
+    override fun LeafReader.read(): Version {
+      return { // BLOCK
+        val tmp_9: BooleanArray = <this>.knownFields(model = Version::class, fields = 2)
+        val tmp_10: Int = when {
+          tmp_9.get(index = 0) -> <this>.readInt()
+          else -> <this>.missingField(model = Version::class, position = 0)
+        }
+        val tmp_11: Int = when {
+          tmp_9.get(index = 1) -> <this>.readInt()
+          else -> <this>.missingField(model = Version::class, position = 1)
+        }
+        Version(major = tmp_10, minor = tmp_11)
+      }
+    }
+
+    override fun LeafWriter.write(value: Version) {
+      { // BLOCK
+        val tmp_12: Version = value
+        val tmp_13: BooleanArray = <this>.knownFields(model = Version::class, fields = 2)
+        when {
+          tmp_13.get(index = 0) -> <this>.writeInt(value = tmp_12.<get-major>())
+        }
+        when {
+          tmp_13.get(index = 1) -> <this>.writeInt(value = tmp_12.<get-minor>())
+        }
+      }
+    }
+
+  }
+
+  constructor(major: Int, minor: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override operator fun compareTo(other: Version): Int {
+    return compareValuesBy<Version>(a = <this>, b = other, selectors = [KProperty1<Version, Int>(
+      /* bound = */ [],
+      /* getter = */      local fun(p0: Version): Int {
+        return p0.<get-major>()
+      }
+    )
+, KProperty1<Version, Int>(
+      /* bound = */ [],
+      /* getter = */      local fun(p0: Version): Int {
+        return p0.<get-minor>()
+      }
+    )
+])
+  }
+
+}
+
+@Service(id = "test.OrderedService")
+interface OrderedService {
+  internal interface Documentation {
+  }
+
+  interface Faults {
+  }
+
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  abstract fun describe(release: Release): String
+
+  abstract fun next(version: Version): Version
+
+}
+
+// FILE: OrderedClientServiceInlines.kt
+package test
+
+interface OrderedClientServiceInlines {
+}
+
+// FILE: OrderedServerServiceFunctions.kt
+package test
+
+interface OrderedServerServiceFunctions {
+  abstract fun describe(release: Release): String
+
+  abstract fun next(version: Version): Version
+
+}
+
+// FILE: OrderedServerServiceHandles.kt
+package test
+
+interface OrderedServerServiceHandles {
+}

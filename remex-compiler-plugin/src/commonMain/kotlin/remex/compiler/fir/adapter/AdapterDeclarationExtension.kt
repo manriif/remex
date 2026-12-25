@@ -195,6 +195,8 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             // The twin of a case is a value of its sealed classes. The twin of a generic model
             // has, like its adapter, the Kotlin type and the twin of each type argument. They are
             // invariant whatever the model declares: a twin of an X? is laid out unlike one of X.
+            // The twin of any other model is a typed reference to it, so that the one of a
+            // comparable model is a key of an order. A fault has none, programs only catch it.
             Remex.Adapter.referenceName -> createNestedClass(owner, name, Key) {
                 (owner as? FirRegularClassSymbol)?.typeParameterSymbols?.forEach {
                     typeParameter(it.name)
@@ -222,6 +224,11 @@ internal class AdapterDeclarationExtension(session: FirSession) :
                     superType(Remex.Adapter.Sealed.twin.constructClassLikeType(arguments))
                 } else {
                     superType(Remex.Adapter.Twin.classId.constructClassLikeType(arrayOf(twin)))
+
+                    if (owner.constructibleTwin != null) {
+                        val model = owner.classId.constructClassLikeType()
+                        superType(Remex.Reference.typed.constructClassLikeType(arrayOf(model)))
+                    }
                 }
             }
 

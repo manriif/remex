@@ -318,7 +318,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     // override fun create(service, registrars): Stub {
     //     registrars.composites.register(key, name, Mapper)
     //     registrars.cases.register(key, listOf(keys))
-    //     registrars.models.register(key, name, listOf(keys))
+    //     registrars.models.register(key, name, listOf(keys), Model)
     //     return Stub(service, registrars)
     // }
     private fun create(function: IrSimpleFunction, companion: IrClass) {
@@ -385,8 +385,9 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // registrars.models.register(key, name, listOf(keys)), the fields of a model in the order of
-    // its primary constructor, which the server matches with its own.
+    // registrars.models.register(key, name, listOf(keys), Model), the fields of a model in the
+    // order of its primary constructor, which the server matches with its own. A model that
+    // programs can order gives what describes its twin, its companion, or itself for an object.
     private fun IrBuilderWithScope.registerModel(
         registrars: IrValueParameter,
         model: IrLayout,
@@ -396,12 +397,15 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val owner = registrar.type.classOrFail.owner
         val register = owner.functions.single { it.name == Remex.Client.register }
         val keys = model.entries.map { irLong(it.key) }
+        val ordered = model.type.adapterObject?.takeIf { model.type.isOrderedModel(irBuiltIns) }
+        val descriptor = ordered?.let { irGetObjectValue(it.defaultType, it.symbol) }
 
         return irCall(register.symbol).apply {
             arguments[0] = registrar
             arguments[1] = irLong(model.key)
             arguments[2] = irString(model.name)
             arguments[3] = irList(irBuiltIns.longType, keys, finder)
+            arguments[4] = descriptor ?: irNull()
         }
     }
 

@@ -9,6 +9,7 @@ import remex.annotation.RemexGeneratedApi
 import remex.client.compiler.literal.Literals
 import remex.client.compiler.literal.NullLiteralsImpl
 import remex.client.compiler.reference.BuiltinType
+import remex.client.compiler.reference.compareTo
 import remex.client.compiler.reference.equalsOf
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.textOf
@@ -46,6 +47,7 @@ import remex.reference.LongReference
 import remex.reference.OptionalReference
 import remex.reference.ShortReference
 import remex.reference.StringReference
+import remex.reference.TypedReference
 import kotlin.reflect.KClass
 
 /**
@@ -350,4 +352,60 @@ public interface LiteralScope :
      */
     public infix fun <T : Twin<T>> T.NotEquals(other: T): BooleanReference =
         equalsOf(this, other).impl.Not()
+
+    /**
+     * Compares this model with [other], like Kotlin's `compareTo`, and gives a negative number,
+     * zero or a positive number. The model implements `Comparable`, and the server rebuilds both
+     * values to compare them.
+     *
+     * ```
+     * @Model
+     * class Version(val major: Int, val minor: Int) : Comparable<Version> {
+     *
+     *     override fun compareTo(other: Version): Int =
+     *         compareValuesBy(this, other, Version::major, Version::minor)
+     * }
+     *
+     * // In a program, with two versions.
+     * val outdated by installed LessThan required
+     * ```
+     */
+    public fun <M : Comparable<M>, T> T.CompareTo(
+        other: T
+    ): IntReference where T : Twin<T>, T : TypedReference<M> = compareTo(other)
+
+    /**
+     * Tells whether this model comes before [other], like Kotlin's `<`.
+     */
+    public infix fun <M : Comparable<M>, T> T.LessThan(
+        other: T
+    ): BooleanReference where T : Twin<T>, T : TypedReference<M> =
+        compareTo(other).impl.LessThan(Zero)
+
+    /**
+     * Tells whether this model comes before [other] or equals it, like Kotlin's `<=`.
+     */
+    public infix fun <M : Comparable<M>, T> T.LessThanOrEqual(
+        other: T
+    ): BooleanReference where T : Twin<T>, T : TypedReference<M> =
+        compareTo(other).impl.LessThanOrEqual(Zero)
+
+    /**
+     * Tells whether this model comes after [other], like Kotlin's `>`.
+     */
+    public infix fun <M : Comparable<M>, T> T.GreaterThan(
+        other: T
+    ): BooleanReference where T : Twin<T>, T : TypedReference<M> =
+        compareTo(other).impl.GreaterThan(Zero)
+
+    /**
+     * Tells whether this model comes after [other] or equals it, like Kotlin's `>=`.
+     */
+    public infix fun <M : Comparable<M>, T> T.GreaterThanOrEqual(
+        other: T
+    ): BooleanReference where T : Twin<T>, T : TypedReference<M> =
+        compareTo(other).impl.GreaterThanOrEqual(Zero)
 }
+
+private val Zero: IntReference
+    get() = Literals.Literal(0)

@@ -38,3 +38,14 @@ interface ClassMapperService
 
 @Service(id = "test.PlainMapperService", composites = [<!INVALID_MAPPER!>Composite(Status::class, PlainMapper::class)<!>])
 interface PlainMapperService
+
+// A builtin crosses as it is.
+object TextMapper : Mapper<String, Int> {
+
+    override fun map(value: String): Int = value.length
+
+    override fun unmap(transfer: Int): String = transfer.toString()
+}
+
+@Service(id = "test.BuiltinService", composites = [<!BUILTIN_COMPOSITE!>Composite(String::class, TextMapper::class)<!>])
+interface BuiltinService

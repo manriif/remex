@@ -3,10 +3,10 @@ package remex.server.interpreter
 import kotlinx.coroutines.Job
 import remex.adapter.LeafReader
 import remex.internal.session.Leaf
-import remex.server.composite.CompositeOrder
 import remex.server.fault.BoundFaults
 import remex.server.fault.RegisteredFault
 import remex.server.function.ServerFunction
+import remex.server.service.ValueOrder
 import remex.transport.Writer
 
 /**
@@ -64,9 +64,9 @@ internal interface InvocationHost {
     fun compositeText(key: Long): (LeafReader) -> String
 
     /**
-     * The order of a composite of a comparable type one of the services declares.
+     * The order that one of the services declares under the key, of a composite or of a model.
      */
-    fun compositeOrder(key: Long): CompositeOrder<*>
+    fun order(key: Long): ValueOrder<*>
 
     /**
      * The most specific fault that fits, among those of the namespace, then of its dependencies,

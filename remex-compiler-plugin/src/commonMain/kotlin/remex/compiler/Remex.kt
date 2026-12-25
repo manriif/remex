@@ -771,6 +771,11 @@ internal object Remex {
              */
             val sharedService = CallableId(fqn, Name.identifier("sharedService"))
 
+            /**
+             * The order of a composite or of a model of a comparable type.
+             */
+            val valueOrder = ClassId(fqn, Name.identifier("ValueOrder"))
+
             object ServerEntryRegistrars {
 
                 val classId = ClassId(fqn, Name.identifier("ServerEntryRegistrars"))
@@ -804,13 +809,6 @@ internal object Remex {
 
             val blockingCall = ClassId(fqn, Name.identifier("BlockingCall"))
             val run = Name.identifier("run")
-        }
-
-        object Composite {
-
-            val fqn = Server.fqn.child(Name.identifier("composite"))
-
-            val order = ClassId(fqn, Name.identifier("CompositeOrder"))
         }
     }
 }

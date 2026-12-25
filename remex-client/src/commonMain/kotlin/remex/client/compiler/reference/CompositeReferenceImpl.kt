@@ -8,9 +8,9 @@ import remex.adapter.SealedObjectMapper
 import remex.adapter.SubtypeMapper
 import remex.client.compiler.block.Block
 import remex.client.compiler.literal.Literals
-import remex.internal.instruction.CompositeComparisonOperationInstruction
 import remex.internal.instruction.CompositeStringConversionInstruction
-import remex.internal.instruction.RankCompositeListInstruction
+import remex.internal.instruction.OrderedComparisonOperationInstruction
+import remex.internal.instruction.RankOrderedListInstruction
 import remex.internal.instruction.SubArithmeticOperationInstruction
 import remex.reference.BooleanReference
 import remex.reference.CompositeReference
@@ -69,7 +69,7 @@ internal class CompositeReferenceImpl<T, M : Mapper<*, *>>(
                 null -> block.addInstruction(SubArithmeticOperationInstruction)
 
                 else -> block.addInstruction {
-                    CompositeComparisonOperationInstruction(declared.compositeKey)
+                    OrderedComparisonOperationInstruction(declared.compositeKey)
                 }
             }
         }
@@ -81,7 +81,7 @@ internal class CompositeReferenceImpl<T, M : Mapper<*, *>>(
      */
     fun rank(block: Block<*>, optional: Boolean) {
         val declared = orderedMapper() ?: return
-        block.addInstruction { RankCompositeListInstruction(declared.compositeKey, optional) }
+        block.addInstruction { RankOrderedListInstruction(declared.compositeKey, optional) }
     }
 
     /**

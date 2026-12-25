@@ -2,6 +2,7 @@ package remex.server.composite
 
 import remex.adapter.LeafReader
 import remex.annotation.RemexGeneratedApi
+import remex.server.service.ValueOrder
 
 /**
  * Registers the composites that a service declares, by the key of their type, mapper and
@@ -20,6 +21,6 @@ public interface ServerCompositeRegistrar {
     public fun register(
         key: Long,
         text: (transfer: LeafReader) -> String,
-        order: CompositeOrder<*>?
+        order: ValueOrder<*>?
     )
 }

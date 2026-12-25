@@ -39,7 +39,7 @@ class CompositeClientService : CompositeClientServiceInlines, Faults {
     override fun create(service: CompositeClientService, registrars: ClientEntryRegistrars): Stub {
       registrars.<get-composites>().register(key = 4907293888330987491L, name = "Status", mapper = StatusMapper)
       registrars.<get-composites>().register(key = 2476424228903460289L, name = "Span", mapper = SpanMapper)
-      registrars.<get-models>().register(key = -4362915537810084592L, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]))
+      registrars.<get-models>().register(key = -4362915537810084592L, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]), descriptor = null)
       return Stub(service = service, registrars = registrars)
     }
 
@@ -77,7 +77,7 @@ class CompositeServerService : CompositeServerServiceFunctions, CompositeServerS
       registrars.<get-composites>().register(key = 4907293888330987491L, text = local fun <anonymous>(reader: LeafReader): String {
         return StatusMapper.unmap(transfer = reader.readInt()).toString()
       }
-, order = CompositeOrder<Status>(read = local fun <anonymous>(reader: LeafReader): Status {
+, order = ValueOrder<Status>(read = local fun <anonymous>(reader: LeafReader): Status {
         return StatusMapper.unmap(transfer = reader.readInt())
       }
 , comparator = naturalOrder<Status>()))
@@ -85,7 +85,7 @@ class CompositeServerService : CompositeServerServiceFunctions, CompositeServerS
         return SpanMapper.unmap(transfer = Companion.read(/* <this> = reader */)).toString()
       }
 , order = null)
-      registrars.<get-models>().register(key = -4362915537810084592L, type = SpanParts::class, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]), names = listOf<String>(elements = ["start", "end"]))
+      registrars.<get-models>().register(key = -4362915537810084592L, type = SpanParts::class, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]), names = listOf<String>(elements = ["start", "end"]), order = null)
     }
 
   }
@@ -133,7 +133,7 @@ class SpanParts {
     field = end
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<SpanParts> {
     val Start: LongReference
       field = start
       get

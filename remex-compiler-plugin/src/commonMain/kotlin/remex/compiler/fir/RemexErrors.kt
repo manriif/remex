@@ -27,6 +27,7 @@ internal object RemexErrors : KtDiagnosticsContainer() {
     val INVALID_MODEL by error1<KtElement, ClassId>()
     val UNSUPPORTED_GENERIC_MODEL by error1<KtElement, ClassId>()
     val CONFLICTING_MODEL_ANNOTATIONS by error2<KtElement, ClassId, ClassId>()
+    val COMPOSITE_MODEL by error2<KtElement, ClassId, ClassId>()
     val NON_PROPERTY_PARAMETER by error2<KtElement, Name, ClassId>()
     val CLASHING_FIELDS by error3<KtElement, Name, Name, Name>()
     val UNSUPPORTED_TYPE by error1<KtElement, ConeKotlinType>()
@@ -131,6 +132,7 @@ internal object RemexErrors : KtDiagnosticsContainer() {
 
     val INVALID_MAPPER by error2<KtElement, ClassId, ClassId>()
     val COMPOSITE_SUBTYPE by error2<KtElement, ClassId, ClassId>()
+    val BUILTIN_COMPOSITE by error1<KtElement, ClassId>()
     val MARKER_INTERFACE_CLASH by error1<KtElement, Name>()
 
     ///////////////////////////////////////////////////////////////////////////

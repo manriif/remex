@@ -2,11 +2,16 @@ package remex.compiler.ir
 
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
+import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.types.IrTypeSystemContextImpl
 import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.classIdOrFail
 import org.jetbrains.kotlin.ir.util.companionObject
+import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.hasAnnotation
+import org.jetbrains.kotlin.ir.util.isSubtypeOf
 import remex.compiler.Remex
 
 /**
@@ -20,6 +25,23 @@ internal val IrClass.isSealedModel: Boolean
  */
 internal val IrClass.adapterObject: IrClass?
     get() = if (kind == ClassKind.OBJECT) this else companionObject()
+
+/**
+ * Whether the class is comparable with itself, like a type argument of Kotlin's sorted.
+ */
+internal fun IrClass.isComparable(irBuiltIns: IrBuiltIns): Boolean {
+    val comparable = irBuiltIns.comparableClass.typeWith(defaultType)
+    return defaultType.isSubtypeOf(comparable, IrTypeSystemContextImpl(irBuiltIns))
+}
+
+/**
+ * A model that programs can order: one comparable with itself, whose twin is a typed reference
+ * to it. So it is not generic, and neither a case of a sealed hierarchy nor a fault.
+ */
+internal fun IrClass.isOrderedModel(irBuiltIns: IrBuiltIns): Boolean {
+    val typed = typeParameters.isEmpty() && sealedRoot == this && hasAnnotation(ModelAnnotation)
+    return typed && isComparable(irBuiltIns)
+}
 
 /**
  * The cases a class of a sealed hierarchy covers, each with its index: every concrete class

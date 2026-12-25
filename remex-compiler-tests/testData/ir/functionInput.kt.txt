@@ -6,7 +6,7 @@ class Collected {
     field = value
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Collected> {
     val Value: IntReference
       field = value
       get
@@ -193,7 +193,7 @@ class Model {
     field = nestedFlowCollector
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Model> {
     val Boolean: BooleanReference
       field = boolean
       get
@@ -820,7 +820,7 @@ class Nested {
     field = value
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Nested> {
     val Value: IntReference
       field = value
       get

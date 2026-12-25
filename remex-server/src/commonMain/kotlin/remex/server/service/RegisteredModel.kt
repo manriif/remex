@@ -5,13 +5,14 @@ import kotlin.reflect.KClass
 /**
  * The fields of a model that a service crosses, in the order of its primary constructor, with the
  * keys that the handshake matches them by: a field by its name and its type. The generated code
- * of the model names it by its [type].
+ * of the model names it by its [type]. It has an [order] when programs can order it.
  */
 internal class RegisteredModel(
     val type: KClass<*>,
     val name: String,
     private val keys: List<Long>,
-    private val names: List<String>
+    private val names: List<String>,
+    val order: ValueOrder<*>?
 ) {
 
     /**

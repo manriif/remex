@@ -736,7 +736,7 @@ internal class ClientServiceApi(
     }
 
     // The container is the receiver. A function called on an object has the object instead, the
-    // container as context, like SQLite.open(name) in with(client), so the object only names it.
+    // container as context, like SQLite.open(name) in context(client), so the object only names it.
     private fun FunSpec.Builder.directReceiver(function: ServiceFunction): FunSpec.Builder {
         val namespace = function.objectReceiver ?: return receiver(container)
         val context = ContextParameter(ClientServiceNames.container.asString(), container)
@@ -2271,18 +2271,8 @@ internal class ClientServiceApi(
             }
         }
 
-        fun visitSignature(type: SignatureType) {
-            visitClass(type.classId)
-            type.arguments.forEach(::visitSignature)
-        }
-
         service.functions.forEach { function ->
-            val signature = function.signature
-
-            val types = listOfNotNull(signature.receiver, signature.output) +
-                    signature.parameters.map { it.second }
-
-            types.forEach(::visitSignature)
+            function.signature.passedTypes().forEach { visitClass(it.classId) }
         }
 
         service.faults.forEach { visitClass(it.model) }

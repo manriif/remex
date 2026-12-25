@@ -44,8 +44,8 @@ class CaseClientService : CaseClientServiceInlines, Faults {
       registrars.<get-cases>().register(key = -2731535953508299649L, cases = listOf<Long>(elements = [-606897294156145981L, -4257090406136468263L]))
       registrars.<get-cases>().register(key = 75399815667926274L, cases = listOf<Long>(elements = [-2532324321239876932L, 5859553101233650898L]))
       registrars.<get-cases>().register(key = 2911545951922517591L, cases = listOf<Long>(elements = [-3505938208261118335L, 3907229687982824772L]))
-      registrars.<get-models>().register(key = -281913265591957946L, name = "Shape.Circle", fields = listOf<Long>(elements = [7716199101147864468L]))
-      registrars.<get-models>().register(key = -2637393355854563478L, name = "Shape.Empty", fields = listOf<Long>(elements = []))
+      registrars.<get-models>().register(key = -281913265591957946L, name = "Shape.Circle", fields = listOf<Long>(elements = [7716199101147864468L]), descriptor = null)
+      registrars.<get-models>().register(key = -2637393355854563478L, name = "Shape.Empty", fields = listOf<Long>(elements = []), descriptor = null)
       return Stub(service = service, registrars = registrars)
     }
 
@@ -119,8 +119,8 @@ class CaseServerService : CaseServerServiceFunctions, CaseServerServiceHandles, 
       registrars.<get-cases>().register(key = -2731535953508299649L, type = Level::class, name = "Level", cases = listOf<Long>(elements = [-606897294156145981L, -4257090406136468263L]), names = listOf<String>(elements = ["Level.Low", "Level.High"]))
       registrars.<get-cases>().register(key = 75399815667926274L, type = Shape::class, name = "Shape", cases = listOf<Long>(elements = [-2532324321239876932L, 5859553101233650898L]), names = listOf<String>(elements = ["Shape.Circle", "Shape.Empty"]))
       registrars.<get-cases>().register(key = 2911545951922517591L, type = Signal::class, name = "Signal", cases = listOf<Long>(elements = [-3505938208261118335L, 3907229687982824772L]), names = listOf<String>(elements = ["Signal.Hangup", "Signal.Kill"]))
-      registrars.<get-models>().register(key = -281913265591957946L, type = Circle::class, name = "Shape.Circle", fields = listOf<Long>(elements = [7716199101147864468L]), names = listOf<String>(elements = ["radius"]))
-      registrars.<get-models>().register(key = -2637393355854563478L, type = Empty::class, name = "Shape.Empty", fields = listOf<Long>(elements = []), names = listOf<String>(elements = []))
+      registrars.<get-models>().register(key = -281913265591957946L, type = Circle::class, name = "Shape.Circle", fields = listOf<Long>(elements = [7716199101147864468L]), names = listOf<String>(elements = ["radius"]), order = null)
+      registrars.<get-models>().register(key = -2637393355854563478L, type = Empty::class, name = "Shape.Empty", fields = listOf<Long>(elements = []), names = listOf<String>(elements = []), order = null)
     }
 
   }

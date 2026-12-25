@@ -33,7 +33,6 @@ import org.jetbrains.kotlin.ir.expressions.IrGetField
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
-import org.jetbrains.kotlin.ir.types.IrTypeSystemContextImpl
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.classifierOrNull
@@ -48,7 +47,6 @@ import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.getAnnotation
 import org.jetbrains.kotlin.ir.util.getPropertyGetter
-import org.jetbrains.kotlin.ir.util.isSubtypeOf
 import org.jetbrains.kotlin.ir.util.overrides
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
@@ -167,7 +165,7 @@ internal class ServerServiceIrGenerator(
     //         match, reconstruct)
     //     registrars.composites.register(key, { reader -> ... }, order)
     //     registrars.cases.register(key, Type::class, name, cases, names)
-    //     registrars.models.register(key, Model::class, name, fields, names)
+    //     registrars.models.register(key, Model::class, name, fields, names, order)
     //     registrars.dependencies.register(id)
     // }
     // Each call gets the instance of the service its session bound.
@@ -214,7 +212,7 @@ internal class ServerServiceIrGenerator(
             val layouts = service.layouts(finder)
 
             layouts.cases.forEach { +registerCases(registrars, it, finder) }
-            layouts.models.forEach { +registerModel(registrars, it, finder) }
+            layouts.models.forEach { +registerModel(registration, it) }
             service.dependencies.forEach { +registerDependency(registrars, it) }
         }
 
@@ -708,7 +706,11 @@ internal class ServerServiceIrGenerator(
             arguments[0] = composites
             arguments[1] = irLong(Signature(service).composite(type))
             arguments[2] = text(function, type, types, codec)
-            arguments[3] = order(function, type, types, codec, finder)
+
+            arguments[3] = when {
+                type.isComparable(irBuiltIns) -> order(function, type, types, codec, finder)
+                else -> irNull()
+            }
         }
     }
 
@@ -738,9 +740,9 @@ internal class ServerServiceIrGenerator(
         }
     }
 
-    // CompositeOrder({ reader -> reader.read<Type>() }, naturalOrder()) for a composite of a type
-    // comparable with itself, like Kotlin's compareTo, its values read back from their transfers.
-    // Null for any other type.
+    // ValueOrder({ reader -> reader.read<Type>() }, naturalOrder()), the order of a composite or
+    // of a model of a type comparable with itself, like Kotlin's compareTo, its values read back
+    // from their leaves.
     private fun IrBuilderWithScope.order(
         parent: IrDeclarationParent,
         type: IrClass,
@@ -749,12 +751,6 @@ internal class ServerServiceIrGenerator(
         finder: DeclarationFinder
     ): IrExpression {
         val value = type.defaultType
-        val comparable = irBuiltIns.comparableClass.typeWith(value)
-
-        if (!value.isSubtypeOf(comparable, IrTypeSystemContextImpl(irBuiltIns))) {
-            return irNull()
-        }
-
         val parameters = listOf(ServerServiceNames.reader to adapterTypes.reader)
 
         val read = irLambda(pluginContext, parent, parameters, value, suspend = false) { [reader] ->
@@ -762,7 +758,7 @@ internal class ServerServiceIrGenerator(
         }
 
         val naturalOrder = finder.findFunctions(NaturalOrder).single()
-        val order = finder.findClass(Remex.Server.Composite.order)!!.owner
+        val order = finder.findClass(Remex.Server.Service.valueOrder)!!.owner
 
         val comparatorType = naturalOrder.owner.returnType.classOrFail.typeWith(value)
 
@@ -790,14 +786,22 @@ internal class ServerServiceIrGenerator(
         finder: DeclarationFinder
     ): IrExpression = registerLayout(registrars, ServerEntryRegistrars.cases, cases, finder)
 
-    // registrars.models.register(key, Model::class, name, listOf(keys), listOf(names)), the fields
-    // of a model in the order of its primary constructor, which the handshake matches with those
-    // of the client.
+    // registrars.models.register(key, Model::class, name, listOf(keys), listOf(names), order),
+    // the fields of a model in the order of its primary constructor, which the handshake matches
+    // with those of the client, and its order when programs can order it.
     private fun IrBuilderWithScope.registerModel(
-        registrars: IrValueParameter,
-        model: IrLayout,
-        finder: DeclarationFinder
-    ): IrExpression = registerLayout(registrars, ServerEntryRegistrars.models, model, finder)
+        registration: Registration,
+        model: IrLayout
+    ): IrExpression = with(registration) {
+        val type = model.type
+
+        registerLayout(registrars, ServerEntryRegistrars.models, model, finder).apply {
+            arguments[6] = when {
+                type.isOrderedModel(irBuiltIns) -> order(function, type, types, codec, finder)
+                else -> irNull()
+            }
+        }
+    }
 
     // registrars.dependencies.register(id), a service that this one lists in its dependencies,
     // whose faults the server then tries for the functions of this one too.
@@ -822,7 +826,7 @@ internal class ServerServiceIrGenerator(
         property: Name,
         layout: IrLayout,
         finder: DeclarationFinder
-    ): IrExpression {
+    ): IrCall {
         val registrar = registrar(registrars, property)
         val owner = registrar.type.classOrFail.owner
         val register = owner.functions.single { it.name == Remex.Server.register }

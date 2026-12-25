@@ -1,0 +1,68 @@
+// FILE: asHandleFunction.kt
+package test
+
+@ServerService(service = AsHandleService::class)
+class AsHandleServerService : AsHandleServerServiceFunctions, AsHandleServerServiceHandles, Faults {
+  companion object Companion : ServerServiceDefinition<AsHandleServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun register(registrars: ServerEntryRegistrars<AsHandleServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "asHandle", signature = -8755126630295996587L, call = local fun <anonymous>(service: AsHandleServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_0: Int = reader.readInt()
+        writer.writeInt(value = service.asHandle(value = tmp_0))
+      }
+)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun asHandle(value: Int): Int {
+    return value
+  }
+
+}
+
+@Service(id = "test.AsHandleService")
+interface AsHandleService {
+  internal interface Documentation {
+  }
+
+  interface Faults {
+  }
+
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  abstract fun asHandle(value: Int): Int
+
+}
+
+// FILE: AsHandleServerServiceFunctions.kt
+package test
+
+interface AsHandleServerServiceFunctions {
+  abstract fun asHandle(value: Int): Int
+
+}
+
+// FILE: AsHandleServerServiceHandles.kt
+package test
+
+interface AsHandleServerServiceHandles {
+}

@@ -26,3 +26,12 @@ class Nested(val value: Int)
 // A nullable flow travels behind its presence, like a nullable model.
 @Model
 class Maybe(val flow: Flow<Int>?)
+
+// A generic class that is no model is refused the same way, nullable or not.
+class Both<A, B>(val first: A, val second: B)
+
+@Model
+class Holder(
+    val both: <!UNSUPPORTED_TYPE!>Both<Int, String><!>,
+    val nullableBoth: <!UNSUPPORTED_TYPE!>Both<Int, String>?<!>
+)

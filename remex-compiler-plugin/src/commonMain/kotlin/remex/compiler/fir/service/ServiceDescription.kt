@@ -532,7 +532,11 @@ internal fun FirClassLikeSymbol<*>.annotationEntries(
 
     if (vararg && unresolved) {
         val arguments = (call as? FirCall)?.argumentList?.arguments.orEmpty()
-        return arguments.filter { it !is FirNamedArgumentExpression }.drop(position)
+        val written = arguments.drop(position).filter { it !is FirNamedArgumentExpression }
+
+        if (written.isNotEmpty()) {
+            return written
+        }
     }
 
     return when (val value = call.rawArgument(argument, position)) {
@@ -911,9 +915,12 @@ private fun FirAnnotation.classIdOn(
     return names.resolveIn(file)
 }
 
-// An argument by name, or by position while a source annotation is not resolved yet.
-// Once resolved, only the mapping tells the arguments apart, their positions no longer match.
-private fun FirExpression.rawArgument(name: Name, position: Int): FirExpression? {
+/**
+ * An argument of an annotation by its name, or by its position while a source annotation is not
+ * resolved yet. Once resolved, only the mapping tells the arguments apart, their positions no
+ * longer match.
+ */
+internal fun FirExpression.rawArgument(name: Name, position: Int): FirExpression? {
     if (this is FirAnnotation && argumentMapping.mapping.isNotEmpty()) {
         return argumentMapping.mapping[name]
     }
@@ -931,7 +938,9 @@ private fun FirExpression.rawArgument(name: Name, position: Int): FirExpression?
         (argument as? FirNamedArgumentExpression)?.takeIf { it.name == name }?.expression
     }?.let { return it }
 
-    return arguments.filter { it !is FirNamedArgumentExpression }.getOrNull(position)
+    // An argument without a name stands at the place of its parameter: Kotlin lets a named one
+    // come before it only at its own place.
+    return arguments.getOrNull(position)?.takeIf { it !is FirNamedArgumentExpression }
 }
 
 internal fun FirExpression.elements(name: Name, position: Int): List<FirExpression> =
@@ -1058,10 +1067,15 @@ internal fun FirSession.readVisibleComposites(): Map<ClassId, ClassId> {
  * The mapper of a composite the module sees, the one of its closest declared supertype, or the
  * automatic mapper of an enum or of a sealed hierarchy of objects no composite maps.
  */
-internal fun FirSession.compositeMapper(classId: ClassId): ClassId? {
-    val composites = visibleComposites()
+internal fun FirSession.compositeMapper(classId: ClassId): ClassId? =
+    declaredMapper(classId) ?: automaticMapper(classId)
 
-    return composites[classId] ?: ancestorMapper(classId, composites) ?: automaticMapper(classId)
+/**
+ * The mapper of a composite the module sees, or the one of its closest declared supertype.
+ */
+internal fun FirSession.declaredMapper(classId: ClassId): ClassId? {
+    val composites = visibleComposites()
+    return composites[classId] ?: ancestorMapper(classId, composites)
 }
 
 /**

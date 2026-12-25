@@ -162,9 +162,9 @@ class OrderClientService : OrderClientServiceInlines, Faults {
     }
 
     override fun create(service: OrderClientService, registrars: ClientEntryRegistrars): Stub {
-      registrars.<get-models>().register(key = 3627565788458082684L, name = "OrderFault", fields = listOf<Long>(elements = [-6223792610800007606L]))
-      registrars.<get-models>().register(key = -3632792906230914220L, name = "PaymentRefused", fields = listOf<Long>(elements = [-1306378497062575515L]))
-      registrars.<get-models>().register(key = 2889341894978180426L, name = "CardExpired", fields = listOf<Long>(elements = [-1306378497062575515L, -7399868392279909947L]))
+      registrars.<get-models>().register(key = 3627565788458082684L, name = "OrderFault", fields = listOf<Long>(elements = [-6223792610800007606L]), descriptor = null)
+      registrars.<get-models>().register(key = -3632792906230914220L, name = "PaymentRefused", fields = listOf<Long>(elements = [-1306378497062575515L]), descriptor = null)
+      registrars.<get-models>().register(key = 2889341894978180426L, name = "CardExpired", fields = listOf<Long>(elements = [-1306378497062575515L, -7399868392279909947L]), descriptor = null)
       return Stub(service = service, registrars = registrars)
     }
 

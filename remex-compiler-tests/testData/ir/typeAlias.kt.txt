@@ -18,7 +18,7 @@ class Model {
     field = nested
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Model> {
     val Id: IntReference
       field = id
       get
@@ -169,7 +169,7 @@ class Nested {
     field = value
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Nested> {
     val Value: IntReference
       field = value
       get
@@ -256,7 +256,7 @@ class Result {
     field = nested
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Result> {
     val Id: IntReference
       field = id
       get
@@ -356,7 +356,7 @@ class ResultNested {
     field = value
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<ResultNested> {
     val Value: IntReference
       field = value
       get

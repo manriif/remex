@@ -6,7 +6,7 @@ class Model {
     field = value
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Model> {
     val Value: IntReference
       field = value
       get
@@ -80,6 +80,127 @@ class Model {
   }
 
   constructor(value: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Model
+class Page<T : Any?> {
+  val items: List<T>
+    field = items
+    get
+
+  class Adapter<T : Any?, TTwin : Any?> : ModelAdapter<Page<T>, Reference<T, TTwin>> {
+    val t: Adapter<T, TTwin>
+      field = t
+      get
+
+    constructor(t: Adapter<T, TTwin>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Leaves.absent() {
+      { // BLOCK
+        val tmp_5: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 1)
+        when {
+          tmp_5.get(index = 0) -> <this>.absent(leaves = 1)
+        }
+      }
+    }
+
+    override operator fun equals(other: Any?): Boolean {
+      return when {
+        other is Adapter<*, *> -> EQEQ(arg0 = <this>.<get-t>(), arg1 = other /*as Adapter<*, *> */.<get-t>())
+        else -> false
+      }
+    }
+
+    override fun fields(scope: FieldScope, twin: Reference<T, TTwin>?): Reference<T, TTwin> {
+      scope.model(name = "Page")
+      return Reference<T, TTwin>(t = <this>.<get-t>(), items = scope.field<ListReference<TTwin>>(name = "items", value = when {
+        EQEQ(arg0 = twin, arg1 = null) -> null
+        else -> twin /*as Reference<T, TTwin> */.<get-Items>()
+      }, adapter = ListAdapter<T, TTwin>(element = <this>.<get-t>())))
+    }
+
+    override fun hashCode(): Int {
+      return 1.times(other = 31).plus(other = <this>.<get-t>().hashCode())
+    }
+
+    override fun LeafReader.read(): Page<T> {
+      return { // BLOCK
+        val tmp_6: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 1)
+        val tmp_7: List<T> = when {
+          tmp_6.get(index = 0) -> <this>.readList<T>(element = local fun <anonymous>(elements: LeafReader): T {
+            return <this>.<get-t>().read(/* <this> = elements */)
+          }
+)
+          else -> <this>.missingField(model = Page<*>::class, position = 0)
+        }
+        Page<T>(items = tmp_7)
+      }
+    }
+
+    override fun LeafWriter.write(value: Page<T>) {
+      { // BLOCK
+        val tmp_8: Page<T> = value
+        val tmp_9: BooleanArray = <this>.knownFields(model = Page<*>::class, fields = 1)
+        when {
+          tmp_9.get(index = 0) -> <this>.writeList<T>(value = tmp_8.<get-items>(), element = local fun <anonymous>(value: T, results: LeafWriter) {
+            <this>.<get-t>().write(/* <this> = results, */ value = value)
+          }
+)
+        }
+      }
+    }
+
+  }
+
+  class Reference<T : Any?, TTwin : Any?> : Twin<Reference<T, TTwin>> {
+    val Items: ListReference<TTwin>
+      field = items
+      get
+
+    private val t: Adapter<T, TTwin>
+      field = t
+      private get
+
+    constructor(t: Adapter<T, TTwin>, items: ListReference<TTwin>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    @RemexGeneratedApi
+    override fun descriptor(): TwinDescriptor<Reference<T, TTwin>> {
+      return Adapter<T, TTwin>(t = <this>.<get-t>())
+    }
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    operator fun <T : Any?, TTwin : Any?> invoke(t: Adapter<T, TTwin>, items: ListReference<TTwin>): Reference<T, TTwin> {
+      return Reference<T, TTwin>(t = t, items = items)
+    }
+
+    const val LIMIT: Int
+      field = 10
+      get
+
+  }
+
+  constructor(items: List<T>) /* primary */ {
     super/*Any*/()
     /* <init>() */
 

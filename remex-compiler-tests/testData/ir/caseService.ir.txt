@@ -219,7 +219,7 @@ FILE fqName:test fileName:/caseService.kt
               ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
                 CONST Long type=kotlin.Long value=-3505938208261118335
                 CONST Long type=kotlin.Long value=3907229687982824772
-          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, descriptor: remex.adapter.TwinDescriptor<*>?): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
             ARG key: CONST Long type=kotlin.Long value=-281913265591957946
@@ -228,7 +228,8 @@ FILE fqName:test fileName:/caseService.kt
               TYPE_ARG T: kotlin.Long
               ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
                 CONST Long type=kotlin.Long value=7716199101147864468
-          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+            ARG descriptor: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, descriptor: remex.adapter.TwinDescriptor<*>?): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.CaseClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
             ARG key: CONST Long type=kotlin.Long value=-2637393355854563478
@@ -236,6 +237,7 @@ FILE fqName:test fileName:/caseService.kt
             ARG fields: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.Long> origin=null
               TYPE_ARG T: kotlin.Long
               ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
+            ARG descriptor: CONST Null type=kotlin.Nothing? value=null
           RETURN type=kotlin.Nothing from='public final fun create (service: test.CaseClientService, registrars: remex.client.service.ClientEntryRegistrars): test.CaseClientService.Stub declared in test.CaseClientService.Companion'
             CONSTRUCTOR_CALL 'internal constructor <init> (service: test.CaseClientService, registrars: remex.client.service.ClientEntryRegistrars) declared in test.CaseClientService.Stub' type=test.CaseClientService.Stub origin=null
               ARG service: GET_VAR 'service: test.CaseClientService declared in test.CaseClientService.Companion.create' type=test.CaseClientService origin=null
@@ -485,7 +487,7 @@ FILE fqName:test fileName:/caseService.kt
               ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
                 CONST String type=kotlin.String value="Signal.Hangup"
                 CONST String type=kotlin.String value="Signal.Kill"
-          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>, order: remex.server.service.ValueOrder<*>?): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
             ARG key: CONST Long type=kotlin.Long value=-281913265591957946
@@ -499,7 +501,8 @@ FILE fqName:test fileName:/caseService.kt
               TYPE_ARG T: kotlin.String
               ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
                 CONST String type=kotlin.String value="radius"
-          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
+            ARG order: CONST Null type=kotlin.Nothing? value=null
+          CALL 'public abstract fun register (key: kotlin.Long, type: kotlin.reflect.KClass<*>, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, names: kotlin.collections.List<kotlin.String>, order: remex.server.service.ValueOrder<*>?): kotlin.Unit declared in remex.server.service.ServerModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.server.service.ServerModelRegistrar declared in remex.server.service.ServerEntryRegistrars' type=remex.server.service.ServerModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.server.service.ServerEntryRegistrars<test.CaseServerService> declared in test.CaseServerService.Companion.register' type=remex.server.service.ServerEntryRegistrars<test.CaseServerService> origin=null
             ARG key: CONST Long type=kotlin.Long value=-2637393355854563478
@@ -511,6 +514,7 @@ FILE fqName:test fileName:/caseService.kt
             ARG names: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<kotlin.String> origin=null
               TYPE_ARG T: kotlin.String
               ARG elements: VARARG type=kotlin.Array<kotlin.String> varargElementType=kotlin.String
+            ARG order: CONST Null type=kotlin.Nothing? value=null
     CONSTRUCTOR visibility:public returnType:test.CaseServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'

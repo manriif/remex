@@ -53,6 +53,7 @@ import remex.compiler.fir.heldTypes
 import remex.compiler.fir.isSealedCase
 import remex.compiler.fir.isSealedModel
 import remex.compiler.fir.reinstantiates
+import remex.compiler.fir.service.declaredMapper
 import remex.compiler.fir.superClass
 
 /**
@@ -123,6 +124,18 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 RemexErrors.CONFLICTING_MODEL_ANNOTATIONS,
                 first.annotation,
                 second.annotation
+            )
+        }
+
+        // A composite of the module would map the class too, itself or through a supertype.
+        val mapper = session.declaredMapper(declaration.symbol.classId) ?: return
+
+        twins.forEach { twin ->
+            reporter.reportOn(
+                declaration.annotationSource(twin, session),
+                RemexErrors.COMPOSITE_MODEL,
+                twin.annotation,
+                mapper
             )
         }
     }

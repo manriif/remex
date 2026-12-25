@@ -2,6 +2,7 @@ package remex.client.invocable
 
 import kotlinx.coroutines.CoroutineScope
 import remex.adapter.Mapper
+import remex.adapter.TwinDescriptor
 import remex.client.program.CompiledProgram
 import remex.client.session.SessionManager
 import remex.client.toShortChecking
@@ -20,6 +21,12 @@ internal class Invoker(
      * The keys of the composites the services of the client declare, by mapper.
      */
     val composites = mutableMapOf<Mapper<*, *>, Long>()
+
+    /**
+     * The key of each model that programs can order, as a service of the client crosses it, by
+     * the descriptor of its twin.
+     */
+    val orderedModels = mutableMapOf<TwinDescriptor<*>, Long>()
 
     fun generateIdentifier(): Short = notClosed {
         nextProgramId.fetchAndIncrement().toShortChecking {

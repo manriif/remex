@@ -118,7 +118,7 @@ class LocalClientService : LocalClientServiceInlines, Faults {
     }
 
     override fun create(service: LocalClientService, registrars: ClientEntryRegistrars): Stub {
-      registrars.<get-models>().register(key = -4539678711537350401L, name = "Failure", fields = listOf<Long>(elements = [-6223792610800007606L]))
+      registrars.<get-models>().register(key = -4539678711537350401L, name = "Failure", fields = listOf<Long>(elements = [-6223792610800007606L]), descriptor = null)
       return Stub(service = service, registrars = registrars)
     }
 

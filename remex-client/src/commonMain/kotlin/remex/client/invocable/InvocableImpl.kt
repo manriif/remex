@@ -30,7 +30,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
         val exports = mutableListOf<LocalVariable<*>>()
         val interceptor = ExportInterceptor<Export>(outputAdapter, exports)
 
-        Compilation(interceptor, invoker.composites).use { compilation ->
+        Compilation(interceptor, invoker.composites, invoker.orderedModels).use { compilation ->
             val block = compilation.rootBlock
             val imports = mutableListOf<ImportField>()
             val streams = mutableListOf<Stream>()

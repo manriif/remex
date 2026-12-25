@@ -1,6 +1,38 @@
 // FILE: serverEnvironment.kt
 package test
 
+@ServerService(service = DependentService::class, dependencies = [TestServerService::class])
+class DependentServerService : DependentServerServiceFunctions, DependentServerServiceHandles, Faults {
+  companion object Companion : ServerServiceDefinition<DependentServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun register(registrars: ServerEntryRegistrars<DependentServerService>) {
+      registrars.<get-functions>().register(receiver = null, name = "thrice", signature = 3708911034074811304L, call = local fun <anonymous>(service: DependentServerService, reader: LeafReader, writer: LeafWriter) {
+        val tmp_0: Int = reader.readInt()
+        writer.writeInt(value = service.thrice(value = tmp_0))
+      }
+)
+      registrars.<get-dependencies>().register(id = "test.TestService")
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun thrice(value: Int): Int {
+    return value.times(other = 3)
+  }
+
+}
+
 @ServerService(service = TestService::class)
 class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, Faults {
   companion object Companion : ServerServiceDefinition<TestServerService> {
@@ -12,8 +44,8 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
 
     override fun register(registrars: ServerEntryRegistrars<TestServerService>) {
       registrars.<get-functions>().register(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(service: TestServerService, reader: LeafReader, writer: LeafWriter) {
-        val tmp_0: Int = reader.readInt()
-        writer.writeInt(value = service.twice(value = tmp_0))
+        val tmp_1: Int = reader.readInt()
+        writer.writeInt(value = service.twice(value = tmp_1))
       }
 )
     }
@@ -29,6 +61,48 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
   override fun twice(value: Int): Int {
     return value.times(other = 2)
   }
+
+}
+
+@ServerEnvironment(services = [DependentServerService::class])
+interface DependentEnvironment {
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    operator fun <M : Any?> invoke(testServerService: Function1<M, TestServerService> = sharedService<M, TestServerService>(service = TestServerService()), dependentServerService: Function1<M, DependentServerService> = sharedService<M, DependentServerService>(service = DependentServerService())): ServerEnvironmentDefinition<M> {
+      return local fun <anonymous>(registrar: ServerServiceRegistrar<M>) {
+        registrar.register<TestServerService>(id = "test.TestService", provide = testServerService, definition = Companion)
+        registrar.register<DependentServerService>(id = "test.DependentService", provide = dependentServerService, definition = Companion)
+      }
+ /*-> ServerEnvironmentDefinition<M> */
+    }
+
+  }
+
+}
+
+@Service(id = "test.DependentService", dependencies = [TestService::class])
+interface DependentService {
+  internal interface Documentation {
+  }
+
+  interface Faults {
+  }
+
+  object Defaults {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  abstract fun thrice(value: Int): Int
 
 }
 
@@ -73,11 +147,32 @@ interface TestService {
 
 }
 
+fun dependentEnvironment(): ServerEnvironmentDefinition<Unit> {
+  return Companion.invoke<Unit>(dependentServerService = local fun <anonymous>(it: Unit): DependentServerService {
+    return DependentServerService()
+  }
+)
+}
+
 fun environment(): ServerEnvironmentDefinition<Unit> {
   return Companion.invoke<Unit>(testServerService = local fun <anonymous>(it: Unit): TestServerService {
     return TestServerService()
   }
 )
+}
+
+// FILE: DependentServerServiceFunctions.kt
+package test
+
+interface DependentServerServiceFunctions {
+  abstract fun thrice(value: Int): Int
+
+}
+
+// FILE: DependentServerServiceHandles.kt
+package test
+
+interface DependentServerServiceHandles {
 }
 
 // FILE: TestServerServiceFunctions.kt

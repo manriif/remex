@@ -6,7 +6,7 @@ class Nested {
     field = value
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Nested> {
     val Value: LongReference
       field = value
       get
@@ -89,7 +89,7 @@ class ProgramNested {
     field = value
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<ProgramNested> {
     val Value: LongReference
       field = value
       get
@@ -184,7 +184,7 @@ class ProgramRow {
     field = at
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<ProgramRow> {
     val Id: IntReference
       field = id
       get
@@ -359,7 +359,7 @@ class ProgramRows {
     field = first
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<ProgramRows> {
     val Rows: FlowReference<Reference>
       field = rows
       get
@@ -518,7 +518,7 @@ class Row {
     field = nested
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Row> {
     val Id: IntReference
       field = id
       get
@@ -643,7 +643,7 @@ class Rows {
     field = first
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Rows> {
     val Rows: FlowReference<Reference>
       field = rows
       get

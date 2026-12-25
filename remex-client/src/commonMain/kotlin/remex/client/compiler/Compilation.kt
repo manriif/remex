@@ -1,6 +1,7 @@
 package remex.client.compiler
 
 import remex.adapter.Mapper
+import remex.adapter.TwinDescriptor
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.BlockInterruption
 import remex.client.compiler.block.BlockScopeImpl
@@ -65,7 +66,8 @@ import remex.utils.closeable.UnsafeCloseableScope
 
 internal class Compilation<R : Any>(
     interceptor: ReturnInterceptor<R>,
-    private val composites: Map<Mapper<*, *>, Long>
+    private val composites: Map<Mapper<*, *>, Long>,
+    private val orderedModels: Map<TwinDescriptor<*>, Long>
 ) : UnsafeCloseableScope() {
 
     private val state = State()
@@ -402,8 +404,10 @@ internal class Compilation<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     // Records the labels the instructions use, the only places a jump lands on.
-    private class InstructionResolverImpl(private val composites: Map<Mapper<*, *>, Long>) :
-        InstructionResolver,
+    private class InstructionResolverImpl(
+        private val composites: Map<Mapper<*, *>, Long>,
+        private val orderedModels: Map<TwinDescriptor<*>, Long>
+    ) : InstructionResolver,
         UnsafeCloseableScope() {
 
         val used = mutableSetOf<LabelImpl>()
@@ -421,6 +425,11 @@ internal class Compilation<R : Any>(
         override val Mapper<*, *>.compositeKey: Long
             get() = checkNotNull(composites[this]) {
                 "No service of the client declares the composite of $this"
+            }
+
+        override val TwinDescriptor<*>.modelKey: Long
+            get() = checkNotNull(orderedModels[this]) {
+                "No service of the client crosses the comparable model of $this"
             }
     }
 
@@ -712,7 +721,7 @@ internal class Compilation<R : Any>(
 
     fun toBinary(layouts: ProgramLayouts): RemexBinary = notClosed {
         val code = Bytecode.build {
-            InstructionResolverImpl(composites).use { resolver ->
+            InstructionResolverImpl(composites, orderedModels).use { resolver ->
                 resolver.optimize()
 
                 state.instructionNodes.forEach { node ->

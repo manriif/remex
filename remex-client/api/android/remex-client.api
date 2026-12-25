@@ -195,6 +195,7 @@ public final class remex/client/dsl/BlockScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/BlockScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/BlockScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/BlockScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/BlockScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/BlockScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/BlockScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/BlockScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -280,10 +281,12 @@ public final class remex/client/dsl/BlockScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/BlockScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/BlockScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/BlockScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/BlockScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/BlockScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/BlockScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/BlockScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/BlockScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/BlockScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/BlockScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/BlockScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/BlockScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -318,10 +321,12 @@ public final class remex/client/dsl/BlockScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/BlockScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/BlockScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/BlockScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/BlockScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/BlockScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/BlockScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/BlockScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/BlockScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/BlockScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/BlockScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/BlockScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/BlockScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -1080,6 +1085,7 @@ public final class remex/client/dsl/ExpressionScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/ExpressionScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/ExpressionScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/ExpressionScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/ExpressionScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/ExpressionScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/ExpressionScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/ExpressionScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -1165,10 +1171,12 @@ public final class remex/client/dsl/ExpressionScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/ExpressionScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/ExpressionScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/ExpressionScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/ExpressionScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/ExpressionScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/ExpressionScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/ExpressionScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/ExpressionScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/ExpressionScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/ExpressionScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/ExpressionScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/ExpressionScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -1203,10 +1211,12 @@ public final class remex/client/dsl/ExpressionScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/ExpressionScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/ExpressionScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/ExpressionScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/ExpressionScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/ExpressionScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/ExpressionScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/ExpressionScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/ExpressionScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/ExpressionScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/ExpressionScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/ExpressionScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/ExpressionScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -1906,6 +1916,7 @@ public final class remex/client/dsl/flow/DoWhileScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/DoWhileScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/DoWhileScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -1991,10 +2002,12 @@ public final class remex/client/dsl/flow/DoWhileScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/DoWhileScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -2029,10 +2042,12 @@ public final class remex/client/dsl/flow/DoWhileScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/DoWhileScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/DoWhileScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -2661,6 +2676,7 @@ public final class remex/client/dsl/flow/EnumWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/EnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/EnumWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -2746,10 +2762,12 @@ public final class remex/client/dsl/flow/EnumWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/EnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -2784,10 +2802,12 @@ public final class remex/client/dsl/flow/EnumWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/EnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/EnumWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -3414,6 +3434,7 @@ public final class remex/client/dsl/flow/GuardedWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/GuardedWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -3499,10 +3520,12 @@ public final class remex/client/dsl/flow/GuardedWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -3537,10 +3560,12 @@ public final class remex/client/dsl/flow/GuardedWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/GuardedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -4174,6 +4199,7 @@ public final class remex/client/dsl/flow/NullableEnumWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/NullableEnumWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -4259,10 +4285,12 @@ public final class remex/client/dsl/flow/NullableEnumWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -4297,10 +4325,12 @@ public final class remex/client/dsl/flow/NullableEnumWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableEnumWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -4924,6 +4954,7 @@ public final class remex/client/dsl/flow/NullableSealedObjectWhenScope$DefaultIm
 	public static fun AsOrNull (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -5009,10 +5040,12 @@ public final class remex/client/dsl/flow/NullableSealedObjectWhenScope$DefaultIm
 	public static fun Get (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -5047,10 +5080,12 @@ public final class remex/client/dsl/flow/NullableSealedObjectWhenScope$DefaultIm
 	public static fun IsNull (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableSealedObjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -5674,6 +5709,7 @@ public final class remex/client/dsl/flow/NullableSealedWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/NullableSealedWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -5759,10 +5795,12 @@ public final class remex/client/dsl/flow/NullableSealedWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -5797,10 +5835,12 @@ public final class remex/client/dsl/flow/NullableSealedWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableSealedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -6424,6 +6464,7 @@ public final class remex/client/dsl/flow/NullableWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/NullableWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/NullableWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -6509,10 +6550,12 @@ public final class remex/client/dsl/flow/NullableWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -6547,10 +6590,12 @@ public final class remex/client/dsl/flow/NullableWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/NullableWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -7174,6 +7219,7 @@ public final class remex/client/dsl/flow/RangeWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/RangeWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/RangeWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -7259,10 +7305,12 @@ public final class remex/client/dsl/flow/RangeWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/RangeWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -7297,10 +7345,12 @@ public final class remex/client/dsl/flow/RangeWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/RangeWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/RangeWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -7926,6 +7976,7 @@ public final class remex/client/dsl/flow/ReferenceWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/ReferenceWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -8011,10 +8062,12 @@ public final class remex/client/dsl/flow/ReferenceWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -8049,10 +8102,12 @@ public final class remex/client/dsl/flow/ReferenceWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/ReferenceWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -8680,6 +8735,7 @@ public final class remex/client/dsl/flow/SealedObjectWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/SealedObjectWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -8765,10 +8821,12 @@ public final class remex/client/dsl/flow/SealedObjectWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -8803,10 +8861,12 @@ public final class remex/client/dsl/flow/SealedObjectWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SealedObjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -9434,6 +9494,7 @@ public final class remex/client/dsl/flow/SealedWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/SealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/SealedWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -9519,10 +9580,12 @@ public final class remex/client/dsl/flow/SealedWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -9557,10 +9620,12 @@ public final class remex/client/dsl/flow/SealedWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SealedWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SealedWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -10184,6 +10249,7 @@ public final class remex/client/dsl/flow/SubjectWhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/SubjectWhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -10269,10 +10335,12 @@ public final class remex/client/dsl/flow/SubjectWhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -10307,10 +10375,12 @@ public final class remex/client/dsl/flow/SubjectWhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/SubjectWhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -10947,6 +11017,7 @@ public final class remex/client/dsl/flow/WhenScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/flow/WhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/flow/WhenScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/flow/WhenScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/flow/WhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/flow/WhenScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -11032,10 +11103,12 @@ public final class remex/client/dsl/flow/WhenScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/flow/WhenScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/flow/WhenScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/flow/WhenScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/flow/WhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/WhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/flow/WhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/WhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/flow/WhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -11070,10 +11143,12 @@ public final class remex/client/dsl/flow/WhenScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/flow/WhenScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/flow/WhenScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/flow/WhenScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/flow/WhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/WhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/flow/WhenScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/flow/WhenScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/WhenScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/flow/WhenScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -11684,8 +11759,13 @@ public final class remex/client/dsl/flow/WhenScope$DefaultImpls {
 }
 
 public abstract interface class remex/client/dsl/literal/LiteralScope : remex/client/dsl/reference/ArrayOperations, remex/client/dsl/reference/BooleanOperations, remex/client/dsl/reference/ByteArrayOperations, remex/client/dsl/reference/ByteOperations, remex/client/dsl/reference/CharOperations, remex/client/dsl/reference/CollectionOperations, remex/client/dsl/reference/CompositeOperations, remex/client/dsl/reference/DoubleOperations, remex/client/dsl/reference/EnumOperations, remex/client/dsl/reference/FloatOperations, remex/client/dsl/reference/IntOperations, remex/client/dsl/reference/ListOperations, remex/client/dsl/reference/LongOperations, remex/client/dsl/reference/MapOperations, remex/client/dsl/reference/NumberOperations, remex/client/dsl/reference/OptionalOperations, remex/client/dsl/reference/SealedOperations, remex/client/dsl/reference/SetOperations, remex/client/dsl/reference/ShortOperations, remex/client/dsl/reference/StringOperations, remex/client/dsl/reference/TupleOperations {
+	public fun CompareTo (Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public fun CompositeLiteral (Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public fun Equals (Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
+	public fun GreaterThan (Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
+	public fun GreaterThanOrEqual (Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
+	public fun LessThan (Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
+	public fun LessThanOrEqual (Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public fun Literal (B)Lremex/reference/ByteReference;
 	public fun Literal (C)Lremex/reference/CharReference;
 	public fun Literal (D)Lremex/reference/DoubleReference;
@@ -11731,6 +11811,7 @@ public final class remex/client/dsl/literal/LiteralScope$DefaultImpls {
 	public static fun AsOrNull (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/SealedReference;Lremex/adapter/SealedCaseType;)Lremex/reference/OptionalReference;
 	public static fun AsOrNull (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/SealedReference;Lremex/adapter/SealedType;)Lremex/reference/SealedReference;
 	public static fun ByteArray (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/IntReference;)Lremex/reference/ByteArrayReference;
+	public static fun CompareTo (Lremex/client/dsl/literal/LiteralScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/IntReference;
 	public static fun CompareTo (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/IntReference;
 	public static fun CompositeLiteral (Lremex/client/dsl/literal/LiteralScope;Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/Adapter;)Lremex/reference/CompositeReference;
 	public static fun Contains (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CollectionReference;Ljava/lang/Object;)Lremex/reference/BooleanReference;
@@ -11816,10 +11897,12 @@ public final class remex/client/dsl/literal/LiteralScope$DefaultImpls {
 	public static fun Get (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/StringReference;I)Lremex/reference/CharReference;
 	public static fun Get (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/reference/CharReference;
 	public static fun GetOrDefault (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/MapReference;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public static fun GreaterThan (Lremex/client/dsl/literal/LiteralScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThan (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun GreaterThanOrEqual (Lremex/client/dsl/literal/LiteralScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun GreaterThanOrEqual (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -11854,10 +11937,12 @@ public final class remex/client/dsl/literal/LiteralScope$DefaultImpls {
 	public static fun IsNull (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/ResourceReference;)Lremex/reference/BooleanReference;
 	public static fun IsNull (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/SealedReference;)Lremex/reference/BooleanReference;
 	public static fun LastIndexOf (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/ListReference;Ljava/lang/Object;)Lremex/reference/IntReference;
+	public static fun LessThan (Lremex/client/dsl/literal/LiteralScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
 	public static fun LessThan (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/StringReference;Lremex/reference/StringReference;)Lremex/reference/BooleanReference;
+	public static fun LessThanOrEqual (Lremex/client/dsl/literal/LiteralScope;Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CharReference;Lremex/reference/CharReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/CompositeReference;Lremex/reference/CompositeReference;)Lremex/reference/BooleanReference;
 	public static fun LessThanOrEqual (Lremex/client/dsl/literal/LiteralScope;Lremex/reference/NumberReference;Lremex/reference/NumberReference;)Lremex/reference/BooleanReference;
@@ -14218,7 +14303,7 @@ public abstract interface class remex/client/service/ClientEntryRegistrars {
 }
 
 public abstract interface class remex/client/service/ClientModelRegistrar {
-	public abstract fun register (JLjava/lang/String;Ljava/util/List;)V
+	public abstract fun register (JLjava/lang/String;Ljava/util/List;Lremex/adapter/TwinDescriptor;)V
 }
 
 public abstract interface class remex/client/service/ClientServiceRegistrar {

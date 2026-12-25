@@ -45,11 +45,15 @@ internal class ServerEnvironmentSupertypeExtension(session: FirSession) :
             session = session
         ).mapNotNull { it.classId }
 
-        // The services the listed ones depend on come with them.
-        classLikeDeclaration.serverServices = session.withDependencies(
+        val services = session.withDependencies(
             listed = listed,
             annotation = Remex.Annotation.ServerService.classId
         )
+
+        // The services the listed ones depend on come with them, and before them: a trailing
+        // lambda then gives the last listed service.
+        val [own, dependencies] = services.partition { it in listed }
+        classLikeDeclaration.serverServices = dependencies + own
 
         return emptyList()
     }
@@ -58,7 +62,8 @@ internal class ServerEnvironmentSupertypeExtension(session: FirSession) :
 private object ServerServicesKey : FirDeclarationDataKey()
 
 /**
- * The server services an environment lists, then those they depend on, in order.
+ * The server services of an environment, in the order of its invoke: those the listed ones depend
+ * on, then the listed ones.
  */
 internal var FirClassLikeDeclaration.serverServices: List<ClassId>?
         by FirDeclarationDataRegistry.data(ServerServicesKey)

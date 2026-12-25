@@ -235,8 +235,10 @@ internal sealed class Twin(
             return TwinField.Mapped(if (expanded.isMarkedNullable) optional(twin) else twin)
         }
 
+        val plain = expanded.typeArguments.isEmpty()
+
         // A nullable model has the twin of its model, behind a presence leaf.
-        if (expanded.isMarkedNullable && argument == null && expanded.classId !in Builtins) {
+        if (expanded.isMarkedNullable && plain && expanded.classId !in Builtins) {
             val model = element(expanded.classId.constructClassLikeType(), session, parameters)
             val twin = (model as? TwinField.Mapped)?.type ?: return model
 

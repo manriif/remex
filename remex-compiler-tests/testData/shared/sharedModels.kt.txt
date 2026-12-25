@@ -35,7 +35,7 @@ class Column {
     field = tags
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Column> {
     val Name: StringReference
       field = name
       get
@@ -273,7 +273,7 @@ class Options {
     field = label
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Options> {
     val Limit: OptionalReference<IntReference>
       field = limit
       get
@@ -387,7 +387,7 @@ class Origin {
     field = column
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Origin> {
     val Table: StringReference
       field = table
       get

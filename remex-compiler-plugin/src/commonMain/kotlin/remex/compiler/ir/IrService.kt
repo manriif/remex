@@ -33,7 +33,6 @@ import org.jetbrains.kotlin.ir.util.isSuspendFunction
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.StandardClassIds
 import remex.compiler.Kotlinx
 import remex.compiler.Remex
 import remex.compiler.fir.service.ServiceNames
@@ -494,10 +493,6 @@ internal fun IrClass.faultParent(): IrClass? =
 private fun IrConstructorCall.string(name: Name): String =
     (argument(name) as IrConst).value as String
 
-// The class of a class literal argument, or null for Unit and an omitted argument.
-private fun IrConstructorCall.type(name: Name): IrClass? {
-    val reference = (argument(name) as IrClassReference?) ?: return null
-    val owner = reference.classType.classOrFail.owner
-
-    return owner.takeIf { it.classId != StandardClassIds.Unit }
-}
+// The class of a class literal argument, or null for an omitted argument.
+private fun IrConstructorCall.type(name: Name): IrClass? =
+    (argument(name) as IrClassReference?)?.classType?.classOrFail?.owner

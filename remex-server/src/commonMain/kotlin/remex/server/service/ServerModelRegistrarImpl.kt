@@ -14,9 +14,12 @@ internal class ServerModelRegistrarImpl(
         type: KClass<*>,
         name: String,
         fields: List<Long>,
-        names: List<String>
+        names: List<String>,
+        order: ValueOrder<*>?
     ) = scope.notClosed({ "Registrar is closed" }) {
-        require(models.put(key, RegisteredModel(type, name, fields, names)) == null) {
+        val model = RegisteredModel(type, name, fields, names, order)
+
+        require(models.put(key, model) == null) {
             "Service $serviceId declares the model $name twice"
         }
     }

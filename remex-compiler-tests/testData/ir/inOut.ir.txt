@@ -14,7 +14,7 @@ FILE fqName:test fileName:/inOut.kt
           RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Long declared in test.Nested'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Long visibility:private [final]' type=kotlin.Long origin=null
               receiver: GET_VAR '<this>: test.Nested declared in test.Nested.<get-value>' type=test.Nested origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Nested.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Nested.Reference>; remex.reference.TypedReference<test.Nested>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Value visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Value type:remex.reference.LongReference visibility:private [final]
@@ -31,20 +31,23 @@ FILE fqName:test fileName:/inOut.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:remex.reference.LongReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Nested.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Nested.Reference>; remex.reference.TypedReference<test.Nested>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Nested.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Reference
         annotations:
@@ -231,7 +234,7 @@ FILE fqName:test fileName:/inOut.kt
           RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Long declared in test.ProgramNested'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Long visibility:private [final]' type=kotlin.Long origin=null
               receiver: GET_VAR '<this>: test.ProgramNested declared in test.ProgramNested.<get-value>' type=test.ProgramNested origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramNested.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramNested.Reference>; remex.reference.TypedReference<test.ProgramNested>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramNested.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Value visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Value type:remex.reference.LongReference visibility:private [final]
@@ -248,20 +251,23 @@ FILE fqName:test fileName:/inOut.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:remex.reference.LongReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramNested.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramNested.Reference>; remex.reference.TypedReference<test.ProgramNested>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.ProgramNested.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramNested.Reference
         annotations:
@@ -481,7 +487,7 @@ FILE fqName:test fileName:/inOut.kt
           RETURN type=kotlin.Nothing from='public final fun <get-at> (): kotlin.time.Instant? declared in test.ProgramRow'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:at type:kotlin.time.Instant? visibility:private [final]' type=kotlin.time.Instant? origin=null
               receiver: GET_VAR '<this>: test.ProgramRow declared in test.ProgramRow.<get-at>' type=test.ProgramRow origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRow.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRow.Reference>; remex.reference.TypedReference<test.ProgramRow>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramRow.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Id visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Id type:remex.reference.IntReference visibility:private [final]
@@ -534,20 +540,23 @@ FILE fqName:test fileName:/inOut.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:at index:3 type:remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRow.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRow.Reference>; remex.reference.TypedReference<test.ProgramRow>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.ProgramRow.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Reference
         annotations:
@@ -992,7 +1001,7 @@ FILE fqName:test fileName:/inOut.kt
           RETURN type=kotlin.Nothing from='public final fun <get-first> (): test.ProgramRow declared in test.ProgramRows'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:first type:test.ProgramRow visibility:private [final]' type=test.ProgramRow origin=null
               receiver: GET_VAR '<this>: test.ProgramRows declared in test.ProgramRows.<get-first>' type=test.ProgramRows origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRows.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRows.Reference>; remex.reference.TypedReference<test.ProgramRows>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramRows.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Rows visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Rows type:remex.reference.FlowReference<test.ProgramRow.Reference> visibility:private [final]
@@ -1033,20 +1042,23 @@ FILE fqName:test fileName:/inOut.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:first index:2 type:test.ProgramRow.Reference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRows.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRows.Reference>; remex.reference.TypedReference<test.ProgramRows>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.ProgramRows.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows.Reference
         annotations:
@@ -1440,7 +1452,7 @@ FILE fqName:test fileName:/inOut.kt
           RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.Nested declared in test.Row'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested visibility:private [final]' type=test.Nested origin=null
               receiver: GET_VAR '<this>: test.Row declared in test.Row.<get-nested>' type=test.Row origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Row.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Row.Reference>; remex.reference.TypedReference<test.Row>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Row.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Id visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Id type:remex.reference.IntReference visibility:private [final]
@@ -1481,20 +1493,23 @@ FILE fqName:test fileName:/inOut.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:2 type:test.Nested.Reference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Row.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Row.Reference>; remex.reference.TypedReference<test.Row>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Row.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Reference
         annotations:
@@ -1808,7 +1823,7 @@ FILE fqName:test fileName:/inOut.kt
           RETURN type=kotlin.Nothing from='public final fun <get-first> (): test.Row declared in test.Rows'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:first type:test.Row visibility:private [final]' type=test.Row origin=null
               receiver: GET_VAR '<this>: test.Rows declared in test.Rows.<get-first>' type=test.Rows origin=null
-    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rows.Reference>]
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rows.Reference>; remex.reference.TypedReference<test.Rows>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Rows.Reference
       PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:Rows visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:Rows type:remex.reference.FlowReference<test.Row.Reference> visibility:private [final]
@@ -1849,20 +1864,23 @@ FILE fqName:test fileName:/inOut.kt
         VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:first index:2 type:test.Row.Reference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rows.Reference>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Reference modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rows.Reference>; remex.reference.TypedReference<test.Rows>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+          public open fun hashCode (): kotlin.Int declared in remex.reference.TypedReference
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in remex.adapter.Twin
+          public open fun toString (): kotlin.String declared in remex.reference.TypedReference
       FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:descriptor visibility:public modality:FINAL returnType:remex.adapter.TwinDescriptor<test.Rows.Reference>
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows.Reference
         annotations:

@@ -48,6 +48,11 @@ internal class AdapterSupertypeExtension(session: FirSession) :
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(model) as? FirClassSymbol<*>
             ?: return emptyList()
 
+        // The companion of a generic model adapts nothing, its adapter class does.
+        if (symbol.typeParameterSymbols.isNotEmpty()) {
+            return emptyList()
+        }
+
         val twins = classLikeDeclaration.twins
         val sealed = symbol.isSealedModel(session)
         val case = symbol.isSealedCase(session)

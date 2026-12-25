@@ -358,7 +358,7 @@ FILE fqName:test fileName:/sourceService.kt
         overridden:
           public abstract fun create (service: Service of remex.client.service.ClientStubFactory, registrars: remex.client.service.ClientEntryRegistrars): Stub of remex.client.service.ClientStubFactory declared in remex.client.service.ClientStubFactory
         BLOCK_BODY
-          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun register (key: kotlin.Long, name: kotlin.String, fields: kotlin.collections.List<kotlin.Long>, descriptor: remex.adapter.TwinDescriptor<*>?): kotlin.Unit declared in remex.client.service.ClientModelRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-models> (): remex.client.service.ClientModelRegistrar declared in remex.client.service.ClientEntryRegistrars' type=remex.client.service.ClientModelRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: remex.client.service.ClientEntryRegistrars declared in test.LocalClientService.Companion.create' type=remex.client.service.ClientEntryRegistrars origin=null
             ARG key: CONST Long type=kotlin.Long value=-4539678711537350401
@@ -367,6 +367,7 @@ FILE fqName:test fileName:/sourceService.kt
               TYPE_ARG T: kotlin.Long
               ARG elements: VARARG type=kotlin.Array<kotlin.Long> varargElementType=kotlin.Long
                 CONST Long type=kotlin.Long value=-6223792610800007606
+            ARG descriptor: CONST Null type=kotlin.Nothing? value=null
           RETURN type=kotlin.Nothing from='public final fun create (service: test.LocalClientService, registrars: remex.client.service.ClientEntryRegistrars): test.LocalClientService.Stub declared in test.LocalClientService.Companion'
             CONSTRUCTOR_CALL 'internal constructor <init> (service: test.LocalClientService, registrars: remex.client.service.ClientEntryRegistrars) declared in test.LocalClientService.Stub' type=test.LocalClientService.Stub origin=null
               ARG service: GET_VAR 'service: test.LocalClientService declared in test.LocalClientService.Companion.create' type=test.LocalClientService origin=null

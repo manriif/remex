@@ -137,9 +137,14 @@ updateKotlinAbi`, and the same task of the included builds, then commit it.
 ## Lock file of the JS tests
 
 `kotlin-js-store/yarn.lock` and `kotlin-js-store/wasm/yarn.lock` pin the npm packages that the JS
-and Wasm tests run with. They are committed, and the build fails when they no longer match. After an
-upgrade of Kotlin, update them with `./gradlew kotlinUpgradeYarnLock kotlinWasmUpgradeYarnLock` and
-commit them.
+and Wasm tests run with. They are committed, and the build fails when they no longer match.
+
+The included build `remex-annotations` has a lock of its own,
+`remex-annotations/kotlin-js-store/yarn.lock`. `./gradlew build` does not compare it.
+`./gradlew :remex-annotations:check` does.
+
+After an upgrade of Kotlin, update the three with `./gradlew kotlinUpgradeYarnLock
+kotlinWasmUpgradeYarnLock :remex-annotations:kotlinUpgradeYarnLock` and commit them.
 
 ## Lock file of the workflows
 

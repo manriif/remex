@@ -54,7 +54,7 @@ abstract interface <#A: out kotlin/Any?> remex.server.service/ServerServiceRegis
 }
 
 abstract interface remex.server.composite/ServerCompositeRegistrar { // remex.server.composite/ServerCompositeRegistrar|null[0]
-    abstract fun register(kotlin/Long, kotlin/Function1<remex.adapter/LeafReader, kotlin/String>, remex.server.composite/CompositeOrder<*>?) // remex.server.composite/ServerCompositeRegistrar.register|register(kotlin.Long;kotlin.Function1<remex.adapter.LeafReader,kotlin.String>;remex.server.composite.CompositeOrder<*>?){}[0]
+    abstract fun register(kotlin/Long, kotlin/Function1<remex.adapter/LeafReader, kotlin/String>, remex.server.service/ValueOrder<*>?) // remex.server.composite/ServerCompositeRegistrar.register|register(kotlin.Long;kotlin.Function1<remex.adapter.LeafReader,kotlin.String>;remex.server.service.ValueOrder<*>?){}[0]
 }
 
 abstract interface remex.server.function/BlockingCall { // remex.server.function/BlockingCall|null[0]
@@ -70,7 +70,7 @@ abstract interface remex.server.service/ServerDependencyRegistrar { // remex.ser
 }
 
 abstract interface remex.server.service/ServerModelRegistrar { // remex.server.service/ServerModelRegistrar|null[0]
-    abstract fun register(kotlin/Long, kotlin.reflect/KClass<*>, kotlin/String, kotlin.collections/List<kotlin/Long>, kotlin.collections/List<kotlin/String>) // remex.server.service/ServerModelRegistrar.register|register(kotlin.Long;kotlin.reflect.KClass<*>;kotlin.String;kotlin.collections.List<kotlin.Long>;kotlin.collections.List<kotlin.String>){}[0]
+    abstract fun register(kotlin/Long, kotlin.reflect/KClass<*>, kotlin/String, kotlin.collections/List<kotlin/Long>, kotlin.collections/List<kotlin/String>, remex.server.service/ValueOrder<*>?) // remex.server.service/ServerModelRegistrar.register|register(kotlin.Long;kotlin.reflect.KClass<*>;kotlin.String;kotlin.collections.List<kotlin.Long>;kotlin.collections.List<kotlin.String>;remex.server.service.ValueOrder<*>?){}[0]
 }
 
 abstract interface remex.server/RemexServer : kotlin/AutoCloseable { // remex.server/RemexServer|null[0]
@@ -86,8 +86,8 @@ abstract interface remex.server/SuspendCloseable { // remex.server/SuspendClosea
     abstract suspend fun close() // remex.server/SuspendCloseable.close|close(){}[0]
 }
 
-final class <#A: kotlin/Any?> remex.server.composite/CompositeOrder { // remex.server.composite/CompositeOrder|null[0]
-    constructor <init>(kotlin/Function1<remex.adapter/LeafReader, #A>, kotlin/Comparator<in #A>) // remex.server.composite/CompositeOrder.<init>|<init>(kotlin.Function1<remex.adapter.LeafReader,1:0>;kotlin.Comparator<in|1:0>){}[0]
+final class <#A: kotlin/Any?> remex.server.service/ValueOrder { // remex.server.service/ValueOrder|null[0]
+    constructor <init>(kotlin/Function1<remex.adapter/LeafReader, #A>, kotlin/Comparator<in #A>) // remex.server.service/ValueOrder.<init>|<init>(kotlin.Function1<remex.adapter.LeafReader,1:0>;kotlin.Comparator<in|1:0>){}[0]
 }
 
 final class remex.server/ExpiredLambdaException : kotlin/IllegalStateException // remex.server/ExpiredLambdaException|null[0]

@@ -13,11 +13,8 @@ import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.declarations.FirValueParameter
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
-import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
 import org.jetbrains.kotlin.fir.expressions.FirEnumEntryDeserializedAccessExpression
-import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
-import org.jetbrains.kotlin.fir.expressions.FirNamedArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.references.FirNamedReference
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
@@ -518,10 +515,10 @@ internal class Deprecation(val message: String, val level: String?)
  */
 internal fun List<FirAnnotation>.deprecation(file: FirFile?): Deprecation? {
     val annotation = firstOrNull { it.classIdIn(file) == DeprecatedAnnotation } ?: return null
-    val arguments = annotation.writtenArguments()
-    val message = (arguments[DeprecatedMessage] as? FirLiteralExpression)?.value as? String
+    val written = annotation.rawArgument(DeprecatedMessage, position = 0)
+    val message = (written as? FirLiteralExpression)?.value as? String
 
-    val level = when (val expression = arguments[DeprecatedLevel]) {
+    val level = when (val expression = annotation.rawArgument(DeprecatedLevel, position = 2)) {
         is FirEnumEntryDeserializedAccessExpression -> expression.enumEntryName.asString()
 
         is FirQualifiedAccessExpression ->
@@ -533,30 +530,9 @@ internal fun List<FirAnnotation>.deprecation(file: FirFile?): Deprecation? {
     return Deprecation(message.orEmpty(), level)
 }
 
-private fun FirAnnotation.writtenArguments(): Map<Name, FirExpression> {
-    if (argumentMapping.mapping.isNotEmpty()) {
-        return argumentMapping.mapping
-    }
-
-    val arguments = (this as? FirAnnotationCall)?.argumentList?.arguments.orEmpty()
-
-    return arguments.mapIndexedNotNull { index, argument ->
-        when (argument) {
-            is FirNamedArgumentExpression -> argument.name to argument.expression
-            else -> DeprecatedParameters.getOrNull(index)?.let { it to argument }
-        }
-    }.toMap()
-}
-
 private val DeprecatedAnnotation = StandardClassIds.Annotations.Deprecated
 private val DeprecatedMessage = Name.identifier("message")
 private val DeprecatedLevel = Name.identifier("level")
-
-private val DeprecatedParameters = listOf(
-    DeprecatedMessage,
-    Name.identifier("replaceWith"),
-    DeprecatedLevel
-)
 
 // Whether the declaration is marked @ProgramOnly, read as written.
 private fun FirDeclaration.isProgramOnly(file: FirFile?): Boolean =
@@ -669,11 +645,7 @@ private fun SignatureType.varargArray(): SignatureType {
 // declaration reaches the phase of the compiler required annotations, as reading them asks.
 private fun List<FirAnnotation>.inlineMember(file: FirFile?): Name? {
     val annotation = firstOrNull { it.classIdIn(file) == InlineAnnotation } ?: return null
-
-    val written = annotation.argumentMapping.mapping.values.firstOrNull()
-        ?: (annotation as? FirAnnotationCall)?.argumentList?.arguments?.firstOrNull()
-
-    val argument = (written as? FirNamedArgumentExpression)?.expression ?: written
+    val argument = annotation.rawArgument(InlineMember, position = 0)
     val member = (argument as? FirLiteralExpression)?.value as? String
 
     return member?.takeIf { it.isNotEmpty() }?.let(Name::identifier)
@@ -699,6 +671,7 @@ private fun FirAnnotation.classIdIn(file: FirFile?): ClassId? =
     }
 
 private val InlineAnnotation = Remex.Annotation.Inline.classId
+private val InlineMember = Name.identifier("member")
 private val CrossinlineAnnotation = Remex.Annotation.Crossinline.classId
 private val ClientCallbackAnnotation = Remex.Annotation.ClientCallback.classId
 private val IgnorableAnnotation = StandardClassIds.Annotations.IgnorableReturnValue

@@ -62,12 +62,8 @@ public final class remex/server/adapter/ServerHandlesKt {
 	public static final fun serverHandle (Ljava/lang/Object;)Lremex/handle/ServerHandle;
 }
 
-public final class remex/server/composite/CompositeOrder {
-	public fun <init> (Lkotlin/jvm/functions/Function1;Ljava/util/Comparator;)V
-}
-
 public abstract interface class remex/server/composite/ServerCompositeRegistrar {
-	public abstract fun register (JLkotlin/jvm/functions/Function1;Lremex/server/composite/CompositeOrder;)V
+	public abstract fun register (JLkotlin/jvm/functions/Function1;Lremex/server/service/ValueOrder;)V
 }
 
 public abstract interface class remex/server/fault/ServerFaultRegistrar {
@@ -104,7 +100,7 @@ public abstract interface class remex/server/service/ServerEntryRegistrars {
 }
 
 public abstract interface class remex/server/service/ServerModelRegistrar {
-	public abstract fun register (JLkotlin/reflect/KClass;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public abstract fun register (JLkotlin/reflect/KClass;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Lremex/server/service/ValueOrder;)V
 }
 
 public abstract interface class remex/server/service/ServerServiceDefinition {
@@ -117,5 +113,9 @@ public abstract interface class remex/server/service/ServerServiceRegistrar {
 
 public final class remex/server/service/ServerServiceRegistrarKt {
 	public static final fun sharedService (Ljava/lang/Object;)Lkotlin/jvm/functions/Function1;
+}
+
+public final class remex/server/service/ValueOrder {
+	public fun <init> (Lkotlin/jvm/functions/Function1;Ljava/util/Comparator;)V
 }
 

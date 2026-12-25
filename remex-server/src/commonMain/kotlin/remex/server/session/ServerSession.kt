@@ -37,7 +37,6 @@ import remex.internal.session.decodeClosure
 import remex.internal.session.decodeLeaf
 import remex.internal.session.encodeLeaf
 import remex.server.ServerLimits
-import remex.server.composite.CompositeOrder
 import remex.server.composite.RegisteredComposite
 import remex.server.fault.BoundFaults
 import remex.server.fault.RegisteredFault
@@ -81,6 +80,7 @@ import remex.server.service.CaseTable
 import remex.server.service.EnvironmentService
 import remex.server.service.RegisteredService
 import remex.server.service.UnknownCaseException
+import remex.server.service.ValueOrder
 import remex.server.stdlib.RegisteredStdlib
 import remex.transport.Connection
 import remex.transport.Reader
@@ -154,6 +154,11 @@ internal class ServerSession private constructor(
     // Each composite the services declare, by its key.
     private val composites = services
         .flatMap { it.service.composites.entries }
+        .associate { it.key to it.value }
+
+    // Each model the services cross, by its key. Programs name the ones they order by it.
+    private val models = services
+        .flatMap { it.service.models.entries }
         .associate { it.key to it.value }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -787,8 +792,10 @@ internal class ServerSession private constructor(
         override fun compositeText(key: Long): (LeafReader) -> String =
             composite(key).text
 
-        override fun compositeOrder(key: Long): CompositeOrder<*> =
-            composite(key).order ?: invalid("The composite $key has no order")
+        override fun order(key: Long): ValueOrder<*> {
+            val order = composites[key]?.order ?: models[key]?.order
+            return order ?: invalid("No service declares an order under the key $key")
+        }
 
         private fun composite(key: Long): RegisteredComposite =
             composites[key] ?: invalid("No service declares the composite $key")

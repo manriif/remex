@@ -66,6 +66,15 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            RemexErrors.COMPOSITE_MODEL,
+            "{0} cannot annotate a class that ''{1}'' maps, as a composite or as a subtype of " +
+                    "one. A class crosses as a model or as a composite, not both. Remove one " +
+                    "of them.",
+            ANNOTATION,
+            CLASS
+        )
+
+        map.put(
             RemexErrors.NON_PROPERTY_PARAMETER,
             "Constructor parameter ''{0}'' of a {1} model must be a property. A fault parameter " +
                     "may instead be passed unchanged to the parent parameter of the same name.",
@@ -532,6 +541,12 @@ internal object RemexErrorMessages : BaseDiagnosticRendererFactory() {
                     "like Kotlin passes a subtype where its supertype is expected. " +
                     "Remove its composite.",
             CLASS,
+            CLASS
+        )
+
+        map.put(
+            RemexErrors.BUILTIN_COMPOSITE,
+            "''{0}'' is a builtin, which crosses as it is. Remove its composite.",
             CLASS
         )
 

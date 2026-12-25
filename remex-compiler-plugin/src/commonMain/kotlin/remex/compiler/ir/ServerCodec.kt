@@ -736,25 +736,12 @@ internal class ServerCodec(
     ): IrExpression {
         val element = (type as IrSimpleType).arguments.single().typeOrNull!!
         val collector = type.classOrFail.owner.classId == Kotlinx.Coroutines.Flow.flowCollector
-        val parent = scope.getLocalDeclarationParent()
         val unit = pluginContext.irBuiltIns.unitType
 
         val conversion = if (collector) {
-            val parameters = listOf(Name.identifier("elements") to leafReader.defaultType)
-
-            irLambda(pluginContext, parent, parameters, element, suspend = false) { [elements] ->
-                +irReturn(read(element, elements))
-            }
+            readerLambda(element, unwrapped = false)
         } else {
-            val parameters = listOf(
-                Name.identifier("value") to element,
-                Name.identifier("elements") to leafWriter.defaultType
-            )
-
-            irLambda(pluginContext, parent, parameters, unit, suspend = false) {
-                val [item, elements] = it
-                +write(irGet(item), element, elements)
-            }
+            writerLambda(element, unwrapped = false, parameter = "elements")
         }
 
         val name = if (collector) "writeFlowCollector" else "writeFlow"
@@ -1309,6 +1296,43 @@ internal class ServerCodec(
 
     private fun bound(type: IrType): IrType = type.serverType(bindings)
 
+    // { elements -> Element.read(elements) }, which reads one value of the type, like an element
+    // of a collection, from the reader that the parameter names.
+    private fun IrBuilderWithScope.readerLambda(
+        type: IrType,
+        unwrapped: Boolean,
+        parameter: String = "elements"
+    ): IrExpression {
+        val parent = scope.getLocalDeclarationParent()
+        val parameters = listOf(Name.identifier(parameter) to leafReader.defaultType)
+        val readType = if (unwrapped) bound(type) else type
+
+        return irLambda(pluginContext, parent, parameters, readType, suspend = false) { [reader] ->
+            +irReturn(read(type, reader, unwrapped))
+        }
+    }
+
+    // { value, results -> Element.write(results, value) }, which writes one value of the type to
+    // the writer that the parameter names.
+    private fun IrBuilderWithScope.writerLambda(
+        type: IrType,
+        unwrapped: Boolean,
+        parameter: String = "results"
+    ): IrExpression {
+        val parent = scope.getLocalDeclarationParent()
+        val unit = pluginContext.irBuiltIns.unitType
+
+        val parameters = listOf(
+            Name.identifier("value") to if (unwrapped) bound(type) else type,
+            Name.identifier(parameter) to leafWriter.defaultType
+        )
+
+        return irLambda(pluginContext, parent, parameters, unit, suspend = false) {
+            val [value, writer] = it
+            +write(irGet(value), type, writer, unwrapped = unwrapped)
+        }
+    }
+
     // reader.readFlow { elements -> Element.read(elements) }
     // reader.readFlowCollector { value, results -> Element.write(results, value) }
     private fun IrBuilderWithScope.stream(
@@ -1323,26 +1347,12 @@ internal class ServerCodec(
         val name = if (collector) "readFlowCollector" else "readFlow"
         val function = leafReader.functions.single { it.name.asString() == name }
         val streamType = owner.typeWith(elementType)
-        val parent = scope.getLocalDeclarationParent()
-        val unit = pluginContext.irBuiltIns.unitType
 
         // The element of a flow may hold flows, opened from it, so it reads like an input.
         val conversion = if (!collector) {
-            val elementReader = Name.identifier("elements") to leafReader.defaultType
-            val parameters = listOf(elementReader)
-
-            irLambda(pluginContext, parent, parameters, elementType, false) { [elements] ->
-                +irReturn(read(element, elements, unwrapped))
-            }
+            readerLambda(element, unwrapped)
         } else {
-            val parameters = listOf(
-                Name.identifier("value") to elementType,
-                Name.identifier("results") to leafWriter.defaultType
-            )
-
-            irLambda(pluginContext, parent, parameters, unit, suspend = false) { [value, results] ->
-                +write(irGet(value), element, results, unwrapped = unwrapped)
-            }
+            writerLambda(element, unwrapped)
         }
 
         return irCall(function.symbol, streamType, 1).apply {
@@ -1363,16 +1373,7 @@ internal class ServerCodec(
         val elementType = if (unwrapped) bound(element) else element
         val kind = if (type.classOrFail.owner.classId == StandardClassIds.Set) "Set" else "List"
         val function = leafReader.functions.single { it.name.asString() == "read$kind" }
-        val elementReader = Name.identifier("elements") to leafReader.defaultType
-        val parent = scope.getLocalDeclarationParent()
-
-        val parameters = listOf(elementReader)
-
-        val conversion = irLambda(pluginContext, parent, parameters, elementType, false) {
-            val [elements] = it
-            +irReturn(read(element, elements, unwrapped))
-        }
-
+        val conversion = readerLambda(element, unwrapped)
         val readType = function.returnType.classOrFail.typeWith(elementType)
 
         return irCall(function.symbol, readType, 1).apply {
@@ -1428,19 +1429,8 @@ internal class ServerCodec(
         val primitive = owner.classId in KotlinPrimitiveArrays
         val kind = if (primitive) "Array" else owner.name.asString()
         val function = leafWriter.functions.single { it.name.asString() == "write$kind" }
-        val parent = scope.getLocalDeclarationParent()
-
-        val parameters = listOf(
-            Name.identifier("value") to elementType,
-            Name.identifier("results") to leafWriter.defaultType
-        )
-
         val unit = pluginContext.irBuiltIns.unitType
-
-        val conversion = irLambda(pluginContext, parent, parameters, unit, suspend = false) {
-            val [item, results] = it
-            +write(irGet(item), element, results, unwrapped = unwrapped)
-        }
+        val conversion = writerLambda(element, unwrapped)
 
         // A primitive array is written as the typed array of its elements.
         val written = if (primitive) {
@@ -1472,25 +1462,14 @@ internal class ServerCodec(
         val [key, value] = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
         val mapType = if (unwrapped) bound(type) else type
         val function = leafReader.functions.single { it.name.asString() == "readMap" }
-        val parent = scope.getLocalDeclarationParent()
-        val entries = listOf(Name.identifier("entries") to leafReader.defaultType)
 
-        // Reads one part of the entry, the key then the value, from the same reader.
-        val part = { partType: IrType ->
-            val readType = if (unwrapped) bound(partType) else partType
-
-            irLambda(pluginContext, parent, entries, readType, suspend = false) {
-                val [entryReader] = it
-                +irReturn(read(partType, entryReader, unwrapped))
-            }
-        }
-
+        // Each part of the entry is read from the same reader, the key then the value.
         return irCall(function.symbol, mapType, 2).apply {
             typeArguments[0] = if (unwrapped) bound(key) else key
             typeArguments[1] = if (unwrapped) bound(value) else value
             arguments[0] = irGet(reader)
-            arguments[1] = part(key)
-            arguments[2] = part(value)
+            arguments[1] = readerLambda(key, unwrapped, parameter = "entries")
+            arguments[2] = readerLambda(value, unwrapped, parameter = "entries")
         }
     }
 
@@ -1503,29 +1482,16 @@ internal class ServerCodec(
     ): IrExpression {
         val [key, value] = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
         val function = leafWriter.functions.single { it.name.asString() == "writeMap" }
-        val parent = scope.getLocalDeclarationParent()
         val unit = pluginContext.irBuiltIns.unitType
 
-        // Writes one part of the entry, the key then the value, to the same writer.
-        val part = { partType: IrType ->
-            val parameters = listOf(
-                Name.identifier("value") to if (unwrapped) bound(partType) else partType,
-                Name.identifier("results") to leafWriter.defaultType
-            )
-
-            irLambda(pluginContext, parent, parameters, unit, suspend = false) {
-                val [item, results] = it
-                +write(irGet(item), partType, results, unwrapped = unwrapped)
-            }
-        }
-
+        // Each part of the entry is written to the same writer, the key then the value.
         return irCall(function.symbol, unit, 2).apply {
             typeArguments[0] = if (unwrapped) bound(key) else key
             typeArguments[1] = if (unwrapped) bound(value) else value
             arguments[0] = irGet(writer)
             arguments[1] = map
-            arguments[2] = part(key)
-            arguments[3] = part(value)
+            arguments[2] = writerLambda(key, unwrapped)
+            arguments[3] = writerLambda(value, unwrapped)
         }
     }
 

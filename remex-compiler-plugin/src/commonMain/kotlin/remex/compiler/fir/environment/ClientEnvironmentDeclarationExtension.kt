@@ -41,8 +41,8 @@ import remex.compiler.fir.service.ClientServiceNames
 /**
  * Declares the Impl of an environment, with one get per client service stub, and on its companion
  * operator fun invoke(clientService, ...): ClientEnvironmentFactory, with one parameter per client
- * service, the listed ones then those they depend on, like a server environment. The builtin ones
- * are created without arguments.
+ * service, the listed ones then those they depend on. The builtin ones are created without
+ * arguments.
  */
 internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {

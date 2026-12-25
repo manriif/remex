@@ -1,6 +1,7 @@
 package remex.server.composite
 
 import remex.adapter.LeafReader
+import remex.server.service.ValueOrder
 import remex.utils.closeable.CloseableScope
 
 internal class ServerCompositeRegistrarImpl(
@@ -12,7 +13,7 @@ internal class ServerCompositeRegistrarImpl(
     override fun register(
         key: Long,
         text: (transfer: LeafReader) -> String,
-        order: CompositeOrder<*>?
+        order: ValueOrder<*>?
     ) = scope.notClosed({ "Registrar is closed" }) {
         require(composites.put(key, RegisteredComposite(text, order)) == null) {
             "Service $serviceId declares the composite $key twice"

@@ -49,11 +49,11 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
     }
 
     // operator fun <M> invoke(
-    //     service: (M) -> Service,
     //     dependency: (M) -> Dependency = sharedService(Dependency()),
     //     ...
+    //     service: (M) -> Service
     // ) = ServerEnvironmentDefinition<M> {
-    //     register(id, service, Service)
+    //     register(id, dependency, Dependency)
     //     ...
     // }
     private fun invoke(function: IrSimpleFunction) {

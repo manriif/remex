@@ -22,8 +22,8 @@ import remex.compiler.Remex.Annotation.Service as ServiceAnnotation
 
 /**
  * A composite is mapped by an object to a builtin or to a model of plain data, since it crosses
- * wherever a builtin does. A subtype of a composite needs no composite of its own, the mapper of
- * its supertype maps it already.
+ * wherever a builtin does. A builtin has no composite, it crosses as it is. A subtype of a
+ * composite needs no composite of its own, the mapper of its supertype maps it already.
  */
 internal object CompositeCheck : ServiceCheck {
 
@@ -36,6 +36,11 @@ internal object CompositeCheck : ServiceCheck {
             val [type, mapper] = entry
                 .classPair(CompositeAnnotation.type, CompositeAnnotation.mapper, service.file)
                 ?: return@forEach
+
+            if (type in KotlinBuiltins) {
+                reporter.reportOn(entry.source, RemexErrors.BUILTIN_COMPOSITE, type)
+                return@forEach
+            }
 
             val ancestor = session.ancestorMapper(type, composites)
 

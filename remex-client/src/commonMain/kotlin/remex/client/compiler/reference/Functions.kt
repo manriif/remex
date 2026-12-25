@@ -1,5 +1,6 @@
 package remex.client.compiler.reference
 
+import remex.adapter.Twin
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.Operand
 import remex.client.compiler.literal.Literals
@@ -68,16 +69,17 @@ internal fun CollectionReferenceImpl<*>.bestIndex(max: Boolean): IntReference {
 
 /**
  * Makes the keys of the list on the stack ones the server orders by their first leaf. A builtin
- * or an enum is one already. A composite a service declares is ranked among the keys, after its
- * presence when it is nullable.
+ * or an enum is one already. A composite a service declares, or a comparable model, is ranked
+ * among the keys, after its presence when it is nullable.
  */
 internal fun CollectionReferenceImpl<*>.orderKeys(block: Block<*>) {
     when (val key = element { error("A sample element is never read") }) {
         is CompositeReferenceImpl<*, *> -> key.rank(block, optional = false)
+        is Twin<*> -> key.rank(block, optional = false)
 
-        is OptionalReferenceInternal<*> -> {
-            val composite = key.value as? CompositeReferenceImpl<*, *>
-            composite?.rank(block, optional = !key.checksItself)
+        is OptionalReferenceInternal<*> -> when (val value = key.value) {
+            is CompositeReferenceImpl<*, *> -> value.rank(block, optional = !key.checksItself)
+            is Twin<*> -> value.rank(block, optional = !key.checksItself)
         }
     }
 }

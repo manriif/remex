@@ -1,5 +1,6 @@
 package remex.client.compiler.block
 
+import remex.adapter.Twin
 import remex.client.compiler.literal.Literals
 import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.ComparatorKey
@@ -7,6 +8,7 @@ import remex.client.compiler.reference.CompositeReferenceImpl
 import remex.client.compiler.reference.OptionalReferenceInternal
 import remex.client.compiler.reference.PairReferenceImpl
 import remex.client.compiler.reference.bestIndex
+import remex.client.compiler.reference.compareTo
 import remex.client.compiler.reference.copy
 import remex.client.compiler.reference.distinctBy
 import remex.client.compiler.reference.emptied
@@ -40,6 +42,9 @@ import remex.reference.TypedReference
 
 // The collection functions of a block, compiled to loops written with the block's own DSL.
 // A lambda runs in the loop body, so it may use the whole DSL.
+
+internal const val EMPTY = "Collection is empty."
+internal const val NO_MATCH = "Collection contains no element matching the predicate."
 
 /**
  * The elements are built like the first value the transform gives.
@@ -367,18 +372,24 @@ internal fun <R> BlockScope<R>.compareKeys(
 }
 
 // Two comparable values of the same type, compared like Kotlin's <, once both are present. A
-// composite compares through its order.
+// composite and a model compare through their order.
 private fun lessThan(
     first: OptionalReference<TypedReference<Comparable<*>>>,
     second: OptionalReference<TypedReference<Comparable<*>>>
 ): BooleanReference {
     val left = optionalOf(first)
     val right = optionalOf(second)
-    val composite = left.value as? CompositeReferenceImpl<*, *>
-    val other = right.value as? CompositeReferenceImpl<*, *>
 
-    if (composite != null && other != null) {
-        return composite.compareTo(other).impl.LessThan(Literals.Literal(0))
+    val order = when (val value = left.value) {
+        is CompositeReferenceImpl<*, *> ->
+            (right.value as? CompositeReferenceImpl<*, *>)?.let { value.compareTo(it) }
+
+        is Twin<*> -> (right.value as? Twin<*>)?.let { value.compareTo(it) }
+        else -> null
+    }
+
+    if (order != null) {
+        return order.impl.LessThan(Literals.Literal(0))
     }
 
     return BuiltinType.Boolean(left.operation(right.operand, LtComparisonOperationInstruction))
@@ -821,6 +832,3 @@ internal fun <R, T, K, V> BlockScope<R>.associateLoop(
     val associated by mapLoop(collection, transform).impl.toMap()
     return associated
 }
-
-internal const val EMPTY = "Collection is empty."
-internal const val NO_MATCH = "Collection contains no element matching the predicate."

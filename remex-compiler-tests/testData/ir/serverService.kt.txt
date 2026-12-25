@@ -16,7 +16,7 @@ class Batch {
     field = codes
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Batch> {
     val Ranges: ListReference<Reference>
       field = ranges
       get
@@ -259,7 +259,7 @@ class MaybePages {
     field = batch
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<MaybePages> {
     val Pages: OptionalReference<Reference>
       field = pages
       get
@@ -385,7 +385,7 @@ class Page {
     field = last
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Page> {
     val Items: IntReference
       field = items
       get
@@ -489,7 +489,7 @@ class Pages {
     field = sink
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Pages> {
     val Pages: FlowReference<Reference>
       field = pages
       get
@@ -631,7 +631,7 @@ class Query {
     field = limit
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Query> {
     val Text: StringReference
       field = text
       get
@@ -752,7 +752,7 @@ class Range {
     field = end
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Range> {
     val Start: IntReference
       field = start
       get
@@ -996,13 +996,13 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
         return service.timeout(model = model, cause = cause)
       }
 )
-      registrars.<get-models>().register(key = 4321693176824314441L, type = Range::class, name = "Range", fields = listOf<Long>(elements = [7531249702205655006L, 3375170658300171637L]), names = listOf<String>(elements = ["start", "end"]))
-      registrars.<get-models>().register(key = 5671502376081522340L, type = Page::class, name = "Page", fields = listOf<Long>(elements = [7302886575465535068L, -6342061927151309779L]), names = listOf<String>(elements = ["items", "last"]))
-      registrars.<get-models>().register(key = -2231654848548037985L, type = Pages::class, name = "Pages", fields = listOf<Long>(elements = [1566056398004013660L, -23490704232416931L]), names = listOf<String>(elements = ["pages", "sink"]))
-      registrars.<get-models>().register(key = -3944057303904022622L, type = Batch::class, name = "Batch", fields = listOf<Long>(elements = [7428820335102980921L, 8832901179193310201L, -3127983203908474316L]), names = listOf<String>(elements = ["ranges", "tags", "codes"]))
-      registrars.<get-models>().register(key = -8831640223623043152L, type = SearchFault::class, name = "SearchFault", fields = listOf<Long>(elements = [-6223792610800007606L]), names = listOf<String>(elements = ["message"]))
-      registrars.<get-models>().register(key = -4432277726971012120L, type = Failure::class, name = "Failure", fields = listOf<Long>(elements = [-1306378497062575515L]), names = listOf<String>(elements = ["code"]))
-      registrars.<get-models>().register(key = -7116919648400349937L, type = Timeout::class, name = "Timeout", fields = listOf<Long>(elements = [-1306378497062575515L, -6258656168792716508L]), names = listOf<String>(elements = ["code", "seconds"]))
+      registrars.<get-models>().register(key = 4321693176824314441L, type = Range::class, name = "Range", fields = listOf<Long>(elements = [7531249702205655006L, 3375170658300171637L]), names = listOf<String>(elements = ["start", "end"]), order = null)
+      registrars.<get-models>().register(key = 5671502376081522340L, type = Page::class, name = "Page", fields = listOf<Long>(elements = [7302886575465535068L, -6342061927151309779L]), names = listOf<String>(elements = ["items", "last"]), order = null)
+      registrars.<get-models>().register(key = -2231654848548037985L, type = Pages::class, name = "Pages", fields = listOf<Long>(elements = [1566056398004013660L, -23490704232416931L]), names = listOf<String>(elements = ["pages", "sink"]), order = null)
+      registrars.<get-models>().register(key = -3944057303904022622L, type = Batch::class, name = "Batch", fields = listOf<Long>(elements = [7428820335102980921L, 8832901179193310201L, -3127983203908474316L]), names = listOf<String>(elements = ["ranges", "tags", "codes"]), order = null)
+      registrars.<get-models>().register(key = -8831640223623043152L, type = SearchFault::class, name = "SearchFault", fields = listOf<Long>(elements = [-6223792610800007606L]), names = listOf<String>(elements = ["message"]), order = null)
+      registrars.<get-models>().register(key = -4432277726971012120L, type = Failure::class, name = "Failure", fields = listOf<Long>(elements = [-1306378497062575515L]), names = listOf<String>(elements = ["code"]), order = null)
+      registrars.<get-models>().register(key = -7116919648400349937L, type = Timeout::class, name = "Timeout", fields = listOf<Long>(elements = [-1306378497062575515L, -6258656168792716508L]), names = listOf<String>(elements = ["code", "seconds"]), order = null)
     }
 
   }

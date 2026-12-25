@@ -11,7 +11,7 @@ class Found {
     field = window
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Found> {
     val Name: StringReference
       field = name
       get
@@ -122,7 +122,7 @@ class Limit {
     field = value
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Limit> {
     val Value: IntReference
       field = value
       get
@@ -232,11 +232,11 @@ class NullableClientService : NullableClientServiceInlines, Faults {
 
     override fun create(service: NullableClientService, registrars: ClientEntryRegistrars): Stub {
       registrars.<get-composites>().register(key = 2476424228903460289L, name = "Span", mapper = SpanMapper)
-      registrars.<get-models>().register(key = -8228888574178173657L, name = "Range", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L, 9051751749016326014L, 6460412212574738582L]))
-      registrars.<get-models>().register(key = -8419827294817988853L, name = "Limit", fields = listOf<Long>(elements = [3154209260158645253L]))
-      registrars.<get-models>().register(key = -4066458154395787236L, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]))
-      registrars.<get-models>().register(key = 7108367046754350190L, name = "Found", fields = listOf<Long>(elements = [-5421828525975113411L, -5946470321599707597L]))
-      registrars.<get-models>().register(key = 2289684174479729719L, name = "Window", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L]))
+      registrars.<get-models>().register(key = -8228888574178173657L, name = "Range", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L, 9051751749016326014L, 6460412212574738582L]), descriptor = null)
+      registrars.<get-models>().register(key = -8419827294817988853L, name = "Limit", fields = listOf<Long>(elements = [3154209260158645253L]), descriptor = null)
+      registrars.<get-models>().register(key = -4066458154395787236L, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]), descriptor = null)
+      registrars.<get-models>().register(key = 7108367046754350190L, name = "Found", fields = listOf<Long>(elements = [-5421828525975113411L, -5946470321599707597L]), descriptor = null)
+      registrars.<get-models>().register(key = 2289684174479729719L, name = "Window", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L]), descriptor = null)
       return Stub(service = service, registrars = registrars)
     }
 
@@ -270,11 +270,11 @@ class NullableServerService : NullableServerServiceFunctions, NullableServerServ
         return SpanMapper.unmap(transfer = Companion.read(/* <this> = reader */)).toString()
       }
 , order = null)
-      registrars.<get-models>().register(key = -8228888574178173657L, type = Range::class, name = "Range", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L, 9051751749016326014L, 6460412212574738582L]), names = listOf<String>(elements = ["start", "end", "limit", "span"]))
-      registrars.<get-models>().register(key = -8419827294817988853L, type = Limit::class, name = "Limit", fields = listOf<Long>(elements = [3154209260158645253L]), names = listOf<String>(elements = ["value"]))
-      registrars.<get-models>().register(key = -4066458154395787236L, type = SpanParts::class, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]), names = listOf<String>(elements = ["start", "end"]))
-      registrars.<get-models>().register(key = 7108367046754350190L, type = Found::class, name = "Found", fields = listOf<Long>(elements = [-5421828525975113411L, -5946470321599707597L]), names = listOf<String>(elements = ["name", "window"]))
-      registrars.<get-models>().register(key = 2289684174479729719L, type = Window::class, name = "Window", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L]), names = listOf<String>(elements = ["start", "end"]))
+      registrars.<get-models>().register(key = -8228888574178173657L, type = Range::class, name = "Range", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L, 9051751749016326014L, 6460412212574738582L]), names = listOf<String>(elements = ["start", "end", "limit", "span"]), order = null)
+      registrars.<get-models>().register(key = -8419827294817988853L, type = Limit::class, name = "Limit", fields = listOf<Long>(elements = [3154209260158645253L]), names = listOf<String>(elements = ["value"]), order = null)
+      registrars.<get-models>().register(key = -4066458154395787236L, type = SpanParts::class, name = "SpanParts", fields = listOf<Long>(elements = [-6767717608970651810L, 6675584282368282627L]), names = listOf<String>(elements = ["start", "end"]), order = null)
+      registrars.<get-models>().register(key = 7108367046754350190L, type = Found::class, name = "Found", fields = listOf<Long>(elements = [-5421828525975113411L, -5946470321599707597L]), names = listOf<String>(elements = ["name", "window"]), order = null)
+      registrars.<get-models>().register(key = 2289684174479729719L, type = Window::class, name = "Window", fields = listOf<Long>(elements = [7531249702205655006L, -7183924073896174628L]), names = listOf<String>(elements = ["start", "end"]), order = null)
     }
 
   }
@@ -309,7 +309,7 @@ class Range {
     field = span
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Range> {
     val Start: IntReference
       field = start
       get
@@ -486,7 +486,7 @@ class SpanParts {
     field = end
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<SpanParts> {
     val Start: LongReference
       field = start
       get
@@ -590,7 +590,7 @@ class Window {
     field = end
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Window> {
     val Start: IntReference
       field = start
       get

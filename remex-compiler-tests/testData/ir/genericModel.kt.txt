@@ -255,7 +255,7 @@ class User {
     field = name
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<User> {
     val Name: StringReference
       field = name
       get
@@ -338,7 +338,7 @@ class Users {
     field = page
     get
 
-  class Reference : Twin<Reference> {
+  class Reference : Twin<Reference>, TypedReference<Users> {
     val Page: Reference<User, Reference>
       field = page
       get

@@ -63,6 +63,7 @@ internal class ClientServiceRegistrarImpl(
                     ),
                     models = ClientModelRegistrarImpl(
                         models = models,
+                        ordered = invoker.orderedModels,
                         scope = scope
                     )
                 )

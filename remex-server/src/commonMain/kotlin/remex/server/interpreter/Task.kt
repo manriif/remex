@@ -40,7 +40,6 @@ import remex.internal.instruction.CloseResourceInstruction
 import remex.internal.instruction.CloseStreamInstruction
 import remex.internal.instruction.CompareJumpInstruction
 import remex.internal.instruction.Comparison
-import remex.internal.instruction.CompositeComparisonOperationInstruction
 import remex.internal.instruction.CompositeStringConversionInstruction
 import remex.internal.instruction.ConcatStringOperationInstruction
 import remex.internal.instruction.ConstantLoadVariableInstruction
@@ -153,6 +152,7 @@ import remex.internal.instruction.NullLiteralInstruction
 import remex.internal.instruction.OpenStreamInstruction
 import remex.internal.instruction.OperationInstruction
 import remex.internal.instruction.OrBitwiseOperationInstruction
+import remex.internal.instruction.OrderedComparisonOperationInstruction
 import remex.internal.instruction.PlusElementListInstruction
 import remex.internal.instruction.PlusEntryMapInstruction
 import remex.internal.instruction.PlusListInstruction
@@ -167,7 +167,7 @@ import remex.internal.instruction.PullStreamInstruction
 import remex.internal.instruction.PutAllMapInstruction
 import remex.internal.instruction.PutMapInstruction
 import remex.internal.instruction.RandomListInstruction
-import remex.internal.instruction.RankCompositeListInstruction
+import remex.internal.instruction.RankOrderedListInstruction
 import remex.internal.instruction.RemArithmeticOperationInstruction
 import remex.internal.instruction.RemoveAllListInstruction
 import remex.internal.instruction.RemoveAtListInstruction
@@ -627,8 +627,8 @@ internal class Task(
             is ContainsComparisonOperationInstruction -> contains(untilEnd = false)
             is ContainsUntilComparisonOperationInstruction -> contains(untilEnd = true)
 
-            is CompositeComparisonOperationInstruction -> {
-                val order = host.compositeOrder(instruction.key)
+            is OrderedComparisonOperationInstruction -> {
+                val order = host.order(instruction.key)
                 push(OfInt(order.compare(OperandReader(stack, host.tables))))
             }
 
@@ -858,7 +858,7 @@ internal class Task(
 
             is SortByListInstruction -> sortBy(descending = false)
             is SortByDescendingListInstruction -> sortBy(descending = true)
-            is RankCompositeListInstruction -> rank(instruction)
+            is RankOrderedListInstruction -> rank(instruction)
 
             is RequireElementListInstruction -> {
                 val message = pop().asString()
@@ -1908,10 +1908,10 @@ internal class Task(
     private val Element.key: RuntimeValue
         get() = leaves.first()
 
-    // Each composite read from its leaves, the first one on top, after its presence for an
-    // optional one. A null one has no rank.
-    private fun rank(instruction: RankCompositeListInstruction) {
-        val order = host.compositeOrder(instruction.key)
+    // Each value read from its leaves, the first one on top, after its presence for an optional
+    // one. A null one has no rank.
+    private fun rank(instruction: RankOrderedListInstruction) {
+        val order = host.order(instruction.key)
         val elements = list(pop())
 
         invocation.spend(elements.size)
