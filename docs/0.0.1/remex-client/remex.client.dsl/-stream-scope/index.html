@@ -1,0 +1,351 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>StreamScope</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-client/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-client/commonMain" data-filter=":remex-client/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="Remex Client::remex.client.dsl/StreamScope///PointingToDeclaration//1677215254">
+  <div class="breadcrumbs"><a href="../../index.html">Remex Client</a><span class="delimiter">/</span><a href="../index.html">remex.client.dsl</a><span class="delimiter">/</span><span class="current">StreamScope</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Stream</span><wbr><span><span>Scope</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="index.html">StreamScope</a><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/manriif/remex/tree/main/remex-client/src/commonMain/kotlin/remex/client/dsl/StreamScope.kt#L43">source</a>)</span></span></div><p class="paragraph">The flows of a program: producing them, transforming them and collecting them, like the operators of kotlinx.coroutines.</p><p class="paragraph">The lambdas of <a href="-produce.html">Produce</a> and of the operators run as tasks of their own, so they cannot use the loop control or the flow element of an enclosing loop.</p><h4 class="tableheader">Inheritors</h4><div class="table"><div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><a href="../-block-scope/index.html">BlockScope</a></div></span></div><div></div></div></div></div></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="1012882567%2FFunctions%2F1677215254" anchor-label="Buffer" id="1012882567%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-buffer.html"><span><span>Buffer</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1012882567%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-buffer.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-buffer.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-buffer.html"><span class="token function">Buffer</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">capacity<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator"> = </span>Channel.BUFFERED</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-buffer.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Lets the producer of this flow run up to <a href="-buffer.html">capacity</a> elements ahead of its collection, like Kotlin's <code class="lang-kotlin">buffer</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2004124270%2FFunctions%2F1677215254" anchor-label="Count" id="-2004124270%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-count.html"><span><span>Count</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2004124270%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-count.html"><span class="token function">Count</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-int-reference/index.html">IntReference</a></div><div class="brief "><p class="paragraph">Collects this flow and gives how many elements it has, like Kotlin's <code class="lang-kotlin">count</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="626848026%2FFunctions%2F1677215254" anchor-label="Drop" id="626848026%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-drop.html"><span><span>Drop</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="626848026%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-drop.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-drop.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-drop.html"><span class="token function">Drop</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">count<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-int-reference/index.html">IntReference</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-drop.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a flow of the elements after the first <a href="-drop.html">count</a>, like Kotlin's <code class="lang-kotlin">drop</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2120360811%2FFunctions%2F1677215254" anchor-label="DropWhile" id="-2120360811%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-drop-while.html"><span>Drop</span><wbr><span><span>While</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2120360811%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-drop-while.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-drop-while.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-drop-while.html"><span class="token function">DropWhile</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">predicate<span class="token operator">: </span><a href="../-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-nothing/index.html">Nothing</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span>value<span class="token operator">: </span><a href="-drop-while.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-drop-while.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a flow of the elements from the first one that <a href="-drop-while.html">predicate</a> does not hold for, like Kotlin's <code class="lang-kotlin">dropWhile</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-27000743%2FFunctions%2F1677215254" anchor-label="Emit" id="-27000743%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-emit.html"><span><span>Emit</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-27000743%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-emit.html">E</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-collector-reference/index.html">FlowCollectorReference</a><span class="token operator">&lt;</span><a href="-emit.html">E</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-emit.html"><span class="token function">Emit</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">value<span class="token operator">: </span><a href="-emit.html">E</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Emits <a href="-emit.html">value</a> to the collector, like Kotlin's <code class="lang-kotlin">emit</code>. It suspends while the collector, or the buffer of the flow, has no room for it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-508793305%2FFunctions%2F1677215254" anchor-label="EmitAll" id="-508793305%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-emit-all.html"><span>Emit</span><wbr><span><span>All</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-508793305%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-emit-all.html">E</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-collector-reference/index.html">FlowCollectorReference</a><span class="token operator">&lt;</span><a href="-emit-all.html">E</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-emit-all.html"><span class="token function">EmitAll</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">flow<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-emit-all.html">E</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Emits every element of <a href="-emit-all.html">flow</a> in order, like Kotlin's <code class="lang-kotlin">emitAll</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1012824417%2FFunctions%2F1677215254" anchor-label="Filter" id="1012824417%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-filter.html"><span><span>Filter</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1012824417%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-filter.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-filter.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-filter.html"><span class="token function">Filter</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">predicate<span class="token operator">: </span><a href="../-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-nothing/index.html">Nothing</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span>value<span class="token operator">: </span><a href="-filter.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-filter.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a flow of the elements that <a href="-filter.html">predicate</a> holds for, like Kotlin's <code class="lang-kotlin">filter</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-354457732%2FFunctions%2F1677215254" anchor-label="FilterNot" id="-354457732%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-filter-not.html"><span>Filter</span><wbr><span><span>Not</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-354457732%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-filter-not.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-filter-not.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-filter-not.html"><span class="token function">FilterNot</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">predicate<span class="token operator">: </span><a href="../-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-nothing/index.html">Nothing</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span>value<span class="token operator">: </span><a href="-filter-not.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-filter-not.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a flow of the elements that <a href="-filter-not.html">predicate</a> does not hold for, like Kotlin's <code class="lang-kotlin">filterNot</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-745376585%2FFunctions%2F1677215254" anchor-label="First" id="-745376585%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-first.html"><span><span>First</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-745376585%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-first.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-first.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-first.html"><span class="token function">First</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="-first.html">T</a></div><div class="brief "><p class="paragraph">Collects the first element of this flow, then stops it, like Kotlin's <code class="lang-kotlin">first</code>. An empty flow makes it throw a <code class="lang-kotlin">NoSuchElementException</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1477763085%2FFunctions%2F1677215254" anchor-label="FirstOrNull" id="1477763085%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-first-or-null.html"><span>First</span><wbr><span>Or</span><wbr><span><span>Null</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1477763085%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-first-or-null.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-first-or-null.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-first-or-null.html"><span class="token function">FirstOrNull</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-first-or-null.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Collects the first element of this flow, or null when it is empty, then stops it, like Kotlin's <code class="lang-kotlin">firstOrNull</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1265215742%2FFunctions%2F1677215254" anchor-label="Map" id="-1265215742%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-map.html"><span><span>Map</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1265215742%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-map.html">T</a><span class="token punctuation">, </span><a href="-map.html">U</a><span class="token punctuation">, </span><a href="-map.html">M</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-map.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-map.html"><span class="token function">Map</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">adapter<span class="token operator">: </span><a href="../../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><a href="-map.html">M</a><span class="token punctuation">, </span><a href="-map.html">U</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">transform<span class="token operator">: </span><a href="../-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-nothing/index.html">Nothing</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span>value<span class="token operator">: </span><a href="-map.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="-map.html">U</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-map.html">U</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a flow of the elements that <a href="-map.html">transform</a> gives, like Kotlin's <code class="lang-kotlin">map</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1977685159%2FFunctions%2F1677215254" anchor-label="OnEach" id="1977685159%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-on-each.html"><span>On</span><wbr><span><span>Each</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1977685159%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-on-each.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-on-each.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-on-each.html"><span class="token function">OnEach</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">action<span class="token operator">: </span><a href="../-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-nothing/index.html">Nothing</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span>value<span class="token operator">: </span><a href="-on-each.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-on-each.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a flow that runs <a href="-on-each.html">action</a> on each element before it passes it on, like Kotlin's <code class="lang-kotlin">onEach</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="339271088%2FFunctions%2F1677215254" anchor-label="Produce" id="339271088%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-produce.html"><span><span>Produce</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="339271088%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-produce.html">T</a><span class="token punctuation">, </span><a href="-produce.html">M</a><span class="token operator">&gt; </span><a href="-produce.html"><span class="token function">Produce</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">adapter<span class="token operator">: </span><a href="../../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><a href="-produce.html">M</a><span class="token punctuation">, </span><a href="-produce.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">body<span class="token operator">: </span><a href="../-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-nothing/index.html">Nothing</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span>collector<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-collector-reference/index.html">FlowCollectorReference</a><span class="token operator">&lt;</span><a href="-produce.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-produce.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Creates a flow whose producer, <a href="-produce.html">body</a>, runs on the server, like Kotlin's <code class="lang-kotlin">flow { }</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1580845950%2FFunctions%2F1677215254" anchor-label="Take" id="-1580845950%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-take.html"><span><span>Take</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1580845950%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-take.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-take.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-take.html"><span class="token function">Take</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">count<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-int-reference/index.html">IntReference</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-take.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a flow of the first <a href="-take.html">count</a> elements, like Kotlin's <code class="lang-kotlin">take</code>. It stops this flow after them.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-4172755%2FFunctions%2F1677215254" anchor-label="TakeWhile" id="-4172755%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-take-while.html"><span>Take</span><wbr><span><span>While</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-4172755%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-take-while.html">T</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-take-while.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-take-while.html"><span class="token function">TakeWhile</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">predicate<span class="token operator">: </span><a href="../-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-nothing/index.html">Nothing</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span>value<span class="token operator">: </span><a href="-take-while.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-take-while.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a flow of the first elements that <a href="-take-while.html">predicate</a> holds for, like Kotlin's <code class="lang-kotlin">takeWhile</code>. It stops this flow at the first element that fails it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

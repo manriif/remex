@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>All modules</title>
+    <link href="images/logo-icon.svg" rel="icon" type="image/svg">
+        <script>var pathToRoot = "";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="scripts/sourceset_dependencies.js" async="async"></script>
+<link href="styles/style.css" rel="Stylesheet">
+<link href="styles/main.css" rel="Stylesheet">
+<link href="styles/prism.css" rel="Stylesheet">
+<link href="styles/logo-styles.css" rel="Stylesheet">
+<link href="ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="ui-kit/ui-kit.min.js" defer="defer"></script>
+</head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+            <a class="library-name--link" href="index.html" tabindex="1">
+                    Remex
+            </a>
+        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle"
+                type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">
+0.0.1        </div>
+        <div class="navigation-controls">
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button"
+                    type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config='{"defaultSize": 280, "minSize": 200, "maxSize": 400}'>
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list"
+                    data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" id="content" pageIds="Remex::.ext/allModules///PointingToDeclaration//0">
+  <div class="breadcrumbs"></div>
+  <div class="cover ">
+    <h2 class="">All modules:</h2>
+    <div class="table"><a data-name="-41758308%2FMain%2F0" anchor-label="Remex Annotations" id="-41758308%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-annotations/index.html">Remex Annotations</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-41758308%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The annotations that declare the services of Remex, their models, their faults, their two sides and the environments of an application. The compiler plugin reads them, so they hold no code. <a href="https://github.com/manriif/remex/blob/main/docs/services.md">Services</a> tells what each one declares.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="183236951%2FMain%2F0" anchor-label="Remex Client" id="183236951%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-client/index.html">Remex Client</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="183236951%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The client of Remex: the direct calls of the services of a server, and the programs that run on it, with their DSL. A client is created from a client environment and a transport, as <code class="lang-kotlin">RemexClient(AppClientEnvironment(), transport)</code>. <a href="https://github.com/manriif/remex/blob/main/docs/programs.md">Programs</a> tells how to write a program, and <a href="https://github.com/manriif/remex/blob/main/docs/services/client-side.md">The client side</a> what a client gets from a service.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="-1040358333%2FMain%2F0" anchor-label="Remex Core" id="-1040358333%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-core/index.html">Remex Core</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1040358333%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The types that the code generated by Remex uses on both sides: the references of programs, the adapters of the models, and the handles of the objects that stay on the server. An application names few of them: the handles in its models, the mappers of its composites, and the exceptions that a run ends with.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="875120820%2FMain%2F0" anchor-label="Remex Gradle Plugin" id="875120820%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-gradle-plugin/index.html">Remex Gradle Plugin</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="875120820%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The Gradle plugin of Remex, <code class="lang-kotlin">io.github.manriif.remex</code>. It applies the compiler plugin, adds the stdlib, writes the client API and checks the version of Kotlin. <a href="https://github.com/manriif/remex/blob/main/docs/gradle-plugin.md">Gradle plugin</a> tells what it does and how to set it.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="977214053%2FMain%2F0" anchor-label="Remex Internal" id="977214053%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-internal/index.html">Remex Internal</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="977214053%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The bytecode of Remex, its binary, the layouts of the values, the protocol and the hashing, which the client and the server share. Nothing in it is meant for applications, and it changes between versions. <a href="https://github.com/manriif/remex/blob/main/docs/design.md#the-bytecode">Design</a> tells how the bytecode works.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="-1916442087%2FMain%2F0" anchor-label="Remex Kotlinx Datetime Client" id="-1916442087%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-kotlinx/datetime/remex-kotlinx-datetime-client/index.html">Remex Kotlinx Datetime Client</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1916442087%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The client side of the kotlinx-datetime service, with the functions that programs call. <a href="https://github.com/manriif/remex/blob/main/docs/libraries/kotlinx-datetime.md">kotlinx-datetime</a> tells how to use it.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="-492823163%2FMain%2F0" anchor-label="Remex Kotlinx Datetime Core" id="-492823163%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-kotlinx/datetime/remex-kotlinx-datetime-core/index.html">Remex Kotlinx Datetime Core</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-492823163%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The types of kotlinx-datetime as values of Remex: the service that declares their composites and mirrors their functions, its mappers and its faults. <a href="https://github.com/manriif/remex/blob/main/docs/libraries/kotlinx-datetime.md">kotlinx-datetime</a> tells how to use it.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="1102939553%2FMain%2F0" anchor-label="Remex Kotlinx Datetime Server" id="1102939553%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-kotlinx/datetime/remex-kotlinx-datetime-server/index.html">Remex Kotlinx Datetime Server</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1102939553%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The server side of the kotlinx-datetime service, which runs each function with kotlinx-datetime itself. <a href="https://github.com/manriif/remex/blob/main/docs/libraries/kotlinx-datetime.md">kotlinx-datetime</a> tells how to use it.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="-1092348705%2FMain%2F0" anchor-label="Remex Server" id="-1092348705%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-server/index.html">Remex Server</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1092348705%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The server of Remex, which runs the programs of its clients against its services. A server is created from a server environment and a transport, local for clients that it trusts and remote for the others. <a href="https://github.com/manriif/remex/blob/main/docs/server.md">Server</a> tells how to run one.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="-433558656%2FMain%2F0" anchor-label="Remex Stdlib" id="-433558656%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-stdlib/index.html">Remex Stdlib</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-433558656%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The Kotlin standard library as a Remex service: the functions of strings, collections, maps, arrays, <code class="lang-kotlin">Regex</code>, <code class="lang-kotlin">Duration</code>, <code class="lang-kotlin">Instant</code> and <code class="lang-kotlin">Uuid</code>, the faults of the common Kotlin exceptions, and the composites of the Kotlin types that Remex does not carry as builtins. Every environment holds it, and the <a href="https://github.com/manriif/remex/blob/main/docs/gradle-plugin.md#the-stdlib">Gradle plugin</a> adds it to each module. <a href="https://github.com/manriif/remex/blob/main/docs/programs/standard-library.md">The standard library</a> tells how programs call it.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="1024077378%2FMain%2F0" anchor-label="Remex Transport Conformance" id="1024077378%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-transport/remex-transport-conformance/index.html">Remex Transport Conformance</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1024077378%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The tests that every transport of Remex passes. The tests of a transport extend <code class="lang-kotlin">TransportConformance</code>, so that a transport written outside Remex is checked against the same contract. <a href="https://github.com/manriif/remex/blob/main/docs/transports/writing-a-transport.md#testing-it">Writing a transport</a> tells how.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="1995571244%2FMain%2F0" anchor-label="Remex Transport Core" id="1995571244%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-transport/remex-transport-core/index.html">Remex Transport Core</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1995571244%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The API that every transport of Remex implements: a <code class="lang-kotlin">ClientTransport</code> that connects, a <code class="lang-kotlin">ServerTransport</code> that gives the connections of the clients with their metadata, and the <code class="lang-kotlin">Connection</code> that carries messages of primitive values both ways. <a href="https://github.com/manriif/remex/blob/main/docs/transports/writing-a-transport.md">Writing a transport</a> tells how to write one.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="-1953720424%2FMain%2F0" anchor-label="Remex Transport Ktor Client" id="-1953720424%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-transport/ktor/remex-transport-ktor-client/index.html">Remex Transport Ktor Client</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1953720424%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The transport of a client that connects to a Remex server over WebSockets, through a Ktor client. A dropped socket resumes over another. <a href="https://github.com/manriif/remex/blob/main/docs/transports/ktor.md#when-a-socket-drops">The Ktor transport</a> tells how it resumes.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="355544166%2FMain%2F0" anchor-label="Remex Transport Ktor Internal" id="355544166%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-transport/ktor/remex-transport-ktor-internal/index.html">Remex Transport Ktor Internal</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="355544166%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The frames and the WebSocket connection that the two Ktor transports share. Its declarations serve the two Ktor transports only, and change between versions.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="1065661216%2FMain%2F0" anchor-label="Remex Transport Ktor Server" id="1065661216%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-transport/ktor/remex-transport-ktor-server/index.html">Remex Transport Ktor Server</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1065661216%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The transport of a Ktor server, which serves the WebSocket sessions of the routes that its owner chooses. <a href="https://github.com/manriif/remex/blob/main/docs/transports/ktor.md">The Ktor transport</a> tells how a route serves it, and its settings.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="494214794%2FMain%2F0" anchor-label="Remex Transport Memory" id="494214794%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-transport/remex-transport-memory/index.html">Remex Transport Memory</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="494214794%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The transport of a client and a server in the same process. Its messages keep their values as they are, without encoding them. <a href="https://github.com/manriif/remex/blob/main/docs/transports.md#the-memory-transport">Transports</a> tells what it guarantees.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="176676525%2FMain%2F0" anchor-label="Remex Transport Worker" id="176676525%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-transport/remex-transport-worker/index.html">Remex Transport Worker</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="176676525%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The transport of a page and the server that its Web Worker runs, on JS and Wasm in a browser. Each connection gets a message channel of its own. <a href="https://github.com/manriif/remex/blob/main/docs/transports/worker.md">The worker transport</a> tells how to set it up.</p>
+            </span></div>
+        </div>
+      </div>
+<a data-name="1835736047%2FMain%2F0" anchor-label="Remex Utils" id="1835736047%2FMain%2F0" data-filterable-set=""></a>
+      <div class="table-row table-row_multimodule">
+        <div class="main-subrow ">
+          <div class="w-100"><span class="inline-flex">
+              <div><a href="remex-utils/index.html">Remex Utils</a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1835736047%2FMain%2F0"></span>
+                <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+              </span></span></div>
+          <div><span class="brief-comment">
+              <p class="paragraph">The closeable scopes, the queues, the spin lock and the dispatchers that the modules of Remex share. Applications do not use it directly, and its declarations change between versions.</p>
+            </span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

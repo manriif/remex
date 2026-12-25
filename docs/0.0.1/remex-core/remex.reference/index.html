@@ -1,0 +1,606 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>remex.reference</title>
+<link href="../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-core/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-core/commonMain" data-filter=":remex-core/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="package" id="content" pageids="Remex Core::remex.reference////PointingToDeclaration//1639302698">
+  <div class="breadcrumbs"><a href="../index.html">Remex Core</a><span class="delimiter">/</span><span class="current">remex.reference</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
+    <div class="platform-hinted UnderCoverText" data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><p class="paragraph">The references that programs hold: builtin values, collections, maps, flows, models and the references of nullable values.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="TYPE">Types</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="-517356102%2FClasslikes%2F1639302698" anchor-label="ArrayReference" id="-517356102%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-array-reference/index.html"><span>Array</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-517356102%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-array-reference/index.html">ArrayReference</a><span class="token operator">&lt;</span><a href="-array-reference/index.html">E</a><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-array-reference/index.html">ArrayReference</a><span class="token operator">&lt;</span><a href="-array-reference/index.html">E</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to an array of elements <a href="-array-reference/index.html">E</a>, which is mutable as in Kotlin.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-686331639%2FClasslikes%2F1639302698" anchor-label="BooleanReference" id="-686331639%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-boolean-reference/index.html"><span>Boolean</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-686331639%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-boolean-reference/index.html">BooleanReference</a> : <a href="-comparable-reference/index.html">ComparableReference</a><span class="token operator">&lt;</span><a href="-boolean-reference/index.html">BooleanReference</a><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a <code class="lang-kotlin">Boolean</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-191600060%2FClasslikes%2F1639302698" anchor-label="BuiltinReference" id="-191600060%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-builtin-reference/index.html"><span>Builtin</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-191600060%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-builtin-reference/index.html">BuiltinReference</a><span class="token operator">&lt;</span><a href="-builtin-reference/index.html">B</a><span class="token operator"> : </span><a href="-builtin-reference/index.html">BuiltinReference</a><span class="token operator">&lt;</span><a href="-builtin-reference/index.html">B</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-builtin-reference/index.html">B</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a builtin value: a <code class="lang-kotlin">Boolean</code>, a number, a <code class="lang-kotlin">Char</code>, a <code class="lang-kotlin">String</code> or a <code class="lang-kotlin">ByteArray</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-905818606%2FClasslikes%2F1639302698" anchor-label="ByteArrayReference" id="-905818606%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-byte-array-reference/index.html"><span>Byte</span><wbr><span>Array</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-905818606%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-byte-array-reference/index.html">ByteArrayReference</a> : <a href="-builtin-reference/index.html">BuiltinReference</a><span class="token operator">&lt;</span><a href="-byte-array-reference/index.html">ByteArrayReference</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a <code class="lang-kotlin">ByteArray</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1361091795%2FClasslikes%2F1639302698" anchor-label="ByteReference" id="1361091795%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-byte-reference/index.html"><span>Byte</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1361091795%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-byte-reference/index.html">ByteReference</a> : <a href="-number-reference/index.html">NumberReference</a><span class="token operator">&lt;</span><a href="-byte-reference/index.html">ByteReference</a><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte/index.html">Byte</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a <code class="lang-kotlin">Byte</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-56706143%2FClasslikes%2F1639302698" anchor-label="CharReference" id="-56706143%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-char-reference/index.html"><span>Char</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-56706143%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-char-reference/index.html">CharReference</a> : <a href="-comparable-reference/index.html">ComparableReference</a><span class="token operator">&lt;</span><a href="-char-reference/index.html">CharReference</a><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-char/index.html">Char</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a <code class="lang-kotlin">Char</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1676817595%2FClasslikes%2F1639302698" anchor-label="ClientCallbackReference" id="1676817595%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-client-callback-reference/index.html"><span>Client</span><wbr><span>Callback</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1676817595%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-client-callback-reference/index.html">ClientCallbackReference</a><span class="token operator">&lt;</span><a href="-client-callback-reference/index.html">F</a><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-client-callback-reference/index.html">ClientCallbackReference</a><span class="token operator">&lt;</span><a href="-client-callback-reference/index.html">F</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a callback of the client that an input holds, like <code class="lang-kotlin">suspend (String) -&gt; Boolean</code>. Programs pass it on to the functions that take it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1038509353%2FClasslikes%2F1639302698" anchor-label="CollectionReference" id="1038509353%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-collection-reference/index.html"><span>Collection</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1038509353%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-collection-reference/index.html">CollectionReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-collection-reference/index.html">E</a><span class="token operator">&gt;</span> : <a href="-reference/index.html">Reference</a></div><div class="brief "><p class="paragraph">A reference to a collection of elements <a href="-collection-reference/index.html">E</a>. A collection travels whole, so programs read any element at any time.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="625881189%2FClasslikes%2F1639302698" anchor-label="ComparableReference" id="625881189%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-comparable-reference/index.html"><span>Comparable</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="625881189%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-comparable-reference/index.html">ComparableReference</a><span class="token operator">&lt;</span><a href="-comparable-reference/index.html">C</a><span class="token operator"> : </span><a href="-comparable-reference/index.html">ComparableReference</a><span class="token operator">&lt;</span><a href="-comparable-reference/index.html">C</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span> : <a href="-builtin-reference/index.html">BuiltinReference</a><span class="token operator">&lt;</span><a href="-comparable-reference/index.html">C</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a builtin with an order, like Kotlin's <code class="lang-kotlin">Comparable</code>: every builtin but a <code class="lang-kotlin">ByteArray</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1315789592%2FClasslikes%2F1639302698" anchor-label="CompositeReference" id="-1315789592%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-composite-reference/index.html"><span>Composite</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1315789592%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-composite-reference/index.html">CompositeReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-composite-reference/index.html">T</a><span class="token punctuation">, </span><a href="-composite-reference/index.html">M</a><span class="token operator"> : </span><a href="../remex.adapter/-mapper/index.html">Mapper</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token punctuation">, </span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-composite-reference/index.html">CompositeReference</a><span class="token operator">&lt;</span><a href="-composite-reference/index.html">T</a><span class="token punctuation">, </span><a href="-composite-reference/index.html">M</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="-composite-reference/index.html">T</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a composite in its transfer form.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1364770788%2FClasslikes%2F1639302698" anchor-label="DoubleReference" id="-1364770788%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-double-reference/index.html"><span>Double</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1364770788%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-double-reference/index.html">DoubleReference</a> : <a href="-number-reference/index.html">NumberReference</a><span class="token operator">&lt;</span><a href="-double-reference/index.html">DoubleReference</a><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a <code class="lang-kotlin">Double</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1206358668%2FClasslikes%2F1639302698" anchor-label="EnumReference" id="1206358668%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-enum-reference/index.html"><span>Enum</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1206358668%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">typealias </span><a href="-enum-reference/index.html">EnumReference</a><span class="token operator">&lt;</span><a href="-enum-reference/index.html">E</a><span class="token operator">&gt;</span><span class="token operator"> = </span><a href="-composite-reference/index.html">CompositeReference</a><span class="token operator">&lt;</span><a href="-enum-reference/index.html">E</a><span class="token punctuation">, </span><a href="../remex.adapter/-enum-mapper/index.html">EnumMapper</a><span class="token operator">&lt;</span><a href="-enum-reference/index.html">E</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">A reference to an enum that no composite maps, which crosses as the position of its entry.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1225503997%2FClasslikes%2F1639302698" anchor-label="FloatReference" id="1225503997%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-float-reference/index.html"><span>Float</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1225503997%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-float-reference/index.html">FloatReference</a> : <a href="-number-reference/index.html">NumberReference</a><span class="token operator">&lt;</span><a href="-float-reference/index.html">FloatReference</a><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html">Float</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a <code class="lang-kotlin">Float</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-37642784%2FClasslikes%2F1639302698" anchor-label="FlowCollectorReference" id="-37642784%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-flow-collector-reference/index.html"><span>Flow</span><wbr><span>Collector</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-37642784%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-flow-collector-reference/index.html">FlowCollectorReference</a><span class="token operator">&lt;</span><a href="-flow-collector-reference/index.html">E</a><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-flow-collector-reference/index.html">FlowCollectorReference</a><span class="token operator">&lt;</span><a href="-flow-collector-reference/index.html">E</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a flow collector that takes elements <a href="-flow-collector-reference/index.html">E</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-857296007%2FClasslikes%2F1639302698" anchor-label="FlowReference" id="-857296007%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-flow-reference/index.html"><span>Flow</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-857296007%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-flow-reference/index.html">E</a><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="-flow-reference/index.html">E</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a cold flow of elements <a href="-flow-reference/index.html">E</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1960911693%2FClasslikes%2F1639302698" anchor-label="HandleReference" id="-1960911693%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-handle-reference/index.html"><span>Handle</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1960911693%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-handle-reference/index.html">HandleReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-handle-reference/index.html">T</a><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-handle-reference/index.html">HandleReference</a><span class="token operator">&lt;</span><a href="-handle-reference/index.html">T</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to an object that the server owns, typed by its handle marker <a href="-handle-reference/index.html">T</a>. It never leaves the server.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1704601456%2FClasslikes%2F1639302698" anchor-label="IntReference" id="-1704601456%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-int-reference/index.html"><span>Int</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1704601456%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-int-reference/index.html">IntReference</a> : <a href="-number-reference/index.html">NumberReference</a><span class="token operator">&lt;</span><a href="-int-reference/index.html">IntReference</a><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to an <code class="lang-kotlin">Int</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1985054441%2FClasslikes%2F1639302698" anchor-label="ListReference" id="1985054441%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-list-reference/index.html"><span>List</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1985054441%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-list-reference/index.html">ListReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-list-reference/index.html">E</a><span class="token operator">&gt;</span> : <a href="-collection-reference/index.html">CollectionReference</a><span class="token operator">&lt;</span><a href="-list-reference/index.html">E</a><span class="token operator">&gt; </span>, <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-list-reference/index.html">ListReference</a><span class="token operator">&lt;</span><a href="-list-reference/index.html">E</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a list of elements <a href="-list-reference/index.html">E</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1845667143%2FClasslikes%2F1639302698" anchor-label="LongReference" id="1845667143%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-long-reference/index.html"><span>Long</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1845667143%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-long-reference/index.html">LongReference</a> : <a href="-number-reference/index.html">NumberReference</a><span class="token operator">&lt;</span><a href="-long-reference/index.html">LongReference</a><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-long/index.html">Long</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a <code class="lang-kotlin">Long</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1718373053%2FClasslikes%2F1639302698" anchor-label="MapReference" id="1718373053%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-map-reference/index.html"><span>Map</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1718373053%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-map-reference/index.html">K</a><span class="token punctuation">, </span><span class="token keyword">out </span><a href="-map-reference/index.html">V</a><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-map-reference/index.html">K</a><span class="token punctuation">, </span><a href="-map-reference/index.html">V</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a map of keys <a href="-map-reference/index.html">K</a> to values <a href="-map-reference/index.html">V</a>. A map travels whole, as its entries, each a key then a value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-863321708%2FClasslikes%2F1639302698" anchor-label="NumberReference" id="-863321708%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-number-reference/index.html"><span>Number</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-863321708%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-number-reference/index.html">NumberReference</a><span class="token operator">&lt;</span><a href="-number-reference/index.html">N</a><span class="token operator"> : </span><a href="-number-reference/index.html">NumberReference</a><span class="token operator">&lt;</span><a href="-number-reference/index.html">N</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span> : <a href="-comparable-reference/index.html">ComparableReference</a><span class="token operator">&lt;</span><a href="-number-reference/index.html">N</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a number: a <code class="lang-kotlin">Byte</code>, a <code class="lang-kotlin">Short</code>, an <code class="lang-kotlin">Int</code>, a <code class="lang-kotlin">Long</code>, a <code class="lang-kotlin">Float</code> or a <code class="lang-kotlin">Double</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1987786411%2FClasslikes%2F1639302698" anchor-label="OptionalReference" id="1987786411%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-optional-reference/index.html"><span>Optional</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1987786411%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-optional-reference/index.html">T</a><span class="token operator">&gt;</span> : <a href="-reference/index.html">Reference</a></div><div class="brief "><p class="paragraph">A reference to a nullable value of any kind: a builtin, a model, a composite or a resource.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="104049189%2FClasslikes%2F1639302698" anchor-label="PairReference" id="104049189%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-pair-reference/index.html"><span>Pair</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="104049189%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-pair-reference/index.html">PairReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-pair-reference/index.html">A</a><span class="token punctuation">, </span><span class="token keyword">out </span><a href="-pair-reference/index.html">B</a><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-pair-reference/index.html">PairReference</a><span class="token operator">&lt;</span><a href="-pair-reference/index.html">A</a><span class="token punctuation">, </span><a href="-pair-reference/index.html">B</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a pair, like Kotlin's <code class="lang-kotlin">Pair</code>. It travels as the leaves of each part, in order.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-196674517%2FClasslikes%2F1639302698" anchor-label="Reference" id="-196674517%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-reference/index.html"><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-196674517%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-reference/index.html">Reference</a></div><div class="brief "><p class="paragraph">A value as an invocable, a program or a function, holds it. The client gives programs its API.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1882127399%2FClasslikes%2F1639302698" anchor-label="ResourceReference" id="-1882127399%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-resource-reference/index.html"><span>Resource</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1882127399%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-resource-reference/index.html">ResourceReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-resource-reference/index.html">T</a><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-resource-reference/index.html">ResourceReference</a><span class="token operator">&lt;</span><a href="-resource-reference/index.html">T</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a resource that the server keeps, typed by its resource marker <a href="-resource-reference/index.html">T</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2100034618%2FClasslikes%2F1639302698" anchor-label="SealedObjectReference" id="-2100034618%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-sealed-object-reference/index.html"><span>Sealed</span><wbr><span>Object</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2100034618%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">typealias </span><a href="-sealed-object-reference/index.html">SealedObjectReference</a><span class="token operator">&lt;</span><a href="-sealed-object-reference/index.html">T</a><span class="token operator">&gt;</span><span class="token operator"> = </span><a href="-composite-reference/index.html">CompositeReference</a><span class="token operator">&lt;</span><a href="-sealed-object-reference/index.html">T</a><span class="token punctuation">, </span><a href="../remex.adapter/-sealed-object-mapper/index.html">SealedObjectMapper</a><span class="token operator">&lt;</span><a href="-sealed-object-reference/index.html">T</a><span class="token operator"> &amp; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">A reference to an object of a sealed hierarchy whose cases are all objects, which crosses as its position.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2065338137%2FClasslikes%2F1639302698" anchor-label="SealedReference" id="-2065338137%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-sealed-reference/index.html"><span>Sealed</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2065338137%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-sealed-reference/index.html">SealedReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-sealed-reference/index.html">M</a><span class="token operator">&gt;</span> : <a href="-reference/index.html">Reference</a></div><div class="brief "><p class="paragraph">A reference to a value of a sealed hierarchy, of any of its cases.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1220223043%2FClasslikes%2F1639302698" anchor-label="SetReference" id="1220223043%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-set-reference/index.html"><span>Set</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1220223043%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-set-reference/index.html">SetReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-set-reference/index.html">E</a><span class="token operator">&gt;</span> : <a href="-collection-reference/index.html">CollectionReference</a><span class="token operator">&lt;</span><a href="-set-reference/index.html">E</a><span class="token operator">&gt; </span>, <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-set-reference/index.html">SetReference</a><span class="token operator">&lt;</span><a href="-set-reference/index.html">E</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a set of elements <a href="-set-reference/index.html">E</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1325363427%2FClasslikes%2F1639302698" anchor-label="ShortReference" id="-1325363427%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-short-reference/index.html"><span>Short</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1325363427%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-short-reference/index.html">ShortReference</a> : <a href="-number-reference/index.html">NumberReference</a><span class="token operator">&lt;</span><a href="-short-reference/index.html">ShortReference</a><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a <code class="lang-kotlin">Short</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-767814564%2FClasslikes%2F1639302698" anchor-label="StringReference" id="-767814564%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-string-reference/index.html"><span>String</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-767814564%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-string-reference/index.html">StringReference</a> : <a href="-comparable-reference/index.html">ComparableReference</a><span class="token operator">&lt;</span><a href="-string-reference/index.html">StringReference</a><span class="token operator">&gt; </span>, <a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a <code class="lang-kotlin">String</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-19436183%2FClasslikes%2F1639302698" anchor-label="TripleReference" id="-19436183%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-triple-reference/index.html"><span>Triple</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-19436183%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-triple-reference/index.html">TripleReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-triple-reference/index.html">A</a><span class="token punctuation">, </span><span class="token keyword">out </span><a href="-triple-reference/index.html">B</a><span class="token punctuation">, </span><span class="token keyword">out </span><a href="-triple-reference/index.html">C</a><span class="token operator">&gt;</span> : <a href="-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-triple-reference/index.html">TripleReference</a><span class="token operator">&lt;</span><a href="-triple-reference/index.html">A</a><span class="token punctuation">, </span><a href="-triple-reference/index.html">B</a><span class="token punctuation">, </span><a href="-triple-reference/index.html">C</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A reference to a triple, like Kotlin's <code class="lang-kotlin">Triple</code>. It travels like a <a href="-pair-reference/index.html">PairReference</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1352407157%2FClasslikes%2F1639302698" anchor-label="TypedReference" id="-1352407157%2FClasslikes%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-typed-reference/index.html"><span>Typed</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1352407157%2FClasslikes%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="-typed-reference/index.html">T</a><span class="token operator">&gt;</span> : <a href="-reference/index.html">Reference</a></div><div class="brief "><p class="paragraph">A reference to a value of the Kotlin type <a href="-typed-reference/index.html">T</a>, like an <a href="-int-reference/index.html">IntReference</a> holds an <code class="lang-kotlin">Int</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

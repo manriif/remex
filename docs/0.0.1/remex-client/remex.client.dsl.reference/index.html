@@ -1,0 +1,655 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>remex.client.dsl.reference</title>
+<link href="../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-client/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-client/commonMain" data-filter=":remex-client/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="package" id="content" pageids="Remex Client::remex.client.dsl.reference////PointingToDeclaration//1677215254">
+  <div class="breadcrumbs"><a href="../index.html">Remex Client</a><span class="delimiter">/</span><span class="current">remex.client.dsl.reference</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
+    <div class="platform-hinted UnderCoverText" data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><p class="paragraph">The members and the operators of the references, which programs call on their values.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="TYPE">Types</button><button class="section-tab" data-togglable="FUNCTION,EXTENSION_FUNCTION">Functions</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="-875641085%2FClasslikes%2F1677215254" anchor-label="ArrayOperations" id="-875641085%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-array-operations/index.html"><span>Array</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-875641085%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-array-operations/index.html">ArrayOperations</a></div><div class="brief "><p class="paragraph">The operations of arrays, like Kotlin's <code class="lang-kotlin">Array</code>, which a program creates with <code class="lang-kotlin">ArrayOf</code> or <code class="lang-kotlin">Array(size) { ... }</code> and changes in place.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1738602220%2FClasslikes%2F1677215254" anchor-label="BooleanOperations" id="-1738602220%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-boolean-operations/index.html"><span>Boolean</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1738602220%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-boolean-operations/index.html">BooleanOperations</a></div><div class="brief "><p class="paragraph">The operations of conditions in programs, like the Boolean operators of Kotlin.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-81174357%2FClasslikes%2F1677215254" anchor-label="ByteArrayOperations" id="-81174357%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-byte-array-operations/index.html"><span>Byte</span><wbr><span>Array</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-81174357%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-byte-array-operations/index.html">ByteArrayOperations</a></div><div class="brief "><p class="paragraph">The operations of byte arrays in programs, like the members of Kotlin's <code class="lang-kotlin">ByteArray</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1149241958%2FClasslikes%2F1677215254" anchor-label="ByteOperations" id="1149241958%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-byte-operations/index.html"><span>Byte</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1149241958%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-byte-operations/index.html">ByteOperations</a></div><div class="brief "><p class="paragraph">The operations of <code class="lang-kotlin">Byte</code> values in programs, like the members of Kotlin's <code class="lang-kotlin">Byte</code>. Every scope of a program offers them, through <code class="lang-kotlin">LiteralScope</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="147178840%2FClasslikes%2F1677215254" anchor-label="CharOperations" id="147178840%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-char-operations/index.html"><span>Char</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="147178840%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-char-operations/index.html">CharOperations</a></div><div class="brief "><p class="paragraph">The operations of <code class="lang-kotlin">Char</code> values in programs, like the members of Kotlin's <code class="lang-kotlin">Char</code>. Every scope of a program offers them, through <code class="lang-kotlin">LiteralScope</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1575823952%2FClasslikes%2F1677215254" anchor-label="CollectionOperations" id="1575823952%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-collection-operations/index.html"><span>Collection</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1575823952%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-collection-operations/index.html">CollectionOperations</a></div><div class="brief "><p class="paragraph">The operations that lists and sets share, like Kotlin's <code class="lang-kotlin">Collection</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1469826669%2FClasslikes%2F1677215254" anchor-label="ComparatorReference" id="-1469826669%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-comparator-reference/index.html"><span>Comparator</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1469826669%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><span class="token keyword">in </span><a href="-comparator-reference/index.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">An order of values, like a Kotlin <code class="lang-kotlin">Comparator</code>, which the comparator functions of the stdlib create, like <code class="lang-kotlin">CompareBy</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="94626965%2FClasslikes%2F1677215254" anchor-label="CompositeOperations" id="94626965%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-composite-operations/index.html"><span>Composite</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="94626965%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-composite-operations/index.html">CompositeOperations</a></div><div class="brief "><p class="paragraph">The operations of composites, the Kotlin types that a mapper turns into a builtin or a model, like the <code class="lang-kotlin">Instant</code> and the <code class="lang-kotlin">Duration</code> of the stdlib.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1801522419%2FClasslikes%2F1677215254" anchor-label="Condition" id="-1801522419%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-condition/index.html"><span><span>Condition</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1801522419%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">typealias </span><a href="-condition/index.html">Condition</a><span class="token operator"> = </span><a href="../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></div><div class="brief "><p class="paragraph">A condition of a program, the <code class="lang-kotlin">BooleanReference</code> that <code class="lang-kotlin">If</code>, <code class="lang-kotlin">While</code> and <code class="lang-kotlin">When</code> test.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-761775076%2FClasslikes%2F1677215254" anchor-label="DeferredReference" id="-761775076%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-deferred-reference/index.html"><span>Deferred</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-761775076%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-deferred-reference/index.html">DeferredReference</a><span class="token operator">&lt;</span><a href="-deferred-reference/index.html">T</a><span class="token operator">&gt;</span> : <a href="-job-reference/index.html">JobReference</a></div><div class="brief "><p class="paragraph">The job of a task that gives a value, like Kotlin's <code class="lang-kotlin">Deferred</code>, which <code class="lang-kotlin">Async</code> returns. <code class="lang-kotlin">Await()</code> reads the value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1579607229%2FClasslikes%2F1677215254" anchor-label="DoubleOperations" id="1579607229%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-double-operations/index.html"><span>Double</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1579607229%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-double-operations/index.html">DoubleOperations</a></div><div class="brief "><p class="paragraph">The operations of <code class="lang-kotlin">Double</code> values in programs, like the members of Kotlin's <code class="lang-kotlin">Double</code>. Every scope of a program offers them, through <code class="lang-kotlin">LiteralScope</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="647482317%2FClasslikes%2F1677215254" anchor-label="EnumOperations" id="647482317%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-enum-operations/index.html"><span>Enum</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="647482317%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-enum-operations/index.html">EnumOperations</a></div><div class="brief "><p class="paragraph">The operations of the values of an enum that no composite maps.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="123355089%2FClasslikes%2F1677215254" anchor-label="FaultReference" id="123355089%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-fault-reference/index.html"><span>Fault</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="123355089%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-fault-reference/index.html">FaultReference</a><span class="token operator">&lt;</span><a href="-fault-reference/index.html">T</a><span class="token operator">&gt;</span> : <a href="-throwable-reference/index.html">ThrowableReference</a></div><div class="brief "><p class="paragraph">A throwable of a known fault, like the one that a <code class="lang-kotlin">Catch</code> gets, which gives the <a href="-fault-reference/-data.html">Data</a> of the fault.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1613414432%2FClasslikes%2F1677215254" anchor-label="FloatOperations" id="1613414432%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-float-operations/index.html"><span>Float</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1613414432%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-float-operations/index.html">FloatOperations</a></div><div class="brief "><p class="paragraph">The operations of <code class="lang-kotlin">Float</code> values in programs, like the members of Kotlin's <code class="lang-kotlin">Float</code>. Every scope of a program offers them, through <code class="lang-kotlin">LiteralScope</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="35828589%2FClasslikes%2F1677215254" anchor-label="IntOperations" id="35828589%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-int-operations/index.html"><span>Int</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="35828589%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-int-operations/index.html">IntOperations</a></div><div class="brief "><p class="paragraph">The operations of <code class="lang-kotlin">Int</code> values in programs, like the members of Kotlin's <code class="lang-kotlin">Int</code>. Every scope of a program offers them, through <code class="lang-kotlin">LiteralScope</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1152391404%2FClasslikes%2F1677215254" anchor-label="JobReference" id="1152391404%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-job-reference/index.html"><span>Job</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1152391404%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-job-reference/index.html">JobReference</a> : <span data-unresolved-link="remex.client.compiler.reference/ReferenceInternal///PointingToDeclaration/">ReferenceInternal</span><span class="token operator">&lt;</span><a href="-job-reference/index.html">JobReference</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The job of a task that a program launched, like Kotlin's <code class="lang-kotlin">Job</code>, which <code class="lang-kotlin">Launch</code> returns.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-982752496%2FClasslikes%2F1677215254" anchor-label="ListOperations" id="-982752496%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-list-operations/index.html"><span>List</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-982752496%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-list-operations/index.html">ListOperations</a></div><div class="brief "><p class="paragraph">The operations of read-only lists, like Kotlin's <code class="lang-kotlin">List</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1008791438%2FClasslikes%2F1677215254" anchor-label="LongOperations" id="-1008791438%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-long-operations/index.html"><span>Long</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1008791438%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-long-operations/index.html">LongOperations</a></div><div class="brief "><p class="paragraph">The operations of <code class="lang-kotlin">Long</code> values in programs, like the members of Kotlin's <code class="lang-kotlin">Long</code>. Every scope of a program offers them, through <code class="lang-kotlin">LiteralScope</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1226144032%2FClasslikes%2F1677215254" anchor-label="MapOperations" id="-1226144032%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-map-operations/index.html"><span>Map</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1226144032%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-map-operations/index.html">MapOperations</a></div><div class="brief "><p class="paragraph">The operations of read-only maps, like Kotlin's <code class="lang-kotlin">Map</code>, which keep the order of their entries.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2048678419%2FClasslikes%2F1677215254" anchor-label="MutableCollectionReference" id="2048678419%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-mutable-collection-reference/index.html"><span>Mutable</span><wbr><span>Collection</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2048678419%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-mutable-collection-reference/index.html">MutableCollectionReference</a><span class="token operator">&lt;</span><a href="-mutable-collection-reference/index.html">E</a><span class="token operator">&gt;</span> : <a href="../../remex-core/remex.reference/-collection-reference/index.html">CollectionReference</a><span class="token operator">&lt;</span><a href="-mutable-collection-reference/index.html">E</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A collection that a program changes, like Kotlin's <code class="lang-kotlin">MutableCollection</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-967788951%2FClasslikes%2F1677215254" anchor-label="MutableEntryReference" id="-967788951%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-mutable-entry-reference/index.html"><span>Mutable</span><wbr><span>Entry</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-967788951%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-mutable-entry-reference/index.html">MutableEntryReference</a><span class="token operator">&lt;</span><a href="-mutable-entry-reference/index.html">K</a><span class="token punctuation">, </span><a href="-mutable-entry-reference/index.html">V</a><span class="token operator">&gt;</span> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-map/-entry/index.html">Map.Entry</a><span class="token operator">&lt;</span><a href="-mutable-entry-reference/index.html">K</a><span class="token punctuation">, </span><a href="-mutable-entry-reference/index.html">V</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">An entry of a mutable map, like Kotlin's <code class="lang-kotlin">MutableEntry</code>, whose <code class="lang-kotlin">SetValue</code> changes the map. Its value is read from the map, so it sees a value set later.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1145834669%2FClasslikes%2F1677215254" anchor-label="MutableListReference" id="-1145834669%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-mutable-list-reference/index.html"><span>Mutable</span><wbr><span>List</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1145834669%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-mutable-list-reference/index.html">MutableListReference</a><span class="token operator">&lt;</span><a href="-mutable-list-reference/index.html">E</a><span class="token operator">&gt;</span> : <a href="../../remex-core/remex.reference/-list-reference/index.html">ListReference</a><span class="token operator">&lt;</span><a href="-mutable-list-reference/index.html">E</a><span class="token operator">&gt; </span>, <a href="-mutable-collection-reference/index.html">MutableCollectionReference</a><span class="token operator">&lt;</span><a href="-mutable-list-reference/index.html">E</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A list that a program changes, like Kotlin's <code class="lang-kotlin">MutableList</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1707759341%2FClasslikes%2F1677215254" anchor-label="MutableMapReference" id="-1707759341%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-mutable-map-reference/index.html"><span>Mutable</span><wbr><span>Map</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1707759341%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-mutable-map-reference/index.html">MutableMapReference</a><span class="token operator">&lt;</span><a href="-mutable-map-reference/index.html">K</a><span class="token punctuation">, </span><a href="-mutable-map-reference/index.html">V</a><span class="token operator">&gt;</span> : <a href="../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-mutable-map-reference/index.html">K</a><span class="token punctuation">, </span><a href="-mutable-map-reference/index.html">V</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A map that a program changes, like Kotlin's <code class="lang-kotlin">MutableMap</code>. Like in Kotlin, it is not a collection.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2089057945%2FClasslikes%2F1677215254" anchor-label="MutableSetReference" id="2089057945%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-mutable-set-reference/index.html"><span>Mutable</span><wbr><span>Set</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2089057945%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-mutable-set-reference/index.html">MutableSetReference</a><span class="token operator">&lt;</span><a href="-mutable-set-reference/index.html">E</a><span class="token operator">&gt;</span> : <a href="../../remex-core/remex.reference/-set-reference/index.html">SetReference</a><span class="token operator">&lt;</span><a href="-mutable-set-reference/index.html">E</a><span class="token operator">&gt; </span>, <a href="-mutable-collection-reference/index.html">MutableCollectionReference</a><span class="token operator">&lt;</span><a href="-mutable-set-reference/index.html">E</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A set that a program changes, like Kotlin's <code class="lang-kotlin">MutableSet</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2060836846%2FClasslikes%2F1677215254" anchor-label="MutexReference" id="2060836846%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-mutex-reference/index.html"><span>Mutex</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2060836846%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-mutex-reference/index.html">MutexReference</a> : <span data-unresolved-link="remex.client.compiler.reference/ReferenceInternal///PointingToDeclaration/">ReferenceInternal</span><span class="token operator">&lt;</span><a href="-mutex-reference/index.html">MutexReference</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A mutex that the tasks of a program share, like the <code class="lang-kotlin">Mutex</code> of kotlinx.coroutines. <code class="lang-kotlin">Mutex()</code> creates it, and <code class="lang-kotlin">WithLock</code>, <code class="lang-kotlin">Lock()</code> and <code class="lang-kotlin">Unlock()</code> use it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-55340475%2FClasslikes%2F1677215254" anchor-label="NumberOperations" id="-55340475%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-number-operations/index.html"><span>Number</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-55340475%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-number-operations/index.html">NumberOperations</a></div><div class="brief "><p class="paragraph">The operations that every number has, like the members of Kotlin's numbers.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="624407694%2FClasslikes%2F1677215254" anchor-label="OptionalOperations" id="624407694%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-optional-operations/index.html"><span>Optional</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="624407694%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-optional-operations/index.html">OptionalOperations</a></div><div class="brief "><p class="paragraph">The operations of nullable values, like Kotlin's <code class="lang-kotlin">?.</code>, <code class="lang-kotlin">?:</code> and <code class="lang-kotlin">!!</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1336855890%2FClasslikes%2F1677215254" anchor-label="SealedOperations" id="1336855890%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-sealed-operations/index.html"><span>Sealed</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1336855890%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-sealed-operations/index.html">SealedOperations</a></div><div class="brief "><p class="paragraph">The operations of the values of a sealed model, like Kotlin's <code class="lang-kotlin">is</code>, <code class="lang-kotlin">as</code> and <code class="lang-kotlin">as?</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="511074842%2FClasslikes%2F1677215254" anchor-label="SetOperations" id="511074842%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-set-operations/index.html"><span>Set</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="511074842%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-set-operations/index.html">SetOperations</a></div><div class="brief "><p class="paragraph">The operations of read-only sets, like Kotlin's <code class="lang-kotlin">Set</code>, whose elements are distinct and keep the order of their first insertion.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-154064384%2FClasslikes%2F1677215254" anchor-label="ShortOperations" id="-154064384%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-short-operations/index.html"><span>Short</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-154064384%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-short-operations/index.html">ShortOperations</a></div><div class="brief "><p class="paragraph">The operations of <code class="lang-kotlin">Short</code> values in programs, like the members of Kotlin's <code class="lang-kotlin">Short</code>. Every scope of a program offers them, through <code class="lang-kotlin">LiteralScope</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="742212857%2FClasslikes%2F1677215254" anchor-label="StringBuilderReference" id="742212857%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-string-builder-reference/index.html"><span>String</span><wbr><span>Builder</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="742212857%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-subclass-opt-in-required/index.html"><span class="token annotation builtin">SubclassOptInRequired</span></a><span class="token punctuation">(</span><span>markerClass<span class="token operator"> = </span><span class="token punctuation">[</span><span><a href="../../remex-annotations/remex.annotation/-remex-generated-api/index.html">RemexGeneratedApi::class</a></span><wbr><span class="token punctuation">]</span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">interface </span><a href="-string-builder-reference/index.html">StringBuilderReference</a></div><div class="brief "><p class="paragraph">The text that a <code class="lang-kotlin">BuildString</code> builder appends to, like a Kotlin <code class="lang-kotlin">StringBuilder</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1389586307%2FClasslikes%2F1677215254" anchor-label="StringOperations" id="-1389586307%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-string-operations/index.html"><span>String</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1389586307%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-string-operations/index.html">StringOperations</a></div><div class="brief "><p class="paragraph">The operations of strings in programs, like the members of Kotlin's <code class="lang-kotlin">String</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="918915823%2FClasslikes%2F1677215254" anchor-label="ThrowableReference" id="918915823%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-throwable-reference/index.html"><span>Throwable</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="918915823%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-throwable-reference/index.html">ThrowableReference</a> : <span data-unresolved-link="remex.client.compiler.reference/ReferenceInternal///PointingToDeclaration/">ReferenceInternal</span><span class="token operator">&lt;</span><a href="-throwable-reference/index.html">ThrowableReference</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A throwable that a program holds, like a Kotlin <code class="lang-kotlin">Throwable</code>, such as the one that a <code class="lang-kotlin">Catch</code> gets.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1632959692%2FClasslikes%2F1677215254" anchor-label="TupleOperations" id="-1632959692%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-tuple-operations/index.html"><span>Tuple</span><wbr><span><span>Operations</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1632959692%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-tuple-operations/index.html">TupleOperations</a></div><div class="brief "><p class="paragraph">The operations of pairs and triples, like Kotlin's <code class="lang-kotlin">Pair</code> and <code class="lang-kotlin">Triple</code>, which are equal when every part is.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="EXTENSION_FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-1220547546%2FFunctions%2F1677215254" anchor-label="AsHandle" id="-1220547546%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-as-handle.html"><span>As</span><wbr><span><span>Handle</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1220547546%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-as-handle.html">T</a><span class="token operator">&gt; </span><a href="../../remex-core/remex.reference/-resource-reference/index.html">ResourceReference</a><span class="token operator">&lt;</span><a href="-as-handle.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-as-handle.html"><span class="token function">AsHandle</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-handle-reference/index.html">HandleReference</a><span class="token operator">&lt;</span><a href="-as-handle.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns this resource as the handle of its marker, to pass where a function expects the handle.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

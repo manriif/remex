@@ -1,0 +1,414 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>remex.internal.session</title>
+<link href="../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-internal/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-internal/commonMain" data-filter=":remex-internal/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="package" id="content" pageids="Remex Internal::remex.internal.session////PointingToDeclaration//-922725432">
+  <div class="breadcrumbs"><a href="../index.html">Remex Internal</a><span class="delimiter">/</span><span class="current">remex.internal.session</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="TYPE">Types</button><button class="section-tab" data-togglable="FUNCTION,EXTENSION_FUNCTION">Functions</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="-102691114%2FClasslikes%2F-922725432" anchor-label="CallbackLayouts" id="-102691114%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-callback-layouts/index.html"><span>Callback</span><wbr><span><span>Layouts</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-102691114%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="-callback-layouts/index.html">CallbackLayouts</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>values<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>result<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The element layouts of a callback: its values, then its result.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1549173908%2FClasslikes%2F-922725432" anchor-label="ElementLayout" id="1549173908%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-element-layout/index.html"><span>Element</span><wbr><span><span>Layout</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1549173908%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="-element-layout/index.html">ElementLayout</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>leaves<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="-layout/index.html">Layout</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>streams<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The leaves of an element in field order, each by its layout, then the elements of its nested flows by their place among them, which a flow of the client serves apart.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="614028493%2FClasslikes%2F-922725432" anchor-label="FlowClosure" id="614028493%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-flow-closure/index.html"><span>Flow</span><wbr><span><span>Closure</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="614028493%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="-flow-closure/index.html">FlowClosure</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>entry<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>locals<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="-flow-closure/-capture/index.html">FlowClosure.Capture</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>inputs<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="-flow-closure/-capture/index.html">FlowClosure.Capture</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>capacity<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>widening<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../remex.internal.instruction/-widening/index.html">Widening</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null</span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">A flow a program returned, which the server runs again at each collection. Its producer starts at the entry, with the locals and inputs it reads, as they were when the program returned. A flow it reads is a closure too. A local holding a variable names it, so the closures sharing it share it again when collected. The capacity is the one the program buffered the flow with, if any. A flow returned where one of nullable values is widens each element it emits, see <a href="../remex.internal.instruction/-widening/index.html">Widening</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="366139462%2FClasslikes%2F-922725432" anchor-label="InputLayout" id="366139462%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-input-layout/index.html"><span>Input</span><wbr><span><span>Layout</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="366139462%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="-input-layout/index.html">InputLayout</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>local<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>layout<span class="token operator">: </span><a href="-layout/index.html">Layout</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The local an input goes to, and its layout.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="722466174%2FClasslikes%2F-922725432" anchor-label="Layout" id="722466174%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-layout/index.html"><span><span>Layout</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="722466174%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">class </span><a href="-layout/index.html">Layout</a></div><div class="brief "><p class="paragraph">How a leaf crosses without its type, which the program gives both sides once: a nullable leaf starts with its presence, then comes the value alone. A collection, a map, a sealed value or a flow holds elements, each laid out by the element layout at its place in the table, so a model may hold itself through them. An absent optional model sends none of its leaves.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1272374909%2FClasslikes%2F-922725432" anchor-label="LayoutLeafReader" id="1272374909%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-layout-leaf-reader/index.html"><span>Layout</span><wbr><span>Leaf</span><wbr><span><span>Reader</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1272374909%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-layout-leaf-reader/index.html">LayoutLeafReader</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">reader<span class="token operator">: </span><a href="../../remex-transport/remex-transport-core/remex.transport/-reader/index.html">Reader</a><span class="token punctuation">, </span></span><span class="parameter ">table<span class="token operator">: </span><a href="-layout-table/index.html">LayoutTable</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">layouts<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="-layout/index.html">Layout</a><span class="token operator">&gt;</span><span class="token operator">?</span></span></span><span class="token punctuation">)</span> : <a href="../../remex-core/remex.adapter/-leaf-reader/index.html">LeafReader</a></div><div class="brief "><p class="paragraph">Reads the leaves of values straight from a <a href="../../remex-transport/remex-transport-core/remex.transport/-reader/index.html">Reader</a>, as the other side wrote them: each leaf by the layout at its place, with nothing kept in between. Without a layout, like the data of a fault, each leaf carries its type.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="347545805%2FClasslikes%2F-922725432" anchor-label="LayoutLeafWriter" id="347545805%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-layout-leaf-writer/index.html"><span>Layout</span><wbr><span>Leaf</span><wbr><span><span>Writer</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="347545805%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-layout-leaf-writer/index.html">LayoutLeafWriter</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">writer<span class="token operator">: </span><a href="../../remex-transport/remex-transport-core/remex.transport/-writer/index.html">Writer</a><span class="token punctuation">, </span></span><span class="parameter ">table<span class="token operator">: </span><a href="-layout-table/index.html">LayoutTable</a><span class="token operator">?</span></span></span><span class="token punctuation">)</span> : <a href="../../remex-core/remex.adapter/-leaf-writer/index.html">LeafWriter</a></div><div class="brief "><p class="paragraph">Writes the leaves of values straight to a <a href="../../remex-transport/remex-transport-core/remex.transport/-writer/index.html">Writer</a>, as the other side reads them: each leaf by the layout at its place, with nothing kept in between. Without a layout, like the data of a fault, each leaf carries its type.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-155659498%2FClasslikes%2F-922725432" anchor-label="LayoutTable" id="-155659498%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-layout-table/index.html"><span>Layout</span><wbr><span><span>Table</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-155659498%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="-layout-table/index.html">LayoutTable</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">elements<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="-element-layout/index.html">ElementLayout</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The element layouts of a program by their place, which every layout points into.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1389893002%2FClasslikes%2F-922725432" anchor-label="Leaf" id="1389893002%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-leaf/index.html"><span><span>Leaf</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1389893002%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">interface </span><a href="-leaf/index.html">Leaf</a></div><div class="brief "><p class="paragraph">A builtin value, a resource by the id its session gives it, or a collection as the leaves of its elements, so an element may hold collections too. A map is the leaves of its entries. A flow leaves the server as the closure of its producer, a sealed value as its case and the leaves of its fields.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1618869631%2FClasslikes%2F-922725432" anchor-label="MessageKind" id="1618869631%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-message-kind/index.html"><span>Message</span><wbr><span><span>Kind</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1618869631%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">enum class </span><a href="-message-kind/index.html">MessageKind</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-message-kind/index.html">MessageKind</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The kind of a message, its first field after the handshake. The code of a kind is its encoding, whatever its place, so a new kind takes the next free code, and a code never changes once released.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-852481373%2FClasslikes%2F-922725432" anchor-label="ProgramLayouts" id="-852481373%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-program-layouts/index.html"><span>Program</span><wbr><span><span>Layouts</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-852481373%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="-program-layouts/index.html">ProgramLayouts</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>table<span class="token operator">: </span><a href="-layout-table/index.html">LayoutTable</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>inputs<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="-input-layout/index.html">InputLayout</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>exports<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-map/index.html">Map</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token punctuation">, </span><a href="-layout/index.html">Layout</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>streams<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>collectors<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>callbacks<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="-callback-layouts/index.html">CallbackLayouts</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">How the values of a program cross: its inputs in the order an invocation sends them, the layout of each local holding an export, then the element layouts of each flow and collector of the input, and of each callback.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1918149374%2FClasslikes%2F-922725432" anchor-label="Refusal" id="1918149374%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-refusal/index.html"><span><span>Refusal</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1918149374%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">class </span><a href="-refusal/index.html">Refusal</a></div><div class="brief "><p class="paragraph">Why a server refused a client at the handshake. The client sends no names, so an entry of the client is told by its place in the lists it sent, and the client names it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="783140054%2FClasslikes%2F-922725432" anchor-label="StreamStatus" id="783140054%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-stream-status/index.html"><span>Stream</span><wbr><span><span>Status</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="783140054%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">enum class </span><a href="-stream-status/index.html">StreamStatus</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-stream-status/index.html">StreamStatus</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">What follows the elements of a StreamElements message. The code of a status is its encoding, whatever its place, so a new status takes the next free code, and a code never changes once released.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-733223245%2FFunctions%2F-922725432" anchor-label="crossingCapacity" id="-733223245%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="crossing-capacity.html"><span>crossing</span><wbr><span><span>Capacity</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-733223245%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="crossing-capacity.html"><span class="token function">crossingCapacity</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">capacity<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">window<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></div><div class="brief "><p class="paragraph">Returns how many elements a flow that crosses between client and server runs ahead of its collection. Like the buffer Kotlin's flowOn adds when a flow changes context, it is the window of the connection  unless the program buffered the flow otherwise.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-728098689%2FFunctions%2F-922725432" anchor-label="decodeClosure" id="-728098689%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="decode-closure.html"><span>decode</span><wbr><span><span>Closure</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-728098689%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="../../remex-transport/remex-transport-core/remex.transport/-reader/index.html">Reader</a><span class="token punctuation">.</span><a href="decode-closure.html"><span class="token function">decodeClosure</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="-flow-closure/index.html">FlowClosure</a></div><div class="brief "><p class="paragraph">Decodes a closure.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-855786284%2FFunctions%2F-922725432" anchor-label="decodeLeaf" id="-855786284%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="decode-leaf.html"><span>decode</span><wbr><span><span>Leaf</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-855786284%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="../../remex-transport/remex-transport-core/remex.transport/-reader/index.html">Reader</a><span class="token punctuation">.</span><a href="decode-leaf.html"><span class="token function">decodeLeaf</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="-leaf/index.html">Leaf</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Decodes a leaf: a presence flag, then its type and its value when present.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1280018766%2FFunctions%2F-922725432" anchor-label="encodeClosure" id="-1280018766%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="encode-closure.html"><span>encode</span><wbr><span><span>Closure</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1280018766%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="../../remex-transport/remex-transport-core/remex.transport/-writer/index.html">Writer</a><span class="token punctuation">.</span><a href="encode-closure.html"><span class="token function">encodeClosure</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">closure<span class="token operator">: </span><a href="-flow-closure/index.html">FlowClosure</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Encodes <a href="encode-closure.html">closure</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-620621117%2FFunctions%2F-922725432" anchor-label="encodeLeaf" id="-620621117%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="encode-leaf.html"><span>encode</span><wbr><span><span>Leaf</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-620621117%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="../../remex-transport/remex-transport-core/remex.transport/-writer/index.html">Writer</a><span class="token punctuation">.</span><a href="encode-leaf.html"><span class="token function">encodeLeaf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">leaf<span class="token operator">: </span><a href="-leaf/index.html">Leaf</a><span class="token operator">?</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Encodes a leaf: a presence flag, then its type and its value when present.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1431450618%2FFunctions%2F-922725432" anchor-label="holdsResource" id="1431450618%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="holds-resource.html"><span>holds</span><wbr><span><span>Resource</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1431450618%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><a href="-leaf/index.html">Leaf</a><span class="token operator">?</span><span class="token punctuation">.</span><a href="holds-resource.html"><span class="token function">holdsResource</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether a resource is among the leaves, nested ones included.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

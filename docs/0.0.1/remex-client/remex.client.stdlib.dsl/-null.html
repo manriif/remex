@@ -1,0 +1,117 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>Null</title>
+<link href="../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-client/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-client/commonMain" data-filter=":remex-client/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="member" id="content" pageids="Remex Client::remex.client.stdlib.dsl//Null/remex.client.dsl.literal.LiteralScope##kotlin.time.Duration.Companion/PointingToDeclaration//1677215254">
+  <div class="breadcrumbs"><a href="../index.html">Remex Client</a><span class="delimiter">/</span><a href="index.html">remex.client.stdlib.dsl</a><span class="delimiter">/</span><span class="current">Null</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Null</span></span></h1>
+  </div>
+  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/-duration/-companion/index.html">Duration.Companion</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-duration-reference/index.html">DurationReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the companion of <code class="lang-kotlin">Duration</code>, like <code class="lang-kotlin">Null(Duration)</code>.</p><hr><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-name/index.html"><span class="token annotation builtin">JvmName</span></a><span class="token punctuation">(</span><span>name<span class="token operator"> = </span><span class="breakable-word"><span class="token string">"NullDurationUnit"</span></span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/index.html">KClass</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/-duration-unit/index.html">DurationUnit</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-duration-unit-reference/index.html">DurationUnitReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the class <code class="lang-kotlin">DurationUnit</code>, like <code class="lang-kotlin">Null(DurationUnit::class)</code>.</p><hr><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-u-byte/-companion/index.html">UByte.Companion</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-u-byte-reference/index.html">UByteReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the companion of <code class="lang-kotlin">UByte</code>, like <code class="lang-kotlin">Null(UByte)</code>.</p><hr><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-u-short/-companion/index.html">UShort.Companion</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-u-short-reference/index.html">UShortReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the companion of <code class="lang-kotlin">UShort</code>, like <code class="lang-kotlin">Null(UShort)</code>.</p><hr><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-u-int/-companion/index.html">UInt.Companion</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-u-int-reference/index.html">UIntReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the companion of <code class="lang-kotlin">UInt</code>, like <code class="lang-kotlin">Null(UInt)</code>.</p><hr><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-u-long/-companion/index.html">ULong.Companion</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-u-long-reference/index.html">ULongReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the companion of <code class="lang-kotlin">ULong</code>, like <code class="lang-kotlin">Null(ULong)</code>.</p><hr><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.time/-instant/-companion/index.html">Instant.Companion</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-instant-reference/index.html">InstantReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the companion of <code class="lang-kotlin">Instant</code>, like <code class="lang-kotlin">Null(Instant)</code>.</p><hr><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.uuid/-uuid/-companion/index.html">Uuid.Companion</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-uuid-reference/index.html">UuidReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the companion of <code class="lang-kotlin">Uuid</code>, like <code class="lang-kotlin">Null(Uuid)</code>.</p><hr><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-regex/-companion/index.html">Regex.Companion</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-regex-reference/index.html">RegexReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the companion of <code class="lang-kotlin">Regex</code>, like <code class="lang-kotlin">Null(Regex)</code>.</p><hr><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-name/index.html"><span class="token annotation builtin">JvmName</span></a><span class="token punctuation">(</span><span>name<span class="token operator"> = </span><span class="breakable-word"><span class="token string">"NullRegexOption"</span></span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">scope<span class="token operator">: </span><a href="../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><a href="-null.html"><span class="token function">Null</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/index.html">KClass</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.text/-regex-option/index.html">RegexOption</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-regex-option-reference/index.html">RegexOptionReference</a><span class="token operator">&gt;</span></div><p class="paragraph">Returns a typed <code class="lang-kotlin">null</code>, called with the class <code class="lang-kotlin">RegexOption</code>, like <code class="lang-kotlin">Null(RegexOption::class)</code>.</p></div></div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>ComparatorFunctions</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-client/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-client/commonMain" data-filter=":remex-client/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="Remex Client::remex.client.stdlib/ComparatorFunctions///PointingToDeclaration//1677215254">
+  <div class="breadcrumbs"><a href="../../index.html">Remex Client</a><span class="delimiter">/</span><a href="../index.html">remex.client.stdlib</a><span class="delimiter">/</span><span class="current">ComparatorFunctions</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Comparator</span><wbr><span><span>Functions</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="index.html">ComparatorFunctions</a> : <span data-unresolved-link="/StdlibClientServiceInlines///PointingToDeclaration/">StdlibClientServiceInlines</span><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/manriif/remex/tree/main/remex-client/src/commonMain/kotlin/remex/client/stdlib/ComparatorFunctions.kt#L39">source</a>)</span></span></div><p class="paragraph">The bodies of the comparators of the stdlib, like those of <code class="lang-kotlin">kotlin.comparisons</code>, made of the keys that their selectors give, or of their own comparisons. Programs call them through the stdlib API, like <code class="lang-kotlin">CompareBy { ... }</code>, which documents each function.</p><h4 class="tableheader">Inheritors</h4><div class="table"><div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><a href="../-stdlib-client-service/index.html">StdlibClientService</a></div></span></div><div></div></div></div></div></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="862467706%2FFunctions%2F1677215254" anchor-label="Comparator" id="862467706%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-comparator.html"><span><span>Comparator</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="862467706%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-comparator.html">Return</a><span class="token punctuation">, </span><a href="-comparator.html">T</a><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="-comparator.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-comparator.html"><span class="token function">Comparator</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">comparison<span class="token operator">: </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span><a href="-comparator.html">T</a><span class="token punctuation">, </span><a href="-comparator.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-int-reference/index.html">IntReference</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="-comparator.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1207435218%2FFunctions%2F1677215254" anchor-label="compareBy" id="-1207435218%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="compare-by.html"><span>compare</span><wbr><span><span>By</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1207435218%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="compare-by.html">Return</a><span class="token punctuation">, </span><a href="compare-by.html">T</a><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="compare-by.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="compare-by.html"><span class="token function">compareBy</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">selectors<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-array/index.html">Array</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span><a href="compare-by.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="../../../remex-core/remex.reference/-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-comparable/index.html">Comparable</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="compare-by.html">T</a><span class="token operator">&gt;</span></div><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="compare-by.html">Return</a><span class="token punctuation">, </span><a href="compare-by.html">T</a><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="compare-by.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="compare-by.html"><span class="token function">compareBy</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">selector<span class="token operator">: </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span><a href="compare-by.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="../../../remex-core/remex.reference/-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-comparable/index.html">Comparable</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="compare-by.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1609879628%2FFunctions%2F1677215254" anchor-label="compareByDescending" id="-1609879628%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="compare-by-descending.html"><span>compare</span><wbr><span>By</span><wbr><span><span>Descending</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1609879628%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="compare-by-descending.html">Return</a><span class="token punctuation">, </span><a href="compare-by-descending.html">T</a><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="compare-by-descending.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="compare-by-descending.html"><span class="token function">compareByDescending</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">selector<span class="token operator">: </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span><a href="compare-by-descending.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="../../../remex-core/remex.reference/-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-comparable/index.html">Comparable</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="compare-by-descending.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-928306290%2FFunctions%2F1677215254" anchor-label="compareValues" id="-928306290%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="compare-values.html"><span>compare</span><wbr><span><span>Values</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-928306290%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="compare-values.html">Return</a><span class="token punctuation">, </span><a href="compare-values.html">T</a><span class="token operator"> : </span><a href="../../../remex-core/remex.reference/-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-comparable/index.html">Comparable</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="compare-values.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="compare-values.html"><span class="token function">compareValues</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">a<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="compare-values.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">b<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="compare-values.html">T</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-int-reference/index.html">IntReference</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="216981909%2FFunctions%2F1677215254" anchor-label="naturalOrder" id="216981909%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="natural-order.html"><span>natural</span><wbr><span><span>Order</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="216981909%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="natural-order.html">Return</a><span class="token punctuation">, </span><a href="natural-order.html">T</a><span class="token operator"> : </span><a href="../../../remex-core/remex.reference/-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-comparable/index.html">Comparable</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="natural-order.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="natural-order.html"><span class="token function">naturalOrder</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="natural-order.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1923191013%2FFunctions%2F1677215254" anchor-label="reversed" id="-1923191013%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="reversed.html"><span><span>reversed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1923191013%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="reversed.html">Return</a><span class="token punctuation">, </span><a href="reversed.html">T</a><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="reversed.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="reversed.html"><span class="token function">reversed</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">receiver<span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="reversed.html">T</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="reversed.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="573180092%2FFunctions%2F1677215254" anchor-label="reverseOrder" id="573180092%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="reverse-order.html"><span>reverse</span><wbr><span><span>Order</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="573180092%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="reverse-order.html">Return</a><span class="token punctuation">, </span><a href="reverse-order.html">T</a><span class="token operator"> : </span><a href="../../../remex-core/remex.reference/-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-comparable/index.html">Comparable</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="reverse-order.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="reverse-order.html"><span class="token function">reverseOrder</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="reverse-order.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="355362958%2FFunctions%2F1677215254" anchor-label="then" id="355362958%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="then.html"><span><span>then</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="355362958%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="then.html">Return</a><span class="token punctuation">, </span><a href="then.html">T</a><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="then.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="then.html"><span class="token function">then</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">receiver<span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">comparator<span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then.html">T</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-627661392%2FFunctions%2F1677215254" anchor-label="thenBy" id="-627661392%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="then-by.html"><span>then</span><wbr><span><span>By</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-627661392%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="then-by.html">Return</a><span class="token punctuation">, </span><a href="then-by.html">T</a><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="then-by.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="then-by.html"><span class="token function">thenBy</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">receiver<span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then-by.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">selector<span class="token operator">: </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span><a href="then-by.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="../../../remex-core/remex.reference/-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-comparable/index.html">Comparable</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then-by.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1744801672%2FFunctions%2F1677215254" anchor-label="thenByDescending" id="1744801672%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="then-by-descending.html"><span>then</span><wbr><span>By</span><wbr><span><span>Descending</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1744801672%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="then-by-descending.html">Return</a><span class="token punctuation">, </span><a href="then-by-descending.html">T</a><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="then-by-descending.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="then-by-descending.html"><span class="token function">thenByDescending</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">receiver<span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then-by-descending.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">selector<span class="token operator">: </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><span class="token punctuation">(</span><a href="then-by-descending.html">T</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="../../../remex-core/remex.reference/-typed-reference/index.html">TypedReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-comparable/index.html">Comparable</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then-by-descending.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1361122570%2FFunctions%2F1677215254" anchor-label="thenDescending" id="-1361122570%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="then-descending.html"><span>then</span><wbr><span><span>Descending</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1361122570%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">provider<span class="token operator">: </span>StdlibClientService.Provider</span></span><span class="token punctuation">)</span><br><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="then-descending.html">Return</a><span class="token punctuation">, </span><a href="then-descending.html">T</a><span class="token operator">&gt; </span><a href="../../remex.client.dsl/-block-scope/index.html">BlockScope</a><span class="token operator">&lt;</span><a href="then-descending.html">Return</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="then-descending.html"><span class="token function">thenDescending</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">receiver<span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then-descending.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">comparator<span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then-descending.html">T</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.client.dsl.reference/-comparator-reference/index.html">ComparatorReference</a><span class="token operator">&lt;</span><a href="then-descending.html">T</a><span class="token operator">&gt;</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,861 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>LeafReader</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-core/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-core/commonMain" data-filter=":remex-core/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="Remex Core::remex.adapter/LeafReader///PointingToDeclaration//1639302698">
+  <div class="breadcrumbs"><a href="../../index.html">Remex Core</a><span class="delimiter">/</span><a href="../index.html">remex.adapter</a><span class="delimiter">/</span><span class="current">LeafReader</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Leaf</span><wbr><span><span>Reader</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="index.html">LeafReader</a> : <a href="../-leaves/index.html">Leaves</a><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/manriif/remex/tree/main/remex-core/src/commonMain/kotlin/remex/adapter/LeafReader.kt#L37">source</a>)</span></span></div><p class="paragraph">Reads the leaves of values in the order they were written, each kind of leaf with its own function. The generated code of a model or of a service function reads a value through it, and each side of the wire gives its own reader.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button><button class="section-tab" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION,EXTENSION_PROPERTY,EXTENSION_FUNCTION">Members &amp; Extensions</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="294997104%2FFunctions%2F1639302698" anchor-label="absent" id="294997104%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-leaves/absent.html"><span><span>absent</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="294997104%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="../-leaves/absent.html"><span class="token function">absent</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">leaves<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Passes the <a href="../-leaves/absent.html">leaves</a> of an absent value, which are all null: a reader skips them, a writer writes them.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1677679931%2FFunctions%2F1639302698" anchor-label="absent" id="1677679931%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-unit-adapter/absent.html"><span><span>absent</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1677679931%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><a href="../-leaves/index.html">Leaves</a><span class="token punctuation">.</span><a href="../-unit-adapter/absent.html"><span class="token function">absent</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Passes the leaves of an absent value, which a nullable value has when it is null: a reader skips them, a writer writes them null.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1744483213%2FFunctions%2F1639302698" anchor-label="absentCallback" id="1744483213%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-leaves/absent-callback.html"><span>absent</span><wbr><span><span>Callback</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1744483213%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="../-leaves/absent-callback.html"><span class="token function">absentCallback</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Passes an absent callback, which the client gives by its place among those of the input.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1138229948%2FFunctions%2F1639302698" anchor-label="absentFlow" id="-1138229948%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-leaves/absent-flow.html"><span>absent</span><wbr><span><span>Flow</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1138229948%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="../-leaves/absent-flow.html"><span class="token function">absentFlow</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Passes an absent flow. An element of a flow lays out the flows that it holds apart from its leaves, so a flow is passed on its own.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-592836023%2FFunctions%2F1639302698" anchor-label="absentFlowCollector" id="-592836023%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-leaves/absent-flow-collector.html"><span>absent</span><wbr><span>Flow</span><wbr><span><span>Collector</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-592836023%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="../-leaves/absent-flow-collector.html"><span class="token function">absentFlowCollector</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Passes an absent flow collector, which the client gives by its place among those of the input.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-128826219%2FFunctions%2F1639302698" anchor-label="absentGeneric" id="-128826219%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-leaves/absent-generic.html"><span>absent</span><wbr><span><span>Generic</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-128826219%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="../-leaves/absent-generic.html"><span class="token function">absentGeneric</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">shape<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter ">nullable<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Passes an absent value of a type parameter, by the <a href="../-leaves/absent-generic.html">shape</a> of its type argument. A <a href="../-leaves/absent-generic.html">nullable</a> one has a presence too, unless the argument takes the null itself.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1350007353%2FFunctions%2F1639302698" anchor-label="absentNullable" id="-1350007353%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-leaf-codec/absent-nullable.html"><span>absent</span><wbr><span><span>Nullable</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1350007353%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="../-leaves/index.html">Leaves</a><span class="token punctuation">.</span><a href="../-leaf-codec/absent-nullable.html"><span class="token function">absentNullable</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Passes the leaves of an absent nullable value: its presence, then its leaves. A value that takes the null in its own leaf, like a builtin or a sealed one, passes that leaf alone.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1877682605%2FFunctions%2F1639302698" anchor-label="knownFields" id="1877682605%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-leaves/known-fields.html"><span>known</span><wbr><span><span>Fields</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1877682605%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="../-leaves/known-fields.html"><span class="token function">knownFields</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">model<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/index.html">KClass</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">fields<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean-array/index.html">BooleanArray</a></div><div class="brief "><p class="paragraph">Which of the <a href="../-leaves/known-fields.html">fields</a> of the <a href="../-leaves/known-fields.html">model</a> the client knows, by the position of the server. A field that it does not know has no leaves. The client knows them all.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-834944175%2FFunctions%2F1639302698" anchor-label="knowsInput" id="-834944175%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="knows-input.html"><span>knows</span><wbr><span><span>Input</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-834944175%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="knows-input.html"><span class="token function">knowsInput</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">index<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter ">inputs<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the client sends the input at <a href="knows-input.html">index</a> of the <a href="knows-input.html">inputs</a> that the function declares. An older client may lack the last parameters that have defaults, which then take them.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-23775644%2FFunctions%2F1639302698" anchor-label="missingField" id="-23775644%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="missing-field.html"><span>missing</span><wbr><span><span>Field</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-23775644%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="missing-field.html"><span class="token function">missingField</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">model<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/index.html">KClass</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">position<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-nothing/index.html">Nothing</a></div><div class="brief "><p class="paragraph">Fails the read of the field at <a href="missing-field.html">position</a> of the <a href="missing-field.html">model</a>, which the client does not know and which has no default.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1745389341%2FFunctions%2F1639302698" anchor-label="read" id="-1745389341%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-unit-adapter/read.html"><span><span>read</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1745389341%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">override </span><span class="token keyword">fun </span><a href="index.html">LeafReader</a><span class="token punctuation">.</span><a href="../-unit-adapter/read.html"><span class="token function">read</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Reads a value, its leaves in order.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1782453976%2FFunctions%2F1639302698" anchor-label="readBoolean" id="1782453976%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-boolean.html"><span>read</span><wbr><span><span>Boolean</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1782453976%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-boolean.html"><span class="token function">readBoolean</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Reads a <code class="lang-kotlin">Boolean</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-163743662%2FFunctions%2F1639302698" anchor-label="readByte" id="-163743662%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-byte.html"><span>read</span><wbr><span><span>Byte</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-163743662%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-byte.html"><span class="token function">readByte</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte/index.html">Byte</a></div><div class="brief "><p class="paragraph">Reads a <code class="lang-kotlin">Byte</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-332880849%2FFunctions%2F1639302698" anchor-label="readByteArray" id="-332880849%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-byte-array.html"><span>read</span><wbr><span>Byte</span><wbr><span><span>Array</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-332880849%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-byte-array.html"><span class="token function">readByteArray</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte-array/index.html">ByteArray</a></div><div class="brief "><p class="paragraph">Reads a <code class="lang-kotlin">ByteArray</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2076873610%2FFunctions%2F1639302698" anchor-label="readCallback" id="2076873610%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-callback.html"><span>read</span><wbr><span><span>Callback</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2076873610%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-callback.html">F</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-function/index.html">Function</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt; </span><a href="read-callback.html"><span class="token function">readCallback</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter ">function<span class="token operator">: </span><span class="token punctuation">(</span>call<span class="token operator">: </span><a href="../-lambda-call/index.html">LambdaCall</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-callback.html">F</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="read-callback.html">F</a></div><div class="brief "><p class="paragraph">Reads a callback of the client that the program passes. It is called back like a lambda, and each call is a round trip to the client.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-443770265%2FFunctions%2F1639302698" anchor-label="readCase" id="-443770265%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-case.html"><span>read</span><wbr><span><span>Case</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-443770265%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-case.html"><span class="token function">readCase</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/index.html">KClass</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></div><div class="brief "><p class="paragraph">Reads the position of an entry of an enum or of an object of a sealed hierarchy, as the server numbers the cases of <a href="read-case.html">type</a>, the enum or the root of the hierarchy.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-122627644%2FFunctions%2F1639302698" anchor-label="readChar" id="-122627644%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-char.html"><span>read</span><wbr><span><span>Char</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-122627644%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-char.html"><span class="token function">readChar</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-char/index.html">Char</a></div><div class="brief "><p class="paragraph">Reads a <code class="lang-kotlin">Char</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-688181655%2FFunctions%2F1639302698" anchor-label="readDouble" id="-688181655%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-double.html"><span>read</span><wbr><span><span>Double</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-688181655%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-double.html"><span class="token function">readDouble</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a></div><div class="brief "><p class="paragraph">Reads a <code class="lang-kotlin">Double</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2131707932%2FFunctions%2F1639302698" anchor-label="readFloat" id="-2131707932%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-float.html"><span>read</span><wbr><span><span>Float</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2131707932%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-float.html"><span class="token function">readFloat</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html">Float</a></div><div class="brief "><p class="paragraph">Reads a <code class="lang-kotlin">Float</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1361103671%2FFunctions%2F1639302698" anchor-label="readFlow" id="1361103671%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-flow.html"><span>read</span><wbr><span><span>Flow</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1361103671%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-flow.html">T</a><span class="token operator">&gt; </span><a href="read-flow.html"><span class="token function">readFlow</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">element<span class="token operator">: </span><span class="token punctuation">(</span>elements<span class="token operator">: </span><a href="index.html">LeafReader</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-flow.html">T</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines.flow/Flow///PointingToDeclaration/">Flow</span><span class="token operator">&lt;</span><a href="read-flow.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Reads a flow, valid until the function returns. Each collection reads the source anew. A flow of an element is read while its element is the current one.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="924095888%2FFunctions%2F1639302698" anchor-label="readFlowCollector" id="924095888%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-flow-collector.html"><span>read</span><wbr><span>Flow</span><wbr><span><span>Collector</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="924095888%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-flow-collector.html">T</a><span class="token operator">&gt; </span><a href="read-flow-collector.html"><span class="token function">readFlowCollector</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">element<span class="token operator">: </span><span class="token punctuation">(</span>value<span class="token operator">: </span><a href="read-flow-collector.html">T</a><span class="token punctuation">, </span>results<span class="token operator">: </span><a href="../-leaf-writer/index.html">LeafWriter</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="kotlinx.coroutines.flow/FlowCollector///PointingToDeclaration/">FlowCollector</span><span class="token operator">&lt;</span><a href="read-flow-collector.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Reads a flow collector, valid until the function returns. Each emission waits until it is taken.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1669058969%2FFunctions%2F1639302698" anchor-label="readGeneric" id="-1669058969%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-generic.html"><span>read</span><wbr><span><span>Generic</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1669058969%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-generic.html"><span class="token function">readGeneric</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">shape<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a value of a type parameter of a function: the leaves of its type argument, which the <a href="read-generic.html">shape</a> of that argument counts. The server holds them without knowing their type, equal to another value when all its leaves are. It is <code class="lang-kotlin">null</code> for an absent one.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1257418186%2FFunctions%2F1639302698" anchor-label="readHandle" id="-1257418186%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-handle.html"><span>read</span><wbr><span><span>Handle</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1257418186%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-handle.html">T</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt; </span><a href="read-handle.html"><span class="token function">readHandle</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/index.html">KClass</a><span class="token operator">&lt;</span><a href="read-handle.html">T</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="read-handle.html">T</a></div><div class="brief "><p class="paragraph">Reads the object of a handle that a program passed, of <a href="read-handle.html">type</a>, the type bound to the marker of the handle.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="66552433%2FFunctions%2F1639302698" anchor-label="readInt" id="66552433%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-int.html"><span>read</span><wbr><span><span>Int</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="66552433%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-int.html"><span class="token function">readInt</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></div><div class="brief "><p class="paragraph">Reads an <code class="lang-kotlin">Int</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-716243508%2FFunctions%2F1639302698" anchor-label="readLambda" id="-716243508%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-lambda.html"><span>read</span><wbr><span><span>Lambda</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-716243508%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-lambda.html">F</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-function/index.html">Function</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt; </span><a href="read-lambda.html"><span class="token function">readLambda</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter ">function<span class="token operator">: </span><span class="token punctuation">(</span>call<span class="token operator">: </span><a href="../-lambda-call/index.html">LambdaCall</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-lambda.html">F</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="read-lambda.html">F</a></div><div class="brief "><p class="paragraph">Reads the lambda that the program passes, as the function that <a href="read-lambda.html">function</a> makes of its call, once. That function, of any arity, passes its values on and returns what the call reads. Every call that passes the same lambda gets the same function of the <a href="read-lambda.html">type</a>, named by its classes.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-957094457%2FFunctions%2F1639302698" anchor-label="readList" id="-957094457%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-list.html"><span>read</span><wbr><span><span>List</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-957094457%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-list.html">T</a><span class="token operator">&gt; </span><a href="read-list.html"><span class="token function">readList</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">element<span class="token operator">: </span><span class="token punctuation">(</span>elements<span class="token operator">: </span><a href="index.html">LeafReader</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-list.html">T</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="read-list.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Reads a list, which came whole, its elements read like those of a flow.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-687973026%2FFunctions%2F1639302698" anchor-label="readLong" id="-687973026%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-long.html"><span>read</span><wbr><span><span>Long</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-687973026%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-long.html"><span class="token function">readLong</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-long/index.html">Long</a></div><div class="brief "><p class="paragraph">Reads a <code class="lang-kotlin">Long</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1471974331%2FFunctions%2F1639302698" anchor-label="readMap" id="1471974331%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-map.html"><span>read</span><wbr><span><span>Map</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1471974331%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-map.html">K</a><span class="token punctuation">, </span><a href="read-map.html">V</a><span class="token operator">&gt; </span><a href="read-map.html"><span class="token function">readMap</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><span class="token punctuation">(</span>entries<span class="token operator">: </span><a href="index.html">LeafReader</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-map.html">K</a><span class="token punctuation">, </span></span><span class="parameter ">value<span class="token operator">: </span><span class="token punctuation">(</span>entries<span class="token operator">: </span><a href="index.html">LeafReader</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-map.html">V</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-map/index.html">Map</a><span class="token operator">&lt;</span><a href="read-map.html">K</a><span class="token punctuation">, </span><a href="read-map.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Reads a map, which came whole as its entries, each read as a key then a value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="613310383%2FFunctions%2F1639302698" anchor-label="readNullable" id="613310383%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-leaf-codec/read-nullable.html"><span>read</span><wbr><span><span>Nullable</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="613310383%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html">LeafReader</a><span class="token punctuation">.</span><a href="../-leaf-codec/read-nullable.html"><span class="token function">readNullable</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-unit/index.html">Unit</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable value: its presence, then the value, or its leaves passed when it is absent. A value that takes the null in its own leaf reads that leaf alone.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-637230247%2FFunctions%2F1639302698" anchor-label="readNullableBoolean" id="-637230247%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-boolean.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Boolean</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-637230247%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-boolean.html"><span class="token function">readNullableBoolean</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">Boolean</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1566647153%2FFunctions%2F1639302698" anchor-label="readNullableByte" id="1566647153%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-byte.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Byte</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1566647153%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-byte.html"><span class="token function">readNullableByte</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte/index.html">Byte</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">Byte</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2072112016%2FFunctions%2F1639302698" anchor-label="readNullableByteArray" id="-2072112016%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-byte-array.html"><span>read</span><wbr><span>Nullable</span><wbr><span>Byte</span><wbr><span><span>Array</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2072112016%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-byte-array.html"><span class="token function">readNullableByteArray</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte-array/index.html">ByteArray</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">ByteArray</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1607763171%2FFunctions%2F1639302698" anchor-label="readNullableChar" id="1607763171%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-char.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Char</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1607763171%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-char.html"><span class="token function">readNullableChar</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-char/index.html">Char</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">Char</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="65048008%2FFunctions%2F1639302698" anchor-label="readNullableDouble" id="65048008%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-double.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Double</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="65048008%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-double.html"><span class="token function">readNullableDouble</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">Double</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-29200219%2FFunctions%2F1639302698" anchor-label="readNullableFloat" id="-29200219%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-float.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Float</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-29200219%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-float.html"><span class="token function">readNullableFloat</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html">Float</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">Float</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1513501272%2FFunctions%2F1639302698" anchor-label="readNullableGeneric" id="-1513501272%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-generic.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Generic</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1513501272%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-generic.html"><span class="token function">readNullableGeneric</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">shape<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable value of a type parameter of a function, like <a href="read-generic.html">readGeneric</a>: one leaf for a builtin argument, its presence then its leaves for any other.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1540196494%2FFunctions%2F1639302698" anchor-label="readNullableInt" id="-1540196494%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-int.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Int</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1540196494%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-int.html"><span class="token function">readNullableInt</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">Int</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1195856894%2FFunctions%2F1639302698" anchor-label="readNullableLambda" id="-1195856894%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-lambda.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Lambda</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1195856894%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-nullable-lambda.html">F</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-function/index.html">Function</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token operator">&gt; </span><a href="read-nullable-lambda.html"><span class="token function">readNullableLambda</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">read<span class="token operator">: </span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-nullable-lambda.html">F</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="read-nullable-lambda.html">F</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable lambda with <a href="read-nullable-lambda.html">read</a>, or gives <code class="lang-kotlin">null</code> when the program passes none.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1042417789%2FFunctions%2F1639302698" anchor-label="readNullableLong" id="1042417789%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-long.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Long</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1042417789%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-long.html"><span class="token function">readNullableLong</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-long/index.html">Long</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">Long</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="627272578%2FFunctions%2F1639302698" anchor-label="readNullableSealed" id="627272578%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-sealed.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Sealed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="627272578%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-nullable-sealed.html">T</a><span class="token operator">&gt; </span><a href="read-nullable-sealed.html"><span class="token function">readNullableSealed</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/index.html">KClass</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">first<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token punctuation">, </span></span><span class="parameter ">cases<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter ">read<span class="token operator">: </span><span class="token punctuation">(</span>index<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span>fields<span class="token operator">: </span><a href="index.html">LeafReader</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-nullable-sealed.html">T</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="read-nullable-sealed.html">T</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable value of a sealed hierarchy, like <a href="read-sealed.html">readSealed</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="808039045%2FFunctions%2F1639302698" anchor-label="readNullableShort" id="808039045%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-short.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>Short</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="808039045%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-short.html"><span class="token function">readNullableShort</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">Short</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-788532856%2FFunctions%2F1639302698" anchor-label="readNullableString" id="-788532856%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-nullable-string.html"><span>read</span><wbr><span>Nullable</span><wbr><span><span>String</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-788532856%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-nullable-string.html"><span class="token function">readNullableString</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Reads a nullable <code class="lang-kotlin">String</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2005497636%2FFunctions%2F1639302698" anchor-label="readResource" id="-2005497636%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-resource.html"><span>read</span><wbr><span><span>Resource</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2005497636%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-resource.html">T</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt; </span><a href="read-resource.html"><span class="token function">readResource</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/index.html">KClass</a><span class="token operator">&lt;</span><a href="read-resource.html">T</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="read-resource.html">T</a></div><div class="brief "><p class="paragraph">Reads a resource that the server keeps, which the client passed by its handle.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1913209092%2FFunctions%2F1639302698" anchor-label="readResourceHandle" id="1913209092%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-resource-handle.html"><span>read</span><wbr><span>Resource</span><wbr><span><span>Handle</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1913209092%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-resource-handle.html">T</a><span class="token operator">&gt; </span><a href="read-resource-handle.html"><span class="token function">readResourceHandle</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.handle/-resource-handle/index.html">ResourceHandle</a><span class="token operator">&lt;</span><a href="read-resource-handle.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Reads the handle of a resource that a model holds. The server gives the handle of the resource that it keeps, the client the one of its session.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1871560861%2FFunctions%2F1639302698" anchor-label="readSealed" id="-1871560861%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-sealed.html"><span>read</span><wbr><span><span>Sealed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1871560861%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-sealed.html">T</a><span class="token operator">&gt; </span><a href="read-sealed.html"><span class="token function">readSealed</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.reflect/-k-class/index.html">KClass</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">first<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token punctuation">, </span></span><span class="parameter ">cases<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter ">read<span class="token operator">: </span><span class="token punctuation">(</span>index<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span>fields<span class="token operator">: </span><a href="index.html">LeafReader</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-sealed.html">T</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="read-sealed.html">T</a></div><div class="brief "><p class="paragraph">Reads a value of the sealed hierarchy of <a href="read-sealed.html">type</a> with <a href="read-sealed.html">read</a>, given the index of its case among the <a href="read-sealed.html">cases</a> that start at <a href="read-sealed.html">first</a>, as the server numbers them.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1560814191%2FFunctions%2F1639302698" anchor-label="readServerHandle" id="1560814191%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-server-handle.html"><span>read</span><wbr><span>Server</span><wbr><span><span>Handle</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1560814191%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-server-handle.html">T</a><span class="token operator">&gt; </span><a href="read-server-handle.html"><span class="token function">readServerHandle</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.handle/-server-handle/index.html">ServerHandle</a><span class="token operator">&lt;</span><a href="read-server-handle.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Reads the handle of a server object that a model holds, which only the server gives.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-756655319%2FFunctions%2F1639302698" anchor-label="readSet" id="-756655319%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-set.html"><span>read</span><wbr><span><span>Set</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-756655319%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="read-set.html">T</a><span class="token operator">&gt; </span><a href="read-set.html"><span class="token function">readSet</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">element<span class="token operator">: </span><span class="token punctuation">(</span>elements<span class="token operator">: </span><a href="index.html">LeafReader</a><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="read-set.html">T</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-set/index.html">Set</a><span class="token operator">&lt;</span><a href="read-set.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Reads a set, which came whole, its elements read with <a href="read-set.html">element</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1294468668%2FFunctions%2F1639302698" anchor-label="readShort" id="-1294468668%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-short.html"><span>read</span><wbr><span><span>Short</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1294468668%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-short.html"><span class="token function">readShort</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a></div><div class="brief "><p class="paragraph">Reads a <code class="lang-kotlin">Short</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1541762519%2FFunctions%2F1639302698" anchor-label="readString" id="-1541762519%2FFunctions%2F1639302698" data-filterable-set=":remex-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-core/commonMain" data-filterable-set=":remex-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="read-string.html"><span>read</span><wbr><span><span>String</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1541762519%2FFunctions%2F1639302698"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-core/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="read-string.html"><span class="token function">readString</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></div><div class="brief "><p class="paragraph">Reads a <code class="lang-kotlin">String</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>remex.client.adapter</title>
+<link href="../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-client/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-client/commonMain" data-filter=":remex-client/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="package" id="content" pageids="Remex Client::remex.client.adapter////PointingToDeclaration//1677215254">
+  <div class="breadcrumbs"><a href="../index.html">Remex Client</a><span class="delimiter">/</span><span class="current">remex.client.adapter</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
+    <div class="platform-hinted UnderCoverText" data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><p class="paragraph">The adapters of the builtin values that programs take and return, like <code class="lang-kotlin">Int.adapter</code>, and the adapters that the generated code uses.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="TYPE">Types</button><button class="section-tab" data-togglable="FUNCTION,EXTENSION_FUNCTION">Functions</button><button class="section-tab" data-togglable="PROPERTY,EXTENSION_PROPERTY">Properties</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="394716850%2FClasslikes%2F1677215254" anchor-label="Shape" id="394716850%2FClasslikes%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-shape/index.html"><span><span>Shape</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="394716850%2FClasslikes%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">interface </span><a href="-shape/index.html">Shape</a></div><div class="brief "><p class="paragraph">The layout of a place of a program, as its Kotlin type gives it at every depth.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="1387098635%2FProperties%2F1677215254" anchor-label="adapter" id="1387098635%2FProperties%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_PROPERTY" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="adapter.html"><span><span>adapter</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1387098635%2FProperties%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/-companion/index.html">Boolean.Companion</a><span class="token punctuation">.</span><a href="adapter.html">adapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of <code class="lang-kotlin">Boolean</code> values, for the input or the output of a program, as in <code class="lang-kotlin">creating(Boolean.adapter, Int.adapter) { ... }</code>. Its <code class="lang-kotlin">nullable</code> adapts a <code class="lang-kotlin">Boolean?</code>.</p></div><div class="symbol monospace"><span class="token keyword">val </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte/-companion/index.html">Byte.Companion</a><span class="token punctuation">.</span><a href="adapter.html">adapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte/index.html">Byte</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-byte-reference/index.html">ByteReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of <code class="lang-kotlin">Byte</code> values, for the input or the output of a program, as in <code class="lang-kotlin">creating(Byte.adapter, Int.adapter) { ... }</code>. Its <code class="lang-kotlin">nullable</code> adapts a <code class="lang-kotlin">Byte?</code>.</p></div><div class="symbol monospace"><span class="token keyword">val </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-char/-companion/index.html">Char.Companion</a><span class="token punctuation">.</span><a href="adapter.html">adapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-char/index.html">Char</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-char-reference/index.html">CharReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of <code class="lang-kotlin">Char</code> values, for the input or the output of a program, as in <code class="lang-kotlin">creating(Char.adapter, Int.adapter) { ... }</code>. Its <code class="lang-kotlin">nullable</code> adapts a <code class="lang-kotlin">Char?</code>.</p></div><div class="symbol monospace"><span class="token keyword">val </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/-companion/index.html">Double.Companion</a><span class="token punctuation">.</span><a href="adapter.html">adapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-double-reference/index.html">DoubleReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of <code class="lang-kotlin">Double</code> values, for the input or the output of a program, as in <code class="lang-kotlin">creating(Double.adapter, Int.adapter) { ... }</code>. Its <code class="lang-kotlin">nullable</code> adapts a <code class="lang-kotlin">Double?</code>.</p></div><div class="symbol monospace"><span class="token keyword">val </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/-companion/index.html">Float.Companion</a><span class="token punctuation">.</span><a href="adapter.html">adapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html">Float</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-float-reference/index.html">FloatReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of <code class="lang-kotlin">Float</code> values, for the input or the output of a program, as in <code class="lang-kotlin">creating(Float.adapter, Int.adapter) { ... }</code>. Its <code class="lang-kotlin">nullable</code> adapts a <code class="lang-kotlin">Float?</code>.</p></div><div class="symbol monospace"><span class="token keyword">val </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/-companion/index.html">Int.Companion</a><span class="token punctuation">.</span><a href="adapter.html">adapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-int-reference/index.html">IntReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of <code class="lang-kotlin">Int</code> values, for the input or the output of a program, as in <code class="lang-kotlin">creating(Int.adapter, Int.adapter) { ... }</code>. Its <code class="lang-kotlin">nullable</code> adapts a <code class="lang-kotlin">Int?</code>.</p></div><div class="symbol monospace"><span class="token keyword">val </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-long/-companion/index.html">Long.Companion</a><span class="token punctuation">.</span><a href="adapter.html">adapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-long/index.html">Long</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-long-reference/index.html">LongReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of <code class="lang-kotlin">Long</code> values, for the input or the output of a program, as in <code class="lang-kotlin">creating(Long.adapter, Int.adapter) { ... }</code>. Its <code class="lang-kotlin">nullable</code> adapts a <code class="lang-kotlin">Long?</code>.</p></div><div class="symbol monospace"><span class="token keyword">val </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/-companion/index.html">Short.Companion</a><span class="token punctuation">.</span><a href="adapter.html">adapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-short-reference/index.html">ShortReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of <code class="lang-kotlin">Short</code> values, for the input or the output of a program, as in <code class="lang-kotlin">creating(Short.adapter, Int.adapter) { ... }</code>. Its <code class="lang-kotlin">nullable</code> adapts a <code class="lang-kotlin">Short?</code>.</p></div><div class="symbol monospace"><span class="token keyword">val </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/-companion/index.html">String.Companion</a><span class="token punctuation">.</span><a href="adapter.html">adapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-string-reference/index.html">StringReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of <code class="lang-kotlin">String</code> values, for the input or the output of a program, as in <code class="lang-kotlin">creating(String.adapter, Int.adapter) { ... }</code>. Its <code class="lang-kotlin">nullable</code> adapts a <code class="lang-kotlin">String?</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-632891374%2FProperties%2F1677215254" anchor-label="ByteArrayAdapter" id="-632891374%2FProperties%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-byte-array-adapter.html"><span>Byte</span><wbr><span>Array</span><wbr><span><span>Adapter</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-632891374%2FProperties%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="-byte-array-adapter.html">ByteArrayAdapter</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-builtin-adapter/index.html">BuiltinAdapter</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte-array/index.html">ByteArray</a><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-byte-array-reference/index.html">ByteArrayReference</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of byte arrays, for the input or the output of a program. <code class="lang-kotlin">ByteArray</code> has no companion, so it takes this name instead of <code class="lang-kotlin">ByteArray.adapter</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1427388886%2FProperties%2F1677215254" anchor-label="collector" id="-1427388886%2FProperties%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_PROPERTY" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="collector.html"><span><span>collector</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1427388886%2FProperties%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><span class="token operator">&lt;</span><a href="collector.html">Value</a><span class="token punctuation">, </span><a href="collector.html">Reference</a><span class="token operator">&gt; </span><a href="../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><a href="collector.html">Value</a><span class="token punctuation">, </span><a href="collector.html">Reference</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="collector.html">collector</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><span data-unresolved-link="kotlinx.coroutines.flow/FlowCollector///PointingToDeclaration/">FlowCollector</span><span class="token operator">&lt;</span><a href="collector.html">Value</a><span class="token operator">&gt;</span><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-flow-collector-reference/index.html">FlowCollectorReference</a><span class="token operator">&lt;</span><a href="collector.html">Reference</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of a flow collector of the values of this adapter, which a program emits into.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1288079663%2FProperties%2F1677215254" anchor-label="flow" id="1288079663%2FProperties%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_PROPERTY" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="flow.html"><span><span>flow</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1288079663%2FProperties%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><span class="token operator">&lt;</span><a href="flow.html">Value</a><span class="token punctuation">, </span><a href="flow.html">Reference</a><span class="token operator">&gt; </span><a href="../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><a href="flow.html">Value</a><span class="token punctuation">, </span><a href="flow.html">Reference</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="flow.html">flow</a><span class="token operator">: </span><a href="../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><span data-unresolved-link="kotlinx.coroutines.flow/Flow///PointingToDeclaration/">Flow</span><span class="token operator">&lt;</span><a href="flow.html">Value</a><span class="token operator">&gt;</span><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-flow-reference/index.html">FlowReference</a><span class="token operator">&lt;</span><a href="flow.html">Reference</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The adapter of a flow of the values of this adapter, for a program that takes or returns a flow, as in <code class="lang-kotlin">creating(Int.adapter, Summary.flow) { ... }</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-1260428481%2FFunctions%2F1677215254" anchor-label="shaped" id="-1260428481%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="shaped.html"><span><span>shaped</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1260428481%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="shaped.html">R</a><span class="token operator"> : </span><a href="../../remex-core/remex.adapter/-twin/index.html">Twin</a><span class="token operator">&lt;</span><a href="shaped.html">R</a><span class="token operator">&gt;</span><span class="token operator">&gt; </span><a href="shaped.html"><span class="token function">shaped</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">twin<span class="token operator">: </span><a href="shaped.html">R</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="shaped.html">R</a></div><div class="brief "><p class="paragraph">Gives each nullable field of a <a href="shaped.html">twin</a> that a program builds the type of its field. <code class="lang-kotlin">Null</code> takes the shape of the field, and a value that is not null is present. A defaulted nullable field left out with <code class="lang-kotlin">Null</code> stays apart from one given as null. The generated factories of the models call it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1237251468%2FFunctions%2F1677215254" anchor-label="typed" id="-1237251468%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="typed.html"><span><span>typed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1237251468%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="typed.html">T</a><span class="token operator">&gt; </span><a href="typed.html"><span class="token function">typed</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">value<span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="typed.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">adapter<span class="token operator">: </span><a href="../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token punctuation">, </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="typed.html">T</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="typed.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Gives a nullable <a href="typed.html">value</a> the type that the <a href="typed.html">adapter</a> adapts, so that <code class="lang-kotlin">Null</code> takes its shape. The generated inline functions call it for a nullable builtin.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1163912406%2FFunctions%2F1677215254" anchor-label="varargOf" id="1163912406%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="vararg-of.html"><span>vararg</span><wbr><span><span>Of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1163912406%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="vararg-of.html">E</a><span class="token operator">&gt; </span><a href="../remex.client.dsl/-expression-scope/index.html">ExpressionScope</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="vararg-of.html"><span class="token function">varargOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">elements<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-array/index.html">Array</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="vararg-of.html">E</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">adapter<span class="token operator">: </span><a href="../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token punctuation">, </span><a href="vararg-of.html">E</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-array-reference/index.html">ArrayReference</a><span class="token operator">&lt;</span><a href="vararg-of.html">E</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns the array that a <code class="lang-kotlin">vararg</code> parameter of a service function takes, holding <a href="vararg-of.html">elements</a>, like in Kotlin. The generated functions call it.</p></div><div class="symbol monospace"><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="vararg-of.html">E</a><span class="token operator">&gt; </span><a href="../remex.client.dsl/-expression-scope/index.html">ExpressionScope</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="vararg-of.html"><span class="token function">varargOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">elements<span class="token operator">: </span><a href="../../remex-core/remex.reference/-array-reference/index.html">ArrayReference</a><span class="token operator">&lt;</span><a href="vararg-of.html">E</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">adapter<span class="token operator">: </span><a href="../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token punctuation">, </span><a href="vararg-of.html">E</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex-core/remex.reference/-array-reference/index.html">ArrayReference</a><span class="token operator">&lt;</span><a href="vararg-of.html">E</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns the array that the program holds, passed to a <code class="lang-kotlin">vararg</code> parameter of a service function like Kotlin's spread <code class="lang-kotlin">*array</code>. The generated functions call it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="734213041%2FFunctions%2F1677215254" anchor-label="widened" id="734213041%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="widened.html"><span><span>widened</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="734213041%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="widened.html">T</a><span class="token operator">&gt; </span><a href="widened.html"><span class="token function">widened</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">value<span class="token operator">: </span><a href="widened.html">T</a><span class="token punctuation">, </span></span><span class="parameter ">shape<span class="token operator">: </span><a href="-shape/index.html">Shape</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="widened.html">T</a></div><div class="brief "><p class="paragraph">The <a href="widened.html">value</a> laid out like a place of <a href="widened.html">shape</a>. The compiler plugin calls it where Kotlin gives a value to a wider type, like a <code class="lang-kotlin">List&lt;User&gt;</code> given as a <code class="lang-kotlin">List&lt;User?&gt;</code>, and where <code class="lang-kotlin">Null</code> fills a nullable place. The server rebuilds a collection, a map or a flow whose elements are laid out otherwise.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2042669918%2FFunctions%2F1677215254" anchor-label="widenedElements" id="2042669918%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="widened-elements.html"><span>widened</span><wbr><span><span>Elements</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2042669918%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="widened-elements.html">T</a><span class="token operator">&gt; </span><a href="widened-elements.html"><span class="token function">widenedElements</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">values<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-array/index.html">Array</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="widened-elements.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">shape<span class="token operator">: </span><a href="-shape/index.html">Shape</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-array/index.html">Array</a><span class="token operator">&lt;</span><span class="token keyword">out </span><a href="widened-elements.html">T</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The <a href="widened-elements.html">values</a> of an array spread into a vararg, each laid out like an element of <a href="widened-elements.html">shape</a>. A value that is not null keeps its kind, which the array holds, and the vararg gives its presence. The compiler plugin calls it where Kotlin spreads an array of a narrower type.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

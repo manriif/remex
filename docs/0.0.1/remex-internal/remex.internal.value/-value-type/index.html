@@ -1,0 +1,704 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>ValueType</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-internal/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-internal/commonMain" data-filter=":remex-internal/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="Remex Internal::remex.internal.value/ValueType///PointingToDeclaration//-922725432">
+  <div class="breadcrumbs"><a href="../../index.html">Remex Internal</a><span class="delimiter">/</span><a href="../index.html">remex.internal.value</a><span class="delimiter">/</span><span class="current">ValueType</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Value</span><wbr><span><span>Type</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">class </span><a href="index.html">ValueType</a><span class="token operator">&lt;</span><a href="index.html">T</a><span class="token operator">&gt;</span> : <a href="../../remex.internal.codec/-codec/index.html">Codec</a><span class="token operator">&lt;</span><a href="index.html">T</a><span class="token operator">&gt; </span><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/manriif/remex/tree/main/remex-internal/src/commonMain/kotlin/remex/internal/value/ValueType.kt#L40">source</a>)</span></span></div><p class="paragraph">The type of a value that a program holds, which tells how it is encoded.</p><h4 class="tableheader">Inheritors</h4><div class="table"><div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><a href="-non-nullable/index.html">NonNullable</a></div></span></div><div></div></div></div><div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><a href="-of-nullable/index.html">OfNullable</a></div></span></div><div></div></div></div></div></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button><button class="section-tab" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION,EXTENSION_PROPERTY,EXTENSION_FUNCTION">Members &amp; Extensions</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="-734771329%2FClasslikes%2F-922725432" anchor-label="Builtin" id="-734771329%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-builtin/index.html"><span><span>Builtin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-734771329%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">class </span><a href="-builtin/index.html">Builtin</a><span class="token operator">&lt;</span><a href="-builtin/index.html">T</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span> : <a href="-non-nullable/index.html">ValueType.NonNullable</a><span class="token operator">&lt;</span><a href="-builtin/index.html">T</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a builtin value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-618383242%2FClasslikes%2F-922725432" anchor-label="Companion" id="-618383242%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-companion/index.html"><span><span>Companion</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-618383242%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-companion/index.html">Companion</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1431663831%2FClasslikes%2F-922725432" anchor-label="Elements" id="-1431663831%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-elements/index.html"><span><span>Elements</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1431663831%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">class </span><a href="-elements/index.html">Elements</a> : <a href="-non-nullable/index.html">ValueType.NonNullable</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../../remex.internal.session/-leaf/index.html">Leaf</a><span class="token operator">?</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A collection travels whole: the typed leaves of each element, in order. Its kind tells the server how to hold it. On the server it is a handle, like any value too large for a leaf.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="241540824%2FClasslikes%2F-922725432" anchor-label="Handle" id="241540824%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-handle/index.html"><span><span>Handle</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="241540824%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">class </span><a href="-handle/index.html">Handle</a> : <a href="-non-nullable/index.html">ValueType.NonNullable</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A handle travels as the index the server gives it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-136033955%2FClasslikes%2F-922725432" anchor-label="JobHandle" id="-136033955%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-job-handle/index.html"><span>Job</span><wbr><span><span>Handle</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-136033955%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">class </span><a href="-job-handle/index.html">JobHandle</a> : <a href="-handle/index.html">ValueType.Handle</a></div><div class="brief "><p class="paragraph">The type of a handle to a task.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-769365964%2FClasslikes%2F-922725432" anchor-label="NonNullable" id="-769365964%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-non-nullable/index.html"><span>Non</span><wbr><span><span>Nullable</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-769365964%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">class </span><a href="-non-nullable/index.html">NonNullable</a><span class="token operator">&lt;</span><a href="-non-nullable/index.html">T</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span> : <a href="index.html">ValueType</a><span class="token operator">&lt;</span><a href="-non-nullable/index.html">T</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A type whose values are never <code class="lang-kotlin">null</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="673635537%2FClasslikes%2F-922725432" anchor-label="OfBoolean" id="673635537%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-boolean/index.html"><span>Of</span><wbr><span><span>Boolean</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="673635537%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-boolean/index.html">OfBoolean</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a <code class="lang-kotlin">Boolean</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="370494817%2FClasslikes%2F-922725432" anchor-label="OfByte" id="370494817%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-byte/index.html"><span>Of</span><wbr><span><span>Byte</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="370494817%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-byte/index.html">OfByte</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte/index.html">Byte</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a <code class="lang-kotlin">Byte</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1931830040%2FClasslikes%2F-922725432" anchor-label="OfByteArray" id="-1931830040%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-byte-array/index.html"><span>Of</span><wbr><span>Byte</span><wbr><span><span>Array</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1931830040%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-byte-array/index.html">OfByteArray</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-byte-array/index.html">ByteArray</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a <code class="lang-kotlin">ByteArray</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="411610835%2FClasslikes%2F-922725432" anchor-label="OfChar" id="411610835%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-char/index.html"><span>Of</span><wbr><span><span>Char</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="411610835%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-char/index.html">OfChar</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-char/index.html">Char</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a <code class="lang-kotlin">Char</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1205937558%2FClasslikes%2F-922725432" anchor-label="OfDeferred" id="-1205937558%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-deferred/index.html"><span>Of</span><wbr><span><span>Deferred</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1205937558%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-deferred/index.html">OfDeferred</a> : <a href="-job-handle/index.html">ValueType.JobHandle</a></div><div class="brief "><p class="paragraph">The type of the job of a task that gives a value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="437569720%2FClasslikes%2F-922725432" anchor-label="OfDouble" id="437569720%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-double/index.html"><span>Of</span><wbr><span><span>Double</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="437569720%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-double/index.html">OfDouble</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-double/index.html">Double</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a <code class="lang-kotlin">Double</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-102589667%2FClasslikes%2F-922725432" anchor-label="OfFloat" id="-102589667%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-float/index.html"><span>Of</span><wbr><span><span>Float</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-102589667%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-float/index.html">OfFloat</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-float/index.html">Float</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a <code class="lang-kotlin">Float</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2090204165%2FClasslikes%2F-922725432" anchor-label="OfFlow" id="-2090204165%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-flow/index.html"><span>Of</span><wbr><span><span>Flow</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2090204165%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-flow/index.html">OfFlow</a> : <a href="-non-nullable/index.html">ValueType.NonNullable</a><span class="token operator">&lt;</span><a href="../../remex.internal.session/-leaf/index.html">Leaf</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A flow travels as a leaf: the closure of its producer, or the collection it reads.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1763821955%2FClasslikes%2F-922725432" anchor-label="OfFlowCollection" id="-1763821955%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-flow-collection/index.html"><span>Of</span><wbr><span>Flow</span><wbr><span><span>Collection</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1763821955%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-flow-collection/index.html">OfFlowCollection</a> : <a href="-handle/index.html">ValueType.Handle</a></div><div class="brief "><p class="paragraph">The type of the collection of a flow.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1657045978%2FClasslikes%2F-922725432" anchor-label="OfFlowCollector" id="1657045978%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-flow-collector/index.html"><span>Of</span><wbr><span>Flow</span><wbr><span><span>Collector</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1657045978%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-flow-collector/index.html">OfFlowCollector</a> : <a href="-handle/index.html">ValueType.Handle</a></div><div class="brief "><p class="paragraph">The type of a flow collector.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="44820939%2FClasslikes%2F-922725432" anchor-label="OfFlowElement" id="44820939%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-flow-element/index.html"><span>Of</span><wbr><span>Flow</span><wbr><span><span>Element</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="44820939%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-flow-element/index.html">OfFlowElement</a> : <a href="-handle/index.html">ValueType.Handle</a></div><div class="brief "><p class="paragraph">The type of an element of a flow.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-971451670%2FClasslikes%2F-922725432" anchor-label="OfInt" id="-971451670%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-int/index.html"><span>Of</span><wbr><span><span>Int</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-971451670%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-int/index.html">OfInt</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of an <code class="lang-kotlin">Int</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-822930724%2FClasslikes%2F-922725432" anchor-label="OfJob" id="-822930724%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-job/index.html"><span>Of</span><wbr><span><span>Job</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-822930724%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-job/index.html">OfJob</a> : <a href="-job-handle/index.html">ValueType.JobHandle</a></div><div class="brief "><p class="paragraph">The type of the job of a task.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1686326910%2FClasslikes%2F-922725432" anchor-label="OfLambda" id="-1686326910%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-lambda/index.html"><span>Of</span><wbr><span><span>Lambda</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1686326910%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-lambda/index.html">OfLambda</a> : <a href="-handle/index.html">ValueType.Handle</a></div><div class="brief "><p class="paragraph">A lambda a program passes to a service function, which never leaves the server.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2003922293%2FClasslikes%2F-922725432" anchor-label="OfList" id="-2003922293%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-list/index.html"><span>Of</span><wbr><span><span>List</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2003922293%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-list/index.html">OfList</a> : <a href="-elements/index.html">ValueType.Elements</a></div><div class="brief "><p class="paragraph">A list or an array.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-153734547%2FClasslikes%2F-922725432" anchor-label="OfLong" id="-153734547%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-long/index.html"><span>Of</span><wbr><span><span>Long</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-153734547%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-long/index.html">OfLong</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-long/index.html">Long</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a <code class="lang-kotlin">Long</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1730557411%2FClasslikes%2F-922725432" anchor-label="OfMap" id="-1730557411%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-map/index.html"><span>Of</span><wbr><span><span>Map</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1730557411%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-map/index.html">OfMap</a> : <a href="-non-nullable/index.html">ValueType.NonNullable</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-pair/index.html">Pair</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../../remex.internal.session/-leaf/index.html">Leaf</a><span class="token operator">?</span><span class="token operator">&gt;</span><span class="token punctuation">, </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../../remex.internal.session/-leaf/index.html">Leaf</a><span class="token operator">?</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt;</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A map travels as its entries, each the leaves of its key, then those of its value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="321456474%2FClasslikes%2F-922725432" anchor-label="OfMutex" id="321456474%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-mutex/index.html"><span>Of</span><wbr><span><span>Mutex</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="321456474%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-mutex/index.html">OfMutex</a> : <a href="-handle/index.html">ValueType.Handle</a></div><div class="brief "><p class="paragraph">The type of a mutex.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1869592872%2FClasslikes%2F-922725432" anchor-label="OfNullable" id="1869592872%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-nullable/index.html"><span>Of</span><wbr><span><span>Nullable</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1869592872%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="-of-nullable/index.html">OfNullable</a><span class="token operator">&lt;</span><a href="-of-nullable/index.html">T</a><span class="token operator"> : </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span> : <a href="index.html">ValueType</a><span class="token operator">&lt;</span><a href="-of-nullable/index.html">T</a><span class="token operator">?</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The nullable form of a type.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1146953445%2FClasslikes%2F-922725432" anchor-label="OfResource" id="-1146953445%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-resource/index.html"><span>Of</span><wbr><span><span>Resource</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1146953445%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-resource/index.html">OfResource</a> : <a href="-non-nullable/index.html">ValueType.NonNullable</a><span class="token operator">&lt;</span><a href="../-resource-id/index.html">ResourceId</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A resource stays on the server. It travels as the id its session gives it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-405440627%2FClasslikes%2F-922725432" anchor-label="OfSealed" id="-405440627%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-sealed/index.html"><span>Of</span><wbr><span><span>Sealed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-405440627%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-sealed/index.html">OfSealed</a> : <a href="-non-nullable/index.html">ValueType.NonNullable</a><span class="token operator">&lt;</span><a href="../../remex.internal.session/-leaf/-of-sealed/index.html">Leaf.OfSealed</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">A value of a sealed hierarchy travels as its case, then the typed leaves of that case only.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1005769602%2FClasslikes%2F-922725432" anchor-label="OfServerHandle" id="-1005769602%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-server-handle/index.html"><span>Of</span><wbr><span>Server</span><wbr><span><span>Handle</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1005769602%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-server-handle/index.html">OfServerHandle</a> : <a href="-handle/index.html">ValueType.Handle</a></div><div class="brief "><p class="paragraph">An object the server owns, which never leaves it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="711558615%2FClasslikes%2F-922725432" anchor-label="OfSet" id="711558615%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-set/index.html"><span>Of</span><wbr><span><span>Set</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="711558615%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-set/index.html">OfSet</a> : <a href="-elements/index.html">ValueType.Elements</a></div><div class="brief "><p class="paragraph">A set, whose elements are distinct.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="734649597%2FClasslikes%2F-922725432" anchor-label="OfShort" id="734649597%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-short/index.html"><span>Of</span><wbr><span><span>Short</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="734649597%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-short/index.html">OfShort</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-short/index.html">Short</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a <code class="lang-kotlin">Short</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-416011144%2FClasslikes%2F-922725432" anchor-label="OfString" id="-416011144%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-string/index.html"><span>Of</span><wbr><span><span>String</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-416011144%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-string/index.html">OfString</a> : <a href="-builtin/index.html">ValueType.Builtin</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The type of a <code class="lang-kotlin">String</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-385283911%2FClasslikes%2F-922725432" anchor-label="OfThrowable" id="-385283911%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-throwable/index.html"><span>Of</span><wbr><span><span>Throwable</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-385283911%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-throwable/index.html">OfThrowable</a> : <a href="-handle/index.html">ValueType.Handle</a></div><div class="brief "><p class="paragraph">The type of a throwable.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1213902703%2FClasslikes%2F-922725432" anchor-label="OfTimeMark" id="1213902703%2FClasslikes%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-of-time-mark/index.html"><span>Of</span><wbr><span>Time</span><wbr><span><span>Mark</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1213902703%2FClasslikes%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-of-time-mark/index.html">OfTimeMark</a> : <a href="-handle/index.html">ValueType.Handle</a></div><div class="brief "><p class="paragraph">The type of a mark of time, to measure the time that passed.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="-1650420447%2FProperties%2F-922725432" anchor-label="nonNullable" id="-1650420447%2FProperties%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="non-nullable.html"><span>non</span><wbr><span><span>Nullable</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1650420447%2FProperties%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="non-nullable.html">nonNullable</a><span class="token operator">: </span><a href="-non-nullable/index.html">ValueType.NonNullable</a><span class="token operator">&lt;</span><span class="token operator">*</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The type without its nullability.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="2018609924%2FFunctions%2F-922725432" anchor-label="decode" id="2018609924%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../remex.internal.codec/-decoder/decode.html"><span><span>decode</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2018609924%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="../../../remex-transport/remex-transport-core/remex.transport/-reader/index.html">Reader</a><span class="token punctuation">.</span><a href="../../remex.internal.codec/-decoder/decode.html"><span class="token function">decode</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="index.html">T</a></div><div class="brief "><p class="paragraph">Constructs and returns a new <a href="../../remex.internal.codec/-decoder/index.html">T</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="591735185%2FFunctions%2F-922725432" anchor-label="decode" id="591735185%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../remex.internal.codec/decode.html"><span><span>decode</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="591735185%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">reader<span class="token operator">: </span><a href="../../../remex-transport/remex-transport-core/remex.transport/-reader/index.html">Reader</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="../../remex.internal.codec/decode.html">T</a><span class="token operator">&gt; </span><a href="../../remex.internal.codec/-decoder/index.html">Decoder</a><span class="token operator">&lt;</span><a href="../../remex.internal.codec/decode.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="../../remex.internal.codec/decode.html"><span class="token function">decode</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.internal.codec/decode.html">T</a></div><div class="brief "><p class="paragraph">Decodes a value from the reader of the context.</p></div><div class="symbol monospace"><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="../../remex.internal.codec/decode.html">T</a><span class="token operator">&gt; </span><a href="../../remex.internal.codec/-decoder/index.html">Decoder</a><span class="token operator">&lt;</span><a href="../../remex.internal.codec/decode.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="../../remex.internal.codec/decode.html"><span class="token function">decode</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">reader<span class="token operator">: </span><a href="../../../remex-transport/remex-transport-core/remex.transport/-reader/index.html">Reader</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../remex.internal.codec/decode.html">T</a></div><div class="brief "><p class="paragraph">Decodes a value from <a href="../../remex.internal.codec/decode.html">reader</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2121538278%2FFunctions%2F-922725432" anchor-label="encode" id="-2121538278%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../remex.internal.codec/-encoder/encode.html"><span><span>encode</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2121538278%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">fun </span><a href="../../../remex-transport/remex-transport-core/remex.transport/-writer/index.html">Writer</a><span class="token punctuation">.</span><a href="../../remex.internal.codec/-encoder/encode.html"><span class="token function">encode</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">value<span class="token operator">: </span><a href="index.html">T</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Encodes the given <a href="../../remex.internal.codec/-encoder/encode.html">value</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="617529628%2FFunctions%2F-922725432" anchor-label="encode" id="617529628%2FFunctions%2F-922725432" data-filterable-set=":remex-internal/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":remex-internal/commonMain" data-filterable-set=":remex-internal/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../remex.internal.codec/encode.html"><span><span>encode</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="617529628%2FFunctions%2F-922725432"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-internal/commonMain"><div class="symbol monospace"><span class="token keyword">context</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">writer<span class="token operator">: </span><a href="../../../remex-transport/remex-transport-core/remex.transport/-writer/index.html">Writer</a></span></span><span class="token punctuation">)</span><br><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="../../remex.internal.codec/encode.html">T</a><span class="token operator">&gt; </span><a href="../../remex.internal.codec/-encoder/index.html">Encoder</a><span class="token operator">&lt;</span><a href="../../remex.internal.codec/encode.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="../../remex.internal.codec/encode.html"><span class="token function">encode</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">value<span class="token operator">: </span><a href="../../remex.internal.codec/encode.html">T</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Encodes <a href="../../remex.internal.codec/encode.html">value</a> into the writer of the context.</p></div><div class="symbol monospace"><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="../../remex.internal.codec/encode.html">T</a><span class="token operator">&gt; </span><a href="../../remex.internal.codec/-encoder/index.html">Encoder</a><span class="token operator">&lt;</span><a href="../../remex.internal.codec/encode.html">T</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="../../remex.internal.codec/encode.html"><span class="token function">encode</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">writer<span class="token operator">: </span><a href="../../../remex-transport/remex-transport-core/remex.transport/-writer/index.html">Writer</a><span class="token punctuation">, </span></span><span class="parameter ">value<span class="token operator">: </span><a href="../../remex.internal.codec/encode.html">T</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">Encodes <a href="../../remex.internal.codec/encode.html">value</a> into <a href="../../remex.internal.codec/encode.html">writer</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

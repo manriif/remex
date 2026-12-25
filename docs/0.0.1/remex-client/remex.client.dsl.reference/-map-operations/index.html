@@ -1,0 +1,415 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>MapOperations</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    Remex
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.0.1
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector common-like" data-active="" aria-pressed="true" data-filter=":remex-client/commonMain">common</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option common-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":remex-client/commonMain" data-filter=":remex-client/commonMain">
+                                <span class="checkbox--icon"></span>
+                                common
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Remex
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="Remex Client::remex.client.dsl.reference/MapOperations///PointingToDeclaration//1677215254">
+  <div class="breadcrumbs"><a href="../../index.html">Remex Client</a><span class="delimiter">/</span><a href="../index.html">remex.client.dsl.reference</a><span class="delimiter">/</span><span class="current">MapOperations</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Map</span><wbr><span><span>Operations</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="index.html">MapOperations</a><span class="source-link-wrapper"><span class="source-link" data-element-type="source-link">(<a href="https://github.com/manriif/remex/tree/main/remex-client/src/commonMain/kotlin/remex/client/dsl/reference/MapOperations.kt#L62">source</a>)</span></span></div><p class="paragraph">The operations of read-only maps, like Kotlin's <code class="lang-kotlin">Map</code>, which keep the order of their entries.</p><p class="paragraph">Keys are equal when their fields are, like models. <code class="lang-kotlin">MutableMapOf</code> creates a map that the program changes.</p><h4 class="tableheader">Inheritors</h4><div class="table"><div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><a href="../../remex.client.dsl.literal/-literal-scope/index.html">LiteralScope</a></div></span></div><div></div></div></div></div></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="103764188%2FProperties%2F1677215254" anchor-label="Entries" id="103764188%2FProperties%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-entries.html"><span><span>Entries</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="103764188%2FProperties%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><span class="token operator">&lt;</span><a href="-entries.html">K</a><span class="token punctuation">, </span><a href="-entries.html">V</a><span class="token operator">&gt; </span><a href="../-mutable-map-reference/index.html">MutableMapReference</a><span class="token operator">&lt;</span><a href="-entries.html">K</a><span class="token punctuation">, </span><a href="-entries.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-entries.html">Entries</a><span class="token operator">: </span><a href="../-mutable-set-reference/index.html">MutableSetReference</a><span class="token operator">&lt;</span><a href="../-mutable-entry-reference/index.html">MutableEntryReference</a><span class="token operator">&lt;</span><a href="-entries.html">K</a><span class="token punctuation">, </span><a href="-entries.html">V</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The entries of the map, as a view that changes it, like Kotlin's <code class="lang-kotlin">entries</code>. Removing an entry removes it from the map, and <code class="lang-kotlin">SetValue</code> on an entry changes its value. Adding to it throws an <code class="lang-kotlin">UnsupportedOperationException</code>, like in Kotlin.</p></div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><span class="token operator">&lt;</span><a href="-entries.html">K</a><span class="token punctuation">, </span><a href="-entries.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-entries.html">K</a><span class="token punctuation">, </span><a href="-entries.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-entries.html">Entries</a><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-set-reference/index.html">SetReference</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-map/-entry/index.html">Map.Entry</a><span class="token operator">&lt;</span><a href="-entries.html">K</a><span class="token punctuation">, </span><a href="-entries.html">V</a><span class="token operator">&gt;</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The entries of the map, like Kotlin's <code class="lang-kotlin">entries</code>. It is a view, so later changes of the map reach it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-698862312%2FProperties%2F1677215254" anchor-label="Keys" id="-698862312%2FProperties%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-keys.html"><span><span>Keys</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-698862312%2FProperties%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><span class="token operator">&lt;</span><a href="-keys.html">K</a><span class="token punctuation">, </span><a href="-keys.html">V</a><span class="token operator">&gt; </span><a href="../-mutable-map-reference/index.html">MutableMapReference</a><span class="token operator">&lt;</span><a href="-keys.html">K</a><span class="token punctuation">, </span><a href="-keys.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-keys.html">Keys</a><span class="token operator">: </span><a href="../-mutable-set-reference/index.html">MutableSetReference</a><span class="token operator">&lt;</span><a href="-keys.html">K</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The keys of the map, as a view that changes it, like Kotlin's <code class="lang-kotlin">keys</code>. Removing a key removes its entry. Adding to it throws an <code class="lang-kotlin">UnsupportedOperationException</code>, like in Kotlin.</p></div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><span class="token operator">&lt;</span><a href="-keys.html">K</a><span class="token punctuation">, </span><a href="-keys.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-keys.html">K</a><span class="token punctuation">, </span><a href="-keys.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-keys.html">Keys</a><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-set-reference/index.html">SetReference</a><span class="token operator">&lt;</span><a href="-keys.html">K</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The keys of the map, like Kotlin's <code class="lang-kotlin">keys</code>. It is a view, so later changes of the map reach it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="906384327%2FProperties%2F1677215254" anchor-label="Size" id="906384327%2FProperties%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-size.html"><span><span>Size</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="906384327%2FProperties%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><span class="token operator">&lt;</span><a href="-size.html">K</a><span class="token punctuation">, </span><a href="-size.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-size.html">K</a><span class="token punctuation">, </span><a href="-size.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-size.html">Size</a><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-int-reference/index.html">IntReference</a></div><div class="brief "><p class="paragraph">The number of entries, like Kotlin's <code class="lang-kotlin">size</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1671556440%2FProperties%2F1677215254" anchor-label="Values" id="1671556440%2FProperties%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-values.html"><span><span>Values</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1671556440%2FProperties%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><span class="token operator">&lt;</span><a href="-values.html">K</a><span class="token punctuation">, </span><a href="-values.html">V</a><span class="token operator">&gt; </span><a href="../-mutable-map-reference/index.html">MutableMapReference</a><span class="token operator">&lt;</span><a href="-values.html">K</a><span class="token punctuation">, </span><a href="-values.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-values.html">Values</a><span class="token operator">: </span><a href="../-mutable-collection-reference/index.html">MutableCollectionReference</a><span class="token operator">&lt;</span><a href="-values.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The values of the map, as a view that changes it, like Kotlin's <code class="lang-kotlin">values</code>. Removing a value removes its entry. Adding to it throws an <code class="lang-kotlin">UnsupportedOperationException</code>, like in Kotlin.</p></div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><span class="token operator">&lt;</span><a href="-values.html">K</a><span class="token punctuation">, </span><a href="-values.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-values.html">K</a><span class="token punctuation">, </span><a href="-values.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-values.html">Values</a><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-collection-reference/index.html">CollectionReference</a><span class="token operator">&lt;</span><a href="-values.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The values of the map, like Kotlin's <code class="lang-kotlin">values</code>. It is a view, so later changes of the map reach it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-1682650828%2FFunctions%2F1677215254" anchor-label="ContainsKey" id="-1682650828%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-contains-key.html"><span>Contains</span><wbr><span><span>Key</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1682650828%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">infix </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-contains-key.html">K</a><span class="token punctuation">, </span><a href="-contains-key.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-contains-key.html">K</a><span class="token punctuation">, </span><a href="-contains-key.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-contains-key.html"><span class="token function">ContainsKey</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><a href="-contains-key.html">K</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></div><div class="brief "><p class="paragraph">Tells whether the map holds <a href="-contains-key.html">key</a>, like Kotlin's <code class="lang-kotlin">containsKey</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-69920222%2FFunctions%2F1677215254" anchor-label="ContainsValue" id="-69920222%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-contains-value.html"><span>Contains</span><wbr><span><span>Value</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-69920222%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">infix </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-contains-value.html">K</a><span class="token punctuation">, </span><a href="-contains-value.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-contains-value.html">K</a><span class="token punctuation">, </span><a href="-contains-value.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-contains-value.html"><span class="token function">ContainsValue</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">value<span class="token operator">: </span><a href="-contains-value.html">V</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></div><div class="brief "><p class="paragraph">Tells whether the map holds <a href="-contains-value.html">value</a>, like Kotlin's <code class="lang-kotlin">containsValue</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1401798065%2FFunctions%2F1677215254" anchor-label="EmptyMap" id="-1401798065%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-empty-map.html"><span>Empty</span><wbr><span><span>Map</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1401798065%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-empty-map.html">KT</a><span class="token punctuation">, </span><a href="-empty-map.html">K</a><span class="token punctuation">, </span><a href="-empty-map.html">VT</a><span class="token punctuation">, </span><a href="-empty-map.html">V</a><span class="token operator">&gt; </span><a href="-empty-map.html"><span class="token function">EmptyMap</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><a href="../../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><a href="-empty-map.html">KT</a><span class="token punctuation">, </span><a href="-empty-map.html">K</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">value<span class="token operator">: </span><a href="../../../remex-core/remex.adapter/-adapter/index.html">Adapter</a><span class="token operator">&lt;</span><a href="-empty-map.html">VT</a><span class="token punctuation">, </span><a href="-empty-map.html">V</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-empty-map.html">K</a><span class="token punctuation">, </span><a href="-empty-map.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns an empty read-only map, like Kotlin's <code class="lang-kotlin">emptyMap</code>, whose keys and values have the types of <a href="-empty-map.html">key</a> and <a href="-empty-map.html">value</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1280622516%2FFunctions%2F1677215254" anchor-label="Equals" id="1280622516%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-equals.html"><span><span>Equals</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1280622516%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">infix </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-equals.html">K</a><span class="token punctuation">, </span><a href="-equals.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-equals.html">K</a><span class="token punctuation">, </span><a href="-equals.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-equals.html"><span class="token function">Equals</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-equals.html">K</a><span class="token punctuation">, </span><a href="-equals.html">V</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></div><div class="brief "><p class="paragraph">Tells whether this map equals <a href="-equals.html">other</a>, like Kotlin's <code class="lang-kotlin">==</code>, with equal entries in any order.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-74237602%2FFunctions%2F1677215254" anchor-label="Get" id="-74237602%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-get.html"><span><span>Get</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-74237602%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-get.html">K</a><span class="token punctuation">, </span><a href="-get.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-get.html">K</a><span class="token punctuation">, </span><a href="-get.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-get.html"><span class="token function">Get</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><a href="-get.html">K</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="-get.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns the value of <a href="-get.html">key</a>, or <code class="lang-kotlin">null</code> when the map has no such key, like Kotlin's <code class="lang-kotlin">get</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="170333502%2FFunctions%2F1677215254" anchor-label="get" id="170333502%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="get.html"><span><span>get</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="170333502%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">operator </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="get.html">K</a><span class="token punctuation">, </span><a href="get.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="get.html">K</a><span class="token punctuation">, </span><a href="get.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="get.html"><span class="token function">get</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><a href="get.html">K</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-optional-reference/index.html">OptionalReference</a><span class="token operator">&lt;</span><a href="get.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns the value of <a href="get.html">key</a>, or <code class="lang-kotlin">null</code> when the map has no such key, as in <code class="lang-kotlin">map[key]</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1866975535%2FFunctions%2F1677215254" anchor-label="GetOrDefault" id="1866975535%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-get-or-default.html"><span>Get</span><wbr><span>Or</span><wbr><span><span>Default</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1866975535%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-get-or-default.html">K</a><span class="token punctuation">, </span><a href="-get-or-default.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-get-or-default.html">K</a><span class="token punctuation">, </span><a href="-get-or-default.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-get-or-default.html"><span class="token function">GetOrDefault</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><a href="-get-or-default.html">K</a><span class="token punctuation">, </span></span><span class="parameter ">defaultValue<span class="token operator">: </span><a href="-get-or-default.html">V</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="-get-or-default.html">V</a></div><div class="brief "><p class="paragraph">Returns the value of <a href="-get-or-default.html">key</a>, or <a href="-get-or-default.html">defaultValue</a> when the map has no such key, like Kotlin's <code class="lang-kotlin">getOrDefault</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1083619635%2FFunctions%2F1677215254" anchor-label="IsEmpty" id="-1083619635%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-is-empty.html"><span>Is</span><wbr><span><span>Empty</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1083619635%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-is-empty.html">K</a><span class="token punctuation">, </span><a href="-is-empty.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-is-empty.html">K</a><span class="token punctuation">, </span><a href="-is-empty.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-is-empty.html"><span class="token function">IsEmpty</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></div><div class="brief "><p class="paragraph">Tells whether the map holds no entry, like Kotlin's <code class="lang-kotlin">isEmpty</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="195635461%2FFunctions%2F1677215254" anchor-label="MapOf" id="195635461%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-map-of.html"><span>Map</span><wbr><span><span>Of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="195635461%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-map-of.html">K</a><span class="token punctuation">, </span><a href="-map-of.html">V</a><span class="token operator">&gt; </span><a href="-map-of.html"><span class="token function">MapOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">first<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-pair-reference/index.html">PairReference</a><span class="token operator">&lt;</span><a href="-map-of.html">K</a><span class="token punctuation">, </span><a href="-map-of.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">vararg </span>rest<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-pair-reference/index.html">PairReference</a><span class="token operator">&lt;</span><a href="-map-of.html">K</a><span class="token punctuation">, </span><a href="-map-of.html">V</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-map-of.html">K</a><span class="token punctuation">, </span><a href="-map-of.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Creates a read-only map of the pairs, like Kotlin's <code class="lang-kotlin">mapOf</code>, as in <code class="lang-kotlin">MapOf(Literal("a") To Literal(1))</code>. A repeated key keeps its first place and its last value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="227191655%2FFunctions%2F1677215254" anchor-label="Minus" id="227191655%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-minus.html"><span><span>Minus</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="227191655%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-minus.html">K</a><span class="token punctuation">, </span><a href="-minus.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-minus.html">K</a><span class="token punctuation">, </span><a href="-minus.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-minus.html"><span class="token function">Minus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><a href="-minus.html">K</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-minus.html">K</a><span class="token punctuation">, </span><a href="-minus.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a new map without the entry of <a href="-minus.html">key</a>, like Kotlin's <code class="lang-kotlin">minus</code>.</p></div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-minus.html">K</a><span class="token punctuation">, </span><a href="-minus.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-minus.html">K</a><span class="token punctuation">, </span><a href="-minus.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-minus.html"><span class="token function">Minus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">keys<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-collection-reference/index.html">CollectionReference</a><span class="token operator">&lt;</span><a href="-minus.html">K</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-minus.html">K</a><span class="token punctuation">, </span><a href="-minus.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a new map without the entries of <a href="-minus.html">keys</a>, like Kotlin's <code class="lang-kotlin">minus</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1091420007%2FFunctions%2F1677215254" anchor-label="minus" id="1091420007%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="minus.html"><span><span>minus</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1091420007%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">operator </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="minus.html">K</a><span class="token punctuation">, </span><a href="minus.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="minus.html">K</a><span class="token punctuation">, </span><a href="minus.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="minus.html"><span class="token function">minus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">key<span class="token operator">: </span><a href="minus.html">K</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="minus.html">K</a><span class="token punctuation">, </span><a href="minus.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a new map without the entry of <a href="minus.html">key</a>, as in <code class="lang-kotlin">map - key</code>.</p></div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">operator </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="minus.html">K</a><span class="token punctuation">, </span><a href="minus.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="minus.html">K</a><span class="token punctuation">, </span><a href="minus.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="minus.html"><span class="token function">minus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">keys<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-collection-reference/index.html">CollectionReference</a><span class="token operator">&lt;</span><a href="minus.html">K</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="minus.html">K</a><span class="token punctuation">, </span><a href="minus.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a new map without the entries of <a href="minus.html">keys</a>, as in <code class="lang-kotlin">map - keys</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="294166877%2FFunctions%2F1677215254" anchor-label="NotEquals" id="294166877%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-not-equals.html"><span>Not</span><wbr><span><span>Equals</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="294166877%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">infix </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-not-equals.html">K</a><span class="token punctuation">, </span><a href="-not-equals.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-not-equals.html">K</a><span class="token punctuation">, </span><a href="-not-equals.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-not-equals.html"><span class="token function">NotEquals</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-not-equals.html">K</a><span class="token punctuation">, </span><a href="-not-equals.html">V</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-boolean-reference/index.html">BooleanReference</a></div><div class="brief "><p class="paragraph">Tells whether this map differs from <a href="-not-equals.html">other</a> in an entry.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1580890980%2FFunctions%2F1677215254" anchor-label="Plus" id="1580890980%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-plus.html"><span><span>Plus</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1580890980%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-plus.html">K</a><span class="token punctuation">, </span><a href="-plus.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-plus.html">K</a><span class="token punctuation">, </span><a href="-plus.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-plus.html"><span class="token function">Plus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-plus.html">K</a><span class="token punctuation">, </span><a href="-plus.html">V</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-plus.html">K</a><span class="token punctuation">, </span><a href="-plus.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a new map of the entries, then those of <a href="-plus.html">other</a>, whose values win, like Kotlin's <code class="lang-kotlin">plus</code>.</p></div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-plus.html">K</a><span class="token punctuation">, </span><a href="-plus.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-plus.html">K</a><span class="token punctuation">, </span><a href="-plus.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-plus.html"><span class="token function">Plus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">pair<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-pair-reference/index.html">PairReference</a><span class="token operator">&lt;</span><a href="-plus.html">K</a><span class="token punctuation">, </span><a href="-plus.html">V</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-plus.html">K</a><span class="token punctuation">, </span><a href="-plus.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a new map with the entry of <a href="-plus.html">pair</a>, like Kotlin's <code class="lang-kotlin">plus</code>. A present key keeps its place and takes the new value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="264289060%2FFunctions%2F1677215254" anchor-label="plus" id="264289060%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="plus.html"><span><span>plus</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="264289060%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">operator </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="plus.html">K</a><span class="token punctuation">, </span><a href="plus.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="plus.html">K</a><span class="token punctuation">, </span><a href="plus.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="plus.html"><span class="token function">plus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">other<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="plus.html">K</a><span class="token punctuation">, </span><a href="plus.html">V</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="plus.html">K</a><span class="token punctuation">, </span><a href="plus.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a new map of the entries, then those of <a href="plus.html">other</a>, whose values win, as in <code class="lang-kotlin">map + other</code>.</p></div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">operator </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="plus.html">K</a><span class="token punctuation">, </span><a href="plus.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="plus.html">K</a><span class="token punctuation">, </span><a href="plus.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="plus.html"><span class="token function">plus</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">pair<span class="token operator">: </span><a href="../../../remex-core/remex.reference/-pair-reference/index.html">PairReference</a><span class="token operator">&lt;</span><a href="plus.html">K</a><span class="token punctuation">, </span><a href="plus.html">V</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="plus.html">K</a><span class="token punctuation">, </span><a href="plus.html">V</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Returns a new map with the entry of <a href="plus.html">pair</a>, as in <code class="lang-kotlin">map + (key To value)</code>. A present key keeps its place and takes the new value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1018060558%2FFunctions%2F1677215254" anchor-label="ToString" id="-1018060558%2FFunctions%2F1677215254" data-filterable-set=":remex-client/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":remex-client/commonMain" data-filterable-set=":remex-client/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-to-string.html"><span>To</span><wbr><span><span>String</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1018060558%2FFunctions%2F1677215254"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":remex-client/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="-to-string.html">K</a><span class="token punctuation">, </span><a href="-to-string.html">V</a><span class="token operator">&gt; </span><a href="../../../remex-core/remex.reference/-map-reference/index.html">MapReference</a><span class="token operator">&lt;</span><a href="-to-string.html">K</a><span class="token punctuation">, </span><a href="-to-string.html">V</a><span class="token operator">&gt;</span><span class="token punctuation">.</span><a href="-to-string.html"><span class="token function">ToString</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../../remex-core/remex.reference/-string-reference/index.html">StringReference</a></div><div class="brief "><p class="paragraph">Returns the text of the map, like Kotlin's <code class="lang-kotlin">toString</code>, as in <code class="lang-kotlin">{a=1, b=2}</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Maanrifa Bacar Ali</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,70 @@
+$dokka.format:html-v1
+$dokka.linkExtension:html
+
+module:Remex Annotations
+remex.annotation
+module:Remex Client
+remex.client
+remex.client.adapter
+remex.client.composite
+remex.client.dsl
+remex.client.dsl.flow
+remex.client.dsl.literal
+remex.client.dsl.range
+remex.client.dsl.reference
+remex.client.fault
+remex.client.function
+remex.client.invocable
+remex.client.program
+remex.client.service
+remex.client.stdlib
+remex.client.stdlib.dsl
+remex.client.stream
+module:Remex Core
+remex
+remex.adapter
+remex.handle
+remex.reference
+module:Remex Gradle Plugin
+remex.gradle
+module:Remex Internal
+remex.internal
+remex.internal.bytecode
+remex.internal.codec
+remex.internal.instruction
+remex.internal.session
+remex.internal.value
+module:Remex Kotlinx Datetime Client
+remex.kotlinx.datetime.client
+remex.kotlinx.datetime.client.dsl
+module:Remex Kotlinx Datetime Core
+remex.kotlinx.datetime
+module:Remex Kotlinx Datetime Server
+remex.kotlinx.datetime.server
+module:Remex Server
+remex.server
+remex.server.adapter
+remex.server.composite
+remex.server.fault
+remex.server.function
+remex.server.service
+module:Remex Stdlib
+remex.stdlib
+module:Remex Transport Ktor Client
+remex.transport.ktor.client
+module:Remex Transport Ktor Internal
+remex.transport.ktor.internal
+module:Remex Transport Ktor Server
+remex.transport.ktor.server
+module:Remex Transport Conformance
+remex.transport.conformance
+module:Remex Transport Core
+remex.transport
+module:Remex Transport Memory
+remex.transport.memory
+module:Remex Transport Worker
+remex.transport.worker
+module:Remex Utils
+remex.utils.closeable
+remex.utils.concurrent
+remex.utils.flow
