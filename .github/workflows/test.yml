@@ -26,6 +26,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # A standard runner has 7 GB on macOS and 16 GB elsewhere. The build allows its Gradle daemon
+  # 8 GB, and the Kotlin daemon takes the same ceiling as the Gradle one.
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g
+
 jobs:
   test-windows:
     if: github.event_name != 'workflow_dispatch' || inputs.test_windows
@@ -46,9 +51,25 @@ jobs:
         shell: bash
         run: ./gradlew mingwX64Test
 
+  # One job per kind of test, so that each runner compiles and holds less.
   test-linux:
     if: github.event_name != 'workflow_dispatch' || inputs.test_linux
+    name: test-linux (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: JVM and Android
+            tasks: >-
+              jvmTest :remex-integration-tests:jvmKtorTest :remex-compiler-tests:test
+              testAndroidHostTest
+          - name: JS
+            tasks: jsNodeTest
+          - name: Wasm
+            tasks: wasmJsNodeTest wasmWasiTest
+          - name: Linux native
+            tasks: linuxX64Test
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -61,14 +82,30 @@ jobs:
         uses: gradle/actions/setup-gradle@v6.5.0
         with:
           cache-disabled: true
-      - name: Run the JVM, Android, Node.js, WASI and Linux native tests
-        run: |
-          ./gradlew jvmTest :remex-integration-tests:jvmKtorTest :remex-compiler-tests:test \
-            testAndroidHostTest jsNodeTest wasmJsNodeTest wasmWasiTest linuxX64Test
+      - name: Run the tests
+        run: ./gradlew ${{ matrix.tasks }}
 
+  # Five jobs, the number of macOS jobs that GitHub Free runs at once.
   test-macos:
     if: github.event_name != 'workflow_dispatch' || inputs.test_macos
+    name: test-macos (${{ matrix.name }})
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: API
+            tasks: >-
+              checkKotlinAbi :remex-annotations:checkKotlinAbi
+              :remex-gradle-plugin:checkKotlinAbi
+          - name: macOS
+            tasks: macosArm64Test
+          - name: iOS
+            tasks: iosSimulatorArm64Test
+          - name: watchOS and tvOS
+            tasks: watchosSimulatorArm64Test tvosSimulatorArm64Test
+          - name: Browsers
+            tasks: jsBrowserTest wasmJsBrowserTest
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -81,8 +118,5 @@ jobs:
         uses: gradle/actions/setup-gradle@v6.5.0
         with:
           cache-disabled: true
-      - name: Check the API of every target and run the Apple and browser tests
-        run: |
-          ./gradlew checkKotlinAbi :remex-annotations:checkKotlinAbi \
-            :remex-gradle-plugin:checkKotlinAbi macosArm64Test iosSimulatorArm64Test \
-            watchosSimulatorArm64Test tvosSimulatorArm64Test jsBrowserTest wasmJsBrowserTest
+      - name: Run the checks
+        run: ./gradlew ${{ matrix.tasks }}

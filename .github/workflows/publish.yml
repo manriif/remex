@@ -20,6 +20,11 @@ on:
 permissions:
   contents: read
 
+env:
+  # A standard runner has 7 GB on macOS and 16 GB elsewhere. The build allows its Gradle daemon
+  # 8 GB, and the Kotlin daemon takes the same ceiling as the Gradle one.
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g
+
 jobs:
   publish-maven-central:
     if: github.event_name != 'workflow_dispatch' || inputs.publish_maven_central

@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # A standard runner has 16 GB on Linux. The build allows its Gradle daemon 8 GB, and the
+  # Kotlin daemon takes the same ceiling as the Gradle one.
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g
+
 concurrency:
   group: "pages"
   cancel-in-progress: false
