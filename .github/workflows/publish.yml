@@ -58,8 +58,13 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
 
+  # Waits for Maven Central, so that the Portal never holds a version that Central refused. A hand
+  # run that leaves Maven Central out still reaches this job, hence the test of its result.
   publish-plugin-portal:
-    if: github.event_name != 'workflow_dispatch' || inputs.publish_plugin_portal
+    needs: publish-maven-central
+    if: >-
+      !cancelled() && needs.publish-maven-central.result != 'failure' &&
+      (github.event_name != 'workflow_dispatch' || inputs.publish_plugin_portal)
     environment: publishing
     runs-on: ubuntu-latest
     steps:

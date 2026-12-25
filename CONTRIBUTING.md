@@ -163,8 +163,8 @@ workflows:
 
 - `Publish to Maven Central and Gradle Plugin Portal` has a job for each. The first builds every
   target on macOS, signs the artifacts and releases them, for the root build and its three
-  included builds. The second publishes the Gradle plugin to the Portal with `publishPlugins`.
-  Run by hand, the workflow takes one checkbox per job.
+  included builds. The second waits for the first, then publishes the Gradle plugin to the Portal
+  with `publishPlugins`. Run by hand, the workflow takes one checkbox per job.
 - `Deploy Dokka to GitHub Pages` adds the API reference of that version to the `gh-pages` branch,
   and makes it the one that the documentation link opens. A candidate, a version with a `-` like
   `0.0.1-rc1`, adds its reference and leaves the link on the last release. Before the first
