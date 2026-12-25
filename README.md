@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![API](https://img.shields.io/badge/API-dokka-green)][remex_docs]
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.manriif.remex/remex-client?label=Maven%20Central&logo=apache-maven&color=teal)](https://central.sonatype.com/artifact/io.github.manriif.remex/remex-client)
+[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/io.github.manriif.remex?label=Gradle%20Plugin%20Portal&logo=gradle&color=teal)](https://plugins.gradle.org/plugin/io.github.manriif.remex)
 
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-purple.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 
