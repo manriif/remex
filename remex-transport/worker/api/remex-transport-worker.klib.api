@@ -10,5 +10,6 @@ abstract interface remex.transport.worker/WorkerClientTransport : kotlin/AutoClo
 
 abstract interface remex.transport.worker/WorkerServerTransport : kotlin/AutoCloseable, remex.transport/ServerTransport<kotlin/Unit> // remex.transport.worker/WorkerServerTransport|null[0]
 
-final fun remex.transport.worker/WorkerClientTransport(kotlin/String, kotlin/Boolean = ...): remex.transport.worker/WorkerClientTransport // remex.transport.worker/WorkerClientTransport|WorkerClientTransport(kotlin.String;kotlin.Boolean){}[0]
+final fun remex.transport.worker/WorkerClientTransport(kotlin/String, kotlin/Boolean = ..., kotlin/String? = ...): remex.transport.worker/WorkerClientTransport // remex.transport.worker/WorkerClientTransport|WorkerClientTransport(kotlin.String;kotlin.Boolean;kotlin.String?){}[0]
+final fun remex.transport.worker/WorkerClientTransport(koworker/WorkerScript, kotlin/String = ...): remex.transport.worker/WorkerClientTransport // remex.transport.worker/WorkerClientTransport|WorkerClientTransport(koworker.WorkerScript;kotlin.String){}[0]
 final fun remex.transport.worker/WorkerServerTransport(): remex.transport.worker/WorkerServerTransport // remex.transport.worker/WorkerServerTransport|WorkerServerTransport(){}[0]

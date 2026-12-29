@@ -36,6 +36,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.remexUtils)
             api(projects.remexTransport.remexTransportCore)
+            api(libs.koworker)
         }
 
         commonTest.dependencies {

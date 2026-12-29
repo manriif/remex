@@ -92,22 +92,34 @@ internal class ApiProgram(
             postfix = ")"
         ) { it.type.erased() }
 
-    fun addTo(file: FileSpec.Builder, contexts: List<ContextParameter>, jvmName: String?) {
+    fun addTo(
+        file: FileSpec.Builder,
+        contexts: List<ContextParameter>,
+        jvmName: String?,
+        links: KDocLinks
+    ) {
+        val own = (parameters.map { it.name } + typeVariables.map { it.name }).toSet()
+        val documentation = kdoc?.let { links.rewrite(it, own) }
+
         if (property) {
-            file.addProperty(propertySpec(contexts, jvmName))
+            file.addProperty(propertySpec(contexts, jvmName, documentation))
         } else {
-            file.addFunction(spec(contexts, jvmName))
+            file.addFunction(spec(contexts, jvmName, documentation))
         }
     }
 
-    private fun propertySpec(contexts: List<ContextParameter>, jvmName: String?): PropertySpec {
+    private fun propertySpec(
+        contexts: List<ContextParameter>,
+        jvmName: String?,
+        documentation: CodeBlock?
+    ): PropertySpec {
         val getter = FunSpec.getterBuilder()
             .apply { jvmName?.let { addAnnotation(jvmNameAnnotation(it)) } }
             .addCode(body)
             .build()
 
         return PropertySpec.builder(name, returns)
-            .kdoc(kdoc)
+            .kdoc(documentation)
             .addAnnotations(annotations)
             .contextParameters(this.contexts ?: contexts)
             .apply { receiver?.let { receiver(it.type) } }
@@ -130,9 +142,10 @@ internal class ApiProgram(
 
     private fun spec(
         contexts: List<ContextParameter>,
-        jvmName: String?
+        jvmName: String?,
+        documentation: CodeBlock?
     ): FunSpec = FunSpec.builder(name)
-        .kdoc(kdoc)
+        .kdoc(documentation)
         .addAnnotations(annotations)
         .addModifiers(modifiers)
         .addTypeVariables(typeVariables)
@@ -155,10 +168,11 @@ private const val SETTER_VALUE = "value"
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * The KDoc of the service declaration a generated one calls, written as is.
+ * The KDoc of the service declaration a generated one calls, with its links as [KDocLinks]
+ * rewrites them.
  */
-internal fun <T : Documentable.Builder<T>> T.kdoc(text: String?): T =
-    if (text == null) this else addKdoc("%L", text)
+internal fun <T : Documentable.Builder<T>> T.kdoc(text: CodeBlock?): T =
+    if (text == null) this else addKdoc(text)
 
 /**
  * The KDoc of a model class, split for the declarations that stand for it: its description, then

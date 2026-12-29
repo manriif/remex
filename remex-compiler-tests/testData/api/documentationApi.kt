@@ -18,7 +18,10 @@ import remex.stdlib.IllegalStateException
 )
 interface TableService {
 
-    /** Counts the rows. */
+    /**
+     * Counts the rows that [find] gives, like [the cursor][Cursor] does with [next]. A [Locked]
+     * table fails. In code, `rows[index]` stays.
+     */
     fun count(): Int
 
     /**

@@ -141,17 +141,20 @@ class WorkerTest {
 private fun installWorker(): Unit = js(
     """(() => {
         const channel = new MessageChannel();
-        const listen = (port, listener) => { port.addEventListener('message', listener); port.start(); };
+        const listen = (port, type, listener) => {
+            port.addEventListener(type, listener);
+            port.start();
+        };
 
         globalThis.self = {
             postMessage: (message, transfer) => channel.port2.postMessage(message, transfer),
-            addEventListener: (type, listener) => listen(channel.port2, listener),
+            addEventListener: (type, listener) => listen(channel.port2, type, listener),
             removeEventListener: (type, listener) => channel.port2.removeEventListener(type, listener)
         };
 
         globalThis.Worker = class {
             postMessage(message, transfer) { channel.port1.postMessage(message, transfer); }
-            addEventListener(type, listener) { listen(channel.port1, listener); }
+            addEventListener(type, listener) { listen(channel.port1, type, listener); }
             removeEventListener(type, listener) { channel.port1.removeEventListener(type, listener); }
             terminate() { channel.port1.close(); channel.port2.close(); }
         };

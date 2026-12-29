@@ -24,9 +24,13 @@ package remex.gradle
 import org.gradle.api.GradleException
 import org.gradle.api.Named
 import org.gradle.api.Project
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedComponentResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.gradle.api.attributes.Usage
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.SourceSet.MAIN_SOURCE_SET_NAME
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.plugin.FilesSubpluginOption
 import org.jetbrains.kotlin.gradle.plugin.KotlinBasePlugin
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
@@ -37,6 +41,7 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSetContainer
 import org.jetbrains.kotlin.gradle.plugin.SubpluginArtifact
 import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompileTool
+import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import remex.gradle.RemexApiTask.Fragment
 import java.io.File
@@ -51,7 +56,8 @@ import java.io.File
  *
  * Like the Kotlin plugin with its standard library, it adds `remex-stdlib` to the main source
  * set, `commonMain` in a multiplatform project. It also stops the build when the project's Kotlin
- * is older than the oldest version that the compiler plugin supports.
+ * is older than the oldest version that the compiler plugin supports, or when a compilation
+ * resolves a Remex library in another version than the plugin.
  */
 public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
 
@@ -111,8 +117,15 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
         val extension = project.extensions.getByType(RemexExtension::class.java)
         val release = kotlinCompilation.name.contains(RELEASE, ignoreCase = true)
 
+        // The dependencies of the compilation, looked up when the options are read.
+        val libraries = project.provider { kotlinCompilation.compileDependencyConfigurationName }
+            .map(project.configurations::getByName)
+            .flatMap { it.incoming.resolutionResult.rootComponent }
+
         // The generated API writes no source position, its caller does.
-        return extension.sourcePositions.orElse(!release).map { enabled ->
+        return extension.sourcePositions.orElse(!release).zip(libraries) { enabled, root ->
+            checkLibraryVersions(root)
+
             val generated = project.layout.buildDirectory.dir(GENERATED_DIRECTORY).get().asFile
 
             listOf(
@@ -138,6 +151,40 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
         }
     }
 
+    // The compiler plugin writes code for the libraries of its own version.
+    private fun checkLibraryVersions(root: ResolvedComponentResult) {
+        val remex = RemexBuildConfig.COMPILER_PLUGIN_VERSION
+        val seen = mutableSetOf<ResolvedComponentResult>()
+        val pending = ArrayDeque(listOf(root))
+
+        while (pending.isNotEmpty()) {
+            val component = pending.removeFirst()
+            val id = component.id
+
+            if (!seen.add(component)) {
+                continue
+            }
+
+            // A module of this build has the version of the plugin, and is a project.
+            if (
+                id is ModuleComponentIdentifier &&
+                id.group == RemexBuildConfig.COMPILER_PLUGIN_GROUP &&
+                id.version != remex
+            ) {
+                throw GradleException(
+                    "Remex $remex needs its libraries in the same version. " +
+                        "This project resolves ${id.module} ${id.version}."
+                )
+            }
+
+            component.dependencies.forEach { dependency ->
+                if (dependency is ResolvedDependencyResult) {
+                    pending += dependency.selected
+                }
+            }
+        }
+    }
+
     // Unless a property turns it off, like the Kotlin standard library.
     private fun Project.addStdlib() {
         val enabled = providers.gradleProperty(STDLIB_PROPERTY).map(String::toBoolean)
@@ -157,6 +204,7 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
 
     // One task per source set.
     // Its compilation is chosen when the task is configured, once every compilation is known.
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
     private fun Project.registerApiTask(sourceSet: KotlinSourceSet) {
         val taskName = "generate${sourceSet.name.capitalized()}RemexApi"
 
@@ -173,18 +221,30 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
             task.configure(sourceSet, host(sourceSet))
         }
 
-        // Built by the task without configuring it.
-        sourceSet.kotlin.srcDir(files(output).builtBy(task))
+        // Built by the task without configuring it. A generated source is not among the kotlin
+        // directories, which the task reads.
+        sourceSet.generatedKotlin.srcDir(files(output).builtBy(task))
         tasks.named(API_TASK).configure { it.dependsOn(task) }
     }
 
     // The compilation a source set is the default source set of.
     // A shared source set without one, like commonTest, is analyzed by a compilation including it.
+    // A test run of one target then compiles the main code of that compilation too, so the JVM
+    // goes before Android, and the native target of the machine before the other ones.
     private fun host(sourceSet: KotlinSourceSet): KotlinCompilation<*> {
         val hosts = compilations.filter { sourceSet in it.allKotlinSourceSets }
 
-        return hosts.firstOrNull { it.defaultSourceSet == sourceSet }
-            ?: hosts.minBy { checkNotNull(it.apiPlatform()).ordinal }
+        val order = compareBy<KotlinCompilation<*>> { checkNotNull(it.apiPlatform()).ordinal }
+            .thenBy { it.isDistant() }
+
+        return hosts.firstOrNull { it.defaultSourceSet == sourceSet } ?: hosts.minWith(order)
+    }
+
+    // Whether the compilation needs a toolchain that the machine does not run its own code with.
+    private fun KotlinCompilation<*>.isDistant(): Boolean = when (platformType) {
+        androidJvm -> true
+        native -> attribute(NATIVE_TARGET_ATTRIBUTE) != HostManager.host.name
+        else -> false
     }
 
     // The platform analyzing a compilation, or null when the compilation gets no API.
@@ -194,17 +254,21 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
         common, native -> ApiPlatform.Metadata
         jvm, androidJvm -> Jvm
         js -> Js
-        wasm if wasmTarget() == WASI_TARGET -> WasmWasi
+        wasm if attribute(WASM_TARGET_ATTRIBUTE) == WASI_TARGET -> WasmWasi
         wasm -> WasmJs
     }
 
-    // Read by name, the attribute type is not part of the Kotlin Gradle plugin API.
-    private fun KotlinCompilation<*>.wasmTarget(): String? {
+    // An attribute of the dependencies of the compilation.
+    // Read by name, the attribute types are not part of the Kotlin Gradle plugin API.
+    private fun KotlinCompilation<*>.attribute(name: String): String? {
         val attributes = project.configurations.getByName(compileDependencyConfigurationName)
             .attributes
 
-        val attribute = attributes.keySet().firstOrNull { it.name == WASM_TARGET_ATTRIBUTE }
-        return attribute?.let { (attributes.getAttribute(it) as? Named)?.name }
+        val attribute = attributes.keySet().firstOrNull { it.name == name }
+        val value = attribute?.let(attributes::getAttribute)
+
+        // The native target is a string, the Wasm one a named value.
+        return (value as? Named)?.name ?: value?.toString()
     }
 
     private fun RemexApiTask.configure(
@@ -213,12 +277,11 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
     ) {
         val project = compilation.project
         val platform = checkNotNull(compilation.apiPlatform())
-        val generated = project.layout.buildDirectory.dir(GENERATED_DIRECTORY)
 
-        // Source directories without the generated API.
-        // They are read lazily to not depend on the task itself.
+        // The source directories of a source set, read once every plugin has added its own.
+        // The generated API is not among them.
         fun directories(set: KotlinSourceSet) = project.provider {
-            set.kotlin.srcDirs.filterNot { it.startsWith(generated.get().asFile) }
+            set.kotlin.srcDirs.map(File::getAbsolutePath)
         }
 
         // Same libraries as the compilation. Read from the task itself.
@@ -233,9 +296,25 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
             else -> compilation.allKotlinSourceSets
         }
 
-        sources.from(sourceSets.map(::directories))
-        apiSources.set(directories(sourceSet).map { it.map(File::getAbsolutePath) })
-        libraries.from(compile.libraries)
+        // Most source sets declare no client service. Their task then takes no sources and no
+        // libraries, so that no compilation is built for it. Gradle obtains the value again to
+        // tell whether a stored configuration still holds.
+        val declared = project.providers.of(ClientServiceSources::class.java) { source ->
+            source.parameters.directories.set(directories(sourceSet))
+        }
+
+        // A directory of the build directory is one that a task writes. It may hold a client
+        // service that no file shows yet. Isolated Projects forbids to ask for its task.
+        val build = project.layout.buildDirectory.get().asFile
+        val written = sourceSet.kotlin.srcDirs.any { it.startsWith(build) }
+
+        if (declared.get() || written) {
+            // With the tasks that write them, which the files of srcDirs do not carry.
+            sources.from(sourceSets.map { it.kotlin.sourceDirectories })
+            libraries.from(compile.libraries)
+        }
+
+        apiSources.set(directories(sourceSet))
         compilerClasspath.from(project.configurations.named(COMPILER_CLASSPATH))
         pluginClasspath.from(project.configurations.named(API_PLUGIN_CLASSPATH))
         this.platform.set(platform)
@@ -245,7 +324,7 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
             val fragments = sourceSets.map { set ->
                 Fragment(
                     name = set.name,
-                    directories = directories(set).get().map(File::getAbsolutePath),
+                    directories = directories(set).get(),
                     refines = set.dependsOn.filter { it in sourceSets }.map { it.name }
                 )
             }
@@ -270,6 +349,7 @@ public class RemexGradlePlugin : KotlinCompilerPluginSupportPlugin {
         const val GENERATED_DIRECTORY = "generated/remex"
         const val GENERATED_SOURCES_OPTION = "generatedSources"
         const val LEGACY_METADATA_COMPILATION = "main"
+        const val NATIVE_TARGET_ATTRIBUTE = "org.jetbrains.kotlin.native.target"
         const val RELEASE = "release"
         const val SOURCE_POSITIONS_OPTION = "sourcePositions"
         const val STDLIB_PROPERTY = "remex.stdlib.default.dependency"

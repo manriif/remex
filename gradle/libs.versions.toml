@@ -1,7 +1,7 @@
 [versions]
 
 # Project version
-remex = "0.0.1"
+remex = "0.0.2"
 
 # JVM
 jvm-toolchain-default = "17"
@@ -19,6 +19,7 @@ kotlin = "2.5.0"
 kotlin-min = "2.5.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.9.1"
+koworker = "0.0.1"
 ktor = "3.6.3"
 squareup-kotlinpoet = "2.4.0"
 
@@ -52,6 +53,7 @@ kotlin-testJunit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", versio
 kotlinx-coroutinesCore = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutinesTest = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+koworker = { module = "io.github.manriif.koworker:koworker", version.ref = "koworker" }
 ktor-clientCore = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-serverTestHost = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
 ktor-serverWebsockets = { module = "io.ktor:ktor-server-websockets", version.ref = "ktor" }

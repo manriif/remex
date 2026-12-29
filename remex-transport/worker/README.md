@@ -7,4 +7,5 @@ connection gets a message channel of its own.
 # Package remex.transport.worker
 
 `WorkerClientTransport`, which starts the worker from the page, and `WorkerServerTransport`, which
-serves the page from the worker.
+serves the page from the worker. The page starts a worker from a script of
+[Koworker](https://github.com/manriif/koworker), or from a URL.

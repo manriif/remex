@@ -19,12 +19,18 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+@file:Suppress("UNUSED_PARAMETER")
+
 package remex.transport.worker
 
-// The markers that the page and its worker exchange outside connections.
-internal const val READY = "remex.ready"
-internal const val CONNECT = "remex.connect"
-internal const val CLOSED = "remex.closed"
+// The markers that the page and its worker exchange outside connections. Each one crosses as a
+// plain object, like { remex: "ready" }, which a listener of the same worker that reads strings
+// or bytes never takes for its own.
+internal const val READY = "ready"
+internal const val CONNECT = "connect"
+internal const val CLOSED = "closed"
 
-internal fun isMarker(value: JsAny?, marker: String): Boolean =
-    value != null && isString(value) && stringOf(value) == marker
+internal fun marker(name: String): JsAny = js("({ remex: name })")
+
+internal fun isMarker(value: JsAny?, name: String): Boolean =
+    js("value != null && typeof value === 'object' && value.remex === name")

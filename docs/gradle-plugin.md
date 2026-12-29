@@ -11,8 +11,8 @@ service. It does four things:
   the Gradle plugin.
 - **It adds `remex-stdlib`** to the dependencies of the module.
 - **It writes the client API** of the client services, with one task per source set.
-- **It checks the version of Kotlin**, and stops the build of an older one than the compiler plugin
-  supports.
+- **It checks the versions.** It stops the build of a Kotlin older than the compiler plugin
+  supports, and of a compilation that resolves a Remex library in another version than its own.
 
 ```kotlin
 plugins {
@@ -57,16 +57,30 @@ Kotlin sources by a task of the plugin, so the IDE completes and imports it:
 
 Both are in the `remex` group. A task runs the compiler of its platform on the sources of its source
 set, in a generate mode of the compiler plugin, and ignores the errors that the API itself would
-fix. A source set whose Kotlin files never name `ClientService` gets no API, without running the
-compiler.
+fix. A source set whose Kotlin files never name `ClientService` gets no API. Its task takes no
+libraries and does not run the compiler, so the build compiles nothing for it. A source set with a
+directory inside the build directory keeps its libraries, since a task may write a client service
+there.
+
+The directory of the API is a generated source of its source set, in `generatedKotlin`. A task
+reads the `kotlin` directories of its source set, with the tasks that write them. So the sources
+that a code generator adds there are written before the task reads them.
+
+A source set with a compilation of its own, like `jvmMain` or `commonMain`, is analyzed by it. A
+shared source set without one, like `commonTest`, is analyzed by the first compilation that
+includes it, in this order: the JVM, Android, the native target of the machine, the other native
+targets, JS, then Wasm.
 
 An IDE sync does not run the tasks, since the libraries that they read come from the builds of the
 modules that the source set depends on. A build runs them, or the task of the source set that
 changed.
 
 The API keeps the KDoc of the functions of the service and of its fault classes, which the compiled
-service holds for a client in another module. A declaration without one, like the `Literal` of a
-composite, says what it does in the words of its hand-written counterpart, like `Literal(5)`.
+service holds for a client in another module. The links of a function follow it. A link to a member
+of the service points at its generated counterpart, like `[Open]` for `[open]` among the programs.
+A link to a class that the service names, or to a class of the same packages, takes its full name.
+A declaration without a KDoc of the service, like the `Literal` of a composite, says what it does
+in the words of its hand-written counterpart, like `Literal(5)`.
 
 Dokka leaves the files under `build/generated` out by default, so the API reference of a library
 lacks its client API. A library that publishes one turns `suppressGeneratedFiles` off:
@@ -127,6 +141,16 @@ The IDE runs the compiler plugin with its own Kotlin, to resolve what the plugin
   calls and the functions of programs are unresolved in the editor. A sync cannot run the task,
   since the libraries that it reads are built from the modules that the source set depends on.
   Run a build, or the task of the source set that changed, like `generateCommonMainRemexApi`.
+- **The libraries take the version of the plugin.** The compiler plugin writes code for the
+  libraries of its own version, so the plugin stops a build whose compilation resolves a Remex
+  library in another one. Give every Remex dependency the version of the plugin.
+- **A shared source set with client services makes a test run compile code of another target.**
+  Its API is written from one compilation, whatever the target of the build. A shared main source
+  set needs the metadata of the modules that it depends on. A shared test source set needs the
+  main code of the compilation that analyzes it, the JVM one for `commonTest`.
+- **A link to an imported class does not follow.** The compiled service keeps the text of a KDoc,
+  not the imports of its file. A link like `[Row]` to a class of another package than those of the
+  service then resolves nowhere in the generated API. Write its full name in the KDoc.
 - **Incremental compilation misses a change of a composite.** A module whose signatures depend on
   what a composite maps to is not recompiled when that changes in another module. The handshake
   then refuses the client until both are rebuilt. The compiler warns that the top-level

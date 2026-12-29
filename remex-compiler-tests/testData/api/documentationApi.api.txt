@@ -10,7 +10,8 @@ import kotlin.Suppress
 import remex.client.service.ServiceContainer
 
 /**
- * Counts the rows.
+ * Counts the rows that [find] gives, like [the cursor][Cursor] does with [next][test.dsl.Next]. A [Locked][Locked]
+ * table fails. In code, `rows[index]` stays.
  */
 public suspend fun ServiceContainer<out TableClientService.Provider>.count(): Int = services[TableClientService].`count$3c5bb3f2`(Unit)
 
@@ -71,7 +72,8 @@ import test.Locked
 import test.TableClientService
 
 /**
- * Counts the rows.
+ * Counts the rows that [Find] gives, like [the cursor][Cursor] does with [Next]. A [Locked][Locked]
+ * table fails. In code, `rows[index]` stays.
  */
 context(provider: TableClientService.Provider, scope: ExpressionScope<*>)
 public fun Count(): IntReference {

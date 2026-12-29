@@ -52,7 +52,8 @@ import javax.inject.Inject
 public abstract class RemexApiTask : DefaultTask() {
 
     /**
-     * Every source the compilation sees, without the generated API.
+     * Every source the compilation sees, without the generated API. None when the source set
+     * declares no client service.
      */
     @get:InputFiles
     @get:PathSensitive(RELATIVE)
@@ -71,7 +72,8 @@ public abstract class RemexApiTask : DefaultTask() {
     public abstract val apiSources: ListProperty<String>
 
     /**
-     * The libraries that the compilation of the source set sees.
+     * The libraries that the compilation of the source set sees. None when the source set
+     * declares no client service, so that nothing is built for a task that writes nothing.
      */
     @get:Classpath
     public abstract val libraries: ConfigurableFileCollection
@@ -128,8 +130,8 @@ public abstract class RemexApiTask : DefaultTask() {
         output.deleteRecursively()
 
         // Most source sets declare no client service, which their files tell faster than the
-        // compiler does.
-        if (apiSources.get().none { File(it).declaresClientService() }) {
+        // compiler does. The plugin gives the task of such a source set no libraries.
+        if (libraries.isEmpty || apiSources.get().none { File(it).declaresClientService() }) {
             output.dropUnwritten()
             return
         }
@@ -250,14 +252,6 @@ public abstract class RemexApiTask : DefaultTask() {
 ///////////////////////////////////////////////////////////////////////////
 // Utilities
 ///////////////////////////////////////////////////////////////////////////
-
-private const val CLIENT_SERVICE = "ClientService"
-
-// Whether a Kotlin file of the directory names ClientService, like the annotation of a client
-// service does.
-private fun File.declaresClientService(): Boolean = walkTopDown().any { file ->
-    file.isFile && file.extension == "kt" && CLIENT_SERVICE in file.readText()
-}
 
 // Gradle creates the output, in the directory of its source set, before the task runs. A source
 // set without client service leaves both empty, so they go.

@@ -55,6 +55,11 @@ includeProject("remex-compiler-tests")
 includeProject("remex-integration-tests")
 includeProject("remex-utils")
 
+folder("remex-gradle-tests") {
+    includeProject("jvm")
+    includeProject("generated")
+}
+
 folder("remex-kotlinx") {
     folder("datetime") {
         includeProject("core")

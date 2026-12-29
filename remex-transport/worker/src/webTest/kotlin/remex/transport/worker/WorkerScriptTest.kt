@@ -23,6 +23,8 @@
 
 package remex.transport.worker
 
+import koworker.InternalKoworkerApi
+import koworker.WorkerScript
 import kotlinx.coroutines.test.runTest
 import remex.transport.RemexTransportApi
 import kotlin.test.Test
@@ -31,25 +33,47 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
+// The test resources of the module are served at kotlin/, from the page of the tests.
+private const val ECHO = "kotlin/echo-worker.js"
+
+// The script then fails unless the page names its worker echo-1.
+private const val NAMED = "$ECHO?name=echo-1"
+
+// Scripts as Koworker generates them, the second one under another name than the script wants.
+@OptIn(InternalKoworkerApi::class)
+private val Script = WorkerScript(name = "echo-1", address = NAMED)
+
+@OptIn(InternalKoworkerApi::class)
+private val OtherScript = WorkerScript(name = "echo-2", address = NAMED)
+
 // A real worker, started from a script of the test resources that stands for its server: it
 // accepts each connection and sends back what it receives. Only a browser has workers, so the
 // tests do nothing in Node.js.
 class WorkerScriptTest {
 
     @Test
-    fun classic() = echo(module = false)
+    fun classic() = worker({ WorkerClientTransport(ECHO) }, ::echo)
 
     @Test
-    fun module() = echo(module = true)
+    fun module() = worker({ WorkerClientTransport(ECHO, module = true) }, ::echo)
+
+    // The name reaches the worker, whose script fails under another one.
+    @Test
+    fun named() = worker({ WorkerClientTransport(NAMED, name = "echo-1") }, ::echo)
+
+    // A script of Koworker starts as a module, under its own name unless the page gives another.
+    @Test
+    fun script() = worker({ WorkerClientTransport(Script) }, ::echo)
+
+    @Test
+    fun renamed() = worker({ WorkerClientTransport(OtherScript, name = "echo-1") }, ::echo)
 
     // A worker whose script does not load fails, which closes the transport.
     @Test
-    fun missing() = worker("kotlin/missing-worker.js") { transport ->
-        assertFailsWith<IllegalStateException> { transport.connect() }
-    }
+    fun missing() = worker({ WorkerClientTransport("kotlin/missing-worker.js") }, ::refused)
 
     // The values cross to the thread of the worker and back, the bytes beside the text.
-    private fun echo(module: Boolean) = worker("kotlin/echo-worker.js", module) { transport ->
+    private suspend fun echo(transport: WorkerClientTransport) {
         val connection = transport.connect()
         val bytes = ByteArray(70_000) { it.toByte() }
 
@@ -67,17 +91,20 @@ class WorkerScriptTest {
         assertTrue(message.exhausted())
     }
 
-    // The test resources of the module are served at kotlin/, from the page of the tests.
+    // The worker failed, so its transport is closed.
+    private suspend fun refused(transport: WorkerClientTransport) {
+        assertFailsWith<IllegalStateException> { transport.connect() }
+    }
+
     private fun worker(
-        url: String,
-        module: Boolean = false,
+        start: () -> WorkerClientTransport,
         block: suspend (WorkerClientTransport) -> Unit
     ) = runTest {
         if (!hasWorkers()) {
             return@runTest
         }
 
-        val transport = WorkerClientTransport(url, module)
+        val transport = start()
 
         try {
             block(transport)
