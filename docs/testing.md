@@ -45,6 +45,19 @@ loads the jar that the DevKit builds.
 | Client API | `testData/api` | The client API that the generate mode writes, against the expected sources |
 | Source positions | `testData/positions` | The source lines that programs record for their stack traces |
 
+### The Gradle plugin
+
+The modules of `remex-gradle-tests` apply the Gradle plugin as a project does. Each one declares a
+service, and its test calls it through the generated API:
+
+| Module | Targets | What it checks |
+|---|---|---|
+| `remex-gradle-tests-jvm` | JVM | A project with the Kotlin JVM plugin alone: the API of its `main` source set, called from its tests |
+| `remex-gradle-tests-generated` | JS, Wasm | A source directory that another task writes, like the one of a code generator: the API task runs after it, and the service uses what it declares |
+
+The builds that the plugin stops, a Kotlin that is too old or a library of another version, have no
+test, since a module of this build cannot fail it.
+
 ### The integration tests
 
 `remex-integration-tests` runs a client and a server against each other, through the public API, on

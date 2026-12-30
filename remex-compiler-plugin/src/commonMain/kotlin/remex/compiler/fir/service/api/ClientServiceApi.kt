@@ -136,6 +136,15 @@ internal class ClientServiceApi(
     // module, each named after its function.
     private val documentation = documentation(serviceId)
 
+    // The classes that the KDoc of the service may name without their package.
+    private val linkable = buildList {
+        add(serviceId)
+        service.faults.mapTo(this) { it.model }
+        addAll(service.resources)
+        addAll(service.handles)
+        addAll(service.composites.keys)
+    }
+
     // The opt-in markers the service exposes, which generated code uses freely.
     private val exposedOptIns = service.functions.flatMap(::optIns).distinct()
 
@@ -196,14 +205,27 @@ internal class ClientServiceApi(
      * Apart, a fault property never conflicts with the fault class it is named after.
      * The interface of the inline functions the client service writes comes from FIR.
      */
-    fun files(): List<FileSpec> = listOf(api(), dsl())
+    fun files(): List<FileSpec> {
+        val programs = programs()
+
+        return listOf(api(programs), dsl(programs))
+    }
+
+    // The programs of the DSL, and those among them that take their receiver in context.
+    private class Programs(val all: List<ApiProgram>, val receivers: List<ApiProgram>) {
+
+        // What a member of the service is named among the programs, like Open for open.
+        fun names(): Map<String, String> = all.map { it.name }
+            .associateBy { it.replaceFirstChar(Char::lowercaseChar) }
+            .filter { [member, program] -> member != program }
+    }
 
     // The direct calls. A function passing a handle, which never leaves the server, is only
     // called by programs, like one taking lambdas, which only programs write, one called on an
     // object with a member of its name, like Clock.System.now, which the member would shadow,
     // and one marked program-only. A resource is the receiver of the members that it inherits
     // from a handle marker, like in programs.
-    private fun api(): FileSpec {
+    private fun api(programs: Programs): FileSpec {
         // Generated code may use what the service deprecates or marks for opt-in, the
         // declarations exposing it carry the deprecation and the marker instead.
         // The adapter of a callback casts each value that the server gives it.
@@ -233,11 +255,26 @@ internal class ClientServiceApi(
 
         val calls = functions.map { it to null } + inherited
 
-        val directs = calls.mapNotNull { [function, resource] ->
-            val direct = direct(function, resource)?.toBuilder() ?: return@mapNotNull null
-            val kdoc = kdoc(ServiceNames.documented(function.name, function.key))
+        val undocumented = calls.mapNotNull { [function, resource] ->
+            direct(function, resource)?.let { function to it }
+        }
 
-            direct.addAnnotations(annotations(function)).kdoc(kdoc).build()
+        // A member without a direct call is linked to its program, by the full name of it.
+        val dslPackage = ClientServiceNames.dsl(clientService)
+        val names = undocumented.map { [_, direct] -> direct.name }.toSet()
+
+        val links = KDocLinks(
+            callables = programs.names().mapValues { [_, program] -> "$dslPackage.$program" },
+            classes = ::linkedClass
+        )
+
+        val directs = undocumented.map { [function, direct] ->
+            val own = names + direct.parameters.map { it.name }
+
+            val kdoc = kdoc(ServiceNames.documented(function.name, function.key))
+                ?.let { links.rewrite(it, own) }
+
+            direct.toBuilder().addAnnotations(annotations(function)).kdoc(kdoc).build()
         }
 
         directs.jvmNamed().forEach(file::addFunction)
@@ -487,20 +524,8 @@ internal class ClientServiceApi(
             .build()
     }
 
-    // The program functions, fault properties and throw factories.
-    private fun dsl(): FileSpec {
-        val file = FileSpec.builder(
-            ClientServiceNames.dsl(clientService).asString(),
-            "${clientService.shortClassName}Dsl"
-        ).addAnnotation(
-            AnnotationSpec.builder(Suppress::class).useSiteTarget(FILE)
-                .addMember("%S", "FunctionName")
-                .addMember("%S", "DEPRECATION")
-                .build()
-        )
-
-        optIn(helpers = true)?.let(file::addAnnotation)
-
+    // Every program of the DSL, with the KDoc of the member of the service that it calls.
+    private fun programs(): Programs {
         val functionPrograms = service.functions.filter { it.crosses() }.flatMap { function ->
             val kdoc = kdoc(ServiceNames.documented(function.name, function.key))
             val annotations = annotations(function)
@@ -539,10 +564,30 @@ internal class ClientServiceApi(
             addAll(arrays)
         }
 
-        // A context variant compiles like the extension it calls, its context then its receiver.
-        val jvmNames = programs.jvmNames() + receivers.associateWith { "${it.name}_receiver" }
+        return Programs(programs, receivers)
+    }
 
-        programs.forEach { it.addTo(file, contexts(it.scope), jvmNames[it]) }
+    // The program functions, fault properties and throw factories.
+    private fun dsl(programs: Programs): FileSpec {
+        val file = FileSpec.builder(
+            ClientServiceNames.dsl(clientService).asString(),
+            "${clientService.shortClassName}Dsl"
+        ).addAnnotation(
+            AnnotationSpec.builder(Suppress::class).useSiteTarget(FILE)
+                .addMember("%S", "FunctionName")
+                .addMember("%S", "DEPRECATION")
+                .build()
+        )
+
+        optIn(helpers = true)?.let(file::addAnnotation)
+
+        // A context variant compiles like the extension it calls, its context then its receiver.
+        val jvmNames = programs.all.jvmNames() +
+                programs.receivers.associateWith { "${it.name}_receiver" }
+
+        val links = KDocLinks(programs.names(), ::linkedClass)
+
+        programs.all.forEach { it.addTo(file, contexts(it.scope), jvmNames[it], links) }
 
         service.faults.forEachIndexed { index, fault ->
             file.addProperty(fault(fault, index))
@@ -1068,6 +1113,18 @@ internal class ClientServiceApi(
         }
 
         return kdoc
+    }
+
+    // The class that a short name stands for in the KDoc of the service: one that the service
+    // names, else one of the same packages.
+    private fun linkedClass(name: String): ClassName? {
+        val found = linkable.firstOrNull { it.shortClassName.asString() == name }
+            ?: linkable.map { it.packageFqName }.distinct().firstNotNullOfOrNull { packageName ->
+                val id = ClassId(packageName, Name.identifier(name))
+                id.takeIf { session.symbolProvider.getClassLikeSymbolByClassId(it) != null }
+            }
+
+        return found?.className()
     }
 
     // The deprecation and the opt-in markers of the declaration a generated one calls.

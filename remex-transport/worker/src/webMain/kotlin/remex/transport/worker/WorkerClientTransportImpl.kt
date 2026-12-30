@@ -48,8 +48,12 @@ internal class WorkerClientTransportImpl(
         }
     }
 
+    // A worker that fails closes the transport.
+    private val failure = errorListener(::close)
+
     init {
         worker.addEventListener("message", listener)
+        worker.addEventListener("error", failure)
     }
 
     @RemexTransportApi
@@ -65,7 +69,7 @@ internal class WorkerClientTransportImpl(
             val connection = PortConnection(channel.port1) { connections -= it }
 
             connections += connection
-            worker.postMessage(CONNECT.toJsString(), transferred(channel.port2))
+            worker.postMessage(marker(CONNECT), transferred(channel.port2))
             connection
         }
     }
@@ -79,6 +83,7 @@ internal class WorkerClientTransportImpl(
 
     override fun onClose() {
         worker.removeEventListener("message", listener)
+        worker.removeEventListener("error", failure)
         ready.completeExceptionally(IllegalStateException("Transport is closed"))
         connections.toList().forEach { it.close() }
         end()

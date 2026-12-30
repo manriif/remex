@@ -45,6 +45,7 @@ build.
 |---|---|
 | Build every target and run all the tests | `./gradlew build` |
 | Compiler plugin tests | `./gradlew :remex-compiler-tests:test` |
+| Gradle plugin tests | `./gradlew :remex-gradle-tests:remex-gradle-tests-jvm:test :remex-gradle-tests:remex-gradle-tests-generated:jsNodeTest` |
 | JVM integration tests, over the memory transport | `./gradlew :remex-integration-tests:jvmTest` |
 | The same, over Ktor | `./gradlew :remex-integration-tests:jvmKtorTest` |
 | JS and Wasm integration tests, without a browser | `./gradlew :remex-integration-tests:jsNodeTest :remex-integration-tests:wasmJsNodeTest :remex-integration-tests:wasmWasiTest` |
@@ -81,6 +82,7 @@ set up by [Konventions](https://github.com/manriif/konventions), whose version i
 | `remex-compiler-plugin` | The compiler plugin |
 | `remex-gradle-plugin` | The Gradle plugin |
 | `remex-compiler-tests` | The tests of the compiler plugin |
+| `remex-gradle-tests/jvm`, `generated` | The tests of the Gradle plugin, each a module that applies it |
 | `remex-integration-tests` | The tests of a client and a server against each other |
 | `docs` | The documents that the README lists. Dokka writes the API reference to `docs/api` |
 
@@ -111,6 +113,7 @@ The `generateTests` task turns each file of `testData` into a test.
 - **A feature of a service or of a program** gets a test in `remex-integration-tests`, in the
   package of its domain, or a new one. It runs on every target and over both JVM transports.
 - **A check of the compiler plugin** gets a test file in `remex-compiler-tests`.
+- **A kind of project that the Gradle plugin must build** gets a module in `remex-gradle-tests`.
 - **A transport** passes `TransportConformance`, and tests what it adds, like resuming.
 
 [Testing](docs/testing.md) lists the suites.

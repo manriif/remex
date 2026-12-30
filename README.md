@@ -91,7 +91,7 @@ on the server, where the calls and the programs of its client reach it.
 | `RemexClient` | `remex-client` | A client that calls the functions of its server, and runs programs on it |
 | The program DSL | `remex-client` | The Kotlin code of a program, which the client sends as bytecode |
 | `MemoryTransport` | `remex-transport-memory` | A client and a server in the same process |
-| `WorkerClientTransport`, `WorkerServerTransport` | `remex-transport-worker` | A page and the server that its Web Worker runs |
+| `WorkerClientTransport`, `WorkerServerTransport` | `remex-transport-worker` | A page and the server that its Web Worker runs. [Koworker](https://github.com/manriif/koworker) builds the script of the worker |
 | `KtorClientTransport`, `KtorServerTransport` | `remex-transport-ktor-client`, `remex-transport-ktor-server` | A client and a server over WebSockets, with Ktor |
 
 - **One round trip for a whole program.** A program loops, branches, calls the functions of several

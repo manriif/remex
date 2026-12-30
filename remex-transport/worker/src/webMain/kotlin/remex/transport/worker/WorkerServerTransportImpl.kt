@@ -48,7 +48,7 @@ internal class WorkerServerTransportImpl(private val scope: Endpoint) :
 
     init {
         scope.addEventListener("message", listener)
-        scope.postMessage(READY.toJsString(), JsArray())
+        scope.postMessage(marker(READY), JsArray())
     }
 
     private fun accept(port: MessagePort) {
@@ -60,7 +60,7 @@ internal class WorkerServerTransportImpl(private val scope: Endpoint) :
 
     override fun onClose() {
         scope.removeEventListener("message", listener)
-        scope.postMessage(CLOSED.toJsString(), JsArray())
+        scope.postMessage(marker(CLOSED), JsArray())
         accepted.close()
         open.toList().forEach { it.close() }
     }

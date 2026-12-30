@@ -63,7 +63,7 @@ jobs:
           - name: JVM and Android
             tasks: >-
               jvmTest :remex-integration-tests:jvmKtorTest :remex-compiler-tests:test
-              testAndroidHostTest
+              :remex-gradle-tests:remex-gradle-tests-jvm:test testAndroidHostTest
           - name: JS
             tasks: jsNodeTest
           - name: Wasm
@@ -85,11 +85,18 @@ jobs:
       - name: Run the tests
         run: ./gradlew ${{ matrix.tasks }}
 
-  # Five jobs, the number of macOS jobs that GitHub Free runs at once.
+  # Five jobs, the most that GitHub Free runs at once on macOS. GitHub can drop one that waits too
+  # long for a runner, which then needs a new run.
   test-macos:
     if: github.event_name != 'workflow_dispatch' || inputs.test_macos
     name: test-macos (${{ matrix.name }})
     runs-on: macos-latest
+    env:
+      # A macOS runner has 7 GB, too little for a Gradle daemon and a Kotlin daemon. The compiler
+      # runs inside the Gradle daemon, whose code cache then needs more than the 240 MB of Java.
+      GRADLE_OPTS: >-
+        "-Dorg.gradle.jvmargs=-Xmx3g -XX:ReservedCodeCacheSize=512m"
+        -Dorg.gradle.project.kotlin.compiler.execution.strategy=in-process
     strategy:
       fail-fast: false
       matrix:

@@ -24,19 +24,29 @@ fun main() {
 `WorkerServerTransport()` listens to the page, then tells it that the server is ready. A local
 server fits, since the page and its worker are one application.
 
+The [Koworker](https://github.com/manriif/koworker) Gradle plugin builds the script of a worker
+from the Kotlin code of a module, and generates a `WorkerScript` for it, like
+`WorkerScripts.Notes`. Its README tells how to declare a worker.
+
 ## The page
 
-The page starts the worker from the URL of its script, and gets the transport of its client:
+The page starts the worker from its script, and gets the transport of its client:
 
 ```kotlin
-val transport = WorkerClientTransport("worker.js")
+val transport = WorkerClientTransport(WorkerScripts.Notes)
 val client = RemexClient(AppClientEnvironment(), transport)
 
 val notes = client.search("kotlin")
 ```
 
-`WorkerClientTransport(url, module = true)` starts the script as a module, which the output of
-Kotlin/Wasm needs, like the output of Kotlin/JS built with ES modules.
+The worker takes the name of its script, which the tools of the browser show. A page that starts
+several workers of one script names each of them, as in
+`WorkerClientTransport(WorkerScripts.Notes, name = "notes-1")`.
+
+A script that Koworker does not build starts from its URL, as in
+`WorkerClientTransport("worker.js")`. There, `module = true` starts the script as a module, which
+the output of Kotlin/Wasm needs, like the output of Kotlin/JS built with ES modules, and `name`
+names the worker.
 
 ## Its life
 
@@ -49,7 +59,8 @@ Kotlin/Wasm needs, like the output of Kotlin/JS built with ES modules.
 - **A worker that fails closes the transport of its page.** The calls in flight fail, like on any
   closed connection.
 
-Each connection gets a message channel of its own, whose port the worker receives. So the other
+Each connection gets a message channel of its own, whose port the worker receives. On the worker
+itself, the transport only adds listeners, and reads no message but its own markers. So the other
 messages that the page and the worker exchange stay their own.
 
 ## Things to know

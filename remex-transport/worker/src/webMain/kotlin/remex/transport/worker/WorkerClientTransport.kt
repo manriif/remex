@@ -21,6 +21,7 @@
  */
 package remex.transport.worker
 
+import koworker.WorkerScript
 import remex.transport.ClientTransport
 
 /**
@@ -44,11 +45,37 @@ public interface WorkerClientTransport :
  *
  * @param module whether the script is a module, like the output of Kotlin/Wasm or of Kotlin/JS
  * built with ES modules
+ * @param name the name of the worker, which the tools of the browser show in place of the address
+ * of its script, like `sqlite-1` for one worker of a pool
  */
-public fun WorkerClientTransport(url: String, module: Boolean = false): WorkerClientTransport {
-    val worker = createWorker(url, module)
-    val transport = WorkerClientTransportImpl(worker, end = worker::terminate)
+public fun WorkerClientTransport(
+    url: String,
+    module: Boolean = false,
+    name: String? = null
+): WorkerClientTransport {
+    val worker = createWorker(url, module, name)
 
-    worker.onerror = { transport.close() }
-    return transport
+    return WorkerClientTransportImpl(worker, end = worker::terminate)
+}
+
+/**
+ * Starts the worker of a [script] that Koworker builds, and returns the transport to its server.
+ * A worker that fails closes the transport.
+ *
+ * ```kotlin
+ * val transport = WorkerClientTransport(WorkerScripts.Sqlite)
+ * val client = RemexClient(AppClientEnvironment(), transport)
+ * ```
+ *
+ * @param name the name of the worker, the one of its script unless several workers run that
+ * script, like `sqlite-1` and `sqlite-2`
+ */
+public fun WorkerClientTransport(
+    script: WorkerScript,
+    name: String = script.name
+): WorkerClientTransport {
+    val worker = koworker.Worker(script, name)
+    val endpoint = worker.jsWorker.unsafeCast<Endpoint>()
+
+    return WorkerClientTransportImpl(endpoint, end = worker::terminate)
 }

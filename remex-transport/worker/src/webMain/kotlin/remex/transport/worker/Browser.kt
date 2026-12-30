@@ -66,8 +66,6 @@ internal external interface Endpoint : JsAny {
 
 internal external interface Worker : Endpoint {
 
-    var onerror: ((JsAny) -> Unit)?
-
     fun terminate()
 }
 
@@ -80,13 +78,18 @@ internal external val self: Endpoint
 // Js
 ///////////////////////////////////////////////////////////////////////////
 
-internal fun createWorker(url: String, module: Boolean): Worker =
-    js("new Worker(url, { type: module ? 'module' : 'classic' })")
+internal fun createWorker(url: String, module: Boolean, name: String?): Worker =
+    js("new Worker(url, { type: module ? 'module' : 'classic', name: name || '' })")
 
 /**
  * The listener as one JS function, so the same one is removed later.
  */
 internal fun messageListener(listener: (MessageEvent) -> Unit): JsAny = js("listener")
+
+/**
+ * The listener of an `error` event, whose content is not read, as one JS function.
+ */
+internal fun errorListener(listener: () -> Unit): JsAny = js("() => listener()")
 
 internal fun isArray(value: JsAny?): Boolean = js("Array.isArray(value)")
 
