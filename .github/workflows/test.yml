@@ -91,12 +91,6 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.test_macos
     name: test-macos (${{ matrix.name }})
     runs-on: macos-latest
-    env:
-      # A macOS runner has 7 GB, too little for a Gradle daemon and a Kotlin daemon. The compiler
-      # runs inside the Gradle daemon, whose code cache then needs more than the 240 MB of Java.
-      GRADLE_OPTS: >-
-        "-Dorg.gradle.jvmargs=-Xmx3g -XX:ReservedCodeCacheSize=512m"
-        -Dorg.gradle.project.kotlin.compiler.execution.strategy=in-process
     strategy:
       fail-fast: false
       matrix:
